@@ -1,0 +1,74 @@
+.statement-head {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  padding: 14px;
+  border-radius: 7px;
+  background: #f7f9fc;
+}
+.statement-head div {
+  flex: 1;
+}
+.statement-head span,
+.statement-head b {
+  display: block;
+}
+.statement-head span {
+  color: var(--muted);
+  font-size: 8px;
+}
+.statement-head b {
+  margin-top: 4px;
+  font-size: 10px;
+}
+.statement-lines {
+  max-width: 700px;
+  margin: 18px auto;
+}
+.statement-lines p {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 2px;
+  margin: 0;
+  border-bottom: 1px solid #edf1f5;
+  font-size: 10px;
+}
+.statement-lines p.total {
+  margin-top: 6px;
+  padding-top: 13px;
+  border-top: 2px solid var(--navy);
+  border-bottom: 0;
+  font-size: 13px;
+}
+.bank-account {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 18px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.bank-account > div {
+  flex: 1;
+}
+.bank-account span,
+.bank-account b,
+.bank-account small {
+  display: block;
+}
+.bank-account span {
+  color: var(--muted);
+  font-size: 9px;
+}
+.bank-account b {
+  margin: 5px 0;
+  font: 700 17px "Inter:Bold";
+}
+.bank-account small {
+  color: #8294a6;
+  font-size: 8px;
+}
+.bank-account + .notice {
+  margin-bottom: 14px;
+}

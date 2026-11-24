@@ -1,0 +1,32 @@
+.account-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+.account-grid .panel {
+  padding: 15px;
+}
+.account-card > span,
+.account-card > small,
+.account-card > b {
+  display: block;
+}
+.account-card > span {
+  color: var(--muted);
+  font-size: 9px;
+}
+.account-card > small {
+  margin-top: 4px;
+  color: #8093a6;
+  font-size: 8px;
+}
+.account-card > b {
+  margin: 13px 0;
+  font: 700 18px "Inter:Bold";
+}
+.account-card > div {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 8px;
+}

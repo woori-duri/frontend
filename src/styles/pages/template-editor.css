@@ -1,0 +1,46 @@
+.template-editor {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.7fr) minmax(560px, 1.4fr);
+  gap: 16px;
+}
+.template-editor > .panel {
+  margin: 0;
+}
+.source-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 11px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: white;
+  text-align: left;
+}
+.source-card > span {
+  width: 25px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background: #f0ebfb;
+  color: var(--purple);
+  font-size: 10px;
+  font-weight: 700;
+}
+.source-card div {
+  flex: 1;
+}
+.source-card b,
+.source-card small {
+  display: block;
+}
+.source-card b {
+  font-size: 9px;
+}
+.source-card small {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 8px;
+}

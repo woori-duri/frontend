@@ -1,0 +1,76 @@
+.platform-form-nav {
+  justify-content: flex-start;
+}
+.platform-form-nav > span {
+  color: var(--muted);
+  font-size: 10px;
+}
+.platform-list-table .button {
+  min-height: 29px;
+}
+.platform-list-actions,
+.platform-row-actions {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.platform-list-actions label > span {
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 9px;
+}
+.platform-list-actions select {
+  min-width: 150px;
+  height: 34px;
+  padding: 0 30px 0 10px;
+  font-size: 10px;
+}
+.platform-row-actions {
+  align-items: center;
+  white-space: nowrap;
+}
+.platform-row-actions .button-text {
+  padding: 0 5px;
+}
+.platform-merchant-head > div:first-child {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 12px;
+}
+.platform-merchant-head .section-copy {
+  grid-column: 2;
+}
+.platform-merchant-table .button {
+  padding: 0;
+}
+.compact-empty {
+  min-height: 110px;
+  margin-top: 14px;
+}
+.platform-request-card {
+  border-color: #cbdcf2;
+}
+.platform-request-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+.platform-request-content b,
+.platform-request-content span {
+  display: block;
+}
+.platform-request-content b {
+  font-size: 12px;
+}
+.platform-request-content span {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 9px;
+}
+.platform-request-content p {
+  margin: 8px 0 0;
+  color: var(--red);
+  font-size: 9px;
+}

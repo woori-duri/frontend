@@ -1,0 +1,145 @@
+.report-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 0.8fr;
+  gap: 16px;
+}
+.report-grid .panel {
+  min-width: 0;
+}
+.chart {
+  position: relative;
+  height: 210px;
+  padding: 8px 12px 25px 40px;
+}
+.chart svg {
+  width: 100%;
+  height: 160px;
+  overflow: visible;
+}
+.chart .area {
+  fill: rgba(23, 103, 217, 0.07);
+}
+.line1,
+.line2 {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+}
+.line2 {
+  stroke: var(--green);
+  stroke-width: 2;
+  stroke-dasharray: 5 5;
+}
+.chart-y {
+  position: absolute;
+  inset: 7px auto 30px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #8799aa;
+  font-size: 8px;
+}
+.chart-legend {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  font-size: 8px;
+}
+.chart-legend span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.chart-legend i,
+.legend-list i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--blue);
+}
+.chart-legend i.green,
+.legend-list i.green {
+  background: var(--green);
+}
+.legend-list i.purple {
+  background: var(--purple);
+}
+.donut-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  min-height: 210px;
+}
+.donut {
+  width: 135px;
+  height: 135px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: conic-gradient(var(--blue) 0 46%, var(--green) 46% 78%, var(--purple) 78%);
+}
+.donut::before {
+  content: "";
+  position: absolute;
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  background: white;
+}
+.donut span {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+}
+.donut b,
+.donut small {
+  display: block;
+}
+.donut b {
+  font-size: 13px;
+}
+.donut small {
+  color: var(--muted);
+  font-size: 8px;
+}
+.legend-list p {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 100px;
+  font-size: 9px;
+}
+.legend-list b {
+  margin-left: auto;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-bottom: 16px;
+}
+.metrics > div {
+  padding: 3px 18px;
+  border-right: 1px solid var(--line);
+}
+.metrics > div:last-child {
+  border: 0;
+}
+.metrics span,
+.metrics b,
+.metrics small {
+  display: block;
+}
+.metrics span {
+  color: var(--muted);
+  font-size: 9px;
+}
+.metrics b {
+  margin: 6px 0 3px;
+  font-size: 14px;
+}
+.metrics small {
+  color: #8597a9;
+  font-size: 8px;
+}

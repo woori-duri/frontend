@@ -1,0 +1,168 @@
+.filter-bar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 16px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  overflow-x: auto;
+}
+.filter-bar select {
+  min-width: 130px;
+}
+.filter-bar input {
+  padding: 0 9px;
+}
+.operations-guide {
+  margin-bottom: 14px;
+}
+.operations-table tbody tr {
+  cursor: pointer;
+}
+.operations-table tbody tr:hover {
+  background: #f4f8fd;
+}
+.round-context {
+  margin-top: 16px;
+}
+.round-total {
+  text-align: right;
+}
+.round-total span,
+.round-total b {
+  display: block;
+}
+.round-total span {
+  color: var(--muted);
+  font-size: 9px;
+}
+.round-total b {
+  margin: 3px 0 6px;
+  font: 700 20px "Inter:Bold";
+}
+.eyebrow {
+  color: var(--blue);
+  font-size: 9px;
+  font-weight: 700;
+}
+.issue-banner {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 14px;
+  padding: 12px 13px;
+  border: 1px solid #f0d4ae;
+  border-radius: 7px;
+  background: #fff8ed;
+  color: var(--orange);
+}
+.issue-banner.blue {
+  border-color: #c9dcf7;
+  background: #f0f6ff;
+  color: var(--blue);
+}
+.issue-banner > div {
+  flex: 1;
+}
+.issue-banner b,
+.issue-banner p {
+  margin: 0;
+}
+.issue-banner b {
+  font-size: 10px;
+}
+.issue-banner p {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 9px;
+}
+.amount-equation {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+  border-radius: 8px;
+  background: #f6f9fc;
+}
+.amount-equation div {
+  flex: 1;
+}
+.amount-equation span,
+.amount-equation b {
+  display: block;
+}
+.amount-equation span {
+  color: var(--muted);
+  font-size: 9px;
+}
+.amount-equation b {
+  margin-top: 4px;
+  font-size: 13px;
+}
+.amount-equation i {
+  color: #8da0b2;
+  font-style: normal;
+}
+.amount-equation em {
+  color: var(--green);
+  font-size: 8px;
+  font-style: normal;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.payment-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.payment-cards > button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: white;
+  text-align: left;
+}
+.payment-cards button > div {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.payment-cards b,
+.payment-cards small {
+  display: block;
+}
+.payment-cards b {
+  font-size: 10px;
+}
+.payment-cards small {
+  color: var(--muted);
+  font-size: 8px;
+}
+.payment-cards strong {
+  font: 700 13px "Inter:Bold";
+}
+.payment-cards p {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding-top: 8px;
+  border-top: 1px solid #edf1f5;
+  color: var(--orange);
+  font-size: 8px;
+}
+.recipient-icon {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #eaf3ff;
+  color: var(--blue);
+  font-size: 10px;
+  font-weight: 700;
+}

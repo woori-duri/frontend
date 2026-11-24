@@ -1,0 +1,10 @@
+{
+  "description": "은행, 플랫폼 운영자, 입점자가 공유된 모의 거래를 추적하고 승인·정산하며 지급 내역과 보류 사유를 확인하는 한국어 B2B 정산 관리 앱입니다.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

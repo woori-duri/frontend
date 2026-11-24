@@ -1,0 +1,1413 @@
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-11-24
+ * 기능: 원본 은행 콘솔의 레이아웃·로그인·정책·계약 화면 스타일을 은행 영역에만 적용합니다.
+ */
+.bank-console {
+  --ink: #142b41;
+  --muted: #576e80;
+  --line: #dae3e8;
+  --nav: #102b3b;
+  --teal: #06776f;
+  --wash: #e3f4ee;
+  --bg: #f3f6f7;
+  --blue: #305eaf;
+  --orange: #956215;
+}
+.bank-console * {
+  box-sizing: border-box;
+}
+.bank-console {
+  margin: 0;
+  color: var(--ink);
+  background: var(--bg);
+  font:
+    14px/1.55 "Malgun Gothic",
+    "맑은 고딕",
+    "Apple SD Gothic Neo",
+    Arial,
+    sans-serif;
+  letter-spacing: -0.025em;
+}
+.bank-console button,
+.bank-console input,
+.bank-console select,
+.bank-console textarea {
+  font: inherit;
+}
+.bank-console button,
+.bank-console a,
+.bank-console input,
+.bank-console select,
+.bank-console textarea {
+  outline-offset: 3px;
+}
+.bank-console button {
+  cursor: pointer;
+  color: inherit;
+}
+.bank-console button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.bank-console a {
+  color: var(--teal);
+}
+.bank-console svg {
+  width: 19px;
+  height: 19px;
+  vertical-align: middle;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bank-console .shell {
+  display: grid;
+  grid-template-columns: 222px minmax(0, 1fr);
+  min-height: 100vh;
+}
+.bank-console aside.nav {
+  background: var(--nav);
+  color: #e3eeee;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  padding: 31px 15px;
+  display: flex;
+  flex-direction: column;
+}
+.bank-console .brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 850;
+  font-size: 24px;
+  letter-spacing: -1.4px;
+  padding: 0 9px;
+}
+.bank-console .mark {
+  display: grid;
+  place-items: center;
+  width: 35px;
+  height: 38px;
+  background: #85e8c9;
+  color: #123e38;
+  border-radius: 10px;
+}
+.bank-console .mark svg {
+  width: 25px;
+  height: 25px;
+}
+.bank-console .subbrand {
+  margin: 11px 10px 28px;
+  color: #a9c6ce;
+  font-size: 12px;
+}
+.bank-console .navlabel {
+  color: #91b0bd;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 0.06em;
+  margin: 23px 12px 7px;
+}
+.bank-console .nav button {
+  border: 0;
+  background: none;
+  color: #d2e3e6;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 7px;
+  width: 100%;
+  text-align: left;
+  padding: 12px;
+  font-weight: 650;
+}
+.bank-console .nav button.on {
+  background: #22594f;
+  color: #c6ffec;
+}
+.bank-console .nav button:hover {
+  background: #244753;
+}
+.bank-console .nav .bottom {
+  margin-top: auto;
+  border-top: 1px solid #34525e;
+  padding: 17px 9px 0;
+  color: #b4c7cf;
+  font-size: 12px;
+}
+.bank-console .live {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 100%;
+  background: #72dbb0;
+  margin-right: 7px;
+}
+.bank-console .top {
+  height: 62px;
+  background: white;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 clamp(18px, 3vw, 52px);
+  font-size: 12px;
+  color: var(--muted);
+}
+.bank-console .profile {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.bank-console .avatar {
+  border-radius: 50%;
+  background: #e4eeeb;
+  color: #165d56;
+  padding: 5px 9px;
+  font-weight: 700;
+}
+.bank-console main {
+  max-width: 1680px;
+  margin: auto;
+  padding: 32px clamp(18px, 3vw, 52px) 60px;
+}
+.bank-console h1,
+.bank-console h2,
+.bank-console h3,
+.bank-console p {
+  margin: 0;
+}
+.bank-console h1 {
+  font-size: clamp(25px, 2.3vw, 36px);
+  letter-spacing: -0.06em;
+  line-height: 1.3;
+}
+.bank-console h2 {
+  font-size: 19px;
+  letter-spacing: -0.045em;
+}
+.bank-console h3 {
+  font-size: 15px;
+}
+.bank-console .eyebrow {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  color: var(--teal);
+  margin-bottom: 5px;
+}
+.bank-console .head,
+.bank-console .between,
+.bank-console .actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.bank-console .head {
+  margin-bottom: 23px;
+}
+.bank-console .head p,
+.bank-console .muted,
+.bank-console small {
+  color: var(--muted);
+}
+.bank-console .head p {
+  margin-top: 6px;
+}
+.bank-console .btn {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border: 1px solid #bdcdd3;
+  border-radius: 7px;
+  padding: 8px 14px;
+  font-weight: 680;
+  white-space: nowrap;
+}
+.bank-console .btn:hover {
+  background: #f1f7f5;
+}
+.bank-console .btn.primary {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: white;
+}
+.bank-console .btn.primary:hover {
+  background: #065e59;
+}
+.bank-console .btn.danger {
+  color: #a34138;
+  border-color: #e7beb8;
+}
+.bank-console .metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 19px;
+}
+.bank-console .metric,
+.bank-console .panel {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+}
+.bank-console .metric {
+  padding: 16px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.bank-console .metric b {
+  font-size: 27px;
+  line-height: 1.3;
+  letter-spacing: -0.06em;
+}
+.bank-console .metric small {
+  display: block;
+  font-size: 12px;
+}
+.bank-console .ico {
+  display: grid;
+  place-items: center;
+  background: #e4f4ef;
+  color: var(--teal);
+  width: 39px;
+  height: 39px;
+  border-radius: 11px;
+}
+.bank-console .ico.blue {
+  background: #eaf0fb;
+  color: var(--blue);
+}
+.bank-console .ico.sand {
+  background: #faf2e1;
+  color: var(--orange);
+}
+.bank-console .grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(275px, 0.83fr);
+  gap: 18px;
+  align-items: start;
+}
+.bank-console .panel {
+  padding: 21px;
+  min-width: 0;
+}
+.bank-console .panel + .panel,
+.bank-console .stack > * + * {
+  margin-top: 15px;
+}
+.bank-console .grid > .panel + .panel {
+  margin-top: 0;
+}
+.bank-console .tabs {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin: 17px 0;
+}
+.bank-console .tabs button {
+  padding: 5px 11px;
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  border-radius: 6px;
+}
+.bank-console .tabs button.active {
+  color: var(--teal);
+  background: var(--wash);
+  font-weight: bold;
+}
+.bank-console .scroll {
+  overflow: auto;
+}
+.bank-console table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+.bank-console th {
+  font-size: 11px;
+  color: var(--muted);
+  background: #f3f6f7;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.bank-console th,
+.bank-console td {
+  padding: 11px 9px;
+  border-bottom: 1px solid var(--line);
+}
+.bank-console td small,
+.bank-console td .code {
+  display: block;
+}
+.bank-console .rowbtn {
+  border: 0;
+  background: none;
+  text-align: left;
+  padding: 0;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: #c1d9d6;
+  text-underline-offset: 3px;
+}
+.bank-console tr.sel td {
+  background: #f0f8f5;
+}
+.bank-console .chip {
+  display: inline-block;
+  border-radius: 20px;
+  padding: 3px 9px;
+  background: #ebeff2;
+  color: #48616b;
+  font-size: 11px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+.bank-console .chip.ok {
+  background: #dbf4e7;
+  color: #20644a;
+}
+.bank-console .chip.wait {
+  background: #fff0ce;
+  color: #835c15;
+}
+.bank-console .chip.no {
+  background: #fbe6e2;
+  color: #92413a;
+}
+.bank-console .code {
+  font:
+    11px/1.55 ui-monospace,
+    Consolas,
+    monospace;
+  letter-spacing: 0;
+  color: #667d88;
+}
+.bank-console .titleline {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.bank-console .titleline h2 {
+  line-height: 1.4;
+}
+.bank-console .rule {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 9px;
+  padding: 10px 0;
+  border-bottom: 1px solid #e6ecee;
+  font-size: 13px;
+}
+.bank-console .rule > span:first-child {
+  color: var(--muted);
+}
+.bank-console .rule strong {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.bank-console .note {
+  background: #eaf6f1;
+  color: #21584e;
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 13px;
+}
+.bank-console .note.warn {
+  background: #fff4dc;
+  color: #79561c;
+}
+.bank-console .spaced {
+  margin-top: 16px;
+}
+.bank-console .linkbtn {
+  color: var(--teal);
+  background: none;
+  border: 0;
+  padding: 3px 0;
+  font-weight: bold;
+  text-align: left;
+}
+.bank-console .empty {
+  color: var(--muted);
+  padding: 25px 8px;
+  text-align: center;
+}
+.bank-console .flow {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--muted);
+}
+.bank-console .flow b {
+  color: var(--teal);
+}
+.bank-console .formgrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.bank-console .formgrid.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.bank-console label.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 650;
+  color: #405764;
+}
+.bank-console input:not([type="checkbox"]),
+.bank-console select,
+.bank-console textarea {
+  width: 100%;
+  border: 1px solid #bccbd0;
+  border-radius: 6px;
+  background: #fff;
+  padding: 8px 10px;
+  color: var(--ink);
+}
+.bank-console textarea {
+  resize: vertical;
+  min-height: 58px;
+}
+.bank-console fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.bank-console input:disabled,
+.bank-console select:disabled,
+.bank-console textarea:disabled {
+  background: #f0f4f5;
+  color: #435b67;
+}
+.bank-console .checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.bank-console .checks label {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.bank-console .section {
+  margin-top: 19px;
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+}
+.bank-console .section h3 {
+  margin-bottom: 9px;
+}
+.bank-console .actions {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+.bank-console .filters {
+  display: flex;
+  gap: 8px;
+  margin: 13px 0;
+}
+.bank-console .filters input {
+  max-width: 300px;
+}
+.bank-console .filters select {
+  max-width: 180px;
+}
+.bank-console .accent {
+  border-top: 3px solid var(--teal);
+}
+.bank-console .ref {
+  border-bottom: 1px solid var(--line);
+  padding: 11px 0;
+}
+.bank-console .ref summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.bank-console .ref p {
+  margin: 7px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.bank-console .ref .code {
+  margin-top: 5px;
+}
+.bank-console .custom {
+  background: #f6f8f8;
+  border-radius: 8px;
+  padding: 11px;
+  margin-top: 8px;
+}
+.bank-console .custom .formgrid {
+  margin-top: 6px;
+}
+.bank-console .error {
+  color: #963c30;
+  background: #ffede9;
+  padding: 9px 12px;
+  border-radius: 6px;
+}
+.bank-console .error:empty {
+  display: none;
+}
+.bank-console .banner {
+  background: #e5f4ed;
+  color: #205a46;
+  padding: 10px 15px;
+  border-radius: 8px;
+  margin-bottom: 15px;
+}
+.bank-console .workspace {
+  min-width: 0;
+}
+.bank-console .tight {
+  margin: 8px 0;
+}
+.bank-console .toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.bank-console details summary {
+  cursor: pointer;
+}
+.bank-console pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+  max-height: 380px;
+  overflow: auto;
+}
+.bank-console .editlayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(270px, 0.75fr);
+  gap: 18px;
+  align-items: start;
+}
+.bank-console .sticky {
+  position: sticky;
+  top: 14px;
+}
+.bank-console .count {
+  font-size: 12px;
+  color: var(--muted);
+}
+.bank-console [hidden] {
+  display: none !important;
+}
+.bank-console {
+  --nav: #102b49;
+  --ink: #172e48;
+  --muted: #587086;
+  --teal: #1767d9;
+  --wash: #eaf2ff;
+  --line: #dbe4ef;
+  --bg: #f4f7fb;
+}
+.bank-console .shell {
+  grid-template-columns: 236px minmax(0, 1fr);
+}
+.bank-console aside.nav {
+  padding: 28px 16px 18px;
+  background: #102b49;
+}
+.bank-console .brand {
+  padding: 0 4px;
+  font-size: 23px;
+  color: white;
+  letter-spacing: -1.2px;
+}
+.bank-console .mark {
+  width: 38px;
+  height: 38px;
+  background: #2680ee;
+  color: white;
+  font: bold italic 25px Arial;
+  border-radius: 11px;
+}
+.bank-console .subbrand {
+  margin: 5px 0 27px 53px;
+  color: #b8c8dd;
+}
+.bank-console .navlabel {
+  color: #a6bad1;
+  margin: 9px 12px;
+  font-size: 11px;
+}
+.bank-console .navlabel.secondary {
+  border-top: 1px solid #36506a;
+  margin: 20px 0 5px;
+  padding: 20px 12px 4px;
+}
+.bank-console .nav button {
+  margin: 3px 0;
+  padding: 12px 14px;
+  color: #dbe7f5;
+}
+.bank-console .nav button:hover {
+  background: #1e4166;
+}
+.bank-console .nav button.on {
+  background: #1767d9;
+  color: white;
+}
+.bank-console .nav .bottom {
+  color: #c1cfdf;
+  border-color: #38526b;
+}
+.bank-console .top {
+  height: 64px;
+}
+.bank-console .rolebox {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.bank-console .rolebox select {
+  width: auto;
+  font-size: 12px;
+  padding: 5px 8px;
+}
+.bank-console .avatar {
+  color: #1559a5;
+  background: #e6f0ff;
+}
+.bank-console .btn.primary:hover {
+  background: #1053b2;
+}
+.bank-console .btn:hover {
+  background: #edf4ff;
+}
+.bank-console .ico {
+  background: #e6f0ff;
+}
+.bank-console .metric {
+  border-radius: 11px;
+}
+.bank-console .metric small {
+  color: #526982;
+  font-weight: 650;
+}
+.bank-console .metric b {
+  font-size: 29px;
+}
+.bank-console .accent {
+  border-color: var(--line);
+  border-top: 3px solid #5286cf;
+}
+.bank-console .eyebrow {
+  letter-spacing: 0.04em;
+}
+.bank-console .tabs button.active {
+  background: #e9f2ff;
+  color: #195bae;
+}
+.bank-console .head {
+  margin-bottom: 22px;
+}
+.bank-console .panel,
+.bank-console .pcard {
+  box-shadow: 0 2px 5px #1a355304;
+}
+.bank-console .chip.legal {
+  background: #e7f4ef;
+  color: #23634f;
+}
+.bank-console .chip.inherited {
+  background: #eaf2ff;
+  color: #275da5;
+}
+.bank-console .template-rows {
+  display: grid;
+  gap: 9px;
+}
+.bank-console .template-btn {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  padding: 14px 15px;
+  background: white;
+  width: 100%;
+  text-align: left;
+}
+.bank-console .template-btn:hover {
+  background: #f3f7ff;
+}
+.bank-console .template-btn.selected {
+  background: #f1f6ff;
+  border-color: #86abdf;
+}
+.bank-console .domainicon {
+  background: #e6eefb;
+  color: #3666a7;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  flex: none;
+}
+.bank-console .domainicon svg {
+  height: 20px;
+  width: 20px;
+}
+.bank-console .template-btn .code {
+  display: block;
+}
+.bank-console .template-btn strong {
+  font-size: 16px;
+}
+.bank-console .template-btn .chip {
+  margin-left: auto;
+}
+.bank-console .original {
+  padding: 7px 9px;
+  border-radius: 6px;
+  background: #f2f6fb;
+  color: #4a647e;
+  font-size: 12px;
+  margin-top: 8px;
+}
+.bank-console .original b {
+  color: #244e80;
+  margin-right: 5px;
+}
+.bank-console .original .linkbtn {
+  float: right;
+}
+.bank-console .original:after {
+  content: "";
+  display: block;
+  clear: both;
+}
+.bank-console .policy-layout {
+  display: grid;
+  grid-template-columns: minmax(248px, 0.74fr) minmax(0, 2fr);
+  gap: 20px;
+  align-items: start;
+}
+.bank-console .policy-main,
+.bank-console .policy-layout aside,
+.bank-console fieldset {
+  min-width: 0;
+}
+.bank-console .policy-main > .between {
+  padding-top: 2px;
+}
+.bank-console .policygrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 15px;
+}
+.bank-console .pcard {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 18px;
+  min-width: 0;
+}
+.bank-console .pcard.wide {
+  grid-column: 1/-1;
+}
+.bank-console .pcard h3 {
+  font-size: 16px;
+}
+.bank-console .pcard > .formgrid,
+.bank-console .pcard > .checks {
+  margin-top: 16px;
+}
+.bank-console .pcard .checks {
+  flex-wrap: wrap;
+}
+.bank-console .checks label {
+  border: 1px solid var(--line);
+  padding: 7px 10px;
+  border-radius: 6px;
+}
+.bank-console .checks input {
+  accent-color: var(--teal);
+}
+.bank-console .pcard small {
+  display: block;
+  margin-top: 12px;
+}
+.bank-console .fixedval {
+  display: block;
+  border: 1px solid var(--line);
+  background: #f5f8fc;
+  padding: 8px 10px;
+  border-radius: 6px;
+}
+.bank-console .sideform .formgrid,
+.bank-console .sideform .formgrid.two {
+  grid-template-columns: 1fr;
+}
+.bank-console .sideform .section > .between {
+  margin-bottom: 10px;
+}
+.bank-console .sideform .section h3 {
+  margin: 0;
+}
+.bank-console .refname {
+  display: block;
+  margin-top: 10px;
+}
+.bank-console .refundtbl {
+  margin-top: 13px;
+}
+.bank-console .refundtbl .field {
+  font-size: 0;
+}
+.bank-console .refundtbl select {
+  font-size: 13px;
+}
+.bank-console .pcard .section {
+  border: 0;
+  margin-top: 7px;
+  padding: 0;
+}
+.bank-console .actions .primary {
+  padding-left: 20px;
+  padding-right: 20px;
+}
+.bank-console .pendingDialog {
+  padding: 26px;
+  border: 1px solid #dce5ef;
+  border-radius: 13px;
+  box-shadow: 0 20px 80px #0b203a33;
+  min-width: 300px;
+  color: var(--ink);
+}
+.bank-console .pendingDialog::backdrop {
+  background: #0b203a66;
+}
+.bank-console .pendingDialog p {
+  color: var(--muted);
+  margin: 12px 0 20px;
+}
+.bank-console .note {
+  background: #edf4ff;
+  color: #335777;
+}
+.bank-console .ref p {
+  white-space: pre-line;
+}
+.bank-console .regtitle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.bank-console tr.sel td {
+  background: #edf4ff;
+}
+.bank-console .login {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #f0f5fc;
+}
+.bank-console .login-card {
+  width: min(440px, 100%);
+  padding: 36px;
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 15px 65px #183b6812;
+}
+.bank-console .login-brand {
+  color: #193d70;
+  padding: 0;
+}
+.bank-console .login-card h1 {
+  font-size: 25px;
+  margin: 28px 0 22px;
+}
+.bank-console .login-card .field {
+  margin-bottom: 16px;
+}
+.bank-console .login-submit {
+  width: 100%;
+  margin: 12px 0 20px;
+  padding: 12px;
+}
+.bank-console .nav-icon {
+  width: 20px;
+  text-align: center;
+  font-size: 18px;
+}
+.bank-console .steps {
+  display: flex;
+  gap: 8px;
+  margin: 16px 0 22px;
+  flex-wrap: wrap;
+}
+.bank-console .steps > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  flex: 1;
+  min-width: 135px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.bank-console .steps b {
+  width: 25px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  background: #edf1f7;
+  border-radius: 50%;
+}
+.bank-console .steps .current {
+  border-color: #1767d9;
+  color: #1767d9;
+  font-weight: 700;
+}
+.bank-console .steps .current b {
+  background: #1767d9;
+  color: white;
+}
+.bank-console .steps .done b {
+  background: #e3f3e8;
+  color: #26734a;
+}
+.bank-console .overlay {
+  position: fixed;
+  inset: 0;
+  background: #122b4966;
+  display: grid;
+  place-items: center;
+  z-index: 99;
+}
+.bank-console .overlay .panel {
+  width: 340px;
+}
+.bank-console .panel > .field,
+.bank-console .pcard fieldset > .field {
+  margin-top: 15px;
+}
+.bank-console .pcard fieldset {
+  margin: 0;
+}
+.bank-console .note {
+  line-height: 1.6;
+}
+.bank-console .policygrid .pcard {
+  margin-top: 0;
+}
+.bank-console .error {
+  position: sticky;
+  bottom: 10px;
+  z-index: 5;
+}
+.bank-console .banner {
+  cursor: pointer;
+}
+.bank-console .nav .bottom button {
+  margin-top: 10px;
+}
+.bank-console .login-card .muted {
+  margin-top: 7px;
+}
+.bank-console .ai-create-card {
+  background: #f7f5ff;
+  border: 1px solid #cfd2f3;
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 18px;
+}
+.bank-console .ai-create-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.bank-console .icon-close {
+  border: 0;
+  background: transparent;
+  font-size: 24px;
+  line-height: 1;
+  color: #66758a;
+  padding: 2px 6px;
+}
+.bank-console .ai-create-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.55fr) minmax(280px, 1.7fr) auto;
+  gap: 12px;
+  align-items: end;
+}
+.bank-console .ai-create-row .field {
+  margin: 0;
+}
+.bank-console .ai-guidance {
+  min-height: 58px;
+  border-left: 3px solid #7180c8;
+  border-radius: 8px;
+  background: #eeedff;
+  padding: 10px 13px;
+  color: #53617d;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.bank-console .ai-guidance b {
+  font-size: 12px;
+  color: #5262a1;
+}
+.bank-console .ai-guidance span {
+  font-size: 12px;
+}
+.bank-console .ai-error {
+  margin-top: 10px;
+  color: #963c30;
+  background: #fff1ee;
+  border-radius: 7px;
+  padding: 8px 10px;
+}
+.bank-console .industry-layout {
+  grid-template-columns: minmax(230px, 0.58fr) minmax(0, 2.2fr);
+}
+.bank-console .law-sidebar {
+  position: sticky;
+  top: 78px;
+}
+.bank-console .law-ai-note {
+  margin: 12px 0;
+  background: #edf4ff;
+  border-left: 3px solid #1767d9;
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #315d94;
+}
+.bank-console .law-ai-note span {
+  display: block;
+  font-weight: 400;
+  color: #587086;
+  margin-top: 3px;
+}
+.bank-console .law-list {
+  display: grid;
+  gap: 8px;
+}
+.bank-console .law-card {
+  border: 1px solid #dde6f1;
+  border-radius: 9px;
+  background: white;
+  padding: 11px;
+}
+.bank-console .law-card summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+.bank-console .law-card summary::-webkit-details-marker {
+  display: none;
+}
+.bank-console .law-card summary b {
+  display: block;
+  font-size: 12.5px;
+}
+.bank-console .law-card summary small {
+  display: block;
+  margin-top: 3px;
+  color: #6a7e91;
+}
+.bank-console .law-card p {
+  font-size: 12px;
+  color: #587086;
+  margin: 10px 0 6px;
+}
+.bank-console .law-card a {
+  font-size: 12px;
+  font-weight: 700;
+}
+.bank-console .law-number {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: #1767d9;
+  color: white;
+  display: grid;
+  place-items: center;
+  flex: none;
+  font-size: 11px;
+}
+.bank-console .template-summary {
+  min-height: 86px;
+  background: white;
+  border: 1px solid #dbe4ef;
+  border-radius: 11px;
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.bank-console .template-summary h2 {
+  margin-top: 6px;
+  font-size: 20px;
+}
+.bank-console .industry-code {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 750;
+  color: #1767d9;
+  background: #edf4ff;
+  border-radius: 5px;
+  padding: 3px 7px;
+}
+.bank-console .summary-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #587086;
+  font-size: 12px;
+}
+.bank-console .pcard.ai-pending {
+  background: linear-gradient(180deg, #f8fbff 0%, #fff 100%);
+  border-color: #bcd5f2;
+}
+.bank-console .pcard-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.bank-console .pcard-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.bank-console .required-badge {
+  font-size: 10.5px;
+  font-weight: 750;
+  color: #94443a;
+  background: #fff2ef;
+  border: 1px solid #efc9c2;
+  border-radius: 5px;
+  padding: 2px 6px;
+}
+.bank-console .chip.ai {
+  background: #edf4ff;
+  color: #315d94;
+}
+.bank-console .recipient-options {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.bank-console .recipient-pill {
+  min-height: 38px;
+  border: 1px solid #d6e0ea;
+  background: white;
+  border-radius: 8px;
+  padding: 7px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 650;
+}
+.bank-console .recipient-pill.selected {
+  background: #1767d9;
+  border-color: #1767d9;
+  color: white;
+}
+.bank-console .recipient-check {
+  width: 17px;
+  height: 17px;
+  border: 1px solid #bdcad7;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+}
+.bank-console .recipient-pill.selected .recipient-check {
+  border-color: #fff;
+  background: #fff;
+  color: #1767d9;
+}
+.bank-console .fee-layout {
+  display: grid;
+  grid-template-columns: minmax(120px, 0.7fr) minmax(210px, 1.3fr);
+  gap: 12px;
+  margin-top: 14px;
+}
+.bank-console .unit-input {
+  display: flex;
+  align-items: center;
+  border: 1px solid #bccbd0;
+  border-radius: 7px;
+  background: white;
+  padding-right: 9px;
+}
+.bank-console .unit-input input {
+  border: 0 !important;
+  min-width: 0;
+}
+.bank-console .unit-input span {
+  font-size: 12px;
+  font-weight: 700;
+  color: #587086;
+  white-space: nowrap;
+}
+.bank-console .unit-input.compact {
+  max-width: 150px;
+}
+.bank-console .unit-input.compact input {
+  max-width: 75px;
+}
+.bank-console .range-input {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 7px;
+  align-items: center;
+}
+.bank-console .range-input > b {
+  color: #8192a3;
+}
+.bank-console .confirm-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 14px 0 12px;
+}
+.bank-console .confirm-card {
+  text-align: left;
+  border: 1px solid #d6e0ea;
+  border-radius: 9px;
+  background: white;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bank-console .confirm-card.selected {
+  border: 2px solid #1767d9;
+  background: #edf4ff;
+  padding: 9px 11px;
+}
+.bank-console .confirm-card b {
+  display: block;
+  font-size: 12.5px;
+}
+.bank-console .confirm-card small {
+  display: block;
+  color: #587086;
+  margin-top: 2px;
+}
+.bank-console .radio-dot {
+  width: 16px;
+  height: 16px;
+  border: 1px solid #b7c5d2;
+  border-radius: 50%;
+  flex: none;
+}
+.bank-console .confirm-card.selected .radio-dot {
+  border: 4px solid #1767d9;
+}
+.bank-console .payout-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.bank-console .payout-inline select {
+  width: auto;
+  max-width: 140px;
+}
+.bank-console .refund-deadline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid #e7edf3;
+  padding-top: 12px;
+  margin-top: 12px;
+}
+.bank-console .refund-deadline > span {
+  font-size: 12px;
+  font-weight: 700;
+}
+.bank-console .custom-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.bank-console .custom-row {
+  margin: 0 !important;
+}
+.bank-console .custom-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 0.7fr 1fr 1.2fr auto;
+  gap: 8px;
+  align-items: end;
+}
+.bank-console .delete-item {
+  height: 38px;
+  border: 1px solid #e2c1bc;
+  border-radius: 7px;
+  background: white;
+  color: #94443a;
+  font-weight: 700;
+  padding: 0 9px;
+}
+.bank-console .date-range {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+/* 기존 앱 셸에만 필요한 여백과 브랜드 높이가 원본 콘솔에 중복 적용되지 않게 합니다. */
+.bank-console .workspace {
+  padding-left: 0;
+}
+.bank-console .brand {
+  height: auto;
+  border-bottom: 0;
+  white-space: nowrap;
+}
+.bank-console .mark {
+  flex-shrink: 0;
+}
+.bank-console .profile {
+  white-space: nowrap;
+}
+.bank-console .profile select {
+  width: auto;
+}
+.bank-console .top {
+  gap: 12px;
+}
