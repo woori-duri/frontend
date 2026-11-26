@@ -1,7 +1,8 @@
 /**
- * 담당자: 김다윤
- * 날짜: 2026-11-24
- * 기능: 원본 은행 업무 페이지와 기존 정산 운영·자금관리·리포트 화면을 연결합니다.
+ * 담당자: 최윤하
+ * 원 작성자: 김다윤
+ * 날짜: 2026-11-26
+ * 기능: 은행 업무 화면을 연결하고 리포트 진입 제목과 설명을 표시합니다.
  */
 import ScenarioBar from "../../components/settlement/ScenarioBar.jsx";
 import Templates from "../../pages/bank/Templates.jsx";
@@ -71,7 +72,10 @@ export default function BankRoutes({ state, legacyState }) {
     case "reports":
       return (
         <>
-          <Head title="리포트" desc="정산 처리 현황을 확인합니다." />
+          <Head
+            title="데이터 분석 리포트"
+            desc="결제 데이터 기반의 정산 분석과 비즈니스 인사이트를 제공합니다."
+          />
           <Reports />
         </>
       );

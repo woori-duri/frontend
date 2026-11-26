@@ -1,145 +1,864 @@
-.report-grid {
-  display: grid;
-  grid-template-columns: 1.5fr 0.8fr;
-  gap: 16px;
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-11-26
+ * 기능: 은행 리포트의 탭·필터·분석 카드·차트·상세 패널을 화면 크기별로 표시합니다.
+ */
+.bank-console .report-page {
+  --report-blue: #175af0;
+  --report-ink: #102044;
+  --report-line: #dce5f4;
+  color: var(--report-ink);
 }
-.report-grid .panel {
-  min-width: 0;
-}
-.chart {
-  position: relative;
-  height: 210px;
-  padding: 8px 12px 25px 40px;
-}
-.chart svg {
-  width: 100%;
-  height: 160px;
-  overflow: visible;
-}
-.chart .area {
-  fill: rgba(23, 103, 217, 0.07);
-}
-.line1,
-.line2 {
-  fill: none;
-  stroke: var(--blue);
-  stroke-width: 3;
-  vector-effect: non-scaling-stroke;
-}
-.line2 {
-  stroke: var(--green);
-  stroke-width: 2;
-  stroke-dasharray: 5 5;
-}
-.chart-y {
-  position: absolute;
-  inset: 7px auto 30px 0;
+.bank-console .report-toolbar {
   display: flex;
-  flex-direction: column;
+  align-items: center;
   justify-content: space-between;
-  color: #8799aa;
-  font-size: 8px;
+  gap: 16px;
+  margin: -8px 0 20px;
 }
-.chart-legend {
-  display: flex;
-  justify-content: center;
-  gap: 20px;
-  font-size: 8px;
-}
-.chart-legend span {
+.bank-console .report-toolbar > div {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 10px;
+  color: #7585a5;
+  font-size: 11px;
 }
-.chart-legend i,
-.legend-list i {
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-  background: var(--blue);
+.bank-console .report-demo-badge {
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: #e7efff;
+  color: #1855d3;
+  font-weight: 800;
 }
-.chart-legend i.green,
-.legend-list i.green {
-  background: var(--green);
+.bank-console .report-ai-button {
+  background: #fff;
+  border: 1.5px solid var(--report-blue);
+  color: #0d4cde;
+  border-radius: 10px;
+  padding: 11px 16px;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px #123d9510;
 }
-.legend-list i.purple {
-  background: var(--purple);
+.bank-console .report-ai-button:hover,
+.bank-console .report-apply:hover {
+  background: #eaf1ff;
 }
-.donut-wrap {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 24px;
-  min-height: 210px;
-}
-.donut {
-  width: 135px;
-  height: 135px;
+.bank-console .report-tabs {
   display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: conic-gradient(var(--blue) 0 46%, var(--green) 46% 78%, var(--purple) 78%);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  border-bottom: 1px solid #d4def1;
+  margin-bottom: 14px;
 }
-.donut::before {
+.bank-console .report-tabs button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 13px 7px 16px;
+  border: 0;
+  background: transparent;
+  color: #425779;
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.bank-console .report-tabs button span {
+  color: #49648d;
+  font-size: 20px;
+  line-height: 1;
+}
+.bank-console .report-tabs button.active {
+  color: var(--report-blue);
+}
+.bank-console .report-tabs button.active span {
+  color: var(--report-blue);
+}
+.bank-console .report-tabs button.active::after {
   content: "";
   position: absolute;
-  width: 82px;
-  height: 82px;
-  border-radius: 50%;
-  background: white;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--report-blue);
+  border-radius: 4px 4px 0 0;
 }
-.donut span {
-  position: relative;
-  z-index: 1;
-  text-align: center;
+.bank-console .report-filter-bar {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 17px;
+  margin-bottom: 19px;
+  border: 1px solid var(--report-line);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 3px 12px #122d6110;
 }
-.donut b,
-.donut small {
-  display: block;
-}
-.donut b {
-  font-size: 13px;
-}
-.donut small {
-  color: var(--muted);
-  font-size: 8px;
-}
-.legend-list p {
+.bank-console .report-filter {
   display: flex;
   align-items: center;
-  gap: 7px;
-  min-width: 100px;
-  font-size: 9px;
+  gap: 8px;
+  flex: 1 1 180px;
+  min-width: 0;
+  color: #52688c;
+  font-weight: 700;
+  font-size: 12px;
 }
-.legend-list b {
-  margin-left: auto;
+.bank-console .report-filter span {
+  white-space: nowrap;
 }
-.metrics {
+.bank-console .report-filter select,
+.bank-console .report-section-intro select {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 29px 8px 10px;
+  border: 1px solid #cbd7ea;
+  border-radius: 8px;
+  color: #12264e;
+  background: #fff;
+  font-size: 12px;
+}
+.bank-console .report-apply {
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #e6eeff;
+  color: #1051e0;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.bank-console .report-section {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  gap: 17px;
+}
+.bank-console .report-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.bank-console .report-kpi,
+.bank-console .report-card {
+  min-width: 0;
+  border: 1px solid var(--report-line);
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 4px 14px #133e8610;
+}
+.bank-console .report-kpi {
+  padding: 16px 18px;
+  min-height: 115px;
+}
+.bank-console .report-kpi-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #31496d;
+  font-size: 12px;
+  font-weight: 800;
+}
+.bank-console .report-kpi-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 31px;
+  height: 31px;
+  border-radius: 9px;
+  background: #e9f0ff;
+  color: #145af0;
+  font-size: 18px;
+}
+.bank-console .report-kpi strong {
+  display: block;
+  margin: 8px 0 2px;
+  font-size: 25px;
+  line-height: 1.15;
+  letter-spacing: -0.055em;
+}
+.bank-console .report-kpi small {
+  color: #52719d;
+  font-size: 11px;
+}
+.bank-console .report-grid-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(300px, 0.85fr);
+  gap: 16px;
+}
+.bank-console .report-grid-main.equal {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.bank-console .report-card {
+  padding: 18px 20px;
+}
+.bank-console .report-card-head {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
   margin-bottom: 16px;
 }
-.metrics > div {
-  padding: 3px 18px;
-  border-right: 1px solid var(--line);
+.bank-console .report-card-head h2 {
+  font-size: 15px;
+  font-weight: 850;
 }
-.metrics > div:last-child {
-  border: 0;
-}
-.metrics span,
-.metrics b,
-.metrics small {
+.bank-console .report-card-head small {
   display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  color: #778aa9;
 }
-.metrics span {
-  color: var(--muted);
+.bank-console .report-chart-wrap {
+  width: 100%;
+}
+.bank-console .report-trend-chart {
+  display: block;
+  width: 100%;
+  height: 220px;
+  overflow: visible;
+}
+.bank-console .report-gridline {
+  stroke: #e5ebf5;
+  stroke-width: 1;
+}
+.bank-console .report-observed-line,
+.bank-console .report-predicted-line,
+.bank-console .report-band-line {
+  fill: none;
+  stroke: #1451da;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.bank-console .report-predicted-line {
+  stroke-dasharray: 7 5;
+}
+.bank-console .report-band-line {
+  stroke: #92b7ff;
+  stroke-width: 1.5;
+  stroke-dasharray: 3 4;
+}
+.bank-console .report-axis-label {
+  fill: #667c9f;
+  font-size: 11px;
+}
+.bank-console .report-legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-top: 5px;
+  color: #5b6e8c;
+  font-size: 11px;
+}
+.bank-console .report-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.bank-console .report-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: #1959e5;
+}
+.bank-console .report-swatch.pale {
+  background: #a5c5fb;
+}
+.bank-console .report-swatch.orange {
+  background: #f48e51;
+}
+.bank-console .report-swatch.teal {
+  background: #51bdb4;
+}
+.bank-console .report-swatch.dashed {
+  width: 16px;
+  height: 0;
+  border-top: 2px dashed #1959e5;
+  background: none;
+}
+.bank-console .report-donut-layout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 23px;
+  min-height: 225px;
+}
+.bank-console .report-donut {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 172px;
+  height: 172px;
+  border-radius: 50%;
+}
+.bank-console .report-donut > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  background: white;
+  text-align: center;
+}
+.bank-console .report-donut strong {
+  font-size: 16px;
+  white-space: nowrap;
+}
+.bank-console .report-donut small {
+  font-size: 10px;
+}
+.bank-console .report-donut-legend {
+  flex: 1;
+  min-width: 105px;
+}
+.bank-console .report-donut-legend > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 7px 0;
+  font-size: 11px;
+}
+.bank-console .report-donut-legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex: none;
+}
+.bank-console .report-donut-legend b {
+  margin-left: auto;
+}
+.bank-console .report-bar-list {
+  display: grid;
+  gap: 12px;
+}
+.bank-console .report-bar-row {
+  display: grid;
+  grid-template-columns: minmax(65px, 110px) minmax(0, 1fr) 80px;
+  gap: 10px;
+  align-items: center;
+  font-size: 12px;
+}
+.bank-console .report-bar-row > span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.bank-console .report-bar-row strong {
+  text-align: right;
+  color: #078e61;
+}
+.bank-console .report-bar-track {
+  height: 12px;
+  border-radius: 20px;
+  background: #edf2fb;
+  overflow: hidden;
+}
+.bank-console .report-bar-track i {
+  display: block;
+  height: 100%;
+  border-radius: 20px;
+}
+.bank-console .report-insights {
+  display: grid;
+  gap: 8px;
+}
+.bank-console .report-insights button {
+  display: grid;
+  grid-template-columns: 30px minmax(130px, 0.9fr) minmax(100px, 1.2fr) 12px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 9px;
+  text-align: left;
+  background: #f8faff;
+  border: 1px solid #e2e9f6;
+  border-radius: 8px;
+  font-size: 11px;
+}
+.bank-console .report-insights button:hover,
+.bank-console .report-table tr.clickable:hover {
+  background: #eef4ff;
+}
+.bank-console .report-insights b {
+  font-size: 11px;
+}
+.bank-console .report-insights small {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 10px;
+}
+.bank-console .report-insights button > span:first-child {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  border-radius: 7px;
+  font-size: 18px;
+}
+.bank-console .report-insights .positive {
+  background: #e1f7ed;
+  color: #07995e;
+}
+.bank-console .report-insights .warning {
+  background: #fff0e3;
+  color: #e57931;
+}
+.bank-console .report-insights .info {
+  background: #e7f0ff;
+  color: #1260e9;
+}
+.bank-console .report-table-scroll {
+  width: 100%;
+  overflow: auto;
+}
+.bank-console .report-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.bank-console .report-table th {
+  padding: 10px 12px;
+  background: #f3f6fc;
+  color: #617493;
+  text-align: left;
+  font-weight: 700;
+}
+.bank-console .report-table td {
+  padding: 11px 12px;
+  border-bottom: 1px solid #e9eef7;
+}
+.bank-console .report-table tr.clickable {
+  cursor: pointer;
+}
+.bank-console .report-section-intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+.bank-console .report-section-intro h2 {
+  font-size: 20px;
+}
+.bank-console .report-section-intro p {
+  color: #607495;
+  font-size: 12px;
+  margin-top: 3px;
+}
+.bank-console .report-section-intro label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 700;
+}
+.bank-console .report-section-intro select {
+  min-width: 110px;
+}
+.bank-console .report-notice {
+  padding: 10px 13px;
+  border: 1px solid #d7e4fc;
+  border-radius: 8px;
+  background: #f1f6ff;
+  color: #415e91;
+  font-size: 11px;
+}
+.bank-console .report-model-placeholder {
+  min-height: 170px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  text-align: center;
+  color: #7c8dad;
+}
+.bank-console .report-model-placeholder span {
+  font-size: 30px;
+  color: #5e86dc;
+}
+.bank-console .report-model-placeholder strong {
+  color: #233a65;
+}
+.bank-console .report-model-placeholder p {
+  font-size: 11px;
+}
+.bank-console .report-anomaly-timeline {
+  height: 177px;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 7px;
+  border-bottom: 1px solid #cdd9ec;
+}
+.bank-console .report-anomaly-timeline > div {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  align-items: center;
+}
+.bank-console .report-anomaly-timeline span {
+  display: block;
+  width: 100%;
+  max-width: 23px;
+  background: #9bbefa;
+  border-radius: 4px 4px 0 0;
+}
+.bank-console .report-anomaly-timeline span.flagged {
+  background: #f28c58;
+}
+.bank-console .report-anomaly-timeline small {
   font-size: 9px;
 }
-.metrics b {
-  margin: 6px 0 3px;
-  font-size: 14px;
+.bank-console .report-risk {
+  padding: 3px 8px;
+  border-radius: 12px;
+  color: #936a1c;
+  background: #fff2d8;
 }
-.metrics small {
-  color: #8597a9;
-  font-size: 8px;
+.bank-console .report-risk.high {
+  color: #b8402c;
+  background: #ffe8e4;
+}
+.bank-console .report-segment-plot {
+  height: 240px;
+  position: relative;
+  margin: 10px 12px 20px 28px;
+  border-left: 1px solid #b9c9e3;
+  border-bottom: 1px solid #b9c9e3;
+}
+.bank-console .report-plot-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, #e8edf7 1px, transparent 1px),
+    linear-gradient(to top, #e8edf7 1px, transparent 1px);
+  background-size: 25% 25%;
+}
+.bank-console .report-segment-plot button {
+  position: absolute;
+  transform: translate(-50%, 50%);
+  border: 2px solid white;
+  border-radius: 50%;
+  box-shadow: 0 2px 9px #314b7c44;
+  opacity: 0.84;
+}
+.bank-console .report-segment-plot button:hover {
+  opacity: 1;
+  outline: 2px solid #2f61d6;
+}
+.bank-console .report-y-label,
+.bank-console .report-x-label {
+  position: absolute;
+  font-size: 10px;
+  color: #627895;
+}
+.bank-console .report-y-label {
+  top: -16px;
+  left: 0;
+}
+.bank-console .report-x-label {
+  right: 0;
+  bottom: -20px;
+}
+.bank-console .report-source-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.bank-console .report-source-strip span {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 9px 11px;
+  border: 1px solid var(--report-line);
+  border-radius: 8px;
+  background: white;
+  font-size: 11px;
+}
+.bank-console .report-source-strip b {
+  color: #6079a4;
+}
+.bank-console .report-fusion-chart {
+  display: flex;
+  align-items: end;
+  justify-content: space-around;
+  gap: 15px;
+  height: 215px;
+  padding: 10px 18px 0;
+  border-bottom: 1px solid #cbd8ec;
+}
+.bank-console .report-fusion-chart > div {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  gap: 5px;
+  flex: 1;
+  height: 100%;
+  position: relative;
+}
+.bank-console .report-fusion-chart span {
+  width: 22px;
+  min-width: 8px;
+  border-radius: 3px 3px 0 0;
+}
+.bank-console .report-fusion-chart .internal {
+  background: #4788ef;
+}
+.bank-console .report-fusion-chart .external {
+  background: #55bdb4;
+}
+.bank-console .report-fusion-chart small {
+  position: absolute;
+  bottom: -20px;
+  font-size: 10px;
+}
+.bank-console .report-fusion-chart + .report-legend {
+  padding-top: 25px;
+}
+.bank-console .report-fusion-insight {
+  min-height: 245px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: start;
+  gap: 10px;
+}
+.bank-console .report-fusion-insight span {
+  color: #175af0;
+  font-size: 30px;
+}
+.bank-console .report-fusion-insight h3 {
+  font-size: 17px;
+}
+.bank-console .report-fusion-insight p {
+  color: #677b9a;
+  font-size: 12px;
+}
+.bank-console .report-fusion-insight button {
+  border: 0;
+  background: #eaf1ff;
+  color: #1855d2;
+  border-radius: 7px;
+  padding: 8px 12px;
+  font-weight: 700;
+}
+.bank-console .report-empty,
+.bank-console .report-inline-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 170px;
+  color: #6980a2;
+  text-align: center;
+}
+.bank-console .report-empty {
+  background: white;
+  border: 1px solid var(--report-line);
+  border-radius: 12px;
+}
+.bank-console .report-detail-backdrop,
+.bank-console .report-assistant-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #0b1f4166;
+  display: flex;
+  justify-content: flex-end;
+}
+.bank-console .report-detail,
+.bank-console .report-assistant {
+  width: min(430px, 100vw);
+  height: 100vh;
+  overflow: auto;
+  background: white;
+  box-shadow: -8px 0 25px #11284a30;
+}
+.bank-console .report-detail {
+  padding: 28px;
+}
+.bank-console .report-close {
+  float: right;
+  border: 0;
+  background: none;
+  font-size: 27px;
+}
+.bank-console .report-detail > small {
+  color: #175af0;
+  font-weight: 800;
+}
+.bank-console .report-detail h2 {
+  margin: 15px 0 10px;
+}
+.bank-console .report-detail p {
+  margin-bottom: 25px;
+  color: #5b6f8c;
+}
+.bank-console .report-detail-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 13px 0;
+  border-bottom: 1px solid #e6edf7;
+}
+.bank-console .report-assistant {
+  display: flex;
+  flex-direction: column;
+}
+.bank-console .report-assistant-head {
+  display: flex;
+  justify-content: space-between;
+  padding: 20px;
+  border-bottom: 1px solid #e3eaf5;
+}
+.bank-console .report-assistant-head span {
+  display: block;
+  color: #1255e7;
+  font-weight: 850;
+  font-size: 16px;
+}
+.bank-console .report-assistant-head small {
+  font-size: 11px;
+}
+.bank-console .report-assistant-head button {
+  border: 0;
+  background: none;
+  font-size: 25px;
+}
+.bank-console .report-assistant-messages {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+}
+.bank-console .report-assistant-message {
+  max-width: 88%;
+  border-radius: 13px;
+  padding: 11px 13px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.bank-console .report-assistant-message.assistant {
+  align-self: flex-start;
+  background: #f0f4fb;
+}
+.bank-console .report-assistant-message.user {
+  align-self: flex-end;
+  background: #175af0;
+  color: white;
+}
+.bank-console .report-assistant-suggestions {
+  display: flex;
+  gap: 7px;
+  overflow: auto;
+  padding: 10px 17px;
+}
+.bank-console .report-assistant-suggestions button {
+  flex: none;
+  padding: 7px 9px;
+  border: 1px solid #d2dff3;
+  border-radius: 20px;
+  background: #fff;
+  color: #335784;
+  font-size: 10px;
+}
+.bank-console .report-assistant-form {
+  display: flex;
+  gap: 8px;
+  padding: 14px 17px 20px;
+  border-top: 1px solid #e3eaf5;
+}
+.bank-console .report-assistant-form input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #ccd9eb;
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 12px;
+}
+.bank-console .report-assistant-form button {
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 14px;
+  background: #175af0;
+  color: white;
+  font-weight: 800;
+}
+@media (max-width: 1100px) {
+  .bank-console .report-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bank-console .report-grid-main,
+  .bank-console .report-grid-main.equal {
+    grid-template-columns: 1fr;
+  }
+  .bank-console .report-filter {
+    flex-basis: 40%;
+  }
+}
+@media (max-width: 650px) {
+  .bank-console .report-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .bank-console .report-tabs {
+    display: flex;
+    overflow: auto;
+  }
+  .bank-console .report-tabs button {
+    flex: none;
+    min-width: 135px;
+  }
+  .bank-console .report-filter {
+    flex-basis: 100%;
+  }
+  .bank-console .report-apply {
+    width: 100%;
+  }
+  .bank-console .report-kpis {
+    gap: 8px;
+  }
+  .bank-console .report-kpi {
+    padding: 12px;
+  }
+  .bank-console .report-kpi strong {
+    font-size: 19px;
+  }
+  .bank-console .report-card {
+    padding: 15px;
+  }
+  .bank-console .report-donut-layout {
+    flex-direction: column;
+  }
+  .bank-console .report-section-intro {
+    align-items: start;
+    flex-direction: column;
+  }
+  .bank-console .report-insights button {
+    grid-template-columns: 26px 1fr 12px;
+  }
+  .bank-console .report-insights button small {
+    display: none;
+  }
+  .bank-console .report-bar-row {
+    grid-template-columns: 80px 1fr 68px;
+    font-size: 11px;
+  }
 }
