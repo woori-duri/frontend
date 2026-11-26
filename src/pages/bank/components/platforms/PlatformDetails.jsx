@@ -1,11 +1,12 @@
 /**
  * 담당자: 김다윤
- * 날짜: 2026-11-24
- * 기능: 플랫폼 정책·지급보류·계약 검증·계좌 확인과 최종 승인을 표시합니다.
+ * 날짜: 2026-11-26
+ * 기능: 상속 정책·취소 검토·계약·계좌와 승인 요약을 표시하고 지급보류율과 사유를 직접 입력합니다.
  */
 import * as d from "../../../../utils/safeReactData.js";
 import { policyKeys as keys, policyLabels as labels } from "../../../../constants/industries.js";
 import { summary } from "../../../../utils/bankPolicy.js";
+import { getReviewGroups } from "../../../../data/mockupPolicy.js";
 import {
   Chip,
   B,
@@ -18,7 +19,7 @@ import {
 } from "../../../../components/ui/BankControls.jsx";
 import Rules from "../../../../components/settlement/PolicyRules.jsx";
 import Steps from "./RegistrationSteps.jsx";
-const { ind, clone } = d;
+const { ind } = d;
 export default function PlatformDetails(state) {
   const {
     db,
@@ -52,13 +53,23 @@ export default function PlatformDetails(state) {
   const i = ind(p.industry_id),
     locked = !writer || ["APPROVED", "IN_REVIEW"].includes(edit.status),
     h = edit.hold_policy,
-    s = p.stats;
+    changedSections = keys.filter(
+      (key) => JSON.stringify(edit.final_fields[key]) !== JSON.stringify(base[key]),
+    ).length,
+    feeReviewCount = getReviewGroups(edit.final_fields.refund_policy, i.industry_id)
+      .flatMap((group) => group.rows)
+      .filter((row) => row.rate == null).length;
+  /**
+   * 담당자: 김다윤
+   * 날짜: 2026-11-26
+   * 기능: 플랫폼 전용 지급보류 설정을 편집 중인 정책에 반영합니다.
+   */
   const changeHold = (v) => setEdit({ ...edit, hold_policy: { ...h, ...v } });
   return (
     <>
       <Head
         title={p.platform_name + " 정산 템플릿 " + edit.version}
-        desc={p.platform_code + " · " + i.industry_name + " · 상속 원본 " + base.version}
+        desc={i.industry_name + " · 상속 원본 " + base.version}
         action={<B onClick={() => go("platform")}>목록으로</B>}
       />
       <div className="between">
@@ -70,8 +81,8 @@ export default function PlatformDetails(state) {
         <div className="tabs">
           {[
             ["policy", "정산 정책"],
-            ["contracts", "계약서 검증"],
-            ["accounts", "입점사·계좌"],
+            ["verification", "계약서·입점사 확인"],
+            ["summary", "최종 정책 요약"],
           ].map(([k, l]) => (
             <button
               key={k}
@@ -92,7 +103,6 @@ export default function PlatformDetails(state) {
               <Panel>
                 <h2>플랫폼 기본 정보</h2>
                 <Row k="플랫폼명" v={p.platform_name} />
-                <Row k="연동 코드" v={p.platform_code} />
                 <Row k="업종" v={i.industry_name} />
                 <Row k="상속 원본" v={base.version} />
                 <Row
@@ -102,16 +112,24 @@ export default function PlatformDetails(state) {
                 <div className="note spaced">연동된 기본 정보는 조회 전용입니다.</div>
               </Panel>
               <Panel>
-                <h2>과거 거래 분석</h2>
-                <p className="muted">최근 3개월 · 모의 데이터</p>
-                <Row k="결제 건수" v={s.total.toLocaleString()} />
-                <Row k="취소·환불" v={s.refund.toLocaleString()} />
-                <Row k="건수 비율" v={((s.refund / s.total) * 100).toFixed(1) + "%"} />
-                <Row k="금액 비율" v={((s.refund_amount / s.amount) * 100).toFixed(1) + "%"} />
+                <h2>상속·수정 현황</h2>
+                <Row k="상속 유지" v={`${keys.length - changedSections}개 항목`} />
+                <Row k="플랫폼 수정" v={`${changedSections}개 항목`} />
+                <Row k="수수료 검토 필요" v={`${feeReviewCount}건`} />
+                <div className="note spaced">
+                  업종 승인본은 그대로 보존하며 수정한 정책 섹션만 플랫폼 버전에 저장합니다.
+                </div>
               </Panel>
             </aside>
             <div>
-              <h2>상속 정산 기준</h2>
+              <div className="note spaced">
+                <b>
+                  {i.industry_name} {base.version} 승인본 상속
+                </b>
+                <br />
+                플랫폼 계약 조건을 확인하여 수정해 주세요. 취소 수수료는 검토용 기준이며 환불은 전액
+                처리만 지원합니다.
+              </div>
               <Rules
                 p={edit.final_fields}
                 i={i}
@@ -126,7 +144,7 @@ export default function PlatformDetails(state) {
                 </div>
                 <fieldset disabled={locked}>
                   <div className="section">
-                    <label>
+                    <label className="hold-policy-toggle">
                       <input
                         type="checkbox"
                         checked={h.enabled}
@@ -136,29 +154,12 @@ export default function PlatformDetails(state) {
                             hold_rate: e.target.checked ? h.hold_rate : 0,
                           })
                         }
-                      />{" "}
-                      매 정산 회차 지급보류 사용
+                      />
+                      <span>매 정산 회차 지급보류 사용</span>
                     </label>
                   </div>
                   {h.enabled && (
                     <>
-                      <div className="note spaced">
-                        환불 발생률 {((s.refund / s.total) * 100).toFixed(1)}%, 환불 금액 비율{" "}
-                        {((s.refund_amount / s.amount) * 100).toFixed(1)}%를 참고해 환불 재원 확보
-                        필요성을 검토합니다. 비율은 계약·법령 검토 후 담당자가 결정합니다.
-                      </div>
-                      <div className="actions">
-                        <B
-                          onClick={() =>
-                            changeHold({
-                              reason: `최근 3개월 취소·환불 ${s.refund.toLocaleString()}건(전체 대비 ${((s.refund / s.total) * 100).toFixed(1)}%), 환불 금액 비율 ${((s.refund_amount / s.amount) * 100).toFixed(1)}%로 환불 재원 부족 위험에 대비한 일부 지급보류 검토 필요.`,
-                              analysis_basis: clone(s),
-                            })
-                          }
-                        >
-                          ✦ 분석 사유 제안 (Mock)
-                        </B>
-                      </div>
                       <F label="지급보류율 (%)">
                         <Input
                           type="number"
@@ -200,7 +201,7 @@ export default function PlatformDetails(state) {
           )}
         </>
       )}
-      {(locked ? detailTab === "contracts" : step === 4) && (
+      {(locked ? detailTab === "verification" : step === 4) && (
         <Panel>
           <div className="between">
             <h2>연동 계약서 AI 대조</h2>
@@ -254,38 +255,34 @@ export default function PlatformDetails(state) {
           )}
         </Panel>
       )}
-      {(locked ? detailTab === "accounts" : step === 4) && (
+      {(locked ? detailTab === "verification" : step === 4) && (
         <Panel>
           <div className="between">
             <h2>입점사 및 정산 계좌</h2>
             {!locked && <B onClick={verify}>모의 계좌 일괄 확인</B>}
           </div>
-          <table>
-            <thead>
-              <tr>
-                <th>수취 주체</th>
-                <th>연동 코드</th>
-                <th>모의 계좌</th>
-                <th>확인 상태</th>
-              </tr>
-            </thead>
-            <tbody>
-              {accounts.map((a) => (
-                <tr key={a.account_id}>
-                  <td>{a.account_holder}</td>
-                  <td>
-                    {a.owner_type === "PLATFORM"
-                      ? p.platform_code
-                      : db.merchant.find((m) => m.merchant_id === a.merchant_id)?.merchant_code}
-                  </td>
-                  <td>{a.account_number}</td>
-                  <td>
-                    <Chip s={a.is_verified ? "확인 완료" : "미확인"} />
-                  </td>
+          <div className="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>수취 주체</th>
+                  <th>모의 계좌</th>
+                  <th>확인 상태</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {accounts.map((a) => (
+                  <tr key={a.account_id}>
+                    <td>{a.account_holder}</td>
+                    <td>{a.account_number}</td>
+                    <td>
+                      <Chip s={a.is_verified ? "확인 완료" : "미확인"} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           {!locked && (
             <div className="actions">
               <B onClick={() => setStep(3)}>정책 수정</B>
@@ -297,9 +294,9 @@ export default function PlatformDetails(state) {
           )}
         </Panel>
       )}
-      {!locked && step === 5 && (
+      {(locked ? detailTab === "summary" : step === 5) && (
         <Panel>
-          <h2>최종 승인 요청</h2>
+          <h2>{locked ? "최종 정책 요약" : "최종 승인 요청"}</h2>
           {keys.map((k, n) => (
             <Row key={k} k={labels[n]} v={summary(edit.final_fields, i, k)} />
           ))}
@@ -312,12 +309,14 @@ export default function PlatformDetails(state) {
             k="계좌 확인"
             v={`${accounts.filter((a) => a.is_verified).length}/${accounts.length}건`}
           />
-          <div className="actions">
-            <B onClick={() => setStep(4)}>이전</B>
-            <B primary onClick={() => savePlatform(true)}>
-              승인 요청
-            </B>
-          </div>
+          {!locked && (
+            <div className="actions">
+              <B onClick={() => setStep(4)}>이전</B>
+              <B primary onClick={() => savePlatform(true)}>
+                승인 요청
+              </B>
+            </div>
+          )}
         </Panel>
       )}
       {locked && approver && edit.status === "IN_REVIEW" && (

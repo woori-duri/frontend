@@ -1,0 +1,1285 @@
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-11-26
+ * 기능: 업종·플랫폼 목업 디자인과 지급보류 체크박스의 크기·설명 정렬을 적용합니다.
+ */
+
+.bank-console .bank-mockup {
+  --blue: #0067ac;
+  --navy: #1e293b;
+  --ink: #1e293b;
+  --teal: #0067ac;
+  --wash: #f0f7ff;
+  --blue-50: #f0f7ff;
+  --line: #e2e8f0;
+  --muted: #64748b;
+  --bg: #f3f6fa;
+  background: var(--bg);
+  color: var(--ink);
+  font-family:
+    Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR:Regular", sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  letter-spacing: -0.025em;
+}
+.bank-console .bank-mockup h1 {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+.bank-console .bank-mockup h2 {
+  font-size: 16px;
+  letter-spacing: -0.025em;
+}
+.bank-console .bank-mockup .eyebrow {
+  color: #64748b;
+  letter-spacing: 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+.bank-console .bank-mockup .head p {
+  font-size: 13px;
+}
+.bank-console .bank-mockup .panel,
+.bank-console .bank-mockup .pcard,
+.bank-console .bank-mockup .metric {
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 16px;
+  box-shadow:
+    0 2px 12px -2px #0f172a0d,
+    0 1px 3px #0f172a08;
+}
+.bank-console .bank-mockup .panel {
+  padding: 20px;
+}
+.bank-console .bank-mockup .panel > h2 {
+  margin-bottom: 15px;
+}
+.bank-console .bank-mockup .panel > h2::before {
+  content: "";
+  display: inline-block;
+  width: 4px;
+  height: 14px;
+  vertical-align: -2px;
+  border-radius: 3px;
+  background: #0067ac;
+  margin-right: 8px;
+}
+.bank-console .bank-mockup .metric {
+  padding: 20px 23px;
+}
+.bank-console .bank-mockup .metric small {
+  font-size: 13px;
+}
+.bank-console .bank-mockup .ico {
+  background: #f0f7ff;
+  color: #0067ac;
+}
+.bank-console .bank-mockup .btn {
+  border-radius: 8px;
+  border-color: #cbd5e1;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 9px 14px;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.bank-console .bank-mockup .btn:hover {
+  background: #f8fafc;
+}
+.bank-console .bank-mockup .btn.primary {
+  background: #0067ac;
+  border-color: #0067ac;
+  color: white;
+  box-shadow: 0 1px 3px #0f172a14;
+}
+.bank-console .bank-mockup .btn.primary:hover {
+  background: #004f85;
+  border-color: #004f85;
+}
+.bank-console .bank-mockup input:not([type="checkbox"]):not([type="radio"]),
+.bank-console .bank-mockup select,
+.bank-console .bank-mockup textarea {
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: white;
+  color: #1e293b;
+  padding: 9px 12px;
+  font-size: 13px;
+  min-width: 0;
+}
+.bank-console .bank-mockup input:focus,
+.bank-console .bank-mockup select:focus,
+.bank-console .bank-mockup textarea:focus {
+  border-color: #0067ac;
+  outline: 0;
+  box-shadow: 0 0 0 3px #0067ac19;
+}
+.bank-console .bank-mockup input:disabled,
+.bank-console .bank-mockup select:disabled,
+.bank-console .bank-mockup textarea:disabled {
+  background: #f8fafc;
+  color: #64748b;
+  opacity: 1;
+}
+.bank-console .bank-mockup input[type="checkbox"] {
+  accent-color: #0067ac;
+}
+.bank-console .bank-mockup .hold-policy-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  cursor: pointer;
+}
+.bank-console .bank-mockup .hold-policy-toggle > input[type="checkbox"] {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  margin: 0;
+}
+.bank-console .bank-mockup .hold-policy-toggle > span {
+  margin: 0;
+  font: inherit;
+}
+.bank-console .bank-mockup .field {
+  color: #475569;
+  font-size: 13px;
+}
+.bank-console .bank-mockup .chip {
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 11px;
+}
+.bank-console .bank-mockup .chip.inherited,
+.bank-console .bank-mockup .chip.ai {
+  background: #f0f7ff;
+  border-color: #cbe3fa;
+  color: #0067ac;
+}
+.bank-console .bank-mockup .chip.ok {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+  color: #15803d;
+}
+.bank-console .bank-mockup .chip.wait {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #a16207;
+}
+.bank-console .bank-mockup .chip.no {
+  background: #fff1f2;
+  border-color: #fecdd3;
+  color: #be123c;
+}
+.bank-console .bank-mockup .tabs {
+  gap: 4px;
+  background: #f1f5f9;
+  border-radius: 10px;
+  padding: 4px;
+}
+.bank-console .bank-mockup .tabs button {
+  border-radius: 7px;
+  padding: 8px 13px;
+  font-weight: 650;
+}
+.bank-console .bank-mockup .tabs button.active {
+  background: #0067ac;
+  color: white;
+}
+.bank-console .bank-mockup table {
+  font-size: 13px;
+}
+.bank-console .bank-mockup th {
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 12px;
+}
+.bank-console .bank-mockup th,
+.bank-console .bank-mockup td {
+  padding: 13px 15px;
+  border-bottom-color: #f1f5f9;
+}
+.bank-console .bank-mockup .rowbtn {
+  color: #0067ac;
+  text-decoration: none;
+}
+.bank-console .bank-mockup .rowbtn:hover {
+  text-decoration: underline;
+}
+.bank-console .bank-mockup .note {
+  background: #f0f7ff;
+  border: 1px solid #cbe3fa;
+  border-left: 3px solid #0067ac;
+  border-radius: 0 10px 10px 0;
+  color: #475569;
+}
+.bank-console .bank-mockup .note.warn {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #92400e;
+}
+.bank-console .bank-mockup .banner {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #15803d;
+  border-radius: 9px;
+}
+.bank-console .bank-mockup .policy-layout,
+.bank-console .bank-mockup .industry-layout {
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.bank-console .bank-mockup .policy-layout > aside {
+  position: sticky;
+  top: 145px;
+  min-width: 0;
+}
+.bank-console .bank-mockup .policygrid {
+  gap: 16px;
+}
+.bank-console .bank-mockup .pcard {
+  padding: 20px;
+  min-width: 0;
+}
+.bank-console .bank-mockup .pcard.ai-pending {
+  background: linear-gradient(180deg, #f6faff, white);
+  border-color: #bfdbfe;
+}
+.bank-console .bank-mockup .pcard.reviewed {
+  border-color: #cbd5e1;
+}
+.bank-console .bank-mockup .pcard:focus-within {
+  border-color: #0067ac;
+  box-shadow: 0 0 0 3px #0067ac19;
+}
+.bank-console .bank-mockup .pcard-head {
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+.bank-console .bank-mockup fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.bank-console .bank-mockup .review-badge {
+  border: 1px solid #bfdbfe;
+  background: #f0f7ff;
+  color: #0067ac;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 7px;
+}
+.bank-console .bank-mockup .review-badge.reviewed {
+  background: #f8fafc;
+  color: #64748b;
+  border-color: #e2e8f0;
+}
+.bank-console .bank-mockup .recipient-pill.selected {
+  background: #0067ac;
+  border-color: #0067ac;
+  color: white;
+}
+.bank-console .bank-mockup .recipient-pill.selected .recipient-check {
+  background: white;
+  border-color: white;
+  color: #0067ac;
+}
+.bank-console .bank-mockup .confirm-card.selected {
+  background: #f0f7ff;
+  border-color: #0067ac;
+  color: #0067ac;
+}
+.bank-console .bank-mockup .template-summary {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px 20px;
+}
+.bank-console .bank-mockup .law-ai-note {
+  background: #f0f7ff;
+  color: #0067ac;
+  border-color: #cbe3fa;
+  border-left: 3px solid #0067ac;
+}
+.bank-console .bank-mockup .law-number {
+  background: #0067ac;
+  color: white;
+}
+.bank-console .bank-mockup .law-card {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+}
+.bank-console .bank-mockup .law-card summary {
+  padding: 13px;
+}
+.bank-console .bank-mockup .law-card p {
+  padding: 0 13px 13px;
+  color: #64748b;
+}
+.bank-console .bank-mockup .law-card a {
+  display: inline-block;
+  padding: 0 13px 13px;
+}
+.bank-console .bank-mockup .template-flow-bar {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin-bottom: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.bank-console .bank-mockup .template-flow-bar > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.bank-console .bank-mockup .template-flow-bar .muted {
+  font-size: 12px;
+}
+.bank-console .bank-mockup .template-preview {
+  margin-top: 18px;
+  border-radius: 16px;
+  border: 1px solid #cbe3fa;
+  background: #f0f7ff;
+  padding: 20px;
+}
+.bank-console .bank-mockup .preview-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.bank-console .bank-mockup .preview-values {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0;
+}
+.bank-console .bank-mockup .preview-values > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+.bank-console .bank-mockup .preview-values strong {
+  color: #0067ac;
+  font-size: 19px;
+}
+.bank-console .bank-mockup .template-preview p {
+  font-size: 12px;
+  color: #475569;
+}
+.bank-console .bank-mockup .template-preview small {
+  display: block;
+  margin-top: 10px;
+  font-size: 11px;
+}
+.bank-console .bank-mockup .industry-editor-page {
+  padding-bottom: 118px;
+}
+.bank-console .bank-mockup .industry-policy-section {
+  margin-top: 20px;
+}
+.bank-console .bank-mockup .industry-policy-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 0 2px;
+}
+.bank-console .bank-mockup .industry-policy-heading h2 {
+  margin: 0;
+  font-size: 15px;
+  color: #172b45;
+}
+.bank-console .bank-mockup .industry-policy-heading h2::before {
+  content: "";
+  display: inline-block;
+  width: 4px;
+  height: 15px;
+  margin-right: 9px;
+  border-radius: 4px;
+  background: #0067ac;
+  vertical-align: -2px;
+}
+.bank-console .bank-mockup .industry-policy-heading p {
+  margin: 0;
+  color: #64748b;
+  font-size: 12px;
+}
+.bank-console .bank-mockup .industry-policy-section .policy-fields {
+  margin-top: 12px;
+}
+.bank-console .bank-mockup .template-summary {
+  align-items: flex-start;
+  gap: 18px;
+}
+.bank-console .bank-mockup .template-summary > div:first-child {
+  min-width: 0;
+}
+.bank-console .bank-mockup .template-summary > div:first-child p {
+  margin: 7px 0 0;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.bank-console .bank-mockup .summary-meta {
+  padding: 9px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+.bank-console .bank-mockup .summary-meta > div {
+  display: grid;
+  gap: 4px;
+  white-space: nowrap;
+}
+.bank-console .bank-mockup .summary-meta > div > span {
+  color: #94a3b8;
+  font-size: 10px;
+}
+.bank-console .bank-mockup .summary-meta strong {
+  color: #334155;
+  font-size: 12px;
+}
+.bank-console .bank-mockup .summary-divider {
+  width: 1px;
+  height: 30px;
+  background: #dbe4ef;
+}
+.bank-console .bank-mockup .accommodation-template-summary {
+  min-height: 84px;
+  padding: 18px 22px;
+}
+.bank-console .bank-mockup .accommodation-summary-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+.bank-console .bank-mockup .accommodation-summary-title h2 {
+  margin: 0;
+  font-size: 19px;
+  letter-spacing: -0.025em;
+}
+.bank-console .bank-mockup .accommodation-summary-title .industry-code {
+  padding: 4px 8px;
+  border-radius: 5px;
+  font-size: 11px;
+}
+.bank-console .bank-mockup .accommodation-summary-title .chip {
+  border: 1px solid #dbe4ef;
+  border-radius: 5px;
+  padding: 2px 7px;
+  background: #f8fafc;
+  color: #475569;
+}
+.bank-console .bank-mockup .accommodation-template-summary .summary-meta {
+  gap: 14px;
+  padding: 8px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 11px;
+  background: #f8fafc;
+}
+.bank-console .bank-mockup .accommodation-top-card {
+  display: flex;
+  min-height: 171px;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 18px 20px;
+  border-radius: 16px;
+}
+.bank-console .bank-mockup .accommodation-top-card > fieldset {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 0;
+  padding: 0;
+}
+.bank-console .bank-mockup .accommodation-pcard-head {
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.bank-console .bank-mockup .accommodation-pcard-title,
+.bank-console .bank-mockup .accommodation-pcard-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bank-console .bank-mockup .accommodation-pcard-title h3 {
+  margin: 0;
+  font-size: 15px;
+}
+.bank-console .bank-mockup .accommodation-pcard-actions {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.bank-console .bank-mockup .policy-reference-link {
+  padding: 3px 7px;
+  border: 1px solid #dbe4ef;
+  border-radius: 5px;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.bank-console .bank-mockup .policy-reference-link:hover {
+  border-color: #b8d5f1;
+  background: #f0f7ff;
+  color: #0067ac;
+}
+.bank-console .bank-mockup .accommodation-top-card .recipient-options {
+  gap: 8px;
+  margin-top: 0;
+}
+.bank-console .bank-mockup .accommodation-top-card .recipient-pill {
+  min-height: 38px;
+  padding: 7px 12px;
+  border-radius: 12px;
+}
+.bank-console .bank-mockup .policy-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid #edf1f5;
+  color: #64748b;
+  font-size: 12px;
+}
+.bank-console .bank-mockup .policy-card-footer strong {
+  color: #0067ac;
+  font-weight: 650;
+  text-align: right;
+  white-space: nowrap;
+}
+.bank-console .bank-mockup .accommodation-fee-content,
+.bank-console .bank-mockup .accommodation-policy-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+.bank-console .bank-mockup .accommodation-fee-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  margin-top: 2px;
+}
+.bank-console .bank-mockup .accommodation-fee-control {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+.bank-console .bank-mockup .accommodation-fee-control > span:first-child {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 650;
+}
+.bank-console .bank-mockup .accommodation-fee-control input {
+  width: 54px;
+  height: 30px;
+  padding: 3px 7px;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 8px;
+  background: white;
+  color: #0067ac;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: right;
+}
+.bank-console .bank-mockup .accommodation-fee-control:nth-child(2) input {
+  width: 45px;
+  text-align: center;
+}
+.bank-console .bank-mockup .accommodation-fee-control b {
+  color: #475569;
+  font-size: 13px;
+}
+.bank-console .bank-mockup .accommodation-inline-controls {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  color: #475569;
+  font-size: 13px;
+}
+.bank-console .bank-mockup .accommodation-inline-controls select,
+.bank-console .bank-mockup .accommodation-inline-controls input {
+  height: 38px;
+  border: 1px solid #d6e0ea;
+  border-radius: 11px;
+  background: white;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 650;
+}
+.bank-console .bank-mockup .accommodation-inline-controls select {
+  width: auto;
+  max-width: 150px;
+  padding: 0 12px;
+}
+.bank-console .bank-mockup .accommodation-inline-controls input {
+  width: 64px;
+  padding: 0 8px;
+  text-align: center;
+}
+.bank-console .bank-mockup .accommodation-inline-controls .inline-plus {
+  color: #94a3b8;
+  font-size: 15px;
+  font-weight: 700;
+}
+.bank-console .bank-mockup .inline-day-input {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.bank-console .bank-mockup .inline-day-input > span {
+  color: #475569;
+  font-weight: 600;
+}
+.bank-console .bank-mockup .settlement-inline-controls select {
+  max-width: 115px;
+  border-radius: 8px;
+}
+.bank-console .bank-mockup .template-simulation {
+  position: fixed;
+  z-index: 20;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  border-top: 1px solid #dbe4ef;
+  background: #fff;
+  box-shadow: 0 -6px 24px #172b4512;
+  padding: 10px 24px 8px;
+}
+.bank-console .bank-mockup .template-simulation-inner {
+  display: grid;
+  grid-template-columns: minmax(240px, 0.8fr) minmax(0, 2fr);
+  align-items: center;
+  gap: 24px;
+  max-width: 1360px;
+  margin: 0 auto;
+}
+.bank-console .bank-mockup .simulation-amount {
+  display: grid;
+  gap: 7px;
+}
+.bank-console .bank-mockup .simulation-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #172b45;
+  font-size: 13px;
+}
+.bank-console .bank-mockup .simulation-title > span {
+  display: grid;
+  width: 23px;
+  height: 23px;
+  place-items: center;
+  border-radius: 7px;
+  background: #eaf3fb;
+  color: #0067ac;
+  font-weight: 800;
+}
+.bank-console .bank-mockup .simulation-amount .field {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 600;
+}
+.bank-console .bank-mockup .simulation-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bank-console .bank-mockup .simulation-input input {
+  min-width: 0;
+  height: 34px;
+}
+.bank-console .bank-mockup .simulation-input > span {
+  flex: none;
+  color: #64748b;
+  font-size: 11px;
+}
+.bank-console .bank-mockup .simulation-results {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.9fr) minmax(160px, 0.9fr) minmax(250px, 1.3fr);
+  align-items: center;
+}
+.bank-console .bank-mockup .simulation-results > div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 4px 16px;
+  border-left: 1px solid #e2e8f0;
+}
+.bank-console .bank-mockup .simulation-results span {
+  color: #64748b;
+  font-size: 11px;
+}
+.bank-console .bank-mockup .simulation-results strong {
+  overflow-wrap: anywhere;
+  color: #0067ac;
+  font-size: 14px;
+}
+.bank-console .bank-mockup .simulation-disclaimer {
+  max-width: 1360px;
+  margin: 6px auto 0;
+  color: #94a3b8;
+  font-size: 10px;
+  text-align: right;
+}
+@media (max-width: 900px) {
+  .bank-console .bank-mockup .template-simulation-inner {
+    grid-template-columns: minmax(190px, 0.7fr) minmax(0, 1.3fr);
+    gap: 12px;
+  }
+  .bank-console .bank-mockup .simulation-results {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bank-console .bank-mockup .simulation-results > div:last-child {
+    grid-column: 1 / -1;
+    border-left: 0;
+    padding-left: 0;
+  }
+}
+@media (max-width: 650px) {
+  .bank-console .bank-mockup .industry-editor-page {
+    padding-bottom: 214px;
+  }
+  .bank-console .bank-mockup .template-summary {
+    display: grid;
+  }
+  .bank-console .bank-mockup .summary-meta {
+    flex-wrap: wrap;
+  }
+  .bank-console .bank-mockup .template-simulation {
+    padding: 9px 14px 6px;
+  }
+  .bank-console .bank-mockup .template-simulation-inner {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .bank-console .bank-mockup .simulation-amount {
+    grid-template-columns: minmax(120px, 0.7fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 6px 10px;
+  }
+  .bank-console .bank-mockup .simulation-title {
+    grid-column: 1 / -1;
+  }
+  .bank-console .bank-mockup .simulation-amount .field {
+    grid-column: 1 / -1;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .bank-console .bank-mockup .simulation-results > div {
+    padding: 3px 8px;
+  }
+  .bank-console .bank-mockup .simulation-results > div:first-child {
+    border-left: 0;
+    padding-left: 0;
+  }
+  .bank-console .bank-mockup .simulation-results strong {
+    font-size: 12px;
+  }
+  .bank-console .bank-mockup .simulation-disclaimer {
+    margin-top: 4px;
+    font-size: 9px;
+  }
+}
+.bank-console .bank-mockup .review-intro {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+  font-size: 12px;
+  color: #64748b;
+}
+.bank-console .bank-mockup .review-rate-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.bank-console .bank-mockup .review-rate-wrap input {
+  width: 112px;
+  text-align: center;
+}
+.bank-console .bank-mockup .review-rate-wrap input:placeholder-shown {
+  background: #fffcf5;
+  border-color: #f1d18b;
+}
+.bank-console .bank-mockup .refund-deadline {
+  margin-top: 16px;
+  max-width: 220px;
+}
+.bank-console .bank-mockup .steps {
+  border-radius: 14px;
+  background: white;
+  border-color: var(--line);
+}
+.bank-console .bank-mockup .steps > div.current {
+  background: #f0f7ff;
+  color: #0067ac;
+}
+.bank-console .bank-mockup .steps > div.current b,
+.bank-console .bank-mockup .steps > div.done b {
+  background: #0067ac;
+  color: white;
+}
+.bank-console .bank-mockup .empty {
+  padding: 38px 20px;
+  text-align: center;
+  color: #94a3b8;
+}
+.bank-console .bank-mockup .evidence-button {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  padding: 14px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.bank-console .bank-mockup .evidence-button:hover {
+  background: #f8fbff;
+  border-color: #0067ac;
+}
+.bank-console .bank-mockup .evidence-button > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.bank-console .bank-mockup .evidence-button b {
+  display: block;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.bank-console .bank-mockup .evidence-button small {
+  display: block;
+  font-size: 11px;
+  margin-top: 4px;
+}
+.bank-console .bank-mockup .evidence-button .law-number {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  flex: none;
+}
+.bank-console .bank-mockup .evidence-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(620px, calc(100vw - 32px));
+  max-height: calc(100dvh - 40px);
+  margin: auto;
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  color: #1e293b;
+  background: white;
+  box-shadow: 0 20px 60px #0f172a33;
+}
+.bank-console .bank-mockup .evidence-dialog::backdrop {
+  background: #0f172a66;
+}
+.bank-console .bank-mockup .evidence-dialog > h2 {
+  margin: 14px 0 6px;
+}
+.bank-console .bank-mockup .evidence-source {
+  white-space: pre-wrap;
+  font-size: 14px;
+  line-height: 1.9;
+  border-radius: 10px;
+  background: #f8fafc;
+  padding: 18px;
+  margin: 20px 0;
+}
+.bank-console .bank-mockup .pcard-head .refund-reference-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.bank-console .bank-mockup .refund-reference-links a {
+  padding: 5px 9px;
+  border: 1px solid #dbe4ef;
+  border-radius: 8px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.bank-console .bank-mockup .refund-reference-links a:hover {
+  border-color: #b8d5f1;
+  background: #f0f7ff;
+  color: #0067ac;
+}
+.bank-console .bank-mockup .refund-review .between {
+  margin-top: 12px;
+}
+.bank-console .bank-mockup .season-tabs {
+  align-items: center;
+  padding: 4px;
+  border: 1px solid #e2e8f0;
+  border-radius: 11px;
+  background: #f1f5f9;
+}
+.bank-console .bank-mockup .season-tabs button {
+  border-radius: 8px;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 650;
+}
+.bank-console .bank-mockup .season-tabs button.active {
+  background: #0067ac;
+  color: white;
+  box-shadow: 0 1px 2px #0f172a1a;
+}
+.bank-console .bank-mockup .season-indicator {
+  margin: -7px 0 10px;
+  color: #64748b;
+  font-size: 12px;
+  text-align: right;
+}
+.bank-console .bank-mockup .season-indicator strong {
+  color: #0067ac;
+}
+.bank-console .bank-mockup .refund-reference-note {
+  margin-top: 14px;
+  padding: 12px 16px;
+  border: 1px solid #dbeafe;
+  border-radius: 11px;
+  background: #f0f7ff;
+  color: #334155;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.bank-console .bank-mockup .refund-reference-note strong {
+  color: #0067ac;
+}
+.bank-console .bank-mockup .refund-source-hint {
+  margin: 10px 0 0;
+  color: #64748b;
+  font-size: 12px;
+}
+.bank-console .bank-mockup .refund-current-handling {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: white;
+}
+.bank-console .bank-mockup .refund-current-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+  color: #172b45;
+}
+.bank-console .bank-mockup .refund-current-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 9px 16px;
+  font-size: 13px;
+}
+.bank-console .bank-mockup .refund-current-grid strong {
+  color: #0067ac;
+  text-align: right;
+}
+.bank-console .bank-mockup .refund-current-handling p {
+  margin: 12px 0 0;
+  color: #64748b;
+  font-size: 12px;
+}
+.bank-console .bank-mockup .refund-inheritance-note {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border: 1px solid #cbe3fa;
+  border-radius: 9px;
+  background: #f0f7ff;
+  color: #0067ac;
+  font-size: 12px;
+  font-weight: 650;
+}
+.bank-console .bank-mockup .refund-deadline-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  border-top: 1px solid #e7edf3;
+  margin-top: 12px;
+}
+.bank-console .bank-mockup .refund-deadline-row .refund-deadline {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.bank-console .bank-mockup .refund-deadline-hint {
+  margin: 0;
+  color: #64748b;
+  font-size: 12px;
+}
+.bank-console .bank-mockup .custom-intro {
+  margin: 0;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.bank-console .bank-mockup .custom-empty {
+  padding: 15px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 10px;
+  color: #64748b;
+  font-size: 12px;
+  text-align: center;
+}
+.bank-console .bank-mockup .custom-add-form {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr);
+  align-items: end;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+.bank-console .bank-mockup .custom-add-button {
+  justify-content: center;
+  width: 100%;
+  min-height: 38px;
+  border-color: #0067ac;
+  color: #0067ac;
+  background: white;
+}
+.bank-console .bank-mockup .custom-add-button:hover:not(:disabled) {
+  background: #f0f7ff;
+}
+.bank-console .bank-mockup .custom-add-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.bank-console .bank-mockup .ai-create-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #11253d59;
+}
+.bank-console .bank-mockup .ai-create-modal {
+  width: min(664px, 100%);
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  padding: 32px 42px 25px;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 18px 48px #102b492e;
+}
+.bank-console .bank-mockup .ai-create-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+.bank-console .bank-mockup .ai-create-head h2 {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 800;
+}
+.bank-console .bank-mockup .ai-create-head p {
+  margin: 6px 0 0;
+  color: #718198;
+  font-size: 14px;
+}
+.bank-console .bank-mockup .ai-create-modal .field {
+  margin: 0;
+}
+.bank-console .bank-mockup .ai-guidance {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 24px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: #f1f7fc;
+  color: #53617d;
+}
+.bank-console .bank-mockup .ai-guidance-icon {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 50%;
+  background: #d9ecf9;
+  color: #0067ac;
+  font-size: 13px;
+  font-weight: 800;
+}
+.bank-console .bank-mockup .ai-guidance b {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 12px;
+  color: #172b45;
+}
+.bank-console .bank-mockup .ai-guidance span {
+  display: block;
+  font-size: 12px;
+}
+.bank-console .bank-mockup .ai-create-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 28px;
+}
+.bank-console .bank-mockup .ai-create-actions > .btn:last-child {
+  margin-left: auto;
+}
+.bank-console .bank-mockup .custom-grid.format-empty {
+  grid-template-columns: 1.2fr 0.7fr 1fr auto;
+}
+.bank-console .bank-mockup .registration-layout .registration-empty {
+  display: grid;
+  min-height: 84px;
+  place-items: center;
+  margin: 10px 0 0;
+  padding: 12px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: center;
+}
+
+@media (max-width: 1100px) {
+  .bank-console .bank-mockup .policy-layout,
+  .bank-console .bank-mockup .industry-layout {
+    grid-template-columns: 290px minmax(0, 1fr);
+  }
+}
+@media (max-width: 790px) {
+  .bank-console .bank-mockup .policy-layout,
+  .bank-console .bank-mockup .industry-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bank-console .bank-mockup .policy-layout > aside {
+    position: static;
+  }
+  .bank-console .bank-mockup .head {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .bank-console .bank-mockup .template-summary {
+    flex-wrap: wrap;
+  }
+  .bank-console .bank-mockup .metrics {
+    gap: 8px;
+  }
+  .bank-console .bank-mockup .metric {
+    padding: 14px 10px;
+  }
+  .bank-console .bank-mockup .metric b {
+    font-size: 23px;
+  }
+  .bank-console .bank-mockup .pcard {
+    padding: 17px;
+  }
+  .bank-console .bank-mockup .pcard-head {
+    gap: 9px;
+  }
+  .bank-console .bank-mockup .pcard-badges {
+    flex-wrap: wrap;
+  }
+  .bank-console .bank-mockup .season-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .bank-console .bank-mockup .season-tabs button {
+    white-space: nowrap;
+  }
+  .bank-console .bank-mockup .custom-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bank-console .bank-mockup .custom-add-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bank-console .bank-mockup .template-flow-bar {
+    padding: 12px;
+  }
+  .bank-console .bank-mockup .steps {
+    display: flex;
+    overflow-x: auto;
+  }
+  .bank-console .bank-mockup .steps > div {
+    min-width: 150px;
+  }
+}
+
+@media (max-width: 560px) {
+  .bank-console .bank-mockup .ai-create-overlay {
+    padding: 12px;
+  }
+  .bank-console .bank-mockup .ai-create-modal {
+    max-height: calc(100vh - 24px);
+    padding: 24px 20px;
+    border-radius: 14px;
+  }
+  .bank-console .bank-mockup .ai-create-head {
+    gap: 8px;
+  }
+  .bank-console .bank-mockup .ai-create-head h2 {
+    font-size: 20px;
+  }
+  .bank-console .bank-mockup .ai-create-head p {
+    font-size: 13px;
+  }
+  .bank-console .bank-mockup .ai-guidance {
+    margin-top: 20px;
+    padding: 12px;
+  }
+  .bank-console .bank-mockup .ai-create-actions {
+    margin-top: 20px;
+  }
+}

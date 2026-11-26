@@ -1,7 +1,7 @@
 /**
  * 담당자: 김다윤
- * 날짜: 2026-11-24
- * 기능: 은행 콘솔의 시연 로그인과 업종·플랫폼·계약·계좌 승인 상태를 공유합니다.
+ * 날짜: 2026-11-26
+ * 기능: 목업 기반 업종 검토와 템플릿 우선 플랫폼 등록 및 은행 승인 상태를 관리합니다.
  */
 import { useState } from "react";
 import * as d from "../utils/safeReactData.js";
@@ -21,6 +21,7 @@ export default function useBankConsole() {
     [step, setStep] = useState(1),
     [candidate, setCandidate] = useState(""),
     [baseId, setBaseId] = useState(""),
+    [platformName, setPlatformName] = useState(""),
     [domain, setDomain] = useState("3"),
     [q, setQ] = useState(""),
     [filter, setFilter] = useState("all"),
@@ -149,14 +150,32 @@ export default function useBankConsole() {
     : [];
   /**
    * 담당자: 김다윤
-   * 날짜: 2026-11-24
-   * 기능: 승인 업종 템플릿에 후보 플랫폼과 계약·계좌를 연결합니다.
+   * 날짜: 2026-11-26
+   * 기능: 승인 업종 템플릿에 입력한 플랫폼과 모의 계약·입점사·계좌를 연결합니다.
    */
   function linkPlatform() {
-    const c = d.candidates.find((x) => x.platform_code === candidate),
-      b = getT(Number(baseId));
-    if (!c || !b || b.status !== "APPROVED" || b.industry_id !== c.industry_id)
-      return setErr("승인 업종 템플릿을 선택하세요.");
+    if (!writer) return;
+    const b = getT(Number(baseId));
+    const sample = d.candidates.find((x) => x.industry_id === b?.industry_id);
+    const name = platformName.trim();
+    if (!sample || !b || b.status !== "APPROVED") return setErr("승인 업종 템플릿을 선택하세요.");
+    if (!name) return setErr("플랫폼명을 입력하세요.");
+    if (platforms.some((x) => x.platform_name.trim() === name))
+      return setErr("이미 등록된 플랫폼명입니다.");
+    let codeNumber = 1;
+    while (platforms.some((x) => x.platform_code === `PL-MOCK-${codeNumber}`)) codeNumber++;
+    const c = {
+      ...clone(sample),
+      platform_name: name,
+      platform_code: `PL-MOCK-${codeNumber}`,
+      account: `MOCK-P-${codeNumber}`,
+      merchants: sample.merchants.map((m, n) => ({
+        ...m,
+        merchant_name: `${name} 제휴사 ${n + 1}`,
+        merchant_code: `M-MOCK-${codeNumber}-${n + 1}`,
+        account: `MOCK-M-${codeNumber}-${n + 1}`,
+      })),
+    };
     const { p, t, ms, as, cs } = d.bundle(c, b);
     commit({
       ...db,
@@ -432,6 +451,8 @@ export default function useBankConsole() {
     setCandidate,
     baseId,
     setBaseId,
+    platformName,
+    setPlatformName,
     q,
     setQ,
     filter,

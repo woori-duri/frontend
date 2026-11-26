@@ -1,17 +1,16 @@
 /**
  * 담당자: 김다윤
- * 날짜: 2026-11-24
- * 기능: 원본 은행 담당자의 시연 계정 로그인 화면을 표시합니다.
+ * 날짜: 2026-11-26
+ * 기능: 기존 은행 시연 로그인 동작을 유지하며 목업의 WON 브랜드를 표시합니다.
  */
 import { demoAccounts as users } from "../../data/demoAccounts.js";
 import { F, Input } from "../../components/ui/BankControls.jsx";
+import WonBrand from "../../components/layout/WonBrand.jsx";
 export default function BankLogin({ login, setLogin, pw, setPw, setUser, err, setErr, go }) {
   return (
     <div className="login">
       <div className="login-card">
-        <div className="brand login-brand">
-          <span className="mark">W</span>우리SAFE정산
-        </div>
+        <WonBrand />
         <p className="muted">기업 정산 업무 콘솔</p>
         <h1>은행 담당자 로그인</h1>
         <form

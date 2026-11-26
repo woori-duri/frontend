@@ -1,7 +1,7 @@
 /**
  * 담당자: 김다윤
- * 날짜: 2026-11-24
- * 기능: 원본의 업종 초안과 플랫폼·계약·계좌 생성 로직을 제공합니다.
+ * 날짜: 2026-11-26
+ * 기능: 업종 템플릿 초안과 플랫폼·계약·계좌 생성 로직을 제공합니다.
  */
 import { industries, policyKeys as keys } from "../constants/industries.js";
 import { demoAccounts as users } from "../data/demoAccounts.js";
@@ -16,8 +16,8 @@ let lastId = 0;
 export const uid = () => (lastId = Math.max(Date.now() * 1000, lastId + 1));
 /**
  * 담당자: 김다윤
- * 날짜: 2026-11-24
- * 기능: 업종별 정산 초안과 법령 참조를 생성합니다.
+ * 날짜: 2026-11-26
+ * 기능: 업종별 정산 초안, 법령 참조와 숙박 특화 항목을 생성합니다.
  */
 export function draft(id, v = 1, lawTable = law) {
   const i = ind(id);
@@ -61,9 +61,22 @@ export function draft(id, v = 1, lawTable = law) {
           id - 1
         ],
         type: id === 3 ? "date_range" : "text",
+        ...(id === 3 ? { format: "date_range" } : {}),
         required: false,
         default_value: id === 3 ? ["", ""] : "",
       },
+      ...(id === 3
+        ? [
+            {
+              key: "weather-alert-cancel",
+              label: "기상특보 당일 취소",
+              type: "text",
+              format: "",
+              required: false,
+              default_value: "",
+            },
+          ]
+        : []),
     ],
     law_refs: evidence.map((l) => ({
       law_id: l.law_id,

@@ -1,117 +1,122 @@
-/**
+﻿/**
  * 담당자: 김다윤
- * 날짜: 2026-11-24
- * 기능: 신규 플랫폼의 후보 선택과 승인 템플릿 상속을 진행합니다.
+ * 날짜: 2026-11-26
+ * 기능: 목업의 승인 업종 버전 선택과 플랫폼명 입력 순서로 플랫폼 등록을 진행합니다.
  */
-import * as d from "../../../../utils/safeReactData.js";
-import { policyKeys as keys, policyLabels as labels } from "../../../../constants/industries.js";
+import { ind } from "../../../../utils/safeReactData.js";
+import { policyKeys, policyLabels } from "../../../../constants/industries.js";
 import { summary } from "../../../../utils/bankPolicy.js";
-import { B, F, Sel, Head, Panel, Row, status } from "../../../../components/ui/BankControls.jsx";
+import { B, F, Input, Sel, Head, Panel, Row } from "../../../../components/ui/BankControls.jsx";
 import Steps from "./RegistrationSteps.jsx";
-const { ind } = d;
-export default function PlatformRegistration(state) {
-  const {
-    step,
-    setStep,
-    candidate,
-    setCandidate,
-    baseId,
-    setBaseId,
-    filter,
-    go,
-    templates,
-    platforms,
-    getT,
-    p,
-    linkPlatform,
-  } = state;
 
-  let cs = d.candidates.filter((c) => !platforms.some((p) => p.platform_code === c.platform_code));
-  let c = cs.find((x) => x.platform_code === candidate);
-  let bs = c
-    ? templates.filter((t) => t.industry_id === c.industry_id && t.status === "APPROVED")
-    : [];
+export default function PlatformRegistration({
+  step,
+  setStep,
+  baseId,
+  setBaseId,
+  platformName,
+  setPlatformName,
+  go,
+  templates,
+  getT,
+  linkPlatform,
+  writer,
+  setErr,
+}) {
+  const selected = getT(Number(baseId));
+  const industry = selected && ind(selected.industry_id);
+  const approved = templates.filter((t) => t.status === "APPROVED");
   return (
     <>
       <Head
         title="신규 플랫폼 등록"
-        desc="플랫폼 API 연동 시뮬레이션 · 수동 파일 업로드 없음"
+        desc="저장된 업종 템플릿의 버전을 먼저 선택하고, 해당 업종의 제휴 플랫폼을 연결합니다."
         action={<B onClick={() => go("platform")}>목록으로</B>}
       />
       <Steps step={step} />
-      <Panel>
-        <h2>{step === 1 ? "제휴 플랫폼 정보 연동" : "업종 승인 템플릿 상속"}</h2>
-        {step === 1 ? (
-          <>
-            <F label="제휴 신청 플랫폼">
-              <Sel
-                value={candidate}
-                onChange={(v) => {
-                  setCandidate(v);
-                  setBaseId("");
-                }}
-                opts={[
-                  ["", "선택하세요"],
-                  ...cs.map((c) => [
-                    c.platform_code,
-                    c.platform_name + " · " + ind(c.industry_id).industry_name,
-                  ]),
-                ]}
-              />
-            </F>
-            {c && (
-              <>
-                <Row k="플랫폼 코드" v={c.platform_code} />
-                <Row k="업종" v={ind(c.industry_id).industry_name} />
-                <Row
-                  k="연동 데이터"
-                  v={`공통 계약서 1건 · 개별 계약서 ${c.merchants.length}건 · 입점사 ${c.merchants.length}개사 · 과거 거래 집계`}
-                />
-              </>
-            )}
-            <div className="actions">
-              <B primary disabled={!c} onClick={() => setStep(2)}>
-                모의 API 데이터 불러오기 →
-              </B>
+      <div className="policy-layout registration-layout">
+        <aside>
+          <Panel>
+            <h2>등록 안내</h2>
+            <div className="note spaced">
+              상속할 업종 승인본의 버전을 먼저 고릅니다. 선택한 버전은 플랫폼 정책의 원본으로
+              고정됩니다.
             </div>
-          </>
-        ) : (
-          <>
-            <F label="승인 템플릿">
-              <Sel
-                value={baseId}
-                onChange={setBaseId}
-                opts={[
-                  ["", "선택하세요"],
-                  ...bs.map((t) => [
-                    String(t.template_id),
-                    ind(t.industry_id).industry_name + " " + t.version,
-                  ]),
-                ]}
-              />
-            </F>
-            {!bs.length && (
-              <p className="note warn">
-                승인된 업종 템플릿이 없습니다. 업종 템플릿부터 승인하세요.
-              </p>
-            )}
-            {baseId &&
-              keys.map((k, n) => (
-                <Row
-                  key={k}
-                  k={labels[n]}
-                  v={summary(getT(Number(baseId)), ind(c.industry_id), k)}
+            <Row k="템플릿 출처" v="업종 템플릿 승인본" />
+            <Row k="플랫폼 연동" v="모의 API" />
+            <Row k="파일 업로드" v="사용하지 않음" />
+          </Panel>
+        </aside>
+        <Panel>
+          <h2>{step === 1 ? "업종 템플릿 버전 선택" : "제휴 플랫폼 정보 입력"}</h2>
+          {step === 1 ? (
+            <>
+              <F label="저장된 업종 템플릿 · 필수">
+                <Sel
+                  value={baseId}
+                  onChange={(value) => {
+                    setBaseId(value);
+                    setPlatformName("");
+                    setErr("");
+                  }}
+                  opts={[
+                    ["", "업종과 버전을 선택해 주세요"],
+                    ...approved.map((t) => [
+                      String(t.template_id),
+                      `${ind(t.industry_id).industry_name} · ${t.version} 승인본`,
+                    ]),
+                  ]}
                 />
-              ))}
-            <div className="actions">
-              <B onClick={() => setStep(1)}>이전</B>
-              <B primary disabled={!baseId} onClick={linkPlatform}>
-                승인본 상속 및 등록
-              </B>
-            </div>
-          </>
-        )}
-      </Panel>
+              </F>
+              {selected ? (
+                <>
+                  <Row k="업종" v={industry.industry_name} />
+                  <Row k="선택 버전" v={selected.version} />
+                  {policyKeys.map((key, n) => (
+                    <Row key={key} k={policyLabels[n]} v={summary(selected, industry, key)} />
+                  ))}
+                </>
+              ) : (
+                <p className="empty registration-empty">
+                  저장된 업종 템플릿의 승인 버전을 선택해 주세요.
+                </p>
+              )}
+              {!approved.length && (
+                <div className="note warn">업종 템플릿을 먼저 승인해 주세요.</div>
+              )}
+              <div className="actions">
+                <B primary disabled={!selected || !writer} onClick={() => setStep(2)}>
+                  다음: 제휴 플랫폼 연동
+                </B>
+              </div>
+            </>
+          ) : (
+            <>
+              <Row
+                k="상속할 업종 템플릿"
+                v={`${industry?.industry_name || ""} ${selected?.version || ""}`}
+              />
+              <div className="note spaced">
+                기본 정보를 입력하면 계약서·입점사·계좌 데이터를 시연용으로 생성합니다.
+              </div>
+              <F label="플랫폼명 · 필수">
+                <Input
+                  value={platformName}
+                  onChange={setPlatformName}
+                  placeholder="예: 우리트래블"
+                  maxLength={80}
+                />
+              </F>
+              <div className="actions">
+                <B onClick={() => setStep(1)}>이전: 버전 선택</B>
+                <B primary disabled={!platformName.trim() || !writer} onClick={linkPlatform}>
+                  입력 정보로 등록 진행
+                </B>
+              </div>
+            </>
+          )}
+        </Panel>
+      </div>
     </>
   );
 }

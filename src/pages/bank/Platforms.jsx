@@ -1,7 +1,7 @@
 /**
  * 담당자: 김다윤
- * 날짜: 2026-11-24
- * 기능: 원본 플랫폼 연동·상속·지급보류·계약 대조·계좌 확인을 제공합니다.
+ * 날짜: 2026-11-26
+ * 기능: 목업 기반 플랫폼 목록과 버전 우선 등록·정책·계약·계좌 화면을 연결합니다.
  */
 import * as d from "../../utils/safeReactData.js";
 import {
@@ -29,6 +29,7 @@ export default function Page(state) {
     setStep,
     setCandidate,
     setBaseId,
+    setPlatformName,
     q,
     setQ,
     filter,
@@ -37,19 +38,18 @@ export default function Page(state) {
     open,
     platforms,
     latest,
+    getT,
     p,
   } = state;
   if (page === "platform" && view === "list") {
     const rows = platforms.filter(
-      (p) =>
-        (filter === "all" || String(p.industry_id) === filter) &&
-        `${p.platform_name} ${p.platform_code}`.includes(q),
+      (p) => (filter === "all" || String(p.industry_id) === filter) && p.platform_name.includes(q),
     );
     return (
       <>
         <Head
           title="플랫폼 관리"
-          desc="제휴 플랫폼 데이터 연동 및 승인 정산 정책을 관리합니다."
+          desc="플랫폼 정보 연동부터 계약서 검토·승인까지 한 흐름으로 관리합니다."
           action={
             <B
               primary
@@ -58,6 +58,7 @@ export default function Page(state) {
                 setView("new");
                 setCandidate("");
                 setBaseId("");
+                setPlatformName("");
                 setStep(1);
               }}
             >
@@ -68,14 +69,21 @@ export default function Page(state) {
         <Metrics
           items={[
             ["등록 플랫폼", platforms.length],
-            ["적용 업종", new Set(platforms.map((p) => p.industry_id)).size],
+            [
+              "승인 검토 대기",
+              platforms.filter((platform) => latest(platform.platform_id)?.status === "IN_REVIEW")
+                .length,
+            ],
             ["등록 입점사", db.merchant.length],
           ]}
         />
         <Panel>
-          <h2>플랫폼 목록</h2>
+          <div className="between">
+            <h2>플랫폼 목록</h2>
+            <span className="count">총 {rows.length}건</span>
+          </div>
           <div className="filters">
-            <Input value={q} onChange={setQ} placeholder="플랫폼명·연동 코드 검색" />
+            <Input value={q} onChange={setQ} placeholder="플랫폼명 검색" />
             <Sel
               value={filter}
               onChange={setFilter}
@@ -89,7 +97,7 @@ export default function Page(state) {
             <table>
               <thead>
                 <tr>
-                  {["플랫폼명", "업종", "템플릿 버전", "플랫폼 상태", "승인 상태", "입점사"].map(
+                  {["플랫폼명", "업종", "상속 원본", "플랫폼 버전", "승인 상태", "입점사"].map(
                     (h) => (
                       <th key={h}>{h}</th>
                     ),
@@ -97,21 +105,26 @@ export default function Page(state) {
                 </tr>
               </thead>
               <tbody>
+                {!rows.length && (
+                  <tr>
+                    <td colSpan={6} className="empty">
+                      등록된 플랫폼이 없습니다. 플랫폼 등록을 시작해 주세요.
+                    </td>
+                  </tr>
+                )}
                 {rows.map((p) => {
                   let t = latest(p.platform_id);
+                  let base = getT(t.industry_template_id);
                   return (
                     <tr key={p.platform_id}>
                       <td>
                         <button className="rowbtn" onClick={() => open(t, "platform")}>
                           {p.platform_name}
                         </button>
-                        <span className="code">{p.platform_code}</span>
                       </td>
                       <td>{ind(p.industry_id).industry_name}</td>
+                      <td>{base?.version || "—"}</td>
                       <td>{t.version}</td>
-                      <td>
-                        <Chip s={p.status} />
-                      </td>
                       <td>
                         <Chip s={t.status} />
                       </td>
@@ -123,6 +136,10 @@ export default function Page(state) {
                 })}
               </tbody>
             </table>
+          </div>
+          <div className="note neutral spaced">
+            의약품·항공 시연 승인본이 준비되어 있습니다. 숙박은 업종 템플릿에서 승인 후 ‘플랫폼에서
+            확인’을 눌러 이어갈 수 있습니다.
           </div>
         </Panel>
       </>

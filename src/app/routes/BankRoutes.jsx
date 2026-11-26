@@ -1,7 +1,7 @@
 /**
  * 담당자: 김다윤
- * 날짜: 2026-11-24
- * 기능: 원본 은행 업무 페이지와 기존 정산 운영·자금관리·리포트 화면을 연결합니다.
+ * 날짜: 2026-11-26
+ * 기능: 업종·플랫폼 메뉴에 한정한 목업 영역과 기존 은행 업무 페이지를 연결합니다.
  */
 import ScenarioBar from "../../components/settlement/ScenarioBar.jsx";
 import Templates from "../../pages/bank/Templates.jsx";
@@ -37,9 +37,17 @@ export default function BankRoutes({ state, legacyState }) {
   );
   switch (state.page) {
     case "industry":
-      return <Templates {...state} />;
+      return (
+        <div className="bank-mockup">
+          <Templates {...state} />
+        </div>
+      );
     case "platform":
-      return <Platforms {...state} />;
+      return (
+        <div className="bank-mockup">
+          <Platforms {...state} />
+        </div>
+      );
     case "merchant":
       return <BankMerchants {...state} />;
     case "review":
