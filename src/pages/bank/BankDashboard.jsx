@@ -1,3 +1,9 @@
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-11-29
+ * 기능: 기존 정산 대시보드에 로그인한 계정의 템플릿 업무 현황을 표시합니다.
+ */
+import { canDecideTemplate, ownsTemplate } from "../../utils/bankPermissions.js";
 import { money } from "../../utils/format.js";
 import Status from "../../components/ui/Status.jsx";
 import StatCard from "../../components/ui/StatCard.jsx";
@@ -5,10 +11,21 @@ import Panel from "../../components/ui/Panel.jsx";
 import Timeline from "../../components/settlement/Timeline.jsx";
 import SettlementTable from "../../components/settlement/SettlementTable.jsx";
 
-function BankDashboard({ data, navigate, setDrawer }) {
+function BankDashboard({ data, navigate, setDrawer, bank }) {
   const completed = data.payments
     .filter((p) => p.state === "완료")
     .reduce((a, p) => a + p.amount, 0);
+  const templates = [...bank.templates, ...bank.pts];
+  const owned = templates.filter((row) => ownsTemplate(bank.user, row));
+  const drafts = owned.filter((row) => row.status === "DRAFT").length;
+  const submitted = owned.filter((row) => row.status === "IN_REVIEW").length;
+  const rejected = owned.filter((row) => row.status === "REJECTED").length;
+  const review = templates.filter((row) => canDecideTemplate(bank.user, row)).length;
+  const handled = bank.db.review_history.filter(
+    (entry) =>
+      entry.actor_id === bank.user.user_id && ["APPROVED", "REJECTED"].includes(entry.action),
+  ).length;
+  const workMenu = bank.writer ? "업종 템플릿" : "심사·승인";
   return (
     <>
       <div className="stats">
@@ -33,11 +50,15 @@ function BankDashboard({ data, navigate, setDrawer }) {
           onClick={() => navigate("정산 운영")}
         />
         <StatCard
-          label="심사 대기"
-          value="3건"
-          note="템플릿 1 · 플랫폼 1 · 지급 1"
+          label={bank.writer ? "본인 템플릿 업무" : "템플릿 검토 대기"}
+          value={`${bank.writer ? drafts + submitted + rejected : review}건`}
+          note={
+            bank.writer
+              ? `초안 ${drafts} · 검토 중 ${submitted} · 반려 ${rejected}`
+              : `내 승인·반려 ${handled}건`
+          }
           tone="purple"
-          onClick={() => navigate("심사·승인")}
+          onClick={() => navigate(workMenu)}
         />
       </div>
       <div className="grid-main">
@@ -77,13 +98,16 @@ function BankDashboard({ data, navigate, setDrawer }) {
         </Panel>
         <Panel title="조치가 필요한 항목">
           <div className="task-list">
-            <button onClick={() => navigate("심사·승인")}>
+            <button onClick={() => navigate(workMenu)}>
               <span className="task-dot orange" />
               <div>
-                <b>우리배달 지급 승인</b>
-                <small>3자 대사 및 배분 계산 완료</small>
+                <b>{bank.writer ? "본인 초안·승인 요청" : "템플릿 심사"}</b>
+                <small>
+                  {bank.writer
+                    ? `검토 중 ${submitted}건 · 반려 ${rejected}건`
+                    : `검토 대기 ${review}건 · 처리 ${handled}건`}
+                </small>
               </div>
-              <Status>승인 대기</Status>
             </button>
             <button onClick={() => navigate("플랫폼 관리")}>
               <span className="task-dot red" />

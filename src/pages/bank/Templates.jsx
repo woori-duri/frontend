@@ -1,74 +1,63 @@
 /**
  * 담당자: 김다윤
- * 날짜: 2026-11-26
- * 기능: 업종 템플릿 목록과 중앙 AI 초안 생성 모달 및 편집·승인 흐름을 표시합니다.
+ * 날짜: 2026-11-29
+ * 기능: 업종 템플릿 목록에서 서비스 설명을 받아 시연 초안 편집 화면을 엽니다.
  */
+import { useState } from "react";
+import { readIndustryDraftDescription } from "../../utils/industryDraftDescription.js";
 import * as d from "../../utils/safeReactData.js";
-import {
-  Chip,
-  B,
-  F,
-  Input,
-  Head,
-  Panel,
-  Metrics,
-  status,
-} from "../../components/ui/BankControls.jsx";
+import { Chip, B, Input, Head, Panel, Metrics, status } from "../../components/ui/BankControls.jsx";
 const { ind } = d;
+import AiDraftDialog from "./components/templates/AiDraftDialog.jsx";
 import TemplateEditor from "./components/templates/TemplateEditor.jsx";
 
 export default function Page(state) {
+  const [aiOpen, setAiOpen] = useState(false);
   const {
     db,
     page,
     view,
-    edit,
     q,
     setQ,
     filter,
     setFilter,
-    aiOpen,
-    setAiOpen,
-    aiName,
-    setAiName,
-    aiError,
-    setAiError,
     writer,
     open,
+    beginIndustryDraft,
     templates,
     platforms,
-    p,
   } = state;
-  const closeAiModal = () => {
-    setAiOpen(false);
-    setAiName("");
-    setAiError("");
-  };
   /**
    * 담당자: 김다윤
-   * 날짜: 2026-11-26
-   * 기능: 입력한 업종의 시연 초안을 만들고 상세 편집 화면을 엽니다.
+   * 날짜: 2026-11-29
+   * 기능: 서비스 설명에서 확인한 업종과 명시된 거래 확정 기준으로 새 버전의 초안을 엽니다.
    */
-  const createAiDraft = () => {
-    const name = aiName.trim();
-    if (!name) {
-      setAiError("업종명을 입력하세요.");
-      return;
+  function createAiDraft(description) {
+    if (!writer) return "작성 담당자만 초안을 만들 수 있습니다.";
+    if (!description.trim()) return "업종이나 운영하는 서비스를 설명해 주세요.";
+    const { matches, platformEvent } = readIndustryDraftDescription(description);
+    if (matches.length === 0) {
+      return "숙박, 여행, 의약품, 항공, 문화, 배달 중 해당하는 업종을 설명에 포함해 주세요.";
     }
-    const existing = templates.filter((t) => ind(t.industry_id).industry_name === name);
+    if (matches.length > 1) {
+      return "여러 업종이 확인됐습니다. 첫 줄에 ‘업종: 숙박’처럼 초안을 만들 업종을 적어 주세요.";
+    }
+
+    const [industry] = matches;
+    const existing = templates.filter((t) => t.industry_id === industry.industry_id);
     const version = existing.length
       ? Math.max(...existing.map((t) => Number(t.version.slice(1).split(".")[0]))) + 1
       : 1;
-    const draft = d.createMockIndustryDraft(name, version, db.law);
-    if (!draft) {
-      setAiError("현재 시연 환경에서 해당 업종의 근거 데이터를 확인하지 못했습니다.");
-      return;
+    const draft = d.createMockIndustryDraft(industry.industry_name, version, db.law);
+    if (platformEvent && platformEvent !== industry.event) {
+      draft.confirm_rule.event = "CUSTOM";
+      draft.confirm_rule.platform_event_name = platformEvent;
     }
     setAiOpen(false);
-    setAiName("");
-    open(draft);
-  };
-  if (page === "industry" && view === "list") {
+    beginIndustryDraft(draft);
+    return "";
+  }
+  if (page === "industry" && view !== "edit") {
     let rows = templates.filter(
       (t) =>
         (filter === "all" || t.status === filter) &&
@@ -80,80 +69,14 @@ export default function Page(state) {
           title="업종 템플릿 관리"
           desc="법령 근거를 활용하여 업종별 정산 기준을 작성하고 승인합니다."
           action={
-            <B
-              primary
-              disabled={!writer}
-              onClick={() => {
-                setAiOpen(true);
-                setAiName("");
-                setAiError("");
-              }}
-            >
-              ＋ AI 초안 만들기
-            </B>
+            <span title={writer ? undefined : "작성 담당자만 사용할 수 있습니다."}>
+              <B primary disabled={!writer} onClick={() => setAiOpen(true)}>
+                ＋ AI 초안 만들기
+              </B>
+            </span>
           }
         />
-        {aiOpen && (
-          <div className="ai-create-overlay">
-            <section
-              className="ai-create-modal"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="ai-create-title"
-            >
-              <div className="ai-create-head">
-                <div>
-                  <h2 id="ai-create-title">AI 초안 만들기</h2>
-                  <p>업종명을 입력하면 관련 정산 규칙 초안을 제안합니다.</p>
-                </div>
-                <button
-                  type="button"
-                  className="icon-close"
-                  aria-label="닫기"
-                  onClick={closeAiModal}
-                >
-                  ×
-                </button>
-              </div>
-              <F label="업종명">
-                <Input
-                  value={aiName}
-                  onChange={(v) => {
-                    setAiName(v);
-                    setAiError("");
-                  }}
-                  placeholder="업종명을 입력하세요"
-                  required
-                  aria-invalid={Boolean(aiError)}
-                  aria-describedby={aiError ? "ai-create-error" : "ai-create-guidance"}
-                />
-              </F>
-              <div className="ai-guidance" id="ai-create-guidance">
-                <span className="ai-guidance-icon" aria-hidden="true">
-                  i
-                </span>
-                <div>
-                  <b>시연 초안 안내</b>
-                  <span>
-                    관련 법령 및 업종 데이터를 기반으로 제안하며, 승인 전에는 실제 정산에 적용되지
-                    않습니다.
-                  </span>
-                </div>
-              </div>
-              {aiError && (
-                <p className="ai-error" id="ai-create-error" role="alert">
-                  {aiError}
-                </p>
-              )}
-              <div className="ai-create-actions">
-                <B onClick={closeAiModal}>취소</B>
-                <B primary onClick={createAiDraft}>
-                  초안 생성하기 →
-                </B>
-              </div>
-            </section>
-          </div>
-        )}
+        {aiOpen && <AiDraftDialog onDismiss={() => setAiOpen(false)} onCreate={createAiDraft} />}
         <Metrics
           items={[
             [

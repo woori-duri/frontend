@@ -1,6 +1,6 @@
 /**
  * 담당자: 김다윤
- * 날짜: 2026-11-26
+ * 날짜: 2026-11-29
  * 기능: 기존 은행 업무 상태와 페이지를 유지하며 목업의 상단 탐색 레이아웃을 조립합니다.
  */
 import BankNavigation from "./BankNavigation.jsx";
@@ -18,11 +18,20 @@ export default function BankConsole({ state, legacyState }) {
         <BankLogin {...state} />
       </div>
     );
-  const content = <BankRoutes state={state} legacyState={legacyState} />;
+  const industryEditor = state.page === "industry" && state.view === "edit";
+  const sessionState = {
+    ...state,
+    logout: () => {
+      legacyState.setDrawer(null);
+      legacyState.closeModal();
+      state.logout();
+    },
+  };
+  const content = <BankRoutes state={sessionState} legacyState={legacyState} />;
   return (
     <div className="bank-console">
-      <div className="shell">
-        <BankNavigation state={state} navigateRole={navigateRole} />
+      <div className={industryEditor ? "shell industry-template-shell" : "shell"}>
+        {!industryEditor && <BankNavigation state={sessionState} navigateRole={navigateRole} />}
         <div className="workspace">
           <main>
             {msg && (

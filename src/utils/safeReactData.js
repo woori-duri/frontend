@@ -1,14 +1,15 @@
 /**
  * 담당자: 김다윤
- * 날짜: 2026-11-26
+ * 날짜: 2026-11-29
  * 기능: 업종 템플릿 초안과 플랫폼·계약·계좌 생성 로직을 제공합니다.
  */
 import { industries, policyKeys as keys } from "../constants/industries.js";
 import { demoAccounts as users } from "../data/demoAccounts.js";
 import { platformCandidates as candidates } from "../data/platformCandidates.js";
+import { accommodationReviewGroups } from "../data/mockupPolicy.js";
 import { sourceDatabase } from "../data/sourceDatabase.js";
 const law = sourceDatabase.law;
-export { industries, keys, users, candidates, law };
+export { industries, keys, candidates, law };
 export const ind = (id) => industries.find((x) => x.industry_id === Number(id));
 export const clone = (x) => JSON.parse(JSON.stringify(x));
 export const now = () => new Date().toISOString();
@@ -87,16 +88,27 @@ export function draft(id, v = 1, lawTable = law) {
 }
 /**
  * 담당자: 김다윤
- * 날짜: 2026-11-24
- * 기능: 지원 업종의 모의 AI 템플릿 초안을 생성합니다.
+ * 날짜: 2026-11-29
+ * 기능: 등록된 여섯 업종의 모의 AI 초안을 생성하고 업종별 기본 데이터를 설정합니다.
  */
 export function createMockIndustryDraft(industryName, version = 1, lawTable = law) {
   const name = String(industryName || "").trim();
-  const supported = { 숙박: "ACCOMMODATION", 여행: "TRAVEL", 배달: "DELIVERY", 문화: "CULTURE" };
-  const code = supported[name];
-  if (!code) return null;
-  const industry = industries.find((i) => i.industry_code === code);
-  return industry ? draft(industry.industry_id, version, lawTable) : null;
+  const industry = industries.find((i) => i.industry_name === name);
+  if (!industry) return null;
+
+  const template = { ...draft(industry.industry_id, version, lawTable), created_at: now() };
+  const accommodation = industry.industry_code === "ACCOMMODATION";
+  template.custom_fields[0] = {
+    ...template.custom_fields[0],
+    type: "text",
+    format: "",
+    required: accommodation,
+    default_value: "",
+  };
+  if (accommodation) {
+    template.refund_policy.review_groups = clone(accommodationReviewGroups);
+  }
+  return template;
 }
 export const policy = (t) => Object.fromEntries(keys.map((k) => [k, clone(t[k])]));
 /**
@@ -115,7 +127,7 @@ export function seed() {
   let db = {
     industry: industries,
     law,
-    user_account: users.map(({ password, ...u }) => u),
+    user_account: users.map(({ demoCredentialDigest, ...u }) => u),
     industry_template: templates,
     platform: [],
     platform_template: [],

@@ -1,19 +1,28 @@
 /**
  * 담당자: 김다윤
- * 날짜: 2026-11-26
- * 기능: 정책 카드와 상속 정책을 편집하고 취소 참고 기준을 AI 제안과 구분해 표시합니다.
+ * 날짜: 2026-11-29
+ * 기능: 정산 정책과 상속 정책을 편집하고 플랫폼 거래완료 기준을 설정합니다.
  */
 import { useState } from "react";
 import { clone, uid } from "../../utils/safeReactData.js";
 import { policyKeys as keys, policyLabels as labels } from "../../constants/industries.js";
-import { summary } from "../../utils/bankPolicy.js";
+import { platformConfirmationLabel, summary } from "../../utils/bankPolicy.js";
 import { B, F, Input, Sel } from "../ui/BankControls.jsx";
 import RefundReview from "./RefundReview.jsx";
-export default function Rules({ p, i, onChange, base, locked }) {
+export default function Rules({
+  p,
+  i,
+  onChange,
+  base,
+  locked,
+  onOpenEvidence,
+  templateLayout = false,
+}) {
   const [newCustomLabel, setNewCustomLabel] = useState("");
   const [newCustomFormat, setNewCustomFormat] = useState("");
-  const accommodation = i.industry_id === 3;
-  const accommodationDraft = accommodation && !base;
+  const detailedFieldFormats = templateLayout || i.industry_id === 3;
+  const confirmation = p.confirm_rule;
+  const customPlatformEvent = typeof confirmation.platform_event_name === "string";
   /**
    * 담당자: 김다윤
    * 날짜: 2026-11-26
@@ -51,35 +60,49 @@ export default function Rules({ p, i, onChange, base, locked }) {
     setNewCustomLabel("");
     setNewCustomFormat("");
   }
+  /**
+   * 담당자: 김다윤
+   * 날짜: 2026-11-29
+   * 기능: 거래 확정 기준의 업종 기본값 또는 직접 입력값을 정책에 반영합니다.
+   */
+  function changePlatformEvent(mode) {
+    const { platform_event_name, ...rule } = confirmation;
+    const next =
+      mode === "custom"
+        ? { ...rule, event: "CUSTOM", platform_event_name: platform_event_name ?? "" }
+        : { ...rule, event: i.event_code };
+    onChange({ ...p, confirm_rule: next });
+  }
+
   const card = (k, children, wide = false, headerExtra = null) => {
     const diff = base && JSON.stringify(p[k]) !== JSON.stringify(base[k]);
     const reviewed = p.status === "APPROVED" || p.ui_fields?.reviewed?.[k];
-    const accommodationTopCard =
-      accommodationDraft &&
+    const templateTopCard =
+      templateLayout &&
       ["recipients", "fee_policy", "confirm_rule", "settlement_cycle"].includes(k);
-    const accommodationHeader = accommodationDraft && k !== "custom_fields";
+    const templateHeader = templateLayout && k !== "custom_fields";
     const title =
-      accommodationDraft && k === "settlement_cycle"
+      templateLayout && k === "settlement_cycle"
         ? "정산 주기 · 지급기한"
-        : k === "custom_fields" && accommodationDraft
-          ? "숙박 업종 특화 항목"
+        : k === "custom_fields" && templateLayout
+          ? `${i.industry_name} 업종 특화 항목`
           : labels[keys.indexOf(k)];
     return (
       <section
         className={
           "pcard " +
           (wide ? "wide " : "") +
-          (accommodationTopCard ? "accommodation-top-card " : "") +
-          (base ? "" : reviewed ? "reviewed" : "ai-pending")
+          (templateTopCard ? "industry-template-top-card " : "") +
+          (base || k === "custom_fields" ? "" : reviewed ? "reviewed" : "ai-pending")
         }
       >
-        {accommodationHeader ? (
-          <div className="pcard-head accommodation-pcard-head">
-            <div className="accommodation-pcard-title">
+        {templateHeader ? (
+          <div className="pcard-head industry-template-pcard-head">
+            <div className="industry-template-pcard-title">
               <h3>{title}</h3>
               <span className="required-badge">필수</span>
             </div>
-            <div className="accommodation-pcard-actions">
+            <div className="industry-template-pcard-actions">
               {headerExtra}
               <span className={"review-badge " + (reviewed ? "reviewed" : "")} aria-live="polite">
                 {k === "refund_policy"
@@ -142,6 +165,7 @@ export default function Rules({ p, i, onChange, base, locked }) {
                     type="button"
                     className={"recipient-pill " + (selected ? "selected" : "")}
                     key={x}
+                    aria-pressed={selected}
                     onClick={() =>
                       set(
                         "recipients",
@@ -158,9 +182,9 @@ export default function Rules({ p, i, onChange, base, locked }) {
                 );
               })}
             </div>
-            {accommodationDraft && (
+            {templateLayout && (
               <div className="policy-card-footer">
-                <span>숙박 업종 AI 추천 후보 · 복수 지정 가능</span>
+                <span>{i.industry_name} 업종 AI 추천 후보 · 복수 지정 가능</span>
                 <strong>{p.recipients.selected.length}개 대상 선택됨</strong>
               </div>
             )}
@@ -168,10 +192,10 @@ export default function Rules({ p, i, onChange, base, locked }) {
         )}
         {card(
           "fee_policy",
-          accommodationDraft ? (
-            <div className="accommodation-fee-content">
-              <div className="accommodation-fee-controls">
-                <div className="accommodation-fee-control">
+          templateLayout ? (
+            <div className="industry-template-fee-content">
+              <div className="industry-template-fee-controls">
+                <div className="industry-template-fee-control">
                   <span>기본</span>
                   <Input
                     type="number"
@@ -184,7 +208,7 @@ export default function Rules({ p, i, onChange, base, locked }) {
                   />
                   <b>%</b>
                 </div>
-                <div className="accommodation-fee-control">
+                <div className="industry-template-fee-control">
                   <span>허용</span>
                   <Input
                     type="number"
@@ -257,128 +281,113 @@ export default function Rules({ p, i, onChange, base, locked }) {
         )}
         {card(
           "confirm_rule",
-          accommodationDraft ? (
-            <div className="accommodation-policy-content">
-              <div className="accommodation-inline-controls">
-                <Sel
-                  value={p.confirm_rule.trigger_source}
-                  opts={[
-                    ["PLATFORM", i.event],
-                    ["PG", "PG 결제 승인"],
-                  ]}
-                  onChange={(source) =>
-                    onChange({
-                      ...p,
-                      confirm_rule: {
-                        ...p.confirm_rule,
-                        trigger_source: source,
-                        event: source === "PG" ? "PAYMENT_APPROVED" : i.event_code,
-                      },
-                    })
-                  }
-                />
-                <span className="inline-plus">+</span>
-                <div className="inline-day-input">
-                  <Input
-                    type="number"
-                    min="0"
-                    max="60"
-                    aria-label="거래 확정 경과일"
-                    value={p.confirm_rule.days}
-                    onChange={(v) => set("confirm_rule", ["days"], v)}
-                  />
-                  <span>일 경과 시</span>
-                </div>
-              </div>
-              <div className="policy-card-footer">
-                <span>이용 완료 기준 정산 대상 확정 시점</span>
-                <strong>
-                  {p.confirm_rule.trigger_source === "PG"
-                    ? "결제 승인 기준"
-                    : "에스크로 구매확정 연동"}
-                </strong>
-              </div>
-            </div>
-          ) : (
-            <>
-              <div className="confirm-options">
-                <button
-                  type="button"
-                  className={
-                    "confirm-card " +
-                    (p.confirm_rule.trigger_source === "PLATFORM" ? "selected" : "")
-                  }
-                  onClick={() =>
-                    onChange({
-                      ...p,
-                      confirm_rule: {
-                        ...p.confirm_rule,
-                        trigger_source: "PLATFORM",
-                        event: i.event_code,
-                      },
-                    })
-                  }
-                >
-                  <span className="radio-dot" />
-                  <span>
-                    <b>플랫폼 거래완료 시점</b>
-                    <small>{i.event}</small>
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  className={
-                    "confirm-card " + (p.confirm_rule.trigger_source === "PG" ? "selected" : "")
-                  }
-                  onClick={() =>
-                    onChange({
-                      ...p,
-                      confirm_rule: {
-                        ...p.confirm_rule,
-                        trigger_source: "PG",
-                        event: "PAYMENT_APPROVED",
-                      },
-                    })
-                  }
-                >
-                  <span className="radio-dot" />
-                  <span>
-                    <b>PG 결제 승인 시점</b>
-                    <small>결제 승인으로 고정</small>
-                  </span>
-                </button>
-              </div>
-              <F
-                label={
-                  p.confirm_rule.trigger_source === "PG"
-                    ? "결제 승인 후 경과일"
-                    : "거래완료 전문 수신 후 경과일"
+          <>
+            <div className="confirm-options">
+              <button
+                type="button"
+                className={
+                  "confirm-card " + (p.confirm_rule.trigger_source === "PLATFORM" ? "selected" : "")
+                }
+                aria-pressed={p.confirm_rule.trigger_source === "PLATFORM"}
+                onClick={() =>
+                  onChange({
+                    ...p,
+                    confirm_rule: {
+                      ...p.confirm_rule,
+                      trigger_source: "PLATFORM",
+                      event: customPlatformEvent ? "CUSTOM" : i.event_code,
+                    },
+                  })
                 }
               >
-                <div className="unit-input compact">
-                  <Input
-                    type="number"
-                    min="0"
-                    value={p.confirm_rule.days}
-                    onChange={(v) => set("confirm_rule", ["days"], v)}
+                <span className="radio-dot" />
+                <span>
+                  <b>플랫폼 거래완료 시점</b>
+                  <small>{platformConfirmationLabel(confirmation, i)}</small>
+                </span>
+              </button>
+              <button
+                type="button"
+                className={
+                  "confirm-card " + (p.confirm_rule.trigger_source === "PG" ? "selected" : "")
+                }
+                aria-pressed={p.confirm_rule.trigger_source === "PG"}
+                onClick={() =>
+                  onChange({
+                    ...p,
+                    confirm_rule: {
+                      ...p.confirm_rule,
+                      trigger_source: "PG",
+                      event: "PAYMENT_APPROVED",
+                    },
+                  })
+                }
+              >
+                <span className="radio-dot" />
+                <span>
+                  <b>PG 결제 승인 시점</b>
+                  <small>결제 승인으로 고정</small>
+                </span>
+              </button>
+            </div>
+            {confirmation.trigger_source === "PLATFORM" && (
+              <>
+                <F label="플랫폼 거래완료 기준">
+                  <Sel
+                    value={customPlatformEvent ? "custom" : "default"}
+                    opts={[
+                      ["default", i.event],
+                      ["custom", "직접 입력"],
+                    ]}
+                    onChange={changePlatformEvent}
                   />
-                  <span>일</span>
-                </div>
-              </F>
-            </>
-          ),
+                </F>
+                {customPlatformEvent && (
+                  <F label="거래완료 기준명">
+                    <Input
+                      value={confirmation.platform_event_name}
+                      onChange={(value) => set("confirm_rule", ["platform_event_name"], value)}
+                      placeholder="플랫폼에서 거래가 완료되는 이벤트를 입력하세요"
+                      required
+                    />
+                  </F>
+                )}
+              </>
+            )}
+            <F
+              label={
+                p.confirm_rule.trigger_source === "PG"
+                  ? "결제 승인 후 경과일"
+                  : "거래완료 전문 수신 후 경과일"
+              }
+            >
+              <div className="unit-input compact">
+                <Input
+                  type="number"
+                  min="0"
+                  value={p.confirm_rule.days}
+                  onChange={(v) => set("confirm_rule", ["days"], v)}
+                />
+                <span>일</span>
+              </div>
+            </F>
+          </>,
           false,
-          accommodationDraft && (
-            <a className="policy-reference-link" href="#industry-evidence-panel">
+          templateLayout && onOpenEvidence && (
+            <button
+              type="button"
+              className="policy-reference-link"
+              onClick={() => onOpenEvidence(3)}
+            >
               [근거 ③]
-            </a>
+            </button>
           ),
         )}
         {card(
           "settlement_cycle",
-          accommodationDraft ? (
-            <div className="accommodation-policy-content">
-              <div className="accommodation-inline-controls settlement-inline-controls">
+          templateLayout ? (
+            <div className="industry-template-policy-content">
+              <div className="industry-template-inline-controls settlement-inline-controls">
                 <span>거래</span>
                 <span>확정 후</span>
                 <Input
@@ -430,10 +439,14 @@ export default function Rules({ p, i, onChange, base, locked }) {
             </div>
           ),
           false,
-          accommodationDraft && (
-            <a className="policy-reference-link" href="#industry-evidence-panel">
+          templateLayout && onOpenEvidence && (
+            <button
+              type="button"
+              className="policy-reference-link"
+              onClick={() => onOpenEvidence(3)}
+            >
               [근거 ③]
-            </a>
+            </button>
           ),
         )}
         {card(
@@ -441,29 +454,35 @@ export default function Rules({ p, i, onChange, base, locked }) {
           <RefundReview
             policy={p.refund_policy}
             industryId={i.industry_id}
+            industryName={i.industry_name}
+            templateLayout={templateLayout}
             platform={Boolean(base)}
             locked={locked}
             onChange={(value) => onChange({ ...p, refund_policy: value })}
           />,
           true,
-          !base && i.industry_id === 3 && (
+          templateLayout && onOpenEvidence && (
             <div className="refund-reference-links">
-              <a href="#industry-evidence-panel">[근거 ①] 소비자분쟁해결기준</a>
-              <a href="#industry-evidence-panel">[근거 ②] 전자상거래법</a>
+              <button type="button" onClick={() => onOpenEvidence(1)}>
+                [근거 ①] {i.industry_id === 3 ? "소비자분쟁해결기준" : "업종별 기준"}
+              </button>
+              <button type="button" onClick={() => onOpenEvidence(2)}>
+                [근거 ②] 전자상거래법
+              </button>
             </div>
           ),
         )}
         {card(
           "custom_fields",
           <>
-            {!base && accommodation && (
+            {!base && detailedFieldFormats && (
               <p className="custom-intro">
                 AI가 업종 표준 항목명만 제안합니다. 세부 값은 담당자가 입력하고, 불필요한 항목은
                 삭제할 수 있습니다.
               </p>
             )}
             <div className="custom-list">
-              {accommodation && !p.custom_fields.length && (
+              {detailedFieldFormats && !p.custom_fields.length && (
                 <div className="custom-empty">
                   등록된 업종 특화 항목이 없습니다. 아래 입력란에서 신규 항목을 추가해 주세요.
                 </div>
@@ -472,7 +491,8 @@ export default function Rules({ p, i, onChange, base, locked }) {
                 <div className="custom custom-row" key={c.key}>
                   <div
                     className={
-                      "custom-grid " + (accommodation && c.format === "" ? "format-empty" : "")
+                      "custom-grid " +
+                      (detailedFieldFormats && c.format === "" ? "format-empty" : "")
                     }
                   >
                     <F label="항목명">
@@ -494,12 +514,12 @@ export default function Rules({ p, i, onChange, base, locked }) {
                     <F label="입력 형식">
                       <Sel
                         value={
-                          accommodation
+                          detailedFieldFormats
                             ? (c.format ?? (c.type === "number" ? "amount" : c.type))
                             : c.type
                         }
                         opts={
-                          accommodation
+                          detailedFieldFormats
                             ? [
                                 ["", "형식 선택"],
                                 ["text", "텍스트"],
@@ -515,20 +535,20 @@ export default function Rules({ p, i, onChange, base, locked }) {
                         }
                         onChange={(v) => {
                           let a = clone(p);
-                          a.custom_fields[n].type = accommodation
+                          a.custom_fields[n].type = detailedFieldFormats
                             ? v === "date_range" || v === "text"
                               ? v
                               : v === ""
                                 ? "text"
                                 : "number"
                             : v;
-                          if (accommodation) a.custom_fields[n].format = v;
+                          if (detailedFieldFormats) a.custom_fields[n].format = v;
                           a.custom_fields[n].default_value = v === "date_range" ? ["", ""] : "";
                           onChange(a);
                         }}
                       />
                     </F>
-                    {accommodation && c.format === "" ? null : (
+                    {detailedFieldFormats && c.format === "" ? null : (
                       <F label="세부 값">
                         {c.type === "date_range" ? (
                           <div className="date-range">
@@ -541,7 +561,8 @@ export default function Rules({ p, i, onChange, base, locked }) {
                               />
                             ))}
                           </div>
-                        ) : accommodation && (c.format === "percent" || c.format === "amount") ? (
+                        ) : detailedFieldFormats &&
+                          (c.format === "percent" || c.format === "amount") ? (
                           <div className="unit-input">
                             <Input
                               type="number"
@@ -573,7 +594,7 @@ export default function Rules({ p, i, onChange, base, locked }) {
                 </div>
               ))}
             </div>
-            {!base && accommodation ? (
+            {!base && detailedFieldFormats ? (
               <div className="custom-add-form">
                 <F label="신규 항목명">
                   <Input

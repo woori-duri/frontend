@@ -1,12 +1,11 @@
 /**
  * 담당자: 김다윤
- * 날짜: 2026-11-26
- * 기능: 기존 은행 시연 로그인 동작을 유지하며 목업의 WON 브랜드를 표시합니다.
+ * 날짜: 2026-11-29
+ * 기능: 사전 등록된 은행 시연 계정으로 로그인하고 입력과 결과를 표시합니다.
  */
-import { demoAccounts as users } from "../../data/demoAccounts.js";
 import { F, Input } from "../../components/ui/BankControls.jsx";
 import WonBrand from "../../components/layout/WonBrand.jsx";
-export default function BankLogin({ login, setLogin, pw, setPw, setUser, err, setErr, go }) {
+export default function BankLogin({ login, setLogin, pw, setPw, signIn, err }) {
   return (
     <div className="login">
       <div className="login-card">
@@ -16,28 +15,28 @@ export default function BankLogin({ login, setLogin, pw, setPw, setUser, err, se
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            const u = users.find((x) => x.username === login && x.password === pw);
-            if (!u) return setErr("아이디 또는 비밀번호를 확인하세요.");
-            setUser(u);
-            setErr("");
-            go("industry");
+            signIn();
           }}
         >
           <F label="아이디">
-            <Input value={login} onChange={setLogin} />
+            <Input value={login} onChange={setLogin} autoComplete="username" required />
           </F>
           <F label="비밀번호">
-            <Input value={pw} onChange={setPw} type="password" />
+            <Input
+              value={pw}
+              onChange={setPw}
+              type="password"
+              autoComplete="current-password"
+              required
+            />
           </F>
           {err && <p className="error">{err}</p>}
           <button className="btn primary login-submit">로그인</button>
         </form>
         <div className="note">
-          시연 계정 · admin / approver
-          <br />
-          공통 비밀번호: demo1234
-          <br />
-          프런트엔드 모의 인증 (실제 보안 기능 아님)
+          <strong>시연 계정</strong>
+          <div>작성 담당자: admin / demo1234</div>
+          <div>승인 담당자: approver / demo1234</div>
         </div>
       </div>
     </div>

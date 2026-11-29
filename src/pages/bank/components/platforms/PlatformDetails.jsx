@@ -1,8 +1,9 @@
 /**
  * 담당자: 김다윤
- * 날짜: 2026-11-26
+ * 날짜: 2026-11-29
  * 기능: 상속 정책·취소 검토·계약·계좌와 승인 요약을 표시하고 지급보류율과 사유를 직접 입력합니다.
  */
+import { useState } from "react";
 import * as d from "../../../../utils/safeReactData.js";
 import { policyKeys as keys, policyLabels as labels } from "../../../../constants/industries.js";
 import { summary } from "../../../../utils/bankPolicy.js";
@@ -19,8 +20,11 @@ import {
 } from "../../../../components/ui/BankControls.jsx";
 import Rules from "../../../../components/settlement/PolicyRules.jsx";
 import Steps from "./RegistrationSteps.jsx";
+import { canDecideTemplate, canEditTemplate } from "../../../../utils/bankPermissions.js";
+import RejectionDialog from "../templates/RejectionDialog.jsx";
 const { ind } = d;
 export default function PlatformDetails(state) {
+  const [rejectOpen, setRejectOpen] = useState(false);
   const {
     db,
     edit,
@@ -29,16 +33,15 @@ export default function PlatformDetails(state) {
     setStep,
     filter,
     setErr,
-    why,
-    setWhy,
     detailTab,
     setDetailTab,
     writer,
-    approver,
+    user,
     go,
     open,
     base,
     p,
+    pts,
     contracts,
     accounts,
     updatePolicy,
@@ -51,7 +54,7 @@ export default function PlatformDetails(state) {
   } = state;
 
   const i = ind(p.industry_id),
-    locked = !writer || ["APPROVED", "IN_REVIEW"].includes(edit.status),
+    locked = !canEditTemplate(user, edit),
     h = edit.hold_policy,
     changedSections = keys.filter(
       (key) => JSON.stringify(edit.final_fields[key]) !== JSON.stringify(base[key]),
@@ -59,6 +62,7 @@ export default function PlatformDetails(state) {
     feeReviewCount = getReviewGroups(edit.final_fields.refund_policy, i.industry_id)
       .flatMap((group) => group.rows)
       .filter((row) => row.rate == null).length;
+  const versions = pts.filter((version) => version.platform_id === p.platform_id);
   /**
    * 담당자: 김다윤
    * 날짜: 2026-11-26
@@ -75,6 +79,27 @@ export default function PlatformDetails(state) {
       <div className="between">
         <Chip s={edit.status} />
         <span className="muted">플랫폼 상태: {status[p.status]}</span>
+        {versions.length > 1 && (
+          <F label="템플릿 버전">
+            <select
+              value={edit.platform_template_id}
+              onChange={(event) =>
+                open(
+                  versions.find(
+                    (version) => String(version.platform_template_id) === event.target.value,
+                  ),
+                  "platform",
+                )
+              }
+            >
+              {versions.map((version) => (
+                <option key={version.platform_template_id} value={version.platform_template_id}>
+                  {version.version} · {status[version.status]}
+                </option>
+              ))}
+            </select>
+          </F>
+        )}
       </div>
       {edit.rejection_reason && <p className="note warn">{edit.rejection_reason}</p>}
       {locked ? (
@@ -313,24 +338,30 @@ export default function PlatformDetails(state) {
             <div className="actions">
               <B onClick={() => setStep(4)}>이전</B>
               <B primary onClick={() => savePlatform(true)}>
-                승인 요청
+                {edit.status === "REJECTED" ? "재승인 요청" : "승인 요청"}
               </B>
             </div>
           )}
         </Panel>
       )}
-      {locked && approver && edit.status === "IN_REVIEW" && (
+      {canDecideTemplate(user, edit) && (
         <Panel>
-          <F label="반려 사유 (반려 시 필수)">
-            <textarea value={why} onChange={(e) => setWhy(e.target.value)} />
-          </F>
-          <div className="actions">
-            <B onClick={() => decidePlatform(false)}>반려</B>
+          <div className="actions industry-review-actions">
+            <B onClick={() => setRejectOpen(true)}>반려</B>
             <B primary onClick={() => decidePlatform(true)}>
               최종 승인
             </B>
           </div>
         </Panel>
+      )}
+      {rejectOpen && (
+        <RejectionDialog
+          onDismiss={() => setRejectOpen(false)}
+          onSubmit={(reason) => {
+            decidePlatform(false, reason);
+            setRejectOpen(false);
+          }}
+        />
       )}
       {writer && edit.status === "APPROVED" && (
         <div className="actions">

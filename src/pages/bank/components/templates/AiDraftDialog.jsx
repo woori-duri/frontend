@@ -1,0 +1,144 @@
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-11-29
+ * 기능: 서비스 설명과 입력 예시가 포함된 시연용 AI 초안 생성 대화상자를 표시합니다.
+ */
+
+import { useEffect, useRef, useState } from "react";
+import { B, F } from "../../../../components/ui/BankControls.jsx";
+
+const examples = [
+  {
+    title: "의약품 도매",
+    icon: "✚",
+    description: "약국에 의약품을 공급하며, 납품 완료 후 거래를 확정합니다.",
+  },
+  {
+    title: "항공권 판매",
+    icon: "✈",
+    description: "항공권을 판매하며, 발권 후 출발 전까지 취소가 발생할 수 있습니다.",
+  },
+];
+
+export default function AiDraftDialog({ onDismiss, onCreate }) {
+  const dialog = useRef(null);
+  const input = useRef(null);
+  const [description, setDescription] = useState("");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const element = dialog.current;
+    element.showModal();
+    input.current.focus();
+    return () => element.close();
+  }, []);
+
+  function updateDescription(value) {
+    setDescription(value);
+    setError("");
+  }
+
+  return (
+    <dialog
+      ref={dialog}
+      className="ai-create-modal"
+      aria-labelledby="ai-create-title"
+      onCancel={(event) => {
+        event.preventDefault();
+        onDismiss();
+      }}
+    >
+      <form
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          const message = onCreate(description);
+          if (message) {
+            setError(message);
+            input.current.focus();
+          }
+        }}
+      >
+        <div className="ai-create-head">
+          <div>
+            <span className="chip ai">AI 초안</span>
+            <h2 id="ai-create-title">정산 상황을 편하게 설명해주세요</h2>
+          </div>
+          <button type="button" className="icon-close" aria-label="닫기" onClick={onDismiss}>
+            ×
+          </button>
+        </div>
+
+        <p className="ai-create-prompt" id="ai-create-prompt">
+          <span className="ai-guidance-icon" aria-hidden="true">
+            ✦
+          </span>
+          <span>
+            어떤 서비스를 운영하고 있나요?
+            <br />
+            거래가 완료되는 시점도 함께 알려주세요.
+          </span>
+        </p>
+
+        <F label="업종 · 서비스 설명">
+          <textarea
+            ref={input}
+            rows={4}
+            value={description}
+            onChange={(event) => updateDescription(event.target.value)}
+            placeholder={
+              "예: 약국에 의약품을 공급하는 도매 플랫폼입니다.\n납품 완료 후 거래를 확정합니다."
+            }
+            required
+            aria-invalid={Boolean(error)}
+            aria-describedby={error ? "ai-create-prompt ai-create-error" : "ai-create-prompt"}
+          />
+        </F>
+        {error && (
+          <p className="ai-error" id="ai-create-error" role="alert">
+            {error}
+          </p>
+        )}
+
+        <section className="ai-create-examples" aria-labelledby="ai-create-examples-title">
+          <div className="ai-create-examples-heading">
+            <h3 id="ai-create-examples-title">이렇게 입력해보세요</h3>
+            <span>예시를 누르면 입력창에 채워져요</span>
+          </div>
+          {examples.map((example) => (
+            <button
+              type="button"
+              key={example.title}
+              className="ai-create-example"
+              onClick={() => {
+                updateDescription(example.description);
+                input.current.focus();
+              }}
+            >
+              <span className="ai-guidance-icon" aria-hidden="true">
+                {example.icon}
+              </span>
+              <span>
+                <strong>{example.title}</strong>
+                <small>{example.description}</small>
+              </span>
+            </button>
+          ))}
+        </section>
+
+        <p className="ai-guidance">
+          <span className="ai-guidance-icon" aria-hidden="true">
+            i
+          </span>
+          <span>AI 초안은 담당자 검토·승인 후 적용됩니다.</span>
+        </p>
+        <div className="ai-create-actions">
+          <button type="button" className="btn" onClick={onDismiss}>
+            취소
+          </button>
+          <B primary>AI 초안 생성</B>
+        </div>
+      </form>
+    </dialog>
+  );
+}

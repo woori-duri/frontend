@@ -1,6 +1,6 @@
 /**
  * 담당자: 김다윤
- * 날짜: 2026-11-26
+ * 날짜: 2026-11-29
  * 기능: 시즌별 취소 참고 비율과 적용 검토 표시를 제공하고 전액 환불과 담당자 검토를 구분합니다.
  */
 import { useState } from "react";
@@ -8,14 +8,21 @@ import { getReviewGroups } from "../../data/mockupPolicy.js";
 import { clone } from "../../utils/safeReactData.js";
 import { F, Input, Sel } from "../ui/BankControls.jsx";
 
-export default function RefundReview({ policy, industryId, platform, locked, onChange }) {
+export default function RefundReview({
+  policy,
+  industryId,
+  industryName,
+  platform,
+  locked,
+  onChange,
+  templateLayout,
+}) {
   const groups = getReviewGroups(policy, industryId);
   const [active, setActive] = useState(groups[0].key);
   const group = groups.find((g) => g.key === active) || groups[0];
-  const accommodation = !platform && industryId === 3;
   /**
    * 담당자: 김다윤
-   * 날짜: 2026-11-26
+   * 날짜: 2026-11-29
    * 기능: 빈 수수료율을 검토 필요로 유지하며 현재 시즌의 검토 기준을 갱신합니다.
    */
   function changeRate(index, value) {
@@ -26,7 +33,7 @@ export default function RefundReview({ policy, industryId, platform, locked, onC
   }
   return (
     <div className="refund-review">
-      {!accommodation && (
+      {!templateLayout && (
         <div className="review-intro">
           <span className="chip inherited">전액 환불만 지원</span>
           <span>수수료 기준은 검토용이며 자동 공제에 사용되지 않습니다.</span>
@@ -79,43 +86,47 @@ export default function RefundReview({ policy, industryId, platform, locked, onC
           </div>
         </fieldset>
       )}
-      {!accommodation && (
+      {!templateLayout && (
         <div className="between spaced">
           <h3>{platform ? "취소·환불 수수료 검토 기준" : "취소 시점별 참고 기준"}</h3>
           <span className="chip wait">{platform ? "담당자 검토" : "참고 자료"}</span>
         </div>
       )}
-      <div className="tabs season-tabs" role="tablist" aria-label="취소 기준 구분">
-        {groups.map((g) => (
-          <button
-            key={g.key}
-            type="button"
-            role="tab"
-            aria-selected={group.key === g.key}
-            className={group.key === g.key ? "active" : ""}
-            onClick={() => setActive(g.key)}
-          >
-            {accommodation ? g.label.replace(" · ", " ") : g.label}
-          </button>
-        ))}
-      </div>
-      {accommodation && (
-        <div className="season-indicator">
-          조회 중인 시즌: <strong>{group.label.replace(" · ", " ")}</strong>
+      <div className={templateLayout ? "industry-template-season-row" : undefined}>
+        <div className="tabs season-tabs" role="tablist" aria-label="취소 기준 구분">
+          {groups.map((g) => (
+            <button
+              key={g.key}
+              type="button"
+              role="tab"
+              aria-selected={group.key === g.key}
+              className={group.key === g.key ? "active" : ""}
+              onClick={() => setActive(g.key)}
+            >
+              {templateLayout ? g.label.replace(" · ", " ") : g.label}
+            </button>
+          ))}
         </div>
-      )}
+        {templateLayout && (
+          <div className="season-indicator">
+            조회 중인 시즌: <strong>{group.label.replace(" · ", " ")}</strong>
+          </div>
+        )}
+      </div>
       <div className="scroll">
         <table>
           <thead>
             <tr>
               <th>취소 시점</th>
               <th>
-                {platform
-                  ? "수수료 기준 (검토용)"
-                  : accommodation
-                    ? "참고 공제율 (예시)"
-                    : "참고 수수료"}
+                {platform ? "수수료 기준 (검토용)" : templateLayout ? "예상 공제율" : "참고 수수료"}
               </th>
+              {templateLayout && (
+                <>
+                  <th>예상 환급액</th>
+                  <th>검토 상태</th>
+                </>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -142,21 +153,49 @@ export default function RefundReview({ policy, industryId, platform, locked, onC
                     "개별 검토"
                   ) : (
                     <span className="reference-rate">
-                      {row.reference_rate}% <span className="chip wait">적용 검토</span>
+                      {row.reference_rate}%
+                      {!templateLayout && (
+                        <>
+                          {" "}
+                          <span className="chip wait">적용 검토</span>
+                        </>
+                      )}
                     </span>
                   )}
                 </td>
+                {templateLayout && (
+                  <>
+                    <td>
+                      {row.reference_rate == null
+                        ? "확인 필요"
+                        : row.reference_rate === 0
+                          ? "전액 환불"
+                          : `${100 - row.reference_rate}% 환불`}
+                    </td>
+                    <td>
+                      <span
+                        className={
+                          n === 0 && row.reference_rate != null ? "chip inherited" : "chip wait"
+                        }
+                      >
+                        {n === 0 && row.reference_rate != null ? "기준 확인" : "적용 검토"}
+                      </span>
+                    </td>
+                  </>
+                )}
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      {accommodation ? (
+      {templateLayout ? (
         <>
           <div className="refund-reference-note">
             <strong>목업 예시 참고표 · 조회 전용 · 공식 원문 미검증</strong>
             <br />
-            숙박 · 소비자 귀책 취소 · 시즌별 참고 기준.{" "}
+            {industryId === 3
+              ? "숙박 · 소비자 귀책 취소 · 시즌별 참고 기준."
+              : `${industryName} 업종의 취소 · 환불 검토 기준입니다.`}{" "}
             <strong>수치·기간은 화면 구성 예시이며 공식 원문 검증 전입니다.</strong>
           </div>
           <p className="refund-source-hint">
@@ -190,7 +229,7 @@ export default function RefundReview({ policy, industryId, platform, locked, onC
             : "기간과 비율은 제공된 목업의 화면 구성 예시입니다. 공식 법령 원문 및 계약과 대조한 후 적용 여부를 결정해 주세요."}
         </div>
       )}
-      <div className={accommodation ? "refund-deadline-row" : ""}>
+      <div className={templateLayout ? "refund-deadline-row" : ""}>
         <fieldset disabled={locked} className="refund-deadline">
           <F label="환불 기한 (영업일 이내)">
             <Input
@@ -202,7 +241,7 @@ export default function RefundReview({ policy, industryId, platform, locked, onC
             />
           </F>
         </fieldset>
-        {accommodation && (
+        {templateLayout && (
           <p className="refund-deadline-hint">
             {policy.deadline_business_days}영업일은 시연용 제안값 · 적용 조건과 기산점 검토 필요
           </p>

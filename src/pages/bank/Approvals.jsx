@@ -1,14 +1,16 @@
 /**
  * 담당자: 김다윤
- * 날짜: 2026-11-24
- * 기능: 원본 업종 및 플랫폼 템플릿의 승인 대기 목록을 표시합니다.
+ * 날짜: 2026-11-29
+ * 기능: 승인 담당자에게 검토 대기 템플릿과 담당자별 심사 이력을 표시합니다.
  */
+import { canDecideTemplate, isApprover } from "../../utils/bankPermissions.js";
 import * as d from "../../utils/safeReactData.js";
 import { B, Head, Panel, status } from "../../components/ui/BankControls.jsx";
 const { ind } = d;
 export default function Page(state) {
-  const { page, filter, open, templates, pts, getP, p } = state;
-  if (page === "review") {
+  const { page, user, open, templates, pts, getP, db } = state;
+  if (page === "review" && isApprover(user)) {
+    const history = db.review_history.slice().reverse();
     const ts = templates.filter((t) => t.status === "IN_REVIEW"),
       ps = pts.filter((t) => t.status === "IN_REVIEW");
     return (
@@ -21,7 +23,7 @@ export default function Page(state) {
               <span>
                 {ind(t.industry_id).industry_name} {t.version}
               </span>
-              <B onClick={() => open(t)}>검토</B>
+              <B onClick={() => open(t)}>{canDecideTemplate(user, t) ? "검토" : "조회"}</B>
             </div>
           ))}
           {!ts.length && <p className="empty">승인 대기 건이 없습니다.</p>}
@@ -33,10 +35,49 @@ export default function Page(state) {
               <span>
                 {getP(t.platform_id).platform_name} {t.version}
               </span>
-              <B onClick={() => open(t, "platform")}>검토</B>
+              <B onClick={() => open(t, "platform")}>
+                {canDecideTemplate(user, t) ? "검토" : "조회"}
+              </B>
             </div>
           ))}
           {!ps.length && <p className="empty">승인 대기 건이 없습니다.</p>}
+        </Panel>
+        <Panel>
+          <h2>심사 이력</h2>
+          {history.length ? (
+            <div className="scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>템플릿</th>
+                    <th>처리</th>
+                    <th>담당자</th>
+                    <th>처리 시각</th>
+                    <th>반려 사유</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {history.map((entry) => (
+                    <tr key={entry.event_id}>
+                      <td>
+                        {entry.subject} {entry.version}
+                      </td>
+                      <td>{entry.action === "SUBMITTED" ? "승인 요청" : status[entry.action]}</td>
+                      <td>{entry.actor_name}</td>
+                      <td>
+                        {new Date(entry.occurred_at).toLocaleString("ko-KR", {
+                          timeZone: "Asia/Seoul",
+                        })}
+                      </td>
+                      <td>{entry.reason || "—"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="empty">기록된 심사 이력이 없습니다.</p>
+          )}
         </Panel>
       </>
     );
