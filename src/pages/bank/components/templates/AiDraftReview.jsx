@@ -9,8 +9,10 @@ import Rules from "../../../../components/settlement/PolicyRules.jsx";
 import IndustryTemplateHeader from "./IndustryTemplateHeader.jsx";
 import { industries } from "../../../../constants/industries.js";
 import { refundGroups } from "../../../../utils/accommodationRefund.js";
+import { fixedPayoutLabel } from "../../../../utils/bankPolicy.js";
+import RejectionDialog from "./RejectionDialog.jsx";
 
-function toEditorPolicy(draft) {
+export function toEditorPolicy(draft) {
   const candidateDetails = draft.recipients?.option_details || [];
   const candidates = candidateDetails.map((item) => item.label);
   const selectedCodes = draft.recipients?.selected || [];
@@ -89,6 +91,9 @@ function toEditorPolicy(draft) {
     },
     refund_policy: {
       review_groups: groups,
+      rules: groups.flatMap((group) =>
+        group.rows.map((row) => ({ when: row.when, result: row.legal_standard })),
+      ),
       deadline_business_days: draft.refund_policy?.refund_deadline_days ?? "",
       day_type: draft.refund_policy?.day_type || "BUSINESS_DAY",
     },
@@ -261,17 +266,25 @@ function toApiDraft(policy, original) {
     },
   );
   const originalPolicy = toEditorPolicy(original);
-  const feeUnchanged = JSON.stringify(policy.fee_policy) === JSON.stringify(originalPolicy.fee_policy);
+  const feeUnchanged =
+    JSON.stringify(policy.fee_policy) === JSON.stringify(originalPolicy.fee_policy);
   const refundDeadlineUnchanged =
-    policy.refund_policy.deadline_business_days === originalPolicy.refund_policy.deadline_business_days &&
+    policy.refund_policy.deadline_business_days ===
+      originalPolicy.refund_policy.deadline_business_days &&
     policy.refund_policy.day_type === originalPolicy.refund_policy.day_type;
   return {
     recipients: { ...original.recipients, option_details: optionDetails, selected: selectedCodes },
     fee_policy: {
       ...original.fee_policy,
-      rate: feeUnchanged ? original.fee_policy?.rate ?? null : nullableNumber(policy.fee_policy.rate),
-      min: feeUnchanged ? original.fee_policy?.min ?? null : nullableNumber(policy.fee_policy.min),
-      max: feeUnchanged ? original.fee_policy?.max ?? null : nullableNumber(policy.fee_policy.max),
+      rate: feeUnchanged
+        ? (original.fee_policy?.rate ?? null)
+        : nullableNumber(policy.fee_policy.rate),
+      min: feeUnchanged
+        ? (original.fee_policy?.min ?? null)
+        : nullableNumber(policy.fee_policy.min),
+      max: feeUnchanged
+        ? (original.fee_policy?.max ?? null)
+        : nullableNumber(policy.fee_policy.max),
       basis: revised("fee_policy"),
     },
     confirm_rule: {
@@ -301,7 +314,9 @@ function toApiDraft(policy, original) {
           ? null
           : nullableNumber(policy.settlement_cycle.payout_day_of_month),
       settlement_event: null,
-      payout_days: nullableNumber(policy.settlement_cycle.payout_days),
+      payout_days: fixedPayoutLabel(policy.settlement_cycle)
+        ? null
+        : nullableNumber(policy.settlement_cycle.payout_days),
       day_type:
         policy.settlement_cycle.day_basis === "BUSINESS"
           ? "BUSINESS_DAY"
@@ -324,10 +339,10 @@ function toApiDraft(policy, original) {
       ...original.refund_policy,
       groups: updatedRefundGroups,
       refund_deadline_days: refundDeadlineUnchanged
-        ? original.refund_policy?.refund_deadline_days ?? null
+        ? (original.refund_policy?.refund_deadline_days ?? null)
         : nullableNumber(policy.refund_policy.deadline_business_days),
       day_type: refundDeadlineUnchanged
-        ? original.refund_policy?.day_type ?? null
+        ? (original.refund_policy?.day_type ?? null)
         : policy.refund_policy.deadline_business_days === ""
           ? null
           : policy.refund_policy.day_type || "BUSINESS_DAY",
@@ -337,11 +352,23 @@ function toApiDraft(policy, original) {
   };
 }
 
-export default function AiDraftReview({ draft, onBack }) {
+export default function AiDraftReview({
+  draft,
+  onBack,
+  onSubmitted,
+  onDecide,
+  canDecide = false,
+  canManage = false,
+  reviewerId,
+  onChanged,
+  onDeleted,
+}) {
   const [policy, setPolicy] = useState(() => toEditorPolicy(draft));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [rejectOpen, setRejectOpen] = useState(false);
+  const [editingRegistered, setEditingRegistered] = useState(false);
   const [savedDraft, setSavedDraft] = useState(draft);
   const evidenceDialog = useRef(null);
   const [selectedLaw, setSelectedLaw] = useState(null);
@@ -406,26 +433,76 @@ export default function AiDraftReview({ draft, onBack }) {
     setPolicy(next);
     setNotice("");
   }
+  async function saveRegistered() {
+    setSaving(true);
+    setError("");
+    try {
+      const response = await fetch(`/api/v1/industry-templates/${draft.template_id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...toApiDraft(policy, savedDraft),
+          law_refs: savedDraft.law_refs || [],
+          reviewer_id: reviewerId,
+        }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.message || "템플릿 수정에 실패했습니다.");
+      setSavedDraft(result);
+      setEditingRegistered(false);
+      await onChanged?.();
+      setNotice("템플릿을 수정했습니다.");
+    } catch (cause) {
+      setError(cause.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+  async function deleteRegistered() {
+    if (!window.confirm("이 업종 템플릿을 DB에서 삭제할까요?")) return;
+    setSaving(true);
+    setError("");
+    try {
+      const response = await fetch(`/api/v1/industry-templates/${draft.template_id}`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reviewer_id: reviewerId }),
+      });
+      if (!response.ok) {
+        const result = await response.json().catch(() => ({}));
+        throw new Error(result.message || "템플릿 삭제에 실패했습니다.");
+      }
+      await onDeleted?.();
+    } catch (cause) {
+      setError(cause.message);
+    } finally {
+      setSaving(false);
+    }
+  }
   async function saveDraft(submit = false) {
     setSaving(true);
     setError("");
     try {
-      if (submit && (
+      if (
+        submit &&
         policy.confirm_rule.trigger_source === "PLATFORM" &&
         (!Number.isInteger(policy.settlement_cycle.payout_days) ||
           policy.settlement_cycle.payout_days < 0 ||
           policy.settlement_cycle.payout_days > 365 ||
           !policy.settlement_cycle.day_basis)
-      ))
+      )
         throw new Error("플랫폼 거래완료 이후 지급일수와 영업일 기준을 입력해 주세요.");
-      if (submit && (
-        !policy.confirm_rule.trigger_source ||
-        !policy.settlement_cycle.frequency ||
-        !Number.isInteger(policy.settlement_cycle.payout_days) ||
-        policy.settlement_cycle.payout_days < 0 ||
-        policy.settlement_cycle.payout_days > 365 ||
-        !policy.settlement_cycle.day_basis
-      ))
+      const fixedPayout = Boolean(fixedPayoutLabel(policy.settlement_cycle));
+      if (
+        submit &&
+        (!policy.confirm_rule.trigger_source ||
+          !policy.settlement_cycle.frequency ||
+          (!fixedPayout &&
+            (!Number.isInteger(policy.settlement_cycle.payout_days) ||
+              policy.settlement_cycle.payout_days < 0 ||
+              policy.settlement_cycle.payout_days > 365 ||
+              !policy.settlement_cycle.day_basis)))
+      )
         throw new Error("거래 확정 방식과 계약상 지급 주기·기한을 확인해 입력해 주세요.");
       if (
         policy.refund_policy.review_groups.some((group) =>
@@ -437,24 +514,33 @@ export default function AiDraftReview({ draft, onBack }) {
       )
         throw new Error("추가한 취소·환불 조건의 시점과 처리 기준을 입력해 주세요.");
       const payload = toApiDraft(policy, savedDraft);
-      const response = await fetch(`/api/v1/industry-templates/${draft.template_id}/draft`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      if (!response.ok) throw new Error("초안 저장에 실패했습니다.");
       if (submit) {
-        const review = await fetch(
-          `/api/v1/industry-templates/${draft.template_id}/request-review`,
-          { method: "POST" },
+        const resubmitting = savedDraft.status === "REJECTED";
+        const response = await fetch(
+          resubmitting
+            ? `/api/v1/industry-templates/${draft.template_id}/resubmit`
+            : "/api/v1/industry-templates/request-review",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              ...payload,
+              industry_id: draft.industry_id,
+              industry: draft.industry,
+              version: draft.version,
+              law_refs: draft.law_refs || [],
+            }),
+          },
         );
-        if (!review.ok) {
-          const detail = await review.json().catch(() => ({}));
-          throw new Error(detail.message || "승인 요청에 실패했습니다. 초안은 저장되었습니다.");
-        }
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.message || "승인 요청에 실패했습니다.");
+        const submitted = { ...savedDraft, ...payload, ...result, status: "IN_REVIEW" };
+        setSavedDraft(submitted);
+        await onSubmitted?.();
+        setNotice("승인 요청을 등록했습니다.");
+      } else {
+        setNotice("검토 후 승인 요청을 제출해 주세요.");
       }
-      setSavedDraft({ ...savedDraft, ...payload, status: submit ? "IN_REVIEW" : "DRAFT" });
-      setNotice(submit ? "승인 요청을 등록했습니다." : "수정한 초안을 DB에 저장했습니다.");
     } catch (cause) {
       setError(cause.message);
     } finally {
@@ -465,25 +551,72 @@ export default function AiDraftReview({ draft, onBack }) {
     <div className="industry-editor-page industry-template-editor ai-draft-original">
       <IndustryTemplateHeader go={onBack} industryName={industry.industry_name}>
         <span className="chip inherited">
-          {savedDraft.status === "IN_REVIEW" ? "승인 검토 대기" : "AI 초안 · 담당자 검토"}
+          {savedDraft.status === "IN_REVIEW"
+            ? "승인 검토 대기"
+            : savedDraft.status === "APPROVED"
+              ? "승인"
+              : savedDraft.status === "REJECTED"
+                ? "반려"
+                : "AI 초안 · 담당자 검토"}
         </span>
-        {savedDraft.status === "DRAFT" && (
+        {canDecide && (
           <>
-            <button
-              type="button"
-              className="btn"
-              disabled={saving}
-              onClick={() => saveDraft(false)}
-            >
-              {saving ? "저장 중…" : "초안 저장"}
+            <button type="button" className="btn" onClick={() => setRejectOpen(true)}>
+              반려
             </button>
+            <button type="button" className="btn primary" onClick={() => onDecide(true)}>
+              승인
+            </button>
+          </>
+        )}
+        {canManage && (
+          <>
+            {editingRegistered ? (
+              <>
+                <button
+                  type="button"
+                  className="btn"
+                  disabled={saving}
+                  onClick={() => {
+                    setPolicy(toEditorPolicy(savedDraft));
+                    setEditingRegistered(false);
+                  }}
+                >
+                  수정 취소
+                </button>
+                <button
+                  type="button"
+                  className="btn primary"
+                  disabled={saving}
+                  onClick={saveRegistered}
+                >
+                  수정 저장
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                className="btn"
+                disabled={saving}
+                onClick={() => setEditingRegistered(true)}
+              >
+                수정하기
+              </button>
+            )}
+            <button type="button" className="btn" disabled={saving} onClick={deleteRegistered}>
+              삭제
+            </button>
+          </>
+        )}
+        {["DRAFT", "REJECTED"].includes(savedDraft.status) && onSubmitted && (
+          <>
             <button
               type="button"
               className="btn primary"
               disabled={saving}
               onClick={() => saveDraft(true)}
             >
-              승인 요청
+              {savedDraft.status === "REJECTED" ? "재승인 요청" : "승인 요청"}
             </button>
           </>
         )}
@@ -494,7 +627,9 @@ export default function AiDraftReview({ draft, onBack }) {
       <div className="industry-template-workspace">
         <section className="template-flow-bar">
           <div>
-            <b className="template-flow-status">AI 초안 · 템플릿 ID {draft.template_id}</b>
+            <b className="template-flow-status">
+              {savedDraft.status === "DRAFT" ? "AI 초안" : "업종 템플릿"} · 버전 {draft.version}
+            </b>
             <span className="industry-template-role">
               {saving
                 ? "처리 중…"
@@ -562,7 +697,10 @@ export default function AiDraftReview({ draft, onBack }) {
                   <span className="industry-code">
                     업종 코드: {draft.industry?.industry_code || industry.industry_code}
                   </span>
-                  <h1>{industry.industry_name} 정산 템플릿 AI 초안</h1>
+                  <h1>
+                    {industry.industry_name} 정산 템플릿{" "}
+                    {savedDraft.status === "DRAFT" ? "AI 초안" : draft.version}
+                  </h1>
                   <Chip s={savedDraft.status || "DRAFT"} />
                 </div>
                 <p>
@@ -587,6 +725,9 @@ export default function AiDraftReview({ draft, onBack }) {
                 {error}
               </p>
             )}
+            {savedDraft.status === "REJECTED" && savedDraft.rejection_reason && (
+              <p className="note warn">반려 사유: {savedDraft.rejection_reason}</p>
+            )}
             {notice && (
               <p className="note" role="status">
                 {notice}
@@ -604,7 +745,10 @@ export default function AiDraftReview({ draft, onBack }) {
                 p={policy}
                 i={industry}
                 onChange={changePolicy}
-                locked={savedDraft.status !== "DRAFT"}
+                locked={
+                  !editingRegistered &&
+                  (!onSubmitted || !["DRAFT", "REJECTED"].includes(savedDraft.status))
+                }
                 templateLayout
                 aiGenerated
                 feeBasis={savedDraft.fee_policy?.basis}
@@ -619,6 +763,15 @@ export default function AiDraftReview({ draft, onBack }) {
           </div>
         </div>
       </div>
+      {rejectOpen && (
+        <RejectionDialog
+          onDismiss={() => setRejectOpen(false)}
+          onSubmit={(reason) => {
+            onDecide(false, reason);
+            setRejectOpen(false);
+          }}
+        />
+      )}
       <dialog
         ref={evidenceDialog}
         className="evidence-dialog ai-evidence-dialog"

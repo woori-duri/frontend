@@ -125,7 +125,7 @@ export default function Page(state) {
                         </button>
                       </td>
                       <td>{ind(p.industry_id).industry_name}</td>
-                      <td>{base?.version || "—"}</td>
+                      <td>{base?.version || t.industry_version || "—"}</td>
                       <td>{t.version}</td>
                       <td>
                         <Chip s={t.status} />

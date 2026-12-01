@@ -151,6 +151,8 @@ export function bundle(c, b) {
     platform_template_id: tid,
     platform_id: id,
     industry_template_id: b.template_id,
+    industry_snapshot: policy(b),
+    industry_version: b.version,
     version: "v1.0",
     status: "DRAFT",
     final_fields: policy(b),

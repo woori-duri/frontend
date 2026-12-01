@@ -17,6 +17,7 @@ import * as d from "../utils/safeReactData.js";
 import { policyLabels as labels } from "../constants/industries.js";
 import { summary, validate } from "../utils/bankPolicy.js";
 import { sourceDatabase } from "../data/sourceDatabase.js";
+import { toEditorPolicy } from "../pages/bank/components/templates/AiDraftReview.jsx";
 const { ind, keys, clone, now, uid } = d;
 export default function useBankConsole() {
   const [db, setDb] = useState(() => ({ ...clone(sourceDatabase), review_history: [] })),
@@ -46,10 +47,18 @@ export default function useBankConsole() {
     try {
       const saved = JSON.parse(localStorage.getItem("woori-bank-console-data") || "null");
       if (saved?.db) {
-        store.current = saved.db;
-        setDb(saved.db);
+        const sanitized = {
+          ...saved.db,
+          industry_template: (saved.db.industry_template || []).filter(
+            (row) => row.status === "APPROVED",
+          ),
+        };
+        store.current = sanitized;
+        setDb(sanitized);
       }
-    } catch { localStorage.removeItem("woori-bank-console-data"); }
+    } catch {
+      localStorage.removeItem("woori-bank-console-data");
+    }
     setStorageLoaded(true);
   }, []);
   useEffect(() => {
@@ -59,16 +68,89 @@ export default function useBankConsole() {
     if (!storageLoaded) return;
     const draft = JSON.parse(sessionStorage.getItem("woori-bank-console-draft") || "null");
     if (draft?.page === bankPageFromLocation(window.location) && draft.view === "new") {
-      setView("new"); setStep(draft.step || 1); setBaseId(draft.baseId || ""); setPlatformName(draft.platformName || "");
+      setView("new");
+      setStep(draft.step || 1);
+      setBaseId(draft.baseId || "");
+      setPlatformName(draft.platformName || "");
     }
   }, [storageLoaded]);
   useEffect(() => {
     const route = bankPageFromLocation(window.location);
     if (route === "platform" && view === "new")
-      sessionStorage.setItem("woori-bank-console-draft", JSON.stringify({ page: route, view, step, baseId, platformName }));
+      sessionStorage.setItem(
+        "woori-bank-console-draft",
+        JSON.stringify({ page: route, view, step, baseId, platformName }),
+      );
     else sessionStorage.removeItem("woori-bank-console-draft");
   }, [view, step, baseId, platformName]);
   const pendingIndustry = useRef(null);
+
+  /**
+   * 담당자: 김수아
+   * 날짜: 2026-12-01
+   * 기능: DB 업종 템플릿을 목록과 플랫폼 선택에 반영합니다.
+   */
+  async function refreshIndustryTemplates() {
+    const response = await fetch("/api/v1/industry-templates");
+    if (!response.ok) throw new Error("업종 템플릿 조회에 실패했습니다.");
+    const rows = await response.json();
+    const mapped = rows
+      .filter((row) => ["IN_REVIEW", "APPROVED", "REJECTED"].includes(row.status))
+      .map((row) => ({
+        ...toEditorPolicy(row),
+        template_id: -row.template_id,
+        backend_template_id: row.template_id,
+        industry_id: row.industry_id,
+        version: row.version,
+        status: row.status,
+        approved_by: row.approved_by,
+        approved_at: row.approved_at,
+        rejection_reason: row.rejection_reason,
+        law_refs: row.law_refs,
+        api_draft: row,
+        created_by: 1,
+        api_managed: true,
+      }));
+    const next = {
+      ...store.current,
+      industry_template: [
+        ...store.current.industry_template.filter(
+          (item) => !item.api_managed && item.status === "APPROVED",
+        ),
+        ...mapped,
+      ],
+    };
+    commit(next);
+    setEdit((current) =>
+      current?.api_managed
+        ? mapped.find((row) => row.backend_template_id === current.backend_template_id) || current
+        : current,
+    );
+  }
+
+  async function registerSubmittedIndustry() {
+    await refreshIndustryTemplates();
+  }
+
+  async function afterIndustryDeletion(templateId) {
+    const original = store.current.industry_template.find((row) => row.template_id === templateId);
+    if (original) {
+      commit({
+        ...store.current,
+        platform_template: store.current.platform_template.map((row) =>
+          row.industry_template_id === templateId
+            ? {
+                ...row,
+                industry_snapshot: row.industry_snapshot || d.policy(original),
+                industry_version: row.industry_version || original.version,
+              }
+            : row,
+        ),
+      });
+    }
+    await refreshIndustryTemplates();
+    go("industry");
+  }
 
   useEffect(() => {
     function updatePage() {
@@ -102,6 +184,12 @@ export default function useBankConsole() {
       setPw("");
     }
   }
+
+  useEffect(() => {
+    if (user && storageLoaded) {
+      refreshIndustryTemplates().catch(() => setErr("DB 업종 템플릿 목록을 불러오지 못했습니다."));
+    }
+  }, [user?.user_id, storageLoaded]);
 
   function logout() {
     setUser(null);
@@ -246,7 +334,7 @@ export default function useBankConsole() {
    * 날짜: 2026-11-24
    * 기능: 승인자가 업종 템플릿을 승인하거나 사유와 함께 반려합니다.
    */
-  function decideIndustry(ok, rejectionReason = why, targetTemplate = null) {
+  async function decideIndustry(ok, rejectionReason = why, targetTemplate = null) {
     const current =
       targetTemplate ??
       (edit?.template_id
@@ -254,6 +342,25 @@ export default function useBankConsole() {
         : resolveIndustry());
     if (!canDecideTemplate(user, current) || current.template_id !== edit?.template_id) return;
     if (!ok && !rejectionReason.trim()) return setErr("반려 사유를 입력하세요.");
+    if (current.api_managed) {
+      try {
+        const response = await fetch(
+          `/api/v1/industry-templates/${current.backend_template_id}/${ok ? "approve" : "reject"}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ reviewer_id: user.user_id, reason: rejectionReason }),
+          },
+        );
+        if (!response.ok) {
+          const detail = await response.json().catch(() => ({}));
+          throw new Error(detail.message || "승인 처리에 실패했습니다.");
+        }
+      } catch (cause) {
+        setErr(cause.message);
+        return;
+      }
+    }
     const t = {
       ...current,
       status: ok ? "APPROVED" : "REJECTED",
@@ -279,7 +386,10 @@ export default function useBankConsole() {
       pts
         .filter((t) => t.platform_id === id)
         .sort((a, b) => b.platform_template_id - a.platform_template_id)[0];
-  const base = edit && page === "platform" ? getT(edit.industry_template_id) : null;
+  const base =
+    edit && page === "platform"
+      ? getT(edit.industry_template_id) || edit.industry_snapshot || edit.final_fields
+      : null;
   const p = edit && page === "platform" ? getP(edit.platform_id) : null;
   const contracts = p
     ? db.platform_merchant_contract.filter(
@@ -300,12 +410,22 @@ export default function useBankConsole() {
    * 날짜: 2026-11-26
    * 기능: 승인 업종 템플릿에 입력한 플랫폼과 모의 계약·입점사·계좌를 연결합니다.
    */
-  function linkPlatform() {
+  async function linkPlatform() {
     if (!writer) return;
     const b = getT(Number(baseId));
     const sample = d.candidates.find((x) => x.industry_id === b?.industry_id);
     const name = platformName.trim();
     if (!sample || !b || b.status !== "APPROVED") return setErr("승인 업종 템플릿을 선택하세요.");
+    if (b.api_managed) {
+      try {
+        const response = await fetch(
+          `/api/v1/industry-templates/${b.backend_template_id}/approved`,
+        );
+        if (!response.ok) throw new Error("DB에서 승인된 업종 템플릿만 선택할 수 있습니다.");
+      } catch (cause) {
+        return setErr(cause.message);
+      }
+    }
     if (!name) return setErr("플랫폼명을 입력하세요.");
     if (platforms.some((x) => x.platform_name.trim() === name))
       return setErr("이미 등록된 플랫폼명입니다.");
@@ -640,6 +760,9 @@ export default function useBankConsole() {
     setDetailTab,
     writer,
     beginIndustryDraft,
+    registerSubmittedIndustry,
+    afterIndustryDeletion,
+    refreshIndustryTemplates,
     commit,
     go,
     open,

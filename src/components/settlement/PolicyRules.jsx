@@ -19,7 +19,7 @@ export default function Rules({
   aiGenerated = false,
   feeBasis,
   feeEdited = false,
-  evidenceFor,
+  evidenceFor = () => [],
   onOpenLaw,
 }) {
   const [newCustomLabel, setNewCustomLabel] = useState("");
@@ -401,9 +401,11 @@ export default function Rules({
                 </div>
               </div>
               <div className="policy-card-footer">
-                <span>{aiGenerated && !feeEdited && !feeBasis?.law_ids?.length
-                  ? "법령·계약에 근거한 수수료 값이 없습니다. 계약 확인 후 입력해 주세요."
-                  : feeGuidance}</span>
+                <span>
+                  {aiGenerated && !feeEdited && !feeBasis?.law_ids?.length
+                    ? "수수료율과 허용 범위는 사례 기반으로 제안한 값입니다."
+                    : feeGuidance}
+                </span>
               </div>
             </div>
           ) : (
@@ -455,40 +457,55 @@ export default function Rules({
               <div className="refund-empty-state">
                 <strong>거래 확정 시점 확인 필요</strong>
                 <p>법령이나 계약에서 확인된 기준이 없습니다. 근거와 계약을 확인한 뒤 선택하세요.</p>
-                <button type="button" className="btn" onClick={() => selectConfirmationSource("PG")}>PG 결제 승인</button>
-                <button type="button" className="btn" onClick={() => selectConfirmationSource("PLATFORM")}>플랫폼 거래완료</button>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => selectConfirmationSource("PG")}
+                >
+                  PG 결제 승인
+                </button>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => selectConfirmationSource("PLATFORM")}
+                >
+                  플랫폼 거래완료
+                </button>
               </div>
             )}
-            {(!aiGenerated || p.confirm_rule.trigger_source) && <div className="confirm-options">
-              <button
-                type="button"
-                className={
-                  "confirm-card " + (p.confirm_rule.trigger_source === "PG" ? "selected" : "")
-                }
-                aria-pressed={p.confirm_rule.trigger_source === "PG"}
-                onClick={() => selectConfirmationSource("PG")}
-              >
-                <span className="radio-dot" />
-                <span>
-                  <b>PG 결제 승인 시점</b>
-                  <small>결제 승인으로 고정</small>
-                </span>
-              </button>
-              <button
-                type="button"
-                className={
-                  "confirm-card " + (p.confirm_rule.trigger_source === "PLATFORM" ? "selected" : "")
-                }
-                aria-pressed={p.confirm_rule.trigger_source === "PLATFORM"}
-                onClick={() => selectConfirmationSource("PLATFORM")}
-              >
-                <span className="radio-dot" />
-                <span>
-                  <b>플랫폼 거래완료 시점</b>
-                  <small>{platformConfirmationLabel(confirmation, i)}</small>
-                </span>
-              </button>
-            </div>}
+            {(!aiGenerated || p.confirm_rule.trigger_source) && (
+              <div className="confirm-options">
+                <button
+                  type="button"
+                  className={
+                    "confirm-card " + (p.confirm_rule.trigger_source === "PG" ? "selected" : "")
+                  }
+                  aria-pressed={p.confirm_rule.trigger_source === "PG"}
+                  onClick={() => selectConfirmationSource("PG")}
+                >
+                  <span className="radio-dot" />
+                  <span>
+                    <b>PG 결제 승인 시점</b>
+                    <small>결제 승인으로 고정</small>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className={
+                    "confirm-card " +
+                    (p.confirm_rule.trigger_source === "PLATFORM" ? "selected" : "")
+                  }
+                  aria-pressed={p.confirm_rule.trigger_source === "PLATFORM"}
+                  onClick={() => selectConfirmationSource("PLATFORM")}
+                >
+                  <span className="radio-dot" />
+                  <span>
+                    <b>플랫폼 거래완료 시점</b>
+                    <small>{platformConfirmationLabel(confirmation, i)}</small>
+                  </span>
+                </button>
+              </div>
+            )}
             {confirmation.trigger_source === "PLATFORM" && (
               <>
                 <F label="플랫폼 거래완료 기준">
@@ -521,8 +538,13 @@ export default function Rules({
           </>,
           false,
           templateLayout && evidenceFor("confirm_rule")[0] && (
-            <button type="button" className="policy-reference-link" onClick={() => onOpenLaw(evidenceFor("confirm_rule")[0])}>
-              [근거 {evidenceFor("confirm_rule")[0].evidence_number}] {evidenceFor("confirm_rule")[0].law_name}
+            <button
+              type="button"
+              className="policy-reference-link"
+              onClick={() => onOpenLaw(evidenceFor("confirm_rule")[0])}
+            >
+              [근거 {evidenceFor("confirm_rule")[0].evidence_number}]{" "}
+              {evidenceFor("confirm_rule")[0].law_name}
             </button>
           ),
         )}
@@ -634,8 +656,13 @@ export default function Rules({
           ),
           false,
           templateLayout && evidenceFor("settlement_cycle")[0] && (
-            <button type="button" className="policy-reference-link" onClick={() => onOpenLaw(evidenceFor("settlement_cycle")[0])}>
-              [근거 {evidenceFor("settlement_cycle")[0].evidence_number}] {evidenceFor("settlement_cycle")[0].law_name}
+            <button
+              type="button"
+              className="policy-reference-link"
+              onClick={() => onOpenLaw(evidenceFor("settlement_cycle")[0])}
+            >
+              [근거 {evidenceFor("settlement_cycle")[0].evidence_number}]{" "}
+              {evidenceFor("settlement_cycle")[0].law_name}
             </button>
           ),
         )}
@@ -653,8 +680,13 @@ export default function Rules({
           />,
           true,
           templateLayout && refundReference && (
-            <button type="button" className="policy-reference-link" onClick={() => onOpenLaw(refundReference)}>
-              [근거 {refundReference.evidence_number || refundReference.law_id}] {refundReference.law_name}
+            <button
+              type="button"
+              className="policy-reference-link"
+              onClick={() => onOpenLaw(refundReference)}
+            >
+              [근거 {refundReference.evidence_number || refundReference.law_id}]{" "}
+              {refundReference.law_name}
             </button>
           ),
         )}

@@ -140,7 +140,6 @@ export function validate(p) {
 
 // 담당자: 김수아 / 날짜: 2026-12-01 / 기능: 고정 지급일을 경과일 지급기한과 구분합니다.
 export function fixedPayoutLabel(cycle) {
-  if (cycle.payout_days !== "" && cycle.payout_days != null) return "";
   if (cycle.frequency === "MONTHLY" && cycle.payout_day_of_month)
     return `매월 ${cycle.payout_day_of_month}일 지급`;
   const weekdays = {
@@ -153,6 +152,6 @@ export function fixedPayoutLabel(cycle) {
     SUNDAY: "일요일",
   };
   if (cycle.frequency === "WEEKLY" && weekdays[cycle.payout_weekday])
-    return `매주 ${weekdays[cycle.payout_weekday]} 지급`;
+    return `주 1회 ${weekdays[cycle.payout_weekday]} 지급`;
   return "";
 }

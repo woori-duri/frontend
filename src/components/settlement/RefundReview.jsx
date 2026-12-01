@@ -354,7 +354,7 @@ export default function RefundReview({
                 min="1"
                 max="365"
                 value={policy.deadline_business_days}
-                placeholder={aiGenerated ? "확인 필요" : ""}
+                placeholder=""
                 onChange={(v) => onChange({ ...policy, deadline_business_days: v })}
               />
               <span>일</span>
@@ -364,7 +364,7 @@ export default function RefundReview({
         {templateLayout && (
           <p className="refund-deadline-hint">
             {aiGenerated
-              ? "적용 법령, 거래 유형과 기산점을 확인해 입력하세요. 소비자 환급기한이며 입점사 정산기한과 다릅니다."
+              ? `법령 값이 없으면 기본값 3영업일을 표시합니다. 적용 법령, 거래 유형과 기산점을 확인하세요. 소비자 환급기한이며 입점사 정산기한과 다릅니다.`
               : `${policy.deadline_business_days}${policy.day_type === "CALENDAR_DAY" ? "달력일" : "영업일"}은 시연용 제안값 · 적용 조건과 기산점 검토 필요`}
           </p>
         )}
