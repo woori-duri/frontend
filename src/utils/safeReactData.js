@@ -1,12 +1,11 @@
 /**
  * 담당자: 김수아
  * 날짜: 2026-11-29
- * 기능: 업종 템플릿 초안과 플랫폼·계약·계좌 생성 로직을 제공합니다.
+ * 기능: 여섯 업종의 검토용 초안과 플랫폼·계약·계좌 초기 데이터를 제공합니다.
  */
 import { industries, policyKeys as keys } from "../constants/industries.js";
 import { demoAccounts as users } from "../data/demoAccounts.js";
 import { platformCandidates as candidates } from "../data/platformCandidates.js";
-import { accommodationReviewGroups } from "../data/mockupPolicy.js";
 import { sourceDatabase } from "../data/sourceDatabase.js";
 const law = sourceDatabase.law;
 export { industries, keys, candidates, law };
@@ -18,7 +17,7 @@ export const uid = () => (lastId = Math.max(Date.now() * 1000, lastId + 1));
 /**
  * 담당자: 김수아
  * 날짜: 2026-11-26
- * 기능: 업종별 정산 초안, 법령 참조와 숙박 특화 항목을 생성합니다.
+ * 기능: 여섯 업종의 비어 있는 정책값과 법령 참조를 검토용 초안으로 생성합니다.
  */
 export function draft(id, v = 1, lawTable = law) {
   const i = ind(id);
@@ -26,14 +25,6 @@ export function draft(id, v = 1, lawTable = law) {
     (l) => l.category === "COMMON" || l.category === i.industry_code,
   );
   const specific = evidence.find((l) => l.category === i.industry_code);
-  const cases = [
-    ["납품 전 주문 취소", "납품 후 반품 승인 대기"],
-    ["항공사 운항 취소", "탑승객 사정으로 취소"],
-    ["숙소 귀책 예약 취소", "이용자 요청으로 예약 취소"],
-    ["여행사 귀책 출발 취소", "여행자 요청으로 출발 전 취소"],
-    ["조리·출고 전 취소", "조리·출고 후 취소"],
-    ["주최 측 공연 취소", "관람객 요청으로 예매 취소"],
-  ][id - 1];
   return {
     template_id: uid(),
     industry_id: i.industry_id,
@@ -42,42 +33,24 @@ export function draft(id, v = 1, lawTable = law) {
     approved_by: null,
     approved_at: null,
     rejection_reason: null,
-    recipients: { candidates: [i.recipient, "플랫폼", "제휴 공급사"], selected: [i.recipient] },
-    fee_policy: { rate: 10, min: 0, max: 15 },
-    confirm_rule: { trigger_source: "PLATFORM", event: i.event_code, days: 0 },
-    settlement_cycle: { payout_days: 3, day_basis: "BUSINESS" },
+    recipients: { candidates: [i.recipient, "플랫폼", "제휴 공급사"], selected: [] },
+    fee_policy: { rate: null, min: null, max: null },
+    confirm_rule: { trigger_source: null, event: null, days: null },
+    settlement_cycle: { payout_days: null, day_basis: null },
     refund_policy: {
       mode: "FULL_ONLY",
-      deadline_business_days: 3,
-      rules: [
-        { when: cases[0], result: "FULL" },
-        { when: cases[1], result: "REVIEW" },
-      ],
+      deadline_business_days: null,
+      rules: [],
       basis_note: specific?.source_text || "",
     },
     custom_fields: [
       {
         key: "option",
-        label: ["유통 구분", "운항 구분", "성수기 기간", "여행 유형", "배송 방식", "공연 유형"][
-          id - 1
-        ],
-        type: id === 3 ? "date_range" : "text",
-        ...(id === 3 ? { format: "date_range" } : {}),
+        label: "법령·계약 확인 항목",
+        type: "text",
         required: false,
-        default_value: id === 3 ? ["", ""] : "",
+        default_value: "",
       },
-      ...(id === 3
-        ? [
-            {
-              key: "weather-alert-cancel",
-              label: "기상특보 당일 취소",
-              type: "text",
-              format: "",
-              required: false,
-              default_value: "",
-            },
-          ]
-        : []),
     ],
     law_refs: evidence.map((l) => ({
       law_id: l.law_id,
@@ -97,17 +70,13 @@ export function createMockIndustryDraft(industryName, version = 1, lawTable = la
   if (!industry) return null;
 
   const template = { ...draft(industry.industry_id, version, lawTable), created_at: now() };
-  const accommodation = industry.industry_code === "ACCOMMODATION";
   template.custom_fields[0] = {
     ...template.custom_fields[0],
     type: "text",
     format: "",
-    required: accommodation,
+    required: false,
     default_value: "",
   };
-  if (accommodation) {
-    template.refund_policy.review_groups = clone(accommodationReviewGroups);
-  }
   return template;
 }
 export const policy = (t) => Object.fromEntries(keys.map((k) => [k, clone(t[k])]));

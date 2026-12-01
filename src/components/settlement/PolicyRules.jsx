@@ -1,12 +1,12 @@
 /**
  * 담당자: 김수아
- * 날짜: 2026-11-29
- * 기능: 정산 정책과 상속 정책을 편집하고 플랫폼 거래완료 기준을 설정합니다.
+ * 날짜: 2026-12-01
+ * 기능: 거래 확정 시점을 지급기한 기준에 연결하고 정산 정책을 편집합니다.
  */
 import { useState } from "react";
 import { clone, uid } from "../../utils/safeReactData.js";
 import { policyKeys as keys, policyLabels as labels } from "../../constants/industries.js";
-import { platformConfirmationLabel, summary } from "../../utils/bankPolicy.js";
+import { platformConfirmationLabel, summary, fixedPayoutLabel } from "../../utils/bankPolicy.js";
 import { B, F, Input, Sel } from "../ui/BankControls.jsx";
 import RefundReview from "./RefundReview.jsx";
 export default function Rules({
@@ -15,15 +15,33 @@ export default function Rules({
   onChange,
   base,
   locked,
-  onOpenEvidence,
   templateLayout = false,
   aiGenerated = false,
+  feeBasis,
+  feeEdited = false,
+  evidenceFor,
+  onOpenLaw,
 }) {
   const [newCustomLabel, setNewCustomLabel] = useState("");
   const [newCustomFormat, setNewCustomFormat] = useState("");
-  const detailedFieldFormats = templateLayout || i.industry_id === 3;
+  const [newRecipient, setNewRecipient] = useState("");
+  const [addingRecipient, setAddingRecipient] = useState(false);
+  const detailedFieldFormats = templateLayout;
   const confirmation = p.confirm_rule;
   const customPlatformEvent = typeof confirmation.platform_event_name === "string";
+  const feeGuidance = !aiGenerated
+    ? "수수료율과 허용 범위는 업계 사례를 참고한 검토값입니다. 계약 조건을 확인하세요."
+    : feeEdited
+      ? "담당자가 수정한 수수료 값입니다. 계약과 적용 근거를 확인하세요."
+      : feeBasis?.reason?.includes("공개 사례")
+        ? "수수료 값에 공개 사례가 반영됐습니다. 법령 근거와 계약 조건을 함께 확인하세요."
+        : feeBasis?.origin === "LAW_REQUIREMENT" && feeBasis?.law_ids?.length
+          ? "법령 근거를 참고한 수수료 값입니다. 해당 조항의 적용 조건을 확인하세요."
+          : feeBasis?.origin === "DISPUTE_STANDARD" && feeBasis?.law_ids?.length
+            ? "소비자분쟁해결기준을 참고한 값입니다. 실제 계약 적용 여부를 확인하세요."
+            : feeBasis?.origin === "AI_RECOMMENDATION"
+              ? "수수료율과 허용 범위는 사례 기반 제안값입니다. 계약 조건을 확인하세요."
+              : "수수료 값의 적용 근거와 계약 조건을 확인하세요.";
   /**
    * 담당자: 김수아
    * 날짜: 2026-11-26
@@ -34,6 +52,12 @@ export default function Rules({
       o = a[k];
     for (const x of path.slice(0, -1)) o = o[x];
     o[path.at(-1)] = v;
+    if (k === "settlement_cycle" && a.confirm_rule.trigger_source === "PLATFORM") {
+      a.settlement_cycle.frequency = "AFTER_EVENT";
+      a.settlement_cycle.payout_week_offset = "";
+      a.settlement_cycle.payout_weekday = "";
+      a.settlement_cycle.payout_day_of_month = "";
+    }
     onChange(a);
   }
   /**
@@ -63,8 +87,47 @@ export default function Rules({
   }
   /**
    * 담당자: 김수아
+   * 날짜: 2026-12-01
+   * 기능: 담당자가 입력한 수취 대상을 중복 없이 후보와 선택 목록에 추가합니다.
+   */
+  function addRecipient() {
+    const label = newRecipient.trim();
+    if (!label || p.recipients.candidates.includes(label)) return;
+    onChange({
+      ...p,
+      recipients: {
+        ...p.recipients,
+        candidates: [...p.recipients.candidates, label],
+        selected: [...p.recipients.selected, label],
+      },
+    });
+    setNewRecipient("");
+    setAddingRecipient(false);
+  }
+  /**
+   * 담당자: 김수아
+   * 날짜: 2026-12-01
+   * 기능: 수취 대상 후보를 삭제하면서 선택 목록에서도 함께 제거합니다.
+   */
+  function deleteRecipient(label) {
+    onChange({
+      ...p,
+      recipients: {
+        ...p.recipients,
+        candidates: p.recipients.candidates.filter((candidate) => candidate !== label),
+        selected: p.recipients.selected.filter((selected) => selected !== label),
+      },
+    });
+  }
+  /**
+   * 담당자: 김수아
    * 날짜: 2026-11-29
    * 기능: 거래 확정 기준의 업종 기본값 또는 직접 입력값을 정책에 반영합니다.
+   */
+  /**
+   * 담당자: 김수아
+   * 날짜: 2026-12-01
+   * 기능: 플랫폼 거래완료 기준을 업종 기본 제안 또는 담당자 입력값으로 바꿉니다.
    */
   function changePlatformEvent(mode) {
     const { platform_event_name, ...rule } = confirmation;
@@ -74,8 +137,52 @@ export default function Rules({
         : { ...rule, event: i.event_code };
     onChange({ ...p, confirm_rule: next });
   }
+  /**
+   * 담당자: 김수아
+   * 날짜: 2026-12-01
+   * 기능: 담당자가 확인한 지급 주기를 선택하고 서로 맞지 않는 날짜 값을 비웁니다.
+   */
+  function changeSettlementFrequency(value) {
+    const next = clone(p);
+    next.settlement_cycle.frequency = value;
+    next.settlement_cycle.payout_week_offset = "";
+    if (value !== "WEEKLY") next.settlement_cycle.payout_weekday = "";
+    if (value !== "MONTHLY") next.settlement_cycle.payout_day_of_month = "";
+    onChange(next);
+  }
+  /**
+   * 담당자: 김수아
+   * 날짜: 2026-12-01
+   * 기능: 플랫폼 거래완료를 선택하면 그 시점 이후 지급일수 입력으로 전환합니다.
+   */
+  function selectConfirmationSource(source) {
+    const next = clone(p);
+    next.confirm_rule.trigger_source = source;
+    next.confirm_rule.event =
+      source === "PG" ? "PAYMENT_APPROVED" : customPlatformEvent ? "CUSTOM" : i.event_code;
+    if (source === "PLATFORM") {
+      next.settlement_cycle.frequency = "AFTER_EVENT";
+      next.settlement_cycle.payout_week_offset = "";
+      next.settlement_cycle.payout_weekday = "";
+      next.settlement_cycle.payout_day_of_month = "";
+      if (!next.settlement_cycle.day_basis) next.settlement_cycle.day_basis = "BUSINESS";
+    }
+    onChange(next);
+  }
+  const refundReference = (evidenceFor?.("refund_policy") || [])[0];
 
   const card = (k, children, wide = false, headerExtra = null) => {
+    if (aiGenerated && evidenceFor)
+      headerExtra = evidenceFor(k).map((law) => (
+        <button
+          key={law.law_id}
+          type="button"
+          className="policy-reference-link"
+          onClick={() => onOpenLaw(law)}
+        >
+          [근거 {law.evidence_number || law.law_id}]
+        </button>
+      ));
     const diff = base && JSON.stringify(p[k]) !== JSON.stringify(base[k]);
     const reviewed = p.status === "APPROVED" || p.ui_fields?.reviewed?.[k];
     const templateTopCard =
@@ -105,13 +212,15 @@ export default function Rules({
             </div>
             <div className="industry-template-pcard-actions">
               {headerExtra}
-              <span className={"review-badge " + (reviewed ? "reviewed" : "")} aria-live="polite">
-                {k === "refund_policy"
-                  ? "참고 기준 · 적용 검토"
-                  : reviewed
-                    ? "✓ 검토 완료"
-                    : "AI 기본값"}
-              </span>
+              {!templateTopCard && (
+                <span className={"review-badge " + (reviewed ? "reviewed" : "")} aria-live="polite">
+                  {k === "refund_policy"
+                    ? "참고 기준 · 적용 검토"
+                    : reviewed
+                      ? "✓ 검토 완료"
+                      : "AI 기본값"}
+                </span>
+              )}
             </div>
           </div>
         ) : (
@@ -148,7 +257,11 @@ export default function Rules({
             )}
           </div>
         )}
-        {k === "refund_policy" ? children : <fieldset disabled={locked && !(aiGenerated && k === "recipients")}>{children}</fieldset>}
+        {k === "refund_policy" ? (
+          children
+        ) : (
+          <fieldset disabled={locked && !(aiGenerated && k === "recipients")}>{children}</fieldset>
+        )}
       </section>
     );
   };
@@ -162,31 +275,87 @@ export default function Rules({
               {p.recipients.candidates.map((x) => {
                 const selected = p.recipients.selected.includes(x);
                 return (
-                  <button
-                    type="button"
-                    className={"recipient-pill " + (selected ? "selected" : "")}
-                    key={x}
-                    aria-pressed={selected}
-                    onClick={() =>
-                      set(
-                        "recipients",
-                        ["selected"],
-                        selected
-                          ? p.recipients.selected.filter((y) => y !== x)
-                          : [...p.recipients.selected, x],
-                      )
-                    }
-                  >
-                    <span className="recipient-check">{selected ? "✓" : ""}</span>
-                    {x}
-                  </button>
+                  <div className="recipient-option" key={x}>
+                    <button
+                      type="button"
+                      className={"recipient-pill " + (selected ? "selected" : "")}
+                      aria-pressed={selected}
+                      onClick={() =>
+                        set(
+                          "recipients",
+                          ["selected"],
+                          selected
+                            ? p.recipients.selected.filter((y) => y !== x)
+                            : [...p.recipients.selected, x],
+                        )
+                      }
+                    >
+                      <span className="recipient-check">{selected ? "✓" : ""}</span>
+                      {x}
+                    </button>
+                    {templateLayout && !locked && (
+                      <button
+                        type="button"
+                        className="recipient-delete"
+                        aria-label={`${x} 수취 대상 삭제`}
+                        title="수취 대상 삭제"
+                        onClick={() => deleteRecipient(x)}
+                      >
+                        ×
+                      </button>
+                    )}
+                  </div>
                 );
               })}
             </div>
+            {templateLayout && !locked && !addingRecipient && (
+              <button
+                type="button"
+                className="recipient-add-trigger"
+                onClick={() => setAddingRecipient(true)}
+              >
+                <span aria-hidden="true">＋</span> 수취 대상 추가
+              </button>
+            )}
+            {templateLayout && !locked && addingRecipient && (
+              <div className="recipient-add-form">
+                <Input
+                  value={newRecipient}
+                  onChange={setNewRecipient}
+                  placeholder="예: 의약품 공급사"
+                  aria-label="새 수취 대상명"
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      event.preventDefault();
+                      addRecipient();
+                    }
+                  }}
+                />
+                <button
+                  type="button"
+                  className="btn"
+                  disabled={
+                    !newRecipient.trim() || p.recipients.candidates.includes(newRecipient.trim())
+                  }
+                  onClick={addRecipient}
+                >
+                  ＋ 수취 대상 추가
+                </button>
+                <button
+                  type="button"
+                  className="recipient-add-cancel"
+                  onClick={() => {
+                    setAddingRecipient(false);
+                    setNewRecipient("");
+                  }}
+                >
+                  취소
+                </button>
+              </div>
+            )}
             {templateLayout && (
               <div className="policy-card-footer">
-                <span>{i.industry_name} 업종 AI 추천 후보 · 복수 지정 가능</span>
-                <strong>{p.recipients.selected.length}개 대상 선택됨</strong>
+                <span>계약서의 지급 주체를 확인해 선택하세요.</span>
               </div>
             )}
           </>,
@@ -232,10 +401,9 @@ export default function Rules({
                 </div>
               </div>
               <div className="policy-card-footer">
-                <span>입점 계약 기본 수수료율 및 협의 허용 구간</span>
-                <strong>
-                  {p.fee_policy.min}% ~ {p.fee_policy.max}% 이내
-                </strong>
+                <span>{aiGenerated && !feeEdited && !feeBasis?.law_ids?.length
+                  ? "법령·계약에 근거한 수수료 값이 없습니다. 계약 확인 후 입력해 주세요."
+                  : feeGuidance}</span>
               </div>
             </div>
           ) : (
@@ -283,23 +451,22 @@ export default function Rules({
         {card(
           "confirm_rule",
           <>
-            <div className="confirm-options">
+            {aiGenerated && !p.confirm_rule.trigger_source && (
+              <div className="refund-empty-state">
+                <strong>거래 확정 시점 확인 필요</strong>
+                <p>법령이나 계약에서 확인된 기준이 없습니다. 근거와 계약을 확인한 뒤 선택하세요.</p>
+                <button type="button" className="btn" onClick={() => selectConfirmationSource("PG")}>PG 결제 승인</button>
+                <button type="button" className="btn" onClick={() => selectConfirmationSource("PLATFORM")}>플랫폼 거래완료</button>
+              </div>
+            )}
+            {(!aiGenerated || p.confirm_rule.trigger_source) && <div className="confirm-options">
               <button
                 type="button"
                 className={
                   "confirm-card " + (p.confirm_rule.trigger_source === "PG" ? "selected" : "")
                 }
                 aria-pressed={p.confirm_rule.trigger_source === "PG"}
-                onClick={() =>
-                  onChange({
-                    ...p,
-                    confirm_rule: {
-                      ...p.confirm_rule,
-                      trigger_source: "PG",
-                      event: "PAYMENT_APPROVED",
-                    },
-                  })
-                }
+                onClick={() => selectConfirmationSource("PG")}
               >
                 <span className="radio-dot" />
                 <span>
@@ -313,16 +480,7 @@ export default function Rules({
                   "confirm-card " + (p.confirm_rule.trigger_source === "PLATFORM" ? "selected" : "")
                 }
                 aria-pressed={p.confirm_rule.trigger_source === "PLATFORM"}
-                onClick={() =>
-                  onChange({
-                    ...p,
-                    confirm_rule: {
-                      ...p.confirm_rule,
-                      trigger_source: "PLATFORM",
-                      event: customPlatformEvent ? "CUSTOM" : i.event_code,
-                    },
-                  })
-                }
+                onClick={() => selectConfirmationSource("PLATFORM")}
               >
                 <span className="radio-dot" />
                 <span>
@@ -330,7 +488,7 @@ export default function Rules({
                   <small>{platformConfirmationLabel(confirmation, i)}</small>
                 </span>
               </button>
-            </div>
+            </div>}
             {confirmation.trigger_source === "PLATFORM" && (
               <>
                 <F label="플랫폼 거래완료 기준">
@@ -355,32 +513,16 @@ export default function Rules({
                 )}
               </>
             )}
-            {!aiGenerated && <F
-              label={
-                p.confirm_rule.trigger_source === "PG"
-                  ? "결제 승인 후 경과일"
-                  : "거래완료 전문 수신 후 경과일"
-              }
-            >
-              <div className="unit-input compact">
-                <Input
-                  type="number"
-                  min="0"
-                  value={p.confirm_rule.days}
-                  onChange={(v) => set("confirm_rule", ["days"], v)}
-                />
-                <span>일</span>
+            {templateLayout && (
+              <div className="policy-card-footer">
+                <span>실제 정산 원금이 확정되는 시점을 확인하세요.</span>
               </div>
-            </F>}
+            )}
           </>,
           false,
-          templateLayout && onOpenEvidence && (
-            <button
-              type="button"
-              className="policy-reference-link"
-              onClick={() => onOpenEvidence(3)}
-            >
-              [근거 ③]
+          templateLayout && evidenceFor("confirm_rule")[0] && (
+            <button type="button" className="policy-reference-link" onClick={() => onOpenLaw(evidenceFor("confirm_rule")[0])}>
+              [근거 {evidenceFor("confirm_rule")[0].evidence_number}] {evidenceFor("confirm_rule")[0].law_name}
             </button>
           ),
         )}
@@ -389,31 +531,82 @@ export default function Rules({
           templateLayout ? (
             <div className="industry-template-policy-content">
               <div className="industry-template-inline-controls settlement-inline-controls">
-                <span>거래</span>
-                <span>확정 후</span>
-                <Input
-                  type="number"
-                  min="0"
-                  max="365"
-                  aria-label="정산 지급기한"
-                  value={p.settlement_cycle.payout_days}
-                  onChange={(v) => set("settlement_cycle", ["payout_days"], v)}
-                />
-                <Sel
-                  value={p.settlement_cycle.day_basis}
-                  opts={[
-                    ["BUSINESS", "영업일"],
-                    ["CALENDAR", "달력일"],
-                  ]}
-                  onChange={(v) => set("settlement_cycle", ["day_basis"], v)}
-                />
-                <span>이내 지급</span>
+                {confirmation.trigger_source === "PLATFORM" ? (
+                  <strong>플랫폼 거래완료 후</strong>
+                ) : (
+                  <Sel
+                    value={p.settlement_cycle.frequency ?? ""}
+                    opts={[
+                      ["", "주기 선택"],
+                      ["DAILY", "매일"],
+                      ["WEEKLY", "주 1회"],
+                      ["TWICE_MONTHLY", "월 2회"],
+                      ["MONTHLY", "월 1회"],
+                      ["AFTER_EVENT", "결제 승인 후"],
+                      ["CONTRACTUAL", "계약에 따름"],
+                    ]}
+                    onChange={changeSettlementFrequency}
+                  />
+                )}
+                {confirmation.trigger_source !== "PLATFORM" &&
+                  p.settlement_cycle.frequency === "WEEKLY" && (
+                    <Sel
+                      value={p.settlement_cycle.payout_weekday ?? ""}
+                      opts={[
+                        ["", "요일 선택"],
+                        ["MONDAY", "월요일"],
+                        ["TUESDAY", "화요일"],
+                        ["WEDNESDAY", "수요일"],
+                        ["THURSDAY", "목요일"],
+                        ["FRIDAY", "금요일"],
+                        ["SATURDAY", "토요일"],
+                        ["SUNDAY", "일요일"],
+                      ]}
+                      onChange={(v) => set("settlement_cycle", ["payout_weekday"], v)}
+                    />
+                  )}
+                {confirmation.trigger_source !== "PLATFORM" &&
+                  p.settlement_cycle.frequency === "MONTHLY" && (
+                    <>
+                      <Input
+                        type="number"
+                        min="1"
+                        max="31"
+                        aria-label="매월 지급일"
+                        placeholder="일"
+                        value={p.settlement_cycle.payout_day_of_month ?? ""}
+                        onChange={(v) => set("settlement_cycle", ["payout_day_of_month"], v)}
+                      />
+                      <span>일</span>
+                    </>
+                  )}
+                {confirmation.trigger_source !== "PLATFORM" &&
+                fixedPayoutLabel(p.settlement_cycle) ? null : (
+                  <>
+                    {confirmation.trigger_source !== "PLATFORM" &&
+                      p.settlement_cycle.frequency !== "AFTER_EVENT" && <span>기준일 이후</span>}
+                    <Input
+                      type="number"
+                      min="0"
+                      max="365"
+                      aria-label="정산 지급기한"
+                      value={p.settlement_cycle.payout_days}
+                      onChange={(v) => set("settlement_cycle", ["payout_days"], v)}
+                    />
+                    <Sel
+                      value={p.settlement_cycle.day_basis}
+                      opts={[
+                        ["BUSINESS", "영업일"],
+                        ["CALENDAR", "달력일"],
+                      ]}
+                      onChange={(v) => set("settlement_cycle", ["day_basis"], v)}
+                    />
+                    <span>이내 지급</span>
+                  </>
+                )}
               </div>
               <div className="policy-card-footer">
-                <span>지급기한은 계약 및 적용 근거 확인 후 확정</span>
-                <strong>
-                  {p.settlement_cycle.day_basis === "BUSINESS" ? "영업일 기준" : "달력일 기준"} 이체
-                </strong>
+                <span>계약서의 지급 주기·기한과 휴일 처리 기준을 확인하세요.</span>
               </div>
             </div>
           ) : (
@@ -440,13 +633,9 @@ export default function Rules({
             </div>
           ),
           false,
-          templateLayout && onOpenEvidence && (
-            <button
-              type="button"
-              className="policy-reference-link"
-              onClick={() => onOpenEvidence(3)}
-            >
-              [근거 ③]
+          templateLayout && evidenceFor("settlement_cycle")[0] && (
+            <button type="button" className="policy-reference-link" onClick={() => onOpenLaw(evidenceFor("settlement_cycle")[0])}>
+              [근거 {evidenceFor("settlement_cycle")[0].evidence_number}] {evidenceFor("settlement_cycle")[0].law_name}
             </button>
           ),
         )}
@@ -463,15 +652,10 @@ export default function Rules({
             onChange={(value) => onChange({ ...p, refund_policy: value })}
           />,
           true,
-          templateLayout && onOpenEvidence && (
-            <div className="refund-reference-links">
-              <button type="button" onClick={() => onOpenEvidence(1)}>
-                [근거 ①] {i.industry_id === 3 ? "소비자분쟁해결기준" : "업종별 기준"}
-              </button>
-              <button type="button" onClick={() => onOpenEvidence(2)}>
-                [근거 ②] 전자상거래법
-              </button>
-            </div>
+          templateLayout && refundReference && (
+            <button type="button" className="policy-reference-link" onClick={() => onOpenLaw(refundReference)}>
+              [근거 {refundReference.evidence_number || refundReference.law_id}] {refundReference.law_name}
+            </button>
           ),
         )}
         {card(
@@ -479,14 +663,16 @@ export default function Rules({
           <>
             {!base && detailedFieldFormats && (
               <p className="custom-intro">
-                AI가 업종 표준 항목명만 제안합니다. 세부 값은 담당자가 입력하고, 불필요한 항목은
-                삭제할 수 있습니다.
+                업종별 예외 판단에 필요한 항목만 표시합니다. 법령 근거와 적용 조건을 확인하고 세부
+                값을 입력하세요.
               </p>
             )}
             <div className="custom-list">
               {detailedFieldFormats && !p.custom_fields.length && (
                 <div className="custom-empty">
-                  등록된 업종 특화 항목이 없습니다. 아래 입력란에서 신규 항목을 추가해 주세요.
+                  {aiGenerated
+                    ? "연결된 법령에서 별도 업종 특화 항목을 확인하지 못했습니다. 필요한 예외 조건은 담당자가 추가할 수 있습니다."
+                    : "등록된 업종 특화 항목이 없습니다. 필요한 예외 조건은 담당자가 추가할 수 있습니다."}
                 </div>
               )}
               {p.custom_fields.map((c, n) => (
@@ -602,7 +788,7 @@ export default function Rules({
                   <Input
                     value={newCustomLabel}
                     onChange={setNewCustomLabel}
-                    placeholder="예: 연박 정산 기준, 인원 추가 요금"
+                    placeholder="예: 기상특보 발효 여부"
                     onKeyDown={(event) => {
                       if (event.key === "Enter" && newCustomLabel.trim() && newCustomFormat) {
                         addCustomField();

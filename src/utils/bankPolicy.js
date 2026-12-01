@@ -1,7 +1,7 @@
 /**
  * 담당자: 김수아
  * 날짜: 2026-11-29
- * 기능: 거래 확정 기준과 정산 정책을 표시하고 승인 전 입력값을 검증합니다.
+ * 기능: 거래 확정 기준과 간소화한 지급 일정을 표시하고 입력값을 검증합니다.
  */
 /**
  * 담당자: 김수아
@@ -31,10 +31,41 @@ export function summary(p, i, k) {
       return `${p.fee_policy.rate}% (허용 ${p.fee_policy.min}~${p.fee_policy.max}%)`;
     case "confirm_rule":
       return `${confirmationEventLabel(p.confirm_rule, i)} 전문 수신 + ${p.confirm_rule.days}일`;
-    case "settlement_cycle":
-      return `확정 후 ${p.settlement_cycle.payout_days}${p.settlement_cycle.day_basis === "BUSINESS" ? "영업일" : "달력일"} 이내`;
+    case "settlement_cycle": {
+      const cycle = p.settlement_cycle;
+      if (fixedPayoutLabel(cycle)) return fixedPayoutLabel(cycle);
+      const frequency = {
+        DAILY: "매일",
+        WEEKLY: "주 1회",
+        TWICE_MONTHLY: "월 2회",
+        MONTHLY: "월 1회",
+        AFTER_EVENT: `${confirmationEventLabel(p.confirm_rule, i)} 후`,
+        CONTRACTUAL: "계약 주기",
+      }[cycle.frequency];
+      const weekday = {
+        MONDAY: "월요일",
+        TUESDAY: "화요일",
+        WEDNESDAY: "수요일",
+        THURSDAY: "목요일",
+        FRIDAY: "금요일",
+        SATURDAY: "토요일",
+        SUNDAY: "일요일",
+      }[cycle.payout_weekday];
+      const cadence = [
+        frequency,
+        weekday,
+        cycle.payout_day_of_month ? `매월 ${cycle.payout_day_of_month}일` : "",
+      ]
+        .filter(Boolean)
+        .join(" · ");
+      const days =
+        cycle.payout_days === "" || cycle.payout_days == null
+          ? "지급기한 미입력"
+          : `확정 후 ${cycle.payout_days}${cycle.day_basis === "BUSINESS" ? "영업일" : "달력일"} 이내`;
+      return [cadence, days].filter(Boolean).join(" · ");
+    }
     case "refund_policy":
-      return `전액 환불 검토 · ${p.refund_policy.deadline_business_days}영업일`;
+      return `전액 환불 검토 · ${p.refund_policy.deadline_business_days}${p.refund_policy.day_type === "CALENDAR_DAY" ? "달력일" : "영업일"}`;
     default:
       return p.custom_fields.map((x) => x.label).join(", ") || "없음";
   }
@@ -104,5 +135,24 @@ export function validate(p) {
     )
   )
     return "업종 특화 항목을 확인하세요.";
+  return "";
+}
+
+// 담당자: 김수아 / 날짜: 2026-12-01 / 기능: 고정 지급일을 경과일 지급기한과 구분합니다.
+export function fixedPayoutLabel(cycle) {
+  if (cycle.payout_days !== "" && cycle.payout_days != null) return "";
+  if (cycle.frequency === "MONTHLY" && cycle.payout_day_of_month)
+    return `매월 ${cycle.payout_day_of_month}일 지급`;
+  const weekdays = {
+    MONDAY: "월요일",
+    TUESDAY: "화요일",
+    WEDNESDAY: "수요일",
+    THURSDAY: "목요일",
+    FRIDAY: "금요일",
+    SATURDAY: "토요일",
+    SUNDAY: "일요일",
+  };
+  if (cycle.frequency === "WEEKLY" && weekdays[cycle.payout_weekday])
+    return `매주 ${weekdays[cycle.payout_weekday]} 지급`;
   return "";
 }
