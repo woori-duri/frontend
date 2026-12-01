@@ -1,9 +1,10 @@
 /**
  * 담당자: 최윤하
- * 날짜: 2026-11-26
- * 기능: 종합·예측·이상징후·고객·융합 분석의 시연용 화면을 구성합니다.
+ * 날짜: 2026-12-01
+ * 기능: 예측·이상징후·고객·융합 분석의 개별 시연 영역에 출처를 표시합니다.
  */
 import { useState } from "react";
+import SourceBadge from "./SourceBadge.jsx";
 import {
   BarList,
   DonutChart,
@@ -22,7 +23,10 @@ function Card({ title, caption, children, className = "", action }) {
           <h2>{title}</h2>
           {caption && <small>{caption}</small>}
         </div>
-        {action}
+        <div className="report-card-actions">
+          <SourceBadge status="mock" />
+          {action}
+        </div>
       </div>
       {children}
     </section>
@@ -37,6 +41,7 @@ function Kpis({ items }) {
           <div className="report-kpi-top">
             <span className="report-kpi-icon">{item.icon}</span>
             <span>{item.label}</span>
+            <SourceBadge status="mock" />
           </div>
           <strong>{item.value}</strong>
           <small>{item.note}</small>
@@ -78,160 +83,12 @@ function DataTable({ columns, rows, onRowClick, emptyText = "해당 조건의 �
 
 const detail = (title, body, metrics) => ({ title, body, metrics });
 
-export function Overview({ snapshot, onDetail }) {
-  const top = snapshot.byIndustry[0];
-  return (
-    <div className="report-section">
-      <Kpis
-        items={[
-          {
-            icon: "▤",
-            label: "총 결제액",
-            value: formatAmount(snapshot.amount),
-            note: `전기 대비 ▲ ${snapshot.growth.toFixed(1)}%`,
-          },
-          {
-            icon: "▦",
-            label: "총 거래 건수",
-            value: `${formatCount(snapshot.count)}건`,
-            note: "선택 조건의 시연 집계",
-          },
-          {
-            icon: "▣",
-            label: "평균 결제액",
-            value: formatWon(snapshot.average),
-            note: "결제액 ÷ 거래 건수",
-          },
-          {
-            icon: "↶",
-            label: "취소·환불률",
-            value: `${snapshot.refundRate.toFixed(1)}%`,
-            note: `${formatCount(snapshot.refundCount)}건 · 시연 추정`,
-          },
-        ]}
-      />
-      <div className="report-grid-main">
-        <Card title="결제액 및 거래 추이" caption="선택 기간을 12개 구간으로 나눈 시연 집계">
-          <TrendChart items={snapshot.trend} />
-        </Card>
-        <Card title="업종별 결제 비중">
-          <DonutChart items={snapshot.byIndustry} total={snapshot.amount} />
-        </Card>
-      </div>
-      <div className="report-grid-main equal">
-        <Card title="업종별 성장률" caption="이전 기간 대비 · 시연 예시">
-          <BarList items={snapshot.byIndustry.slice().sort((a, b) => b.growth - a.growth)} />
-        </Card>
-        <Card title="주요 분석 인사이트" caption="시연용 집계에서 자동 구성한 문구">
-          <div className="report-insights">
-            <button
-              onClick={() =>
-                onDetail(
-                  detail(
-                    `${top.name} 결제 비중`,
-                    "선택 조건에서 결제액이 가장 큰 업종입니다. 실제 의사결정에는 검증된 거래 데이터가 필요합니다.",
-                    [
-                      ["결제액", formatAmount(top.amount)],
-                      ["비중", `${top.share.toFixed(1)}%`],
-                    ],
-                  ),
-                )
-              }
-            >
-              <span className="positive">↗</span>
-              <b>{top.name} 업종 결제 비중 1위</b>
-              <small>전체 결제액의 {top.share.toFixed(1)}%</small>
-              <span>›</span>
-            </button>
-            <button
-              onClick={() =>
-                onDetail(
-                  detail(
-                    "취소·환불 현황",
-                    "취소 및 환불 건수와 비율은 시연용 업종 비율을 이용해 계산했습니다.",
-                    [
-                      ["취소·환불 건수", `${formatCount(snapshot.refundCount)}건`],
-                      ["취소·환불률", `${snapshot.refundRate.toFixed(1)}%`],
-                    ],
-                  ),
-                )
-              }
-            >
-              <span className="warning">△</span>
-              <b>취소·환불 흐름 확인</b>
-              <small>
-                {formatCount(snapshot.refundCount)}건 · {snapshot.refundRate.toFixed(1)}%
-              </small>
-              <span>›</span>
-            </button>
-            <button
-              onClick={() =>
-                onDetail(
-                  detail(
-                    "정산 처리 현황",
-                    "결제액에서 시연용 정산 처리 비율을 적용한 화면 예시입니다.",
-                    [
-                      ["정산 처리액", formatAmount(snapshot.settlementAmount)],
-                      ["대기액", formatAmount(snapshot.settlementPending)],
-                    ],
-                  ),
-                )
-              }
-            >
-              <span className="info">▣</span>
-              <b>정산 처리 현황</b>
-              <small>처리액 {formatAmount(snapshot.settlementAmount)}</small>
-              <span>›</span>
-            </button>
-          </div>
-        </Card>
-      </div>
-      <div className="report-grid-main equal">
-        <Card title="플랫폼별 거래 현황">
-          <DataTable
-            columns={[
-              ["name", "플랫폼"],
-              ["amount", "결제액", formatAmount],
-              ["count", "거래 건수", (v) => `${formatCount(v)}건`],
-            ]}
-            rows={snapshot.byPlatform}
-          />
-        </Card>
-        <Card title="지역별 결제 분포">
-          <BarList items={snapshot.byRegion} valueKey="amount" formatter={formatAmount} />
-        </Card>
-      </div>
-      <Card title="업종별 상세 데이터" caption="행을 선택하면 집계 내용을 확인할 수 있습니다">
-        <DataTable
-          columns={[
-            ["name", "업종"],
-            ["amount", "결제액", formatAmount],
-            ["count", "거래 건수", (v) => `${formatCount(v)}건`],
-            ["share", "비중", (v) => `${v.toFixed(1)}%`],
-            ["growth", "성장률", (v) => `+${v.toFixed(1)}%`],
-          ]}
-          rows={snapshot.byIndustry}
-          onRowClick={(row) =>
-            onDetail(
-              detail(`${row.name} 상세`, "선택 기간과 공통 필터를 적용한 업종별 시연 집계입니다.", [
-                ["결제액", formatAmount(row.amount)],
-                ["거래 건수", `${formatCount(row.count)}건`],
-                ["비중", `${row.share.toFixed(1)}%`],
-              ]),
-            )
-          }
-        />
-      </Card>
-    </div>
-  );
-}
-
 export function Forecast({ snapshot, horizon, onHorizonChange, onDetail }) {
   const multiplier = 1 + ((snapshot.growth / 100) * Number(horizon)) / 3;
   const last = snapshot.trend.at(-1)?.amount ?? 0;
   const forecastItems = [
     ...snapshot.trend.slice(-6),
-    ...Array.from({ length: 3 }, (_, index) => ({
+    ...Array.from({ length: Number(horizon) }, (_, index) => ({
       label: `예측 ${index + 1}`,
       amount: Math.round(last * (1 + ((multiplier - 1) * (index + 1)) / 3)),
     })),
@@ -278,8 +135,11 @@ export function Forecast({ snapshot, horizon, onHorizonChange, onDetail }) {
           { icon: "◇", label: "예측 구간", value: "±15%", note: "시각화 예시 범위" },
         ]}
       />
-      <Card title="실측과 예측 비교" caption="실선: 과거 실측 예시 · 점선: 향후 예측 예시">
-        <TrendChart items={forecastItems} forecast />
+      <Card
+        title="시연 결제액과 예측 비교"
+        caption="막대: 과거 시연 결제액 · 점선: 향후 시연 예측 · 단위: 원"
+      >
+        <TrendChart items={forecastItems} forecast forecastCount={Number(horizon)} />
       </Card>
       <div className="report-grid-main equal">
         <Card title="업종별 매출 전망">
@@ -364,9 +224,9 @@ export function Anomalies({ snapshot, onDetail }) {
           },
           {
             icon: "↶",
-            label: "환불 패턴",
-            value: `${snapshot.anomalies.filter((item) => item.type.includes("환불")).length}건`,
-            note: "환불 관련 시연 사례",
+            label: "취소 패턴",
+            value: `${snapshot.anomalies.filter((item) => item.type.includes("취소")).length}건`,
+            note: "취소 관련 시연 사례",
           },
           {
             icon: "▣",
@@ -377,31 +237,31 @@ export function Anomalies({ snapshot, onDetail }) {
         ]}
       />
       <div className="report-grid-main equal">
-        <Card title="이상징후 발생 추이" caption="날짜별 시연 사례">
-          <div className="report-anomaly-timeline">
-            {snapshot.trend.map((item, index) => {
-              const anomaly = snapshot.anomalies[index % snapshot.anomalies.length];
-              return (
-                <div key={index}>
+        <Card title="이상징후 시연 사례" caption="탐지일별 시연 사례 건수 · 단위: 건">
+          {snapshot.anomalies.length ? (
+            <div className="report-anomaly-timeline">
+              {snapshot.anomalies.map((item) => (
+                <div key={item.id}>
                   <span
-                    style={{
-                      height: `${25 + (item.amount / Math.max(...snapshot.trend.map((v) => v.amount))) * 85}%`,
-                    }}
-                    className={anomaly && index % 3 === 0 ? "flagged" : ""}
+                    className={item.level === "높음" ? "flagged" : ""}
+                    style={{ height: "56%" }}
+                    title={`${item.date} · ${item.type} · 1건`}
                   />
-                  <small>{index + 1}</small>
+                  <small>{item.date}</small>
                 </div>
-              );
-            })}
-          </div>
+              ))}
+            </div>
+          ) : (
+            <div className="report-inline-empty">선택 조건의 시연 사례가 없습니다.</div>
+          )}
           <div className="report-legend">
             <span>
               <i className="report-swatch blue" />
-              거래 흐름 예시
+              시연 사례 1건
             </span>
             <span>
               <i className="report-swatch orange" />
-              확인 지점 예시
+              높음 사례
             </span>
           </div>
         </Card>
@@ -436,7 +296,6 @@ export function Anomalies({ snapshot, onDetail }) {
             onDetail(
               detail(row.type, row.detail, [
                 ["업종", row.industry],
-                ["지역", row.region],
                 ["플랫폼", row.platform],
                 ["이상 점수", `${row.score}점`],
               ]),
@@ -583,7 +442,7 @@ export function Fusion({ snapshot, filters, onDetail }) {
         </span>
         <span>
           <b>분석 범위</b>
-          {filters.region === "all" ? "전체 지역" : filters.region}
+          지역 데이터 미연동
         </span>
       </div>
       <div className="report-grid-main">
@@ -623,7 +482,7 @@ export function Fusion({ snapshot, filters, onDetail }) {
                     [
                       ["외부 데이터", source.source],
                       ["기준 시점", source.date],
-                      ["분석 지역", filters.region === "all" ? "전체" : filters.region],
+                      ["분석 지역", "미연동"],
                     ],
                   ),
                 )

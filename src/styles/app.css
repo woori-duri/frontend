@@ -1,7 +1,7 @@
 /**
  * 담당자: 김다윤
- * 날짜: 2026-11-24
- * 기능: 공통·페이지·은행 콘솔·반응형 스타일을 순서대로 불러옵니다.
+ * 날짜: 2026-11-26
+ * 기능: 전체 역할의 목업 공통 테마와 업종·플랫폼 전용 스타일 및 반응형 규칙을 순서대로 불러옵니다.
  */
 /* 기존 캐스케이드 순서를 유지하는 스타일 진입점입니다. 반응형 규칙은 마지막에 로드합니다. */
 @import "./layout/shell.css";
@@ -13,6 +13,7 @@
 @import "./pages/template-catalog.css";
 @import "./components/forms-and-notices.css";
 @import "./pages/template-editor.css";
+@import "./pages/ai-draft-review.css";
 @import "./pages/platform-registration.css";
 @import "./components/rule-editor.css";
 @import "./components/workflow.css";
@@ -25,4 +26,6 @@
 @import "./components/inquiry-and-trial.css";
 @import "./components/overlays.css";
 @import "./pages/bank-console.css";
+@import "./layout/won-theme.css";
+@import "./pages/bank-mockup.css";
 @import "./responsive.css";

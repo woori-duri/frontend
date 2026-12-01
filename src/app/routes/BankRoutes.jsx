@@ -1,8 +1,14 @@
 /**
+<<<<<<< HEAD
  * 담당자: 최윤하
  * 원 작성자: 김다윤
  * 날짜: 2026-11-26
  * 기능: 은행 업무 화면을 연결하고 리포트 진입 제목과 설명을 표시합니다.
+=======
+ * 담당자: 김수아
+ * 날짜: 2026-11-29
+ * 기능: 은행 화면의 직접 접근 권한을 확인하고 기존 메뉴와 업무 페이지를 연결합니다.
+>>>>>>> 26d6f12d98b0e13f724661ce8e2f68fb181020a3
  */
 import ScenarioBar from "../../components/settlement/ScenarioBar.jsx";
 import Templates from "../../pages/bank/Templates.jsx";
@@ -13,7 +19,8 @@ import BankDashboard from "../../pages/bank/BankDashboard.jsx";
 import Operations from "../../pages/bank/Operations.jsx";
 import Funds from "../../pages/bank/Funds.jsx";
 import Reports from "../../pages/bank/Reports.jsx";
-import { Head } from "../../components/ui/BankControls.jsx";
+import { canAccessBankPage } from "../../utils/bankPermissions.js";
+import { B, Head, Panel } from "../../components/ui/BankControls.jsx";
 
 export default function BankRoutes({ state, legacyState }) {
   const navigate = (label) =>
@@ -28,6 +35,15 @@ export default function BankRoutes({ state, legacyState }) {
         "업종 템플릿": "industry",
       }[label] || "industry",
     );
+  if (!canAccessBankPage(state.user, state.page)) {
+    return (
+      <Panel>
+        <h2>접근 권한이 없습니다</h2>
+        <p>심사·승인 화면은 승인 담당자만 열 수 있습니다.</p>
+        <B onClick={() => state.go("industry")}>업종 템플릿으로</B>
+      </Panel>
+    );
+  }
   const props = { ...legacyState, navigate };
   const scenario = (
     <ScenarioBar
@@ -38,9 +54,17 @@ export default function BankRoutes({ state, legacyState }) {
   );
   switch (state.page) {
     case "industry":
-      return <Templates {...state} />;
+      return (
+        <div className="bank-mockup">
+          <Templates {...state} />
+        </div>
+      );
     case "platform":
-      return <Platforms {...state} />;
+      return (
+        <div className="bank-mockup">
+          <Platforms {...state} />
+        </div>
+      );
     case "merchant":
       return <BankMerchants {...state} />;
     case "review":
@@ -50,7 +74,7 @@ export default function BankRoutes({ state, legacyState }) {
         <>
           <Head title="대시보드" desc="오늘의 정산 흐름과 조치가 필요한 항목을 확인합니다." />
           {scenario}
-          <BankDashboard {...props} />
+          <BankDashboard {...props} bank={state} />
         </>
       );
     case "settlement":

@@ -1,0 +1,47 @@
+.ai-draft-page { max-width: 1440px; margin: 0 auto; padding: 24px; color: #19304d; }
+.ai-draft-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+.ai-draft-status { padding: 7px 13px; border-radius: 999px; color: #986323; background: #fff4dc; font-weight: 700; font-size: 12px; }
+.ai-draft-summary { display: flex; justify-content: space-between; gap: 20px; align-items: center; padding: 26px 30px; border: 1px solid #dce5f0; border-radius: 20px; background: #fff; box-shadow: 0 6px 24px #19304d0d; margin-bottom: 24px; }
+.ai-draft-summary h2 { margin: 5px 0 8px; font-size: 25px; }
+.ai-draft-summary p { margin: 0; color: #667b95; }
+.ai-draft-summary strong { color: #0067b1; white-space: nowrap; }
+.ai-draft-eyebrow { color: #0067b1; font-size: 12px; font-weight: 700; }
+.ai-draft-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.ai-draft-card { min-width: 0; padding: 24px; border: 1px solid #cfdded; border-radius: 18px; background: #fff; box-shadow: 0 4px 16px #19304d0b; }
+.ai-draft-wide { grid-column: 1 / -1; }
+.ai-draft-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.ai-draft-card-head h3 { margin: 0; font-size: 17px; }
+.ai-draft-card-head span { color: #a2681b; background: #fff4df; padding: 5px 8px; border-radius: 7px; font-size: 11px; }
+.ai-draft-options { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 13px; }
+.ai-draft-option { display: inline-flex; align-items: center; gap: 9px; max-width: 100%; padding: 10px 13px; border: 1px solid #d8e4f0; border-radius: 12px; background: #fff; color: #344964; font-weight: 700; cursor: pointer; text-align: left; }
+.ai-draft-option span { display: grid; place-items: center; width: 18px; height: 18px; flex: none; border: 1px solid #cddceb; border-radius: 50%; }
+.ai-draft-option.selected { background: #eaf5ff; border-color: #63a5d7; color: #005b9b; }
+.ai-draft-option.selected span { background: #0067b1; border-color: #0067b1; color: white; }
+.ai-draft-card small { color: #71839a; }
+.ai-draft-values { display: grid; gap: 10px; }
+.ai-draft-values > div { display: flex; justify-content: space-between; gap: 14px; padding: 11px 13px; background: #f5f8fc; border-radius: 10px; }
+.ai-draft-values span { color: #647894; }
+.ai-draft-values strong { text-align: right; }
+.ai-draft-basis { margin-top: 18px; padding-top: 14px; border-top: 1px solid #e6edf5; color: #647894; font-size: 13px; }
+.ai-draft-basis p { margin: 0; overflow-wrap: anywhere; }
+.ai-draft-references { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.ai-draft-references span { padding: 5px 8px; border-radius: 7px; color: #0067b1; background: #edf6ff; }
+.ai-draft-group { margin-top: 15px; }
+.ai-draft-group h4 { margin: 0 0 9px; font-size: 15px; }
+.ai-draft-rule, .ai-draft-field { padding: 14px; margin-top: 8px; border: 1px solid #e0e8f2; border-radius: 11px; }
+.ai-draft-rule p { margin: 8px 0; line-height: 1.5; }
+.ai-draft-field > span { margin-left: 12px; color: #71839a; }
+.ai-draft-deadline, .ai-draft-pending { color: #7a8ca1; }
+@media (max-width: 800px) { .ai-draft-grid { grid-template-columns: 1fr; } .ai-draft-summary { display: block; } .ai-draft-summary strong { display: block; margin-top: 14px; } .ai-draft-page { padding: 14px; } }
+.bank-console .ai-draft-original .industry-template-workspace { padding-block: 24px; }
+.bank-console .ai-draft-original .industry-layout { grid-template-columns: 320px minmax(0, 1fr); gap: 24px; }
+.bank-console .ai-draft-original .ai-draft-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.bank-console .ai-draft-original .ai-draft-card { box-shadow: none; border: 1px solid #d5e0ed; padding: 24px; }
+.bank-console .ai-draft-original .ai-draft-wide { grid-column: 1 / -1; }
+.bank-console .ai-draft-original .ai-draft-law-panel { padding: 0; overflow: hidden; }
+.bank-console .ai-draft-original .ai-draft-law-list { padding: 0 20px 20px; }
+.bank-console .ai-draft-original .ai-draft-law-panel .law-ai-note { margin: 20px; padding: 14px; }
+.bank-console .ai-draft-original .ai-draft-law-panel .evidence-heading { padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; }
+.bank-console .ai-draft-original .ai-draft-law-panel .evidence-heading h2 { margin: 0; font-size: 15px; }
+@media (max-width: 1000px) { .bank-console .ai-draft-original .industry-layout { grid-template-columns: 1fr; } }
+@media (max-width: 700px) { .bank-console .ai-draft-original .ai-draft-grid { grid-template-columns: 1fr; } }

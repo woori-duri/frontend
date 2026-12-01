@@ -1,7 +1,7 @@
 /**
  * 담당자: 최윤하
- * 날짜: 2026-11-26
- * 기능: 리포트의 시계열·예측·비중·고객 군집 시각화를 데이터 속성으로 렌더링합니다.
+ * 날짜: 2026-12-01
+ * 기능: 시연 예측 기간과 값 Tooltip을 반영해 리포트 차트를 렌더링합니다.
  */
 export const formatWon = (value) => `${new Intl.NumberFormat("ko-KR").format(Math.round(value))}원`;
 export const formatCount = (value) => new Intl.NumberFormat("ko-KR").format(Math.round(value));
@@ -17,14 +17,14 @@ const point = (index, value, length, max, width = 640, height = 210) => {
   const y = height - 28 - (value / Math.max(max, 1)) * (height - 56);
   return [x, y];
 };
-export function TrendChart({ items, forecast = false }) {
+export function TrendChart({ items, forecast = false, forecastCount = 3 }) {
   const width = 640;
   const height = 210;
   const values = items.map((item) => item.amount);
   const max = Math.max(...values, 1) * 1.18;
   const lineValues = forecast ? values : items.map((item) => item.count);
   const lineMax = Math.max(...lineValues, 1) * 1.18;
-  const observedLength = forecast ? Math.max(items.length - 3, 1) : items.length;
+  const observedLength = forecast ? Math.max(items.length - forecastCount, 1) : items.length;
   const observed = lineValues.slice(0, observedLength);
   const predicted = forecast ? values.slice(observedLength - 1) : [];
   const predictedStart = point(
@@ -80,7 +80,9 @@ export function TrendChart({ items, forecast = false }) {
               rx="3"
               fill={forecast && index >= observedLength ? "#c5d7ff" : "#9fc4ff"}
               opacity="0.75"
-            />
+            >
+              <title>{`${item.label}: ${formatWon(item.amount)} · ${forecast && index >= observedLength ? "시연 예측" : "시연 관측"}`}</title>
+            </rect>
           );
         })}
         <polyline

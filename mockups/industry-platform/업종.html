@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>우리은행 WON 기업정산 · 숙박 업종 템플릿 검토</title>
+  <!-- Pretendard 폰트 -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            woori: {
+              blue: '#0067AC',
+              blueBright: '#0078D4',
+              blueDark: '#004F85',
+              ice: '#F0F7FF',
+              iceBorder: '#CBE3FA',
+              bg: '#F3F6FA',
+              slate: '#1E293B',
+            }
+          },
+          boxShadow: {
+            'bank': '0 2px 12px -2px rgba(15, 23, 42, 0.05), 0 1px 3px 0 rgba(15, 23, 42, 0.03)',
+            'bank-lg': '0 10px 28px -6px rgba(0, 103, 172, 0.14)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      opacity: 0.7;
+    }
+
+    /* 우리은행 금융권 AI 제안 카드 vs 검토 완료 카드 전환 */
+    .bank-rule-card {
+      background-color: #FFFFFF;
+      border-color: #E2E8F0;
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .bank-rule-card.ai-pending {
+      background: linear-gradient(180deg, #F6FAFF 0%, #FFFFFF 100%);
+      border-color: #BFDBFE;
+    }
+    .bank-rule-card.ai-pending:focus-within {
+      border-color: #0067AC;
+      box-shadow: 0 0 0 3px rgba(0, 103, 172, 0.1);
+    }
+    .bank-rule-card.reviewed {
+      background-color: #FFFFFF;
+      border-color: #CBD5E1;
+    }
+    .bank-rule-card.reviewed:focus-within {
+      border-color: #0067AC;
+      box-shadow: 0 0 0 3px rgba(0, 103, 172, 0.1);
+    }
+
+    /* 근거 자료 하이라이트 펄스 */
+    @keyframes wooriPulse {
+      0% { box-shadow: 0 0 0 0 rgba(0, 103, 172, 0.4); }
+      70% { box-shadow: 0 0 0 8px rgba(0, 103, 172, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(0, 103, 172, 0); }
+    }
+    .highlight-pulse {
+      animation: wooriPulse 1.3s ease-out;
+      border-color: #0067AC !important;
+      background-color: #F0F7FF !important;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="bg-[#F3F6FA] text-slate-900 font-sans antialiased min-h-screen flex flex-col selection:bg-[#0067AC]/15 selection:text-[#0067AC]">
+
+  <!-- =========================================================
+       TOP GLOBAL BANKING ADMIN BAR (우리은행 WON 기업정산)
+       ========================================================= -->
+  <header class="sticky top-0 z-40 bg-white border-b border-slate-200/90 shadow-2xs">
+    <!-- 상단 시그니처 블루 라인 -->
+    <div class="h-1 w-full bg-gradient-to-r from-[#0067AC] via-[#0078D4] to-[#0095D9]"></div>
+
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- 좌측: 우리은행 B2B 브랜딩 & 브레드크럼 -->
+      <div class="flex items-center gap-3.5 min-w-0">
+        <div class="flex items-center gap-2.5 shrink-0">
+          <!-- 우리은행 심볼 스타일 아이콘 -->
+          <div class="w-8 h-8 rounded-lg bg-[#0067AC] flex items-center justify-center shadow-xs">
+            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2.2"/>
+              <path d="M7.5 10.5L9.8 14.5L12 11L14.2 14.5L16.5 10.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="leading-tight">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[14px] font-extrabold tracking-tight text-[#0067AC]">우리은행</span>
+              <span class="text-[13px] font-bold text-slate-800">WON 기업정산</span>
+              <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">Admin</span>
+            </div>
+            <p class="text-[11px] text-slate-400 hidden md:block">B2B 플랫폼 에스크로 · 정산 규칙 관리 시스템</p>
+          </div>
+        </div>
+
+        <span class="hidden lg:inline-block h-5 w-px bg-slate-200 mx-1"></span>
+
+        <!-- 경로 표시 -->
+        <nav class="hidden lg:flex items-center gap-1.5 text-[12.5px] text-slate-500">
+          <span>정산 템플릿 관리</span>
+          <svg class="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+          <span>업종별 표준 템플릿</span>
+          <svg class="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+          <span class="font-bold text-slate-800">숙박업</span>
+        </nav>
+      </div>
+
+      <!-- 우측: AI 검토 상태 & 주요 액션 버튼 -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <!-- 실시간 AI 검토 카운터 -->
+        <div id="ai-status-pill" class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-[12px] font-semibold bg-[#F0F7FF] text-[#0067AC] border border-[#CBE3FA] transition-all">
+          <span class="w-2 h-2 rounded-full bg-[#0078D4] animate-pulse"></span>
+          <span id="ai-status-text" class="tabular-nums">AI 제안 5건 검토 대기</span>
+        </div>
+
+        <button type="button" onclick="confirmAllAi()" id="btn-confirm-all"
+          class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#CBE3FA] bg-[#F0F7FF] hover:bg-[#E1F0FF] text-[#0067AC] font-semibold text-[12.5px] transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+          <span>AI 제안 검토 표시</span>
+        </button>
+
+        <button type="button" onclick="saveIndustry()"
+          class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-[13px] transition-all active:scale-95">
+          초안 저장
+        </button>
+
+        <button type="button" onclick="handleRegisterTemplate()"
+          class="px-4 py-2 rounded-lg bg-[#0067AC] hover:bg-[#004F85] text-white font-semibold text-[13px] shadow-xs transition-all active:scale-95 flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>승인 요청</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       MAIN WORKSPACE CONTAINER
+       ========================================================= -->
+  <div class="flex-1 max-w-[1360px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-28"><section class="mb-5 bg-white border border-slate-200 rounded-xl px-5 py-4 flex flex-wrap items-center justify-between gap-3"><div class="flex flex-wrap items-center gap-3"><span id="industry-flow-status" class="font-bold text-[#0067AC] text-[13px]">초안 · v1.0</span><span class="text-[12px] text-slate-500">시연 역할</span><select id="industry-role" onchange="changeIndustryRole(this.value)" class="border border-slate-300 rounded-lg px-2 py-1.5 text-[12px]"><option value="writer">작성 담당자</option><option value="approver">승인 담당자</option></select><span class="text-[12px] text-slate-400">실제 AI·법령 API 미연결</span></div><div class="flex flex-wrap gap-2"><button id="industry-approve" hidden onclick="approveIndustry()" class="bg-[#0067AC] text-white rounded-lg px-4 py-2 text-[13px] font-bold">시연 승인</button><button id="industry-platform-link" hidden onclick="transferToPlatform()" class="bg-[#0067AC] text-white rounded-lg px-4 py-2 text-[13px] font-bold">플랫폼에서 확인</button><button id="industry-new-version" hidden onclick="newIndustryVersion()" class="border border-[#0067AC] text-[#0067AC] rounded-lg px-4 py-2 text-[13px] font-bold">새 버전 초안</button><a href="플랫폼.html" class="border border-slate-300 text-slate-700 rounded-lg px-4 py-2 text-[13px] font-semibold">플랫폼 관리</a></div></section>
+    <div class="flex flex-col lg:flex-row gap-6 items-start">
+
+      <!-- =======================================================
+           LEFT STICKY SIDEBAR: 법령 및 근거 자료 (320px)
+           ======================================================= -->
+      <aside class="w-full lg:w-[320px] shrink-0 lg:sticky lg:top-22 bg-white rounded-2xl border border-slate-200/90 shadow-bank overflow-hidden">
+        <!-- 카드 헤더 -->
+        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/60">
+          <div class="flex items-center gap-2">
+            <svg class="w-4 h-4 text-[#0067AC]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+            <h2 class="text-[15px] font-bold text-slate-900">법령 및 근거 자료</h2>
+          </div>
+          <span class="text-[11px] font-bold text-[#0067AC] bg-[#F0F7FF] border border-[#CBE3FA] px-2 py-0.5 rounded">검토 자료 3건</span>
+        </div>
+
+        <div class="p-5 space-y-4">
+          <!-- 우리은행 AI 컴플라이언스 안내 -->
+          <div class="bg-[#F0F7FF] border-l-[3.5px] border-[#0067AC] rounded-r-xl p-3.5">
+            <div class="flex items-center gap-1.5 text-[#0067AC] font-bold text-[12.5px] mb-1">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2L14.8 8.8L22 9.6L16.5 14.3L18.2 21.4L12 17.6L5.8 21.4L7.5 14.3L2 9.6L9.2 8.8L12 2Z"/>
+              </svg>
+              <span>시연용 근거 자료 · 원문 확인 필요</span>
+            </div>
+            <p class="text-[12px] leading-[1.55] text-slate-600">
+              은행 담당자가 표준 템플릿 값을 검토 후 등록하며, 제휴 플랫폼 온보딩 시 계약 조건에 따라 최종 조정됩니다.
+            </p>
+          </div>
+
+          <!-- 근거 자료 1~3 리스트 -->
+          <div class="space-y-2.5" id="reference-list">
+            <!-- 근거 1 -->
+            <button type="button" onclick="openRefModal(1)" id="ref-card-1"
+              class="ref-card w-full text-left group bg-white hover:bg-[#F8FBFF] border border-slate-200 hover:border-[#0067AC] rounded-xl p-3.5 transition-all duration-150">
+              <div class="flex items-start gap-3">
+                <span class="w-6 h-6 rounded-md bg-[#0067AC] text-white font-bold text-[12px] flex items-center justify-center shrink-0 mt-0.5 tabular-nums">
+                  1
+                </span>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-1">
+                    <p class="text-[13px] font-bold text-slate-800 group-hover:text-[#0067AC] transition-colors leading-snug">
+                      소비자분쟁해결기준 별표 2 · 숙박업
+                    </p>
+                    <svg class="w-4 h-4 text-slate-400 group-hover:text-[#0067AC] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                  </div>
+                  <p class="text-[11.5px] text-slate-500 mt-1">76~77쪽 · 시즌별 취소 위약금 공제 기준</p>
+                </div>
+              </div>
+            </button>
+
+            <!-- 근거 2 -->
+            <button type="button" onclick="openRefModal(2)" id="ref-card-2"
+              class="ref-card w-full text-left group bg-white hover:bg-[#F8FBFF] border border-slate-200 hover:border-[#0067AC] rounded-xl p-3.5 transition-all duration-150">
+              <div class="flex items-start gap-3">
+                <span class="w-6 h-6 rounded-md bg-[#0067AC] text-white font-bold text-[12px] flex items-center justify-center shrink-0 mt-0.5 tabular-nums">
+                  2
+                </span>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-1">
+                    <p class="text-[13px] font-bold text-slate-800 group-hover:text-[#0067AC] transition-colors leading-snug">
+                      전자상거래법 제18조
+                    </p>
+                    <svg class="w-4 h-4 text-slate-400 group-hover:text-[#0067AC] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                  </div>
+                  <p class="text-[11.5px] text-slate-500 mt-1">청약철회 및 3영업일 이내 대금 환급</p>
+                </div>
+              </div>
+            </button>
+
+            <!-- 근거 3 -->
+            <button type="button" onclick="openRefModal(3)" id="ref-card-3"
+              class="ref-card w-full text-left group bg-white hover:bg-[#F8FBFF] border border-slate-200 hover:border-[#0067AC] rounded-xl p-3.5 transition-all duration-150">
+              <div class="flex items-start gap-3">
+                <span class="w-6 h-6 rounded-md bg-[#0067AC] text-white font-bold text-[12px] flex items-center justify-center shrink-0 mt-0.5 tabular-nums">
+                  3
+                </span>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-1">
+                    <p class="text-[13px] font-bold text-slate-800 group-hover:text-[#0067AC] transition-colors leading-snug">
+                      정산 약정 검토 자료 (시연)
+                    </p>
+                    <svg class="w-4 h-4 text-slate-400 group-hover:text-[#0067AC] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                  </div>
+                  <p class="text-[11.5px] text-slate-500 mt-1">정산주기의 고지 및 계약 기한 내 정산</p>
+                </div>
+              </div>
+            </button>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 text-[11.5px] text-slate-400 flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-[#0067AC] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>카드를 클릭하면 조항 원문을 조회합니다.</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- =======================================================
+           RIGHT MAIN CONTENT: 숙박 정산 템플릿 v1.0
+           ======================================================= -->
+      <main class="flex-1 w-full space-y-6">
+
+        <!-- 문서 타이틀 요약 헤더 카드 -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:px-7 sm:py-5 shadow-bank flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span class="px-2.5 py-0.5 rounded bg-[#0067AC]/10 text-[#0067AC] font-bold text-[11.5px]">업종 코드: HTL-01</span>
+              <h1 id="industry-template-heading" class="text-[20px] font-bold tracking-tight text-slate-900">숙박 정산 템플릿 v1.0</h1>
+              <span id="industry-summary-status" class="px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">작성 중 (Draft)</span>
+            </div>
+            <p class="text-[13px] text-slate-500 mt-1">
+              숙박 플랫폼 및 입점 가맹점 간 에스크로 정산 배분·지급기한·환불 공제율 표준 규칙을 정의합니다.
+            </p>
+          </div>
+
+          <div class="flex items-center gap-4 text-[12px] text-slate-500 bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200/70">
+            <div>
+              <span class="text-slate-400 block text-[10.5px]">최종 수정일</span>
+              <span class="font-semibold text-slate-700 tabular-nums">2026.11.23</span>
+            </div>
+            <span class="h-6 w-px bg-slate-200"></span>
+            <div>
+              <span class="text-slate-400 block text-[10.5px]">통화 / 정산단위</span>
+              <span class="font-semibold text-slate-700">KRW (원단위 절사)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- =====================================================
+             PART 1: 기본 정산 규칙 (균형 잡힌 2x2 금융 그리드)
+             ===================================================== -->
+        <section class="space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <h2 class="text-[15.5px] font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-1.5 h-4 rounded-full bg-[#0067AC]"></span>
+              <span>기본 정산 · 수수료 규칙</span>
+            </h2>
+            <span class="text-[12px] text-slate-500">파란색 테두리 항목은 AI가 법령·업종 데이터로 자동 제안한 값입니다.</span>
+          </div>
+
+          <!-- 2x2 완전 대칭 그리드 (비대칭/빈 공간 제거) -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+            <!-- [GRID 1,1] 수취 대상 -->
+            <div id="box-recipient" class="bank-rule-card ai-pending rounded-2xl border p-5 flex flex-col justify-between shadow-bank">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-3.5">
+                  <div class="flex items-center gap-2">
+                    <h3 class="text-[15px] font-bold text-slate-900">수취 대상</h3>
+                    <span class="px-1.5 py-0.5 rounded text-[10.5px] font-bold bg-rose-50 text-rose-600 border border-rose-200/80">필수</span>
+                  </div>
+                  <span id="status-recipient" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#F0F7FF] text-[#0067AC] border border-[#CBE3FA]">
+                    AI 기본값
+                  </span>
+                </div>
+
+                <!-- 다중 선택 알약 버튼 -->
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" onclick="toggleRecipient(this)" data-selected="true"
+                    class="recipient-pill inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-[13px] font-bold border transition-all bg-[#0067AC] text-white border-[#0067AC] shadow-2xs">
+                    <span class="check-icon w-4 h-4 rounded-full bg-white/20 flex items-center justify-center">
+                      <svg class="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                      </svg>
+                    </span>
+                    <span>입점 숙소</span>
+                  </button>
+
+                  <button type="button" onclick="toggleRecipient(this)" data-selected="false"
+                    class="recipient-pill inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-[13px] font-semibold border transition-all bg-white text-slate-600 border-slate-200 hover:border-[#0067AC]/60 hover:text-slate-900">
+                    <span class="check-icon w-4 h-4 rounded-full border border-slate-300 flex items-center justify-center"></span>
+                    <span>플랫폼</span>
+                  </button>
+
+                  <button type="button" onclick="toggleRecipient(this)" data-selected="false"
+                    class="recipient-pill inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-[13px] font-semibold border transition-all bg-white text-slate-600 border-slate-200 hover:border-[#0067AC]/60 hover:text-slate-900">
+                    <span class="check-icon w-4 h-4 rounded-full border border-slate-300 flex items-center justify-center"></span>
+                    <span>제휴 공급사</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[12px] text-slate-500">
+                <span>숙박 업종 AI 추천 후보 · 복수 지정 가능</span>
+                <span id="recipient-count" class="font-semibold text-[#0067AC] tabular-nums">1개 대상 선택됨</span>
+              </div>
+            </div>
+
+            <!-- [GRID 1,2] 수수료 정책 -->
+            <div id="box-fee" class="bank-rule-card ai-pending rounded-2xl border p-5 flex flex-col justify-between shadow-bank">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-3.5">
+                  <div class="flex items-center gap-2">
+                    <h3 class="text-[15px] font-bold text-slate-900">수수료 정책</h3>
+                    <span class="px-1.5 py-0.5 rounded text-[10.5px] font-bold bg-rose-50 text-rose-600 border border-rose-200/80">필수</span>
+                  </div>
+                  <span id="status-fee" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#F0F7FF] text-[#0067AC] border border-[#CBE3FA]">
+                    AI 기본값
+                  </span>
+                </div>
+
+                <!-- 기본 수수료 & 허용 범위 입력 -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5">
+                    <span class="text-[12px] font-semibold text-slate-500">기본</span>
+                    <input type="number" id="input-fee-rate" value="10" min="0" max="100" step="0.5"
+                      oninput="markAiReviewed('fee'); updateSimulation();"
+                      class="w-14 text-right bg-white border border-slate-200 rounded-lg px-2 py-1 text-[14px] font-bold text-[#0067AC] tabular-nums focus:outline-none focus:border-[#0067AC]" />
+                    <span class="text-[13px] font-bold text-slate-700">%</span>
+                  </div>
+
+                  <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5">
+                    <span class="text-[12px] font-semibold text-slate-500">허용</span>
+                    <input type="number" id="input-fee-min" value="0" min="0" max="100"
+                      oninput="markAiReviewed('fee'); updateFeeRangeVisual();"
+                      class="w-12 text-center bg-white border border-slate-200 rounded-lg px-1.5 py-1 text-[13.5px] font-bold text-slate-800 tabular-nums focus:outline-none focus:border-[#0067AC]" />
+                    <span class="text-slate-400 font-bold">~</span>
+                    <input type="number" id="input-fee-max" value="15" min="0" max="100"
+                      oninput="markAiReviewed('fee'); updateFeeRangeVisual();"
+                      class="w-12 text-center bg-white border border-slate-200 rounded-lg px-1.5 py-1 text-[13.5px] font-bold text-slate-800 tabular-nums focus:outline-none focus:border-[#0067AC]" />
+                    <span class="text-[13px] font-bold text-slate-700">%</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[12px] text-slate-500">
+                <span>입점 계약 기본 수수료율 및 협의 허용 구간</span>
+                <span id="fee-range-badge" class="font-semibold text-slate-700 tabular-nums">0% ~ 15% 이내</span>
+              </div>
+            </div>
+
+            <!-- [GRID 2,1] 거래 확정 시점 -->
+            <div id="box-confirm" class="bank-rule-card ai-pending rounded-2xl border p-5 flex flex-col justify-between shadow-bank">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-3.5">
+                  <div class="flex items-center gap-2">
+                    <h3 class="text-[15px] font-bold text-slate-900">거래 확정 시점</h3>
+                    <span class="px-1.5 py-0.5 rounded text-[10.5px] font-bold bg-rose-50 text-rose-600 border border-rose-200/80">필수</span>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="focusReference(3)"
+                      class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-100 hover:bg-[#F0F7FF] text-slate-600 hover:text-[#0067AC] border border-slate-200 transition-colors">
+                      [근거 ③]
+                    </button>
+                    <span id="status-confirm" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#F0F7FF] text-[#0067AC] border border-[#CBE3FA]">
+                      AI 기본값
+                    </span>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <select id="select-confirm-base" onchange="markAiReviewed('confirm'); updateSimulation();"
+                    class="bg-white border border-slate-300/90 rounded-xl px-3.5 py-2 text-[13.5px] font-bold text-slate-800 focus:outline-none focus:border-[#0067AC] cursor-pointer">
+                    <option value="체크아웃" selected>체크아웃</option>
+                    <option value="결제 승인">PG 결제 승인</option>
+                  </select>
+                  <span class="text-slate-400 font-bold text-[15px]">+</span>
+                  <div class="inline-flex items-center gap-1.5">
+                    <input type="number" id="input-confirm-days" value="0" min="0" max="60"
+                      oninput="markAiReviewed('confirm'); updateSimulation();"
+                      class="w-16 text-center bg-white border border-slate-300/90 rounded-xl px-2.5 py-2 text-[14px] font-bold text-slate-900 tabular-nums focus:outline-none focus:border-[#0067AC]" />
+                    <span class="text-[13.5px] font-semibold text-slate-600">일 경과 시</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[12px] text-slate-500">
+                <span>이용 완료 기준 정산 대상 확정 시점</span>
+                <span class="text-slate-400">에스크로 구매확정 연동</span>
+              </div>
+            </div>
+
+            <!-- [GRID 2,2] 정산 주기 · 지급기한 -->
+            <div id="box-cycle" class="bank-rule-card ai-pending rounded-2xl border p-5 flex flex-col justify-between shadow-bank">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-3.5">
+                  <div class="flex items-center gap-2">
+                    <h3 class="text-[15px] font-bold text-slate-900">정산 주기 · 지급기한</h3>
+                    <span class="px-1.5 py-0.5 rounded text-[10.5px] font-bold bg-rose-50 text-rose-600 border border-rose-200/80">필수</span>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="focusReference(3)"
+                      class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-100 hover:bg-[#F0F7FF] text-slate-600 hover:text-[#0067AC] border border-slate-200 transition-colors">
+                      [근거 ③]
+                    </button>
+                    <span id="status-cycle" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#F0F7FF] text-[#0067AC] border border-[#CBE3FA]">
+                      AI 기본값
+                    </span>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-[13px] text-slate-600 font-semibold">거래</span>
+                  <span class="text-[13px] font-medium text-slate-600 ml-0.5">확정 후</span>
+                  <input type="number" id="input-payout-days" value="3" min="0" max="365"
+                    oninput="markAiReviewed('cycle'); updateSimulation();"
+                    class="w-15 text-center bg-white border border-slate-300/90 rounded-xl px-2 py-2 text-[14px] font-bold text-slate-900 tabular-nums focus:outline-none focus:border-[#0067AC]" />
+                  <select id="industry-day-basis" onchange="markAiReviewed('cycle');updateSimulation()" class="bg-white border border-slate-300 rounded-lg px-2 py-2 text-[13px]"><option value="BUSINESS">영업일</option><option value="CALENDAR">달력일</option></select><span class="text-[13px] font-semibold text-slate-600">이내 지급</span>
+                </div>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[12px] text-slate-500">
+                <span>지급기한은 계약 및 적용 근거 확인 후 확정</span>
+                <span class="text-[#0067AC] font-medium">영업일 기준 이체</span>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- =====================================================
+             PART 2: 취소 · 환불 처리 (시즌별 탭 & 공제율 테이블)
+             ===================================================== -->
+        <section id="box-refund" class="bank-rule-card ai-pending rounded-2xl border p-5 sm:p-6 shadow-bank space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-1.5 h-4 rounded-full bg-[#0067AC]"></span>
+              <h2 class="text-[16px] font-bold text-slate-900">취소 · 환불 처리</h2>
+              <span class="px-1.5 py-0.5 rounded text-[10.5px] font-bold bg-rose-50 text-rose-600 border border-rose-200/80">필수</span>
+              <span id="status-refund" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#F0F7FF] text-[#0067AC] border border-[#CBE3FA]">
+                업종 AI 제안
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="focusReference(1)"
+                class="px-2.5 py-1 rounded-lg text-[11.5px] font-bold bg-slate-100 hover:bg-[#F0F7FF] text-slate-700 hover:text-[#0067AC] border border-slate-200 transition-colors">
+                [근거 ①] 소비자분쟁해결기준
+              </button>
+              <button type="button" onclick="focusReference(2)"
+                class="px-2.5 py-1 rounded-lg text-[11.5px] font-bold bg-slate-100 hover:bg-[#F0F7FF] text-slate-700 hover:text-[#0067AC] border border-slate-200 transition-colors">
+                [근거 ②] 전자상거래법
+              </button>
+            </div>
+          </div>
+
+          <!-- 시즌별 세그먼트 탭 -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200/80 gap-1" role="tablist">
+              <button type="button" onclick="switchSeason('peak_weekday')" data-season="peak_weekday"
+                class="season-tab px-3.5 py-1.5 rounded-lg text-[13px] font-bold transition-all bg-[#0067AC] text-white shadow-2xs">
+                성수기 주중
+              </button>
+              <button type="button" onclick="switchSeason('peak_weekend')" data-season="peak_weekend"
+                class="season-tab px-3.5 py-1.5 rounded-lg text-[13px] font-semibold transition-all text-slate-600 hover:text-slate-900">
+                성수기 주말
+              </button>
+              <button type="button" onclick="switchSeason('off_weekday')" data-season="off_weekday"
+                class="season-tab px-3.5 py-1.5 rounded-lg text-[13px] font-semibold transition-all text-slate-600 hover:text-slate-900">
+                비수기 주중
+              </button>
+              <button type="button" onclick="switchSeason('off_weekend')" data-season="off_weekend"
+                class="season-tab px-3.5 py-1.5 rounded-lg text-[13px] font-semibold transition-all text-slate-600 hover:text-slate-900">
+                비수기 주말
+              </button>
+            </div>
+
+            <span id="season-indicator" class="text-[12px] text-slate-500">
+              편집 중인 시즌: <strong class="text-[#0067AC] font-bold">성수기 주중</strong>
+            </span>
+          </div>
+
+          <!-- 위약금 공제율 테이블 -->
+          <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[12.5px] font-bold text-slate-600">
+                  <th class="py-3 px-4">취소 시점</th>
+                  <th class="py-3 px-4">기준상 공제율</th><th class="py-3 px-4">기준상 환급액</th><th class="py-3 px-4">적용 검토</th>
+                </tr>
+              </thead>
+              <tbody id="refund-table-body" class="divide-y divide-slate-100 text-[13.5px]">
+                <!-- JS 동적 렌더링 -->
+              </tbody>
+            </table>
+          </div>
+
+          <div class="rounded-xl border border-blue-100 bg-blue-50/60 px-4 py-3 text-[13px] text-slate-700"><strong class="text-[#0067AC]">법령·분쟁해결기준 참고표 · 조회 전용</strong><br>숙박 · 소비자 귀책 취소 · 시즌별 참고 기준. <strong>수치·기간은 화면 구성 예시이며 공식 원문 검증 전입니다.</strong></div><div class="mt-3 text-[12px] text-slate-500">근거 원문 · 귀책사유 · 시즌 · 예외 조건을 함께 확인합니다.</div><div class="mt-5 rounded-xl border border-slate-200 bg-white p-4"><div class="flex items-center gap-2 mb-3"><strong class="text-[15px] text-slate-900">현재 서비스 환불 처리</strong><span class="rounded-full bg-[#F0F7FF] text-[#0067AC] px-2.5 py-0.5 text-[11px] font-bold">전액 환불만 지원</span></div><div class="grid grid-cols-2 gap-y-2 text-[13px]"><span>사업자 귀책 취소 등 전액 환불 가능 조건</span><strong class="text-[#0067AC]">전액 환불</strong><span>일부 공제·예외 사유가 있는 취소</span><strong class="text-slate-600">담당자 개별 검토</strong></div><p class="mt-3 text-[12px] text-slate-500">부분환불 자동 실행은 제공하지 않습니다.</p></div><div class="mt-3 rounded-lg bg-[#F0F7FF] border border-[#CBE3FA] px-4 py-2.5 text-[12px] font-semibold text-[#0067AC]">플랫폼에는 전액 환불 조건을 상속하고, 상세 공제율은 업종 기준에서 참고합니다.</div>
+          <div class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] text-amber-800"><strong>부분환불 기준은 참고용으로만 보존</strong> · 이 표의 비율로 환불액을 자동 계산하거나 실행하지 않습니다.</div>
+          <!-- 환불 기한 하단 바 -->
+          <div class="pt-1 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span class="text-[13.5px] font-bold text-slate-800">환불 기한</span>
+              <input type="number" id="refund-deadline-input" value="3" min="1" max="365" oninput="markAiReviewed('refund')"
+                class="w-16 text-center bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 text-[14px] font-bold text-slate-900 tabular-nums focus:outline-none focus:border-[#0067AC]" />
+              <span class="text-[13.5px] font-semibold text-slate-600">영업일 이내</span>
+            </div>
+
+            <p class="text-[12px] text-slate-500">
+              3영업일은 시연용 제안값 · 적용 조건과 기산점 검토 필요
+            </p>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             PART 3: 숙박 업종 특화 항목
+             ===================================================== -->
+        <section class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-bank space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="w-1.5 h-4 rounded-full bg-[#0067AC]"></span>
+                <h2 class="text-[16px] font-bold text-slate-900">숙박 업종 특화 항목</h2>
+              </div>
+              <p class="text-[12.5px] text-slate-500 mt-1">
+                AI가 업종 표준 항목명만 제안합니다. 세부 값은 담당자가 입력하고, 불필요한 항목은 삭제할 수 있습니다.
+              </p>
+            </div>
+          </div>
+
+          <!-- 특화 항목 리스트 -->
+          <div id="custom-items-list" class="space-y-2.5">
+            <!-- JS 동적 렌더링 -->
+          </div>
+
+          <!-- 새 항목 추가 인라인 폼 -->
+          <div class="bg-[#F8FAFC] border border-slate-200 rounded-xl p-4">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+              <div class="sm:col-span-5 space-y-1.5">
+                <label for="new-item-name" class="block text-[12px] font-bold text-slate-600">신규 항목명</label>
+                <input type="text" id="new-item-name" placeholder="예: 연박 정산 기준, 인원 추가 요금"
+                  onkeydown="if(event.key==='Enter'){ event.preventDefault(); addCustomItem(); }"
+                  class="w-full bg-white border border-slate-300/90 rounded-lg px-3.5 py-2 text-[13.5px] text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-[#0067AC]" />
+              </div>
+
+              <div class="sm:col-span-4 space-y-1.5">
+                <label for="new-item-format" class="block text-[12px] font-bold text-slate-600">적용 형식</label>
+                <select id="new-item-format"
+                  class="w-full bg-white border border-slate-300/90 rounded-lg px-3.5 py-2 text-[13.5px] font-medium text-slate-800 focus:outline-none focus:border-[#0067AC] cursor-pointer">
+                  <option value="">형식 선택</option>
+                  <option value="date_range">날짜 범위 (시작일 ~ 종료일)</option>
+                  <option value="text">텍스트 규칙</option>
+                  <option value="percent">비율 (%)</option>
+                  <option value="amount">금액 (원)</option>
+                </select>
+              </div>
+
+              <div class="sm:col-span-3">
+                <button type="button" onclick="addCustomItem()"
+                  class="w-full py-2 px-4 rounded-lg bg-white hover:bg-[#F0F7FF] text-[#0067AC] border border-[#0067AC] font-bold text-[13.5px] transition-all active:scale-95 flex items-center justify-center gap-1.5">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                  </svg>
+                  <span>담당자 항목 추가</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       BOTTOM STICKY SIMULATION BAR: 실시간 정산 시뮬레이션 미리보기
+       ========================================================= -->
+  <div class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(15,23,42,0.06)]">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#0067AC] text-white text-[11.5px] font-bold">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          </svg>
+          <span>정산 시뮬레이션</span>
+        </span>
+        <div class="flex items-center gap-1.5 text-[13px]">
+          <span class="text-slate-500 font-medium hidden sm:inline">결제 금액</span>
+          <input type="number" id="sim-amount" value="100000" step="10000" min="0" oninput="updateSimulation()"
+            class="w-28 text-right bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1 font-bold text-slate-900 tabular-nums focus:outline-none focus:border-[#0067AC]" />
+          <span class="font-semibold text-slate-600">원 기준</span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-4 sm:gap-6 text-[13px] tabular-nums">
+        <div class="flex items-center gap-1.5">
+          <span class="text-slate-500">공제 수수료(<span id="sim-rate-label">10</span>%):</span>
+          <span id="sim-fee-result" class="font-bold text-slate-800">-10,000원</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="text-slate-500">예상 지급액:</span>
+          <span id="sim-payout-result" class="text-[15px] font-extrabold text-[#0067AC]">90,000원</span>
+        </div>
+        <div class="hidden md:flex items-center gap-1.5 text-[12px] text-slate-500 bg-slate-100 px-3 py-1 rounded-lg">
+          <span>지급 일정:</span>
+          <strong id="sim-schedule-label" class="text-slate-700 font-semibold">체크아웃+0일 확정 후 매주 월요일 기준 10일 이내</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: 법령 및 근거 자료 상세 조회
+       ========================================================= -->
+  <div id="ref-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div class="flex items-center gap-2.5">
+          <span id="modal-ref-num" class="w-7 h-7 rounded-lg bg-[#0067AC] text-white font-bold text-[13px] flex items-center justify-center tabular-nums">1</span>
+          <div>
+            <span class="text-[11px] font-bold text-[#0067AC] tracking-wider">우리은행 준법감시 · 근거 조항</span>
+            <h3 id="modal-ref-title" class="text-[16px] font-bold text-slate-900 leading-snug">소비자분쟁해결기준 별표 2 · 숙박업</h3>
+          </div>
+        </div>
+        <button type="button" onclick="closeRefModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="bg-[#F8FAFC] border border-slate-200 rounded-xl p-4 space-y-2.5 text-[13.5px] leading-relaxed text-slate-700">
+        <p id="modal-ref-summary" class="font-bold text-slate-900"></p>
+        <p id="modal-ref-detail" class="text-slate-600 text-[13px]"></p>
+      </div>
+
+      <div class="mt-5 flex items-center justify-between">
+        <span id="modal-ref-linked" class="text-[12px] font-semibold text-[#0067AC]"></span>
+        <button type="button" onclick="closeRefModal()"
+          class="px-5 py-2 rounded-lg bg-[#0067AC] hover:bg-[#004F85] text-white font-semibold text-[13px] transition-colors">
+          확인
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 컨테이너 -->
+  <div id="toast-container" class="fixed bottom-16 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================
+    // 1. 상태 데이터 관리
+    // =========================================================
+    const aiReviewedState = {
+      recipient: false,
+      fee: false,
+      confirm: false,
+      cycle: false,
+      refund: false,
+    };
+
+    const referenceData = {
+      1: {
+        num: '1',
+        title: '소비자분쟁해결기준 별표 2 · 숙박업 (76~77쪽)',
+        summary: '기후변화·천재지변 및 소비자 귀책사유에 따른 계약 해제 시 위약금 산정 기준',
+        detail: '시즌과 취소 시점을 구분하는 시연용 검토 자료입니다. 수수료율은 미확정이며 공식 원문과 계약 조건을 확인한 뒤 플랫폼에서 검토합니다.',
+        linkedText: '적용 위치: 취소 · 환불 처리 테이블'
+      },
+      2: {
+        num: '2',
+        title: '전자상거래 등에서의 소비자보호에 관한 법률 제18조',
+        summary: '청약철회 등의 효과 및 대금 환급 기한 (3영업일 이내)',
+        detail: '청약철회 및 환급 기한의 적용 조건과 기산점을 확인하기 위한 시연용 안내입니다. 공식 법령 원문이 아니며 화면의 기한을 일률적인 법정 기한으로 확정하지 않습니다.',
+        linkedText: '적용 위치: 취소 · 환불 처리 (환불 기한)'
+      },
+      3: {
+        num: '3',
+        title: '정산 약정 검토 자료 (시연)',
+        summary: '결제대금예치업자 등의 정산주기 고지 및 약정 기한 내 지급 의무',
+        detail: '거래 확정 이벤트와 정산 지급기한을 계약에 맞게 검토하기 위한 시연용 자료입니다. 공식 법령 원문이나 특정 지급기한을 보장하는 근거가 아닙니다.',
+        linkedText: '적용 위치: 거래 확정 시점, 정산 주기 · 지급기한'
+      }
+    };
+
+    let currentSeason = 'peak_weekday';
+    const seasonLabels = {
+      peak_weekday: '성수기 주중',
+      peak_weekend: '성수기 주말',
+      off_weekday: '비수기 주중',
+      off_weekend: '비수기 주말'
+    };
+
+    const seasonRefundData = Object.fromEntries(Object.keys(seasonLabels).map(k=>[k,{earlyPolicy:null,d7:null,d5:null,d3:null,d1:null}]));
+
+    let customItems = [
+      { id: 101, name: '성수기 기간', required: 'required', format: '', value: '', valueEnd: '' },
+      { id: 102, name: '기상특보 당일 취소', required: 'optional', format: '', value: '', valueEnd: '' }
+    ];
+
+    // =========================================================
+    // 2. AI 검토 상태 업데이트
+    // =========================================================
+    function markAiReviewed(key) {
+      if (!aiReviewedState[key]) {
+        aiReviewedState[key] = true;
+
+        const box = document.getElementById(`box-${key}`);
+        if (box) {
+          box.classList.remove('ai-pending');
+          box.classList.add('reviewed');
+        }
+
+        const statusEl = document.getElementById(`status-${key}`);
+        if (statusEl) {
+          statusEl.textContent = '✓ 검토 완료';
+          statusEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        }
+      }
+      updateTopAiCounter();
+    }
+
+    function confirmAllAi() {
+      Object.keys(aiReviewedState).forEach(key => markAiReviewed(key));
+      showToast('AI 제안 5건이 모두 담당자 검토 완료 상태로 전환되었습니다.', 'success');
+    }
+
+    function updateTopAiCounter() {
+      const remaining = Object.values(aiReviewedState).filter(v => !v).length;
+      const pill = document.getElementById('ai-status-pill');
+      const text = document.getElementById('ai-status-text');
+      const btnAll = document.getElementById('btn-confirm-all');
+
+      if (remaining > 0) {
+        text.textContent = `AI 제안 ${remaining}건 검토 대기`;
+      } else {
+        pill.className = 'hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 transition-all';
+        pill.innerHTML = `<span>✓ 전체 항목 검토 완료</span>`;
+        if (btnAll) btnAll.classList.add('hidden');
+      }
+    }
+
+    // =========================================================
+    // 3. 수취 대상 다중 선택 토글
+    // =========================================================
+    function toggleRecipient(btn) {
+      const isSelected = btn.getAttribute('data-selected') === 'true';
+      const nextState = !isSelected;
+      btn.setAttribute('data-selected', String(nextState));
+
+      const iconContainer = btn.querySelector('.check-icon');
+      if (nextState) {
+        btn.className = 'recipient-pill inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-[13px] font-bold border transition-all bg-[#0067AC] text-white border-[#0067AC] shadow-2xs';
+        iconContainer.className = 'check-icon w-4 h-4 rounded-full bg-white/20 flex items-center justify-center';
+        iconContainer.innerHTML = `<svg class="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>`;
+      } else {
+        btn.className = 'recipient-pill inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-[13px] font-semibold border transition-all bg-white text-slate-600 border-slate-200 hover:border-[#0067AC]/60 hover:text-slate-900';
+        iconContainer.className = 'check-icon w-4 h-4 rounded-full border border-slate-300 flex items-center justify-center';
+        iconContainer.innerHTML = '';
+      }
+
+      const selectedCount = document.querySelectorAll('.recipient-pill[data-selected="true"]').length;
+      const countEl = document.getElementById('recipient-count');
+      if (countEl) {
+        countEl.textContent = selectedCount > 0 ? `${selectedCount}개 대상 선택됨` : '최소 1개 이상 선택 필수';
+        countEl.className = selectedCount > 0 ? 'font-semibold text-[#0067AC] tabular-nums' : 'font-semibold text-rose-600';
+      }
+
+      markAiReviewed('recipient');
+    }
+
+    function updateFeeRangeVisual() {
+      const minVal = document.getElementById('input-fee-min').value || 0;
+      const maxVal = document.getElementById('input-fee-max').value || 0;
+      document.getElementById('fee-range-badge').textContent = `${minVal}% ~ ${maxVal}% 이내`;
+    }
+
+    // =========================================================
+    // 4. 취소 · 환불 시즌 탭 & 테이블
+    // =========================================================
+    function switchSeason(seasonKey) {
+      currentSeason = seasonKey;
+
+      document.querySelectorAll('.season-tab').forEach(tab => {
+        if (tab.getAttribute('data-season') === seasonKey) {
+          tab.className = 'season-tab px-3.5 py-1.5 rounded-lg text-[13px] font-bold transition-all bg-[#0067AC] text-white shadow-2xs';
+        } else {
+          tab.className = 'season-tab px-3.5 py-1.5 rounded-lg text-[13px] font-semibold transition-all text-slate-600 hover:text-slate-900';
+        }
+      });
+
+      document.getElementById('season-indicator').innerHTML = `편집 중인 시즌: <strong class="text-[#0067AC] font-bold">${seasonLabels[seasonKey]}</strong>`;
+      renderRefundTable();
+    }
+
+    function updateSeasonValue(field, val) {
+      seasonRefundData[currentSeason][field] = field === 'earlyPolicy' ? val : Number(val);
+      markAiReviewed('refund');
+    }
+
+    // Refund rows are rendered by the reviewed-policy extension.
+
+    // =========================================================
+    // 5. 숙박 업종 특화 항목
+    // =========================================================
+    function renderCustomItems() {
+      const container = document.getElementById('custom-items-list');
+      if (customItems.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-6 bg-slate-50 rounded-xl border border-slate-200/70 text-[13px] text-slate-400">
+            등록된 업종 특화 항목이 없습니다. 아래 입력란에서 신규 항목을 추가해 주세요.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = customItems.map(item => {
+        let valueInputHtml = '';
+        if (item.format === 'date_range') {
+          valueInputHtml = `
+            <div class="flex items-center gap-1.5 flex-1 min-w-[210px]">
+              <input type="date" value="${item.value}" onchange="updateCustomField(${item.id}, 'value', this.value)"
+                class="flex-1 bg-white border border-slate-300/90 rounded-lg px-2.5 py-1.5 text-[12.5px] text-slate-700 focus:outline-none focus:border-[#0067AC]" />
+              <span class="text-slate-400 text-xs">~</span>
+              <input type="date" value="${item.valueEnd}" onchange="updateCustomField(${item.id}, 'valueEnd', this.value)"
+                class="flex-1 bg-white border border-slate-300/90 rounded-lg px-2.5 py-1.5 text-[12.5px] text-slate-700 focus:outline-none focus:border-[#0067AC]" />
+            </div>
+          `;
+        } else if (item.format === 'percent') {
+          valueInputHtml = `
+            <div class="flex items-center gap-1.5 flex-1 min-w-[160px]">
+              <input type="number" value="${item.value}" placeholder="0" oninput="updateCustomField(${item.id}, 'value', this.value)"
+                class="w-full bg-white border border-slate-300/90 rounded-lg px-3 py-1.5 text-[13.5px] font-bold text-slate-800 tabular-nums focus:outline-none focus:border-[#0067AC]" />
+              <span class="text-[13px] font-semibold text-slate-500">%</span>
+            </div>
+          `;
+        } else if (item.format === 'amount') {
+          valueInputHtml = `
+            <div class="flex items-center gap-1.5 flex-1 min-w-[160px]">
+              <input type="number" value="${item.value}" placeholder="금액 입력" oninput="updateCustomField(${item.id}, 'value', this.value)"
+                class="w-full bg-white border border-slate-300/90 rounded-lg px-3 py-1.5 text-[13.5px] font-bold text-slate-800 tabular-nums focus:outline-none focus:border-[#0067AC]" />
+              <span class="text-[13px] font-semibold text-slate-500">원</span>
+            </div>
+          `;
+        } else {
+          valueInputHtml = `
+            <input type="text" value="${item.value}" placeholder="세부 기준 값 입력" oninput="updateCustomField(${item.id}, 'value', this.value)"
+              class="flex-1 min-w-[160px] bg-white border border-slate-300/90 rounded-lg px-3 py-1.5 text-[13.5px] text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-[#0067AC]" />
+          `;
+        }
+
+        return `
+          <div class="bg-slate-50/70 hover:bg-white border border-slate-200 rounded-xl p-3 sm:px-4 flex flex-wrap items-center gap-2.5 transition-colors">
+            <div class="w-full sm:w-44 font-bold text-[13.5px] text-slate-800 flex items-center gap-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#0067AC]"></span>
+              <span>${escapeHtml(item.name)}</span>
+            </div>
+
+            <select onchange="updateCustomField(${item.id}, 'required', this.value)"
+              class="bg-white border border-slate-300/90 rounded-lg px-2.5 py-1.5 text-[12.5px] font-bold ${item.required === 'required' ? 'text-rose-600' : 'text-slate-600'} focus:outline-none focus:border-[#0067AC] cursor-pointer">
+              <option value="required" ${item.required === 'required' ? 'selected' : ''}>필수</option>
+              <option value="optional" ${item.required === 'optional' ? 'selected' : ''}>선택</option>
+            </select>
+
+            <select onchange="updateCustomField(${item.id}, 'format', this.value)"
+              class="bg-white border border-slate-300/90 rounded-lg px-3 py-1.5 text-[13px] font-medium text-slate-700 focus:outline-none focus:border-[#0067AC] cursor-pointer">
+              <option value="" ${item.format === '' ? 'selected' : ''}>형식 선택</option>
+              <option value="date_range" ${item.format === 'date_range' ? 'selected' : ''}>날짜 범위</option>
+              <option value="text" ${item.format === 'text' ? 'selected' : ''}>텍스트</option>
+              <option value="percent" ${item.format === 'percent' ? 'selected' : ''}>비율(%)</option>
+              <option value="amount" ${item.format === 'amount' ? 'selected' : ''}>금액(원)</option>
+            </select>
+
+            ${valueInputHtml}
+
+            <button type="button" onclick="removeCustomItem(${item.id})"
+              class="ml-auto sm:ml-0 px-3 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 hover:border-rose-200 text-[12.5px] font-semibold transition-colors">
+              삭제
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateCustomField(id, field, val) {
+      const target = customItems.find(item => item.id === id);
+      if (target) {
+        target[field] = val;
+        if (field === 'format') {
+          target.value = '';
+          target.valueEnd = '';
+          renderCustomItems();
+        }
+      }
+    }
+
+    function addCustomItem() {
+      const nameInput = document.getElementById('new-item-name');
+      const formatSelect = document.getElementById('new-item-format');
+      const name = nameInput.value.trim();
+
+      if (!name) {
+        showToast('추가할 항목명을 입력해 주세요.', 'warning');
+        nameInput.focus();
+        return;
+      }
+
+      customItems.push({
+        id: Date.now(),
+        name,
+        required: 'optional',
+        format: formatSelect.value,
+        value: '',
+        valueEnd: ''
+      });
+
+      nameInput.value = '';
+      formatSelect.value = '';
+      renderCustomItems();
+      showToast(`'${name}' 특화 항목이 추가되었습니다.`, 'success');
+    }
+
+    function removeCustomItem(id) {
+      customItems = customItems.filter(item => item.id !== id);
+      renderCustomItems();
+      showToast('항목이 삭제되었습니다.', 'neutral');
+    }
+
+    // =========================================================
+    // 6. 실시간 정산 시뮬레이션 계산기
+    // =========================================================
+    // Simulation is rendered by the current-policy extension.
+
+    // =========================================================
+    // 7. 법령 근거 자료 모달 & 하이라이트
+    // =========================================================
+    function focusReference(refNum) {
+      const card = document.getElementById(`ref-card-${refNum}`);
+      if (card) {
+        card.classList.remove('highlight-pulse');
+        void card.offsetWidth;
+        card.classList.add('highlight-pulse');
+      }
+      openRefModal(refNum);
+    }
+
+    function openRefModal(refNum) {
+      const info = referenceData[refNum];
+      if (!info) return;
+
+      document.getElementById('modal-ref-num').textContent = info.num;
+      document.getElementById('modal-ref-title').textContent = info.title;
+      document.getElementById('modal-ref-summary').textContent = info.summary;
+      document.getElementById('modal-ref-detail').textContent = info.detail;
+      document.getElementById('modal-ref-linked').textContent = info.linkedText;
+
+      const modal = document.getElementById('ref-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeRefModal() {
+      const modal = document.getElementById('ref-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('ref-modal').addEventListener('click', function (e) {
+      if (e.target === this) closeRefModal();
+    });
+
+    // =========================================================
+    // 8. 등록 및 토스트
+    // =========================================================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+
+      let badgeColor = 'bg-[#0078D4]';
+      if (type === 'warning') badgeColor = 'bg-amber-500';
+      if (type === 'neutral') badgeColor = 'bg-slate-400';
+
+      toast.className = 'pointer-events-auto flex items-center gap-3 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl text-[13px] font-medium transform transition-all duration-300 translate-y-2 opacity-0';
+      toast.innerHTML = `
+        <span class="w-2 h-2 rounded-full ${badgeColor} shrink-0"></span>
+        <span>${message}</span>
+      `;
+
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderRefundTable();
+      renderCustomItems();
+      updateSimulation();
+    });
+  </script>
+<script>// Standalone mock approval and transfer to the companion platform HTML.
+let industryStatus='DRAFT',industryRole='writer',industryVersion=1,approvedIndustry=null;
+const industryKey='safe-html-industry-v2';
+const fieldNumber=id=>{const value=document.getElementById(id).value;return value===''?null:Number(value);};
+const referenceRates={peak_weekday:[0,10,30,50,80],peak_weekend:[0,20,40,60,90],off_weekday:[0,0,10,30,50],off_weekend:[0,10,20,40,60]};
+function renderRefundTable(){
+ const labels=['이용 10일 전까지','이용 7일 전까지','이용 5일 전까지','이용 3일 전까지','이용 1일 전 ~ 당일'];
+ const rates=referenceRates[currentSeason]||referenceRates.peak_weekday;
+ document.getElementById('refund-table-body').innerHTML=labels.map((label,n)=>`<tr class="hover:bg-slate-50/70"><td class="py-3 px-4 font-medium text-slate-700">${label}</td><td class="py-3 px-4 font-extrabold text-slate-900">${rates[n]}%</td><td class="py-3 px-4 font-semibold text-slate-700">${rates[n]===0?'전액 환급':(100-rates[n])+'% 환급'}</td><td class="py-3 px-4"><span class="inline-flex rounded-full border ${n===0?'border-blue-200 bg-blue-50 text-[#0067AC]':'border-amber-200 bg-amber-50 text-amber-700'} px-2.5 py-0.5 text-[11px] font-bold">${n===0?'조건 확인':'적용 검토'}</span></td></tr>`).join('');
+}function collectIndustry(){
+ const pillLabels=[...document.querySelectorAll('.recipient-pill')].map(b=>b.lastElementChild.textContent.trim());
+ const selected=[...document.querySelectorAll('.recipient-pill')].flatMap((b,n)=>b.dataset.selected==='true'?[pillLabels[n]]:[]);
+ const groups=Object.entries(seasonLabels).map(([key,label])=>({key,label,rows:['이용 10일 전까지','이용 7일 전까지','이용 5일 전까지','이용 3일 전까지','이용 1일 전 ~ 당일'].map((when,n)=>({key:'r'+n,when,rate:null,needs_review:true,reference_rate:referenceRates[key][n]}))}));
+ return {template_id:industryVersion===1?300001:300001+industryVersion,industry_id:3,version:'v'+industryVersion+'.0',status:industryStatus,approved_at:approvedIndustry?.approved_at||null,recipients:{candidates:pillLabels,selected},fee_policy:{rate:fieldNumber('input-fee-rate'),min:fieldNumber('input-fee-min'),max:fieldNumber('input-fee-max')},confirm_rule:{trigger_source:document.getElementById('select-confirm-base').value==='결제 승인'?'PG':'PLATFORM',event:document.getElementById('select-confirm-base').value==='결제 승인'?'PAYMENT_APPROVED':'CHECKOUT',days:fieldNumber('input-confirm-days')},settlement_cycle:{payout_days:fieldNumber('input-payout-days'),day_basis:document.getElementById('industry-day-basis').value},refund_policy:{mode:'FULL_ONLY',deadline_business_days:fieldNumber('refund-deadline-input'),rules:[{when:'숙소 귀책 예약 취소',result:'FULL'},{when:'이용자 요청으로 예약 취소',result:'REVIEW'}],review_groups:groups,basis_note:'참고표의 기간·비율은 화면 구성 예시이며 공식 법령 원문으로 검증되지 않음 · 부분환불 실행 없음'},custom_fields:customItems.map(c=>({key:String(c.id),label:c.name,type:c.format==='date_range'?'date_range':['percent','amount'].includes(c.format)?'number':'text',required:c.required==='required',default_value:c.format==='date_range'?[c.value,c.valueEnd]:c.value})),law_refs:[],ui_fields:{customItems:JSON.parse(JSON.stringify(customItems)),reviewed:JSON.parse(JSON.stringify(aiReviewedState))}};
+}
+function saveIndustry(){if(industryStatus!=='DRAFT'&&industryStatus!=='REJECTED')return showToast('현재 버전은 수정할 수 없습니다.','warning');try{localStorage.setItem(industryKey,JSON.stringify(collectIndustry()));showToast('업종 템플릿 초안을 저장했습니다.','neutral');}catch{showToast('브라우저 저장이 제한되어 있습니다.','warning');}}
+function validateIndustry(){const t=collectIndustry(),f=t.fee_policy;if(!t.recipients.selected.length)return '수취 대상을 최소 1개 선택해 주세요.';if(![f.rate,f.min,f.max].every(Number.isFinite)||f.min<0||f.max>100||f.min>f.rate||f.rate>f.max)return '수수료의 최소·기본·최대 범위를 확인해 주세요.';if(!Number.isInteger(t.confirm_rule.days)||t.confirm_rule.days<0||t.confirm_rule.days>60||!Number.isInteger(t.settlement_cycle.payout_days)||t.settlement_cycle.payout_days<0||t.settlement_cycle.payout_days>365)return '경과일과 지급기한을 확인해 주세요.';if(!Number.isInteger(t.refund_policy.deadline_business_days)||t.refund_policy.deadline_business_days<1||t.refund_policy.deadline_business_days>365)return '환불 기한을 입력해 주세요.';if(customItems.some(c=>!c.name.trim()||c.required==='required'&&(!c.format||!String(c.value).trim()||c.format==='date_range'&&!c.valueEnd)))return '필수 업종 특화 항목의 형식과 값을 입력해 주세요.';if(customItems.some(c=>c.format==='date_range'&&c.value&&c.valueEnd&&c.value>c.valueEnd))return '날짜 범위의 시작일과 종료일을 확인해 주세요.';return '';}
+function handleRegisterTemplate(){if(industryRole!=='writer'||!['DRAFT','REJECTED'].includes(industryStatus))return;const err=validateIndustry();if(err)return showToast(err,'warning');industryStatus='IN_REVIEW';approvedIndustry=collectIndustry();try{localStorage.setItem(industryKey,JSON.stringify(approvedIndustry));}catch{}syncIndustryStatus();showToast('승인 요청을 저장했습니다. 승인 담당자 역할로 검토해 주세요.');}
+function changeIndustryRole(v){industryRole=v;syncIndustryStatus();}
+function approveIndustry(){if(industryRole!=='approver'||industryStatus!=='IN_REVIEW')return;industryStatus='APPROVED';approvedIndustry=collectIndustry();approvedIndustry.approved_at=new Date().toISOString();approvedIndustry.approved_by='시연 승인 담당자';try{localStorage.setItem(industryKey,JSON.stringify(approvedIndustry));}catch{}syncIndustryStatus();showToast('숙박 업종 시연 승인본을 저장했습니다. 플랫폼으로 연결할 수 있습니다.');}
+function newIndustryVersion(){if(industryRole!=='writer'||industryStatus!=='APPROVED')return;industryVersion++;industryStatus='DRAFT';approvedIndustry=null;syncIndustryStatus();showToast('기존 승인본을 유지한 새 버전 초안입니다.');}
+function transferToPlatform(){if(industryStatus!=='APPROVED'||!approvedIndustry)return showToast('업종 템플릿을 먼저 승인해 주세요.','warning');location.href='플랫폼.html#industry='+encodeURIComponent(JSON.stringify(approvedIndustry));}
+function syncIndustryStatus(){
+ const locked=industryRole!=='writer'||['IN_REVIEW','APPROVED'].includes(industryStatus);
+ document.querySelectorAll('main input,main select,main button').forEach(el=>{el.disabled=locked&&!el.matches('[onclick^=\"switchSeason\"],[onclick^=\"focusReference\"]');});
+ document.querySelectorAll('button[onclick="saveIndustry()"],button[onclick="handleRegisterTemplate()"],#btn-confirm-all').forEach(el=>el.disabled=locked);
+ const statusLabel={DRAFT:'초안',IN_REVIEW:'승인 검토 중',APPROVED:'승인',REJECTED:'반려'};
+ document.getElementById('industry-flow-status').textContent=statusLabel[industryStatus]+' · v'+industryVersion+'.0';
+ document.getElementById('industry-approve').hidden=!(industryRole==='approver'&&industryStatus==='IN_REVIEW');
+ document.getElementById('industry-platform-link').hidden=industryStatus!=='APPROVED';
+ document.getElementById('industry-new-version').hidden=!(industryRole==='writer'&&industryStatus==='APPROVED');
+ document.getElementById('industry-role').value=industryRole;
+ document.getElementById('industry-template-heading').textContent='숙박 정산 템플릿 v'+industryVersion+'.0';
+ document.getElementById('industry-summary-status').textContent=statusLabel[industryStatus];
+ const refundBadge=document.getElementById('status-refund');refundBadge.textContent='참고 기준 · 적용 검토';refundBadge.className='px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200';
+}
+const originalMarkAiReviewed=markAiReviewed;
+markAiReviewed=function(key){originalMarkAiReviewed(key);if(key==='refund')document.getElementById('status-refund').textContent='참고 기준 · 적용 검토';};
+function updateSimulation(){const amount=Math.max(0,Number(document.getElementById('sim-amount').value)||0),rate=Number(document.getElementById('input-fee-rate').value)||0,fee=Math.floor(amount*rate/100);document.getElementById('sim-rate-label').textContent=rate;document.getElementById('sim-fee-result').textContent='-'+fee.toLocaleString('ko-KR')+'원';document.getElementById('sim-payout-result').textContent=(amount-fee).toLocaleString('ko-KR')+'원';document.getElementById('sim-schedule-label').textContent=document.getElementById('select-confirm-base').value+'+'+document.getElementById('input-confirm-days').value+'일 확정 후 '+document.getElementById('input-payout-days').value+(document.getElementById('industry-day-basis').value==='BUSINESS'?'영업일':'달력일')+' 이내';}
+window.addEventListener('DOMContentLoaded',()=>{
+ try{const t=JSON.parse(localStorage.getItem(industryKey)||'null');if(t?.industry_id===3&&t.ui_fields){industryStatus=t.status;industryVersion=parseInt(t.version.slice(1))||1;approvedIndustry=t.status==='APPROVED'?t:null;for(const [id,value] of Object.entries({'input-fee-rate':t.fee_policy.rate,'input-fee-min':t.fee_policy.min,'input-fee-max':t.fee_policy.max,'input-confirm-days':t.confirm_rule.days,'input-payout-days':t.settlement_cycle.payout_days,'refund-deadline-input':t.refund_policy.deadline_business_days,'industry-day-basis':t.settlement_cycle.day_basis,'select-confirm-base':t.confirm_rule.trigger_source==='PG'?'결제 승인':'체크아웃'}))document.getElementById(id).value=value??'';customItems=t.ui_fields.customItems;document.querySelectorAll('.recipient-pill').forEach(b=>{const chosen=t.recipients.selected.includes(b.lastElementChild.textContent.trim());if((b.dataset.selected==='true')!==chosen)toggleRecipient(b);});renderCustomItems();Object.keys(aiReviewedState).forEach(k=>{if(t.ui_fields.reviewed[k])markAiReviewed(k);});updateFeeRangeVisual();}}
+ catch{}renderRefundTable();syncIndustryStatus();updateSimulation();
+ document.getElementById('ref-modal').addEventListener('keydown',ev=>{if(ev.key==='Escape')closeRefModal();});
+});
+
+</script>
+</body>
+</html>
