@@ -1,7 +1,7 @@
 /**
  * 담당자: 최윤하
- * 날짜: 2026-12-01
- * 기능: 시연용 AI 분석 사이드 패널과 응답의 MOCK 출처를 표시합니다.
+ * 날짜: 2026-12-02
+ * 기능: AI 분석 사이드 패널에 MOCK 응답과 실제 군집 분석 탭 안내를 표시합니다.
  */
 import { useState } from "react";
 import { formatAmount, formatCount } from "./ReportCharts.jsx";
@@ -12,10 +12,12 @@ const suggestions = ["결제액 추이를 요약해 줘", "거래량이 가장 �
 
 /**
  * 담당자: 최윤하
- * 날짜: 2026-12-01
+ * 날짜: 2026-12-02
  * 기능: 자연어 입력의 키워드를 시연용 집계 응답으로 연결하고 지원하지 않는 요청을 구분합니다.
  */
 function answerQuestion(question, report, snapshot) {
+  if (/고객|군집/.test(question))
+    return "군집 분석 탭에서 입점사 및 개별 결제 패턴의 최신 배치 결과를 확인할 수 있습니다.";
   const top = report?.breakdown(["industry"])[0];
   if (!report || report.empty)
     return "선택된 조건에 표시할 시연 데이터가 없습니다. 필터를 변경한 뒤 다시 요청해 주세요.";
@@ -23,8 +25,6 @@ function answerQuestion(question, report, snapshot) {
     return "미래 예측 탭에서 예측 기간과 시연용 전망 차트를 볼 수 있습니다. 실제 예측 모델은 아직 연결되지 않았습니다.";
   if (/이상|위험|급증/.test(question))
     return `이상징후 탭에 선택 조건과 일치하는 시연 사례 ${snapshot.anomalies.length}건이 있습니다. 이는 부정거래 판정이 아닙니다.`;
-  if (/고객|군집/.test(question))
-    return "고객 분석 탭에 군집 분포 예시를 준비했습니다. 실제 고객 식별 데이터와 군집 모델은 아직 연결되지 않았습니다.";
   if (/환불/.test(question))
     return "실제 환불 완료 데이터가 없어 환불률을 계산할 수 없습니다. 종합 분석에는 결제 취소 지표만 별도로 표시합니다.";
   if (/취소/.test(question))
@@ -35,7 +35,7 @@ function answerQuestion(question, report, snapshot) {
       : "표시할 업종 집계가 없습니다.";
   if (/결제|거래|매출|추이/.test(question))
     return `선택 조건의 시연용 총 결제액은 ${formatAmount(report.current.approved_amount)}, 거래 건수는 ${formatCount(report.current.transaction_count)}건입니다. 종합 분석에서 같은 시연 집계를 확인할 수 있습니다.`;
-  return "이 시연 패널은 결제액, 업종, 환불, 예측, 이상징후, 고객 군집 관련 예시 질문만 처리합니다. 실제 금융 특화 LLM은 아직 연결되지 않았습니다.";
+  return "이 시연 패널은 결제액, 업종, 환불, 예측, 이상징후, 군집 분석 관련 예시 질문만 처리합니다. 실제 금융 특화 LLM은 아직 연결되지 않았습니다.";
 }
 
 function ReportAssistant({ open, onClose, snapshot, report }) {

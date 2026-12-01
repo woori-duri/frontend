@@ -1,21 +1,13 @@
 /**
  * 담당자: 최윤하
- * 날짜: 2026-12-01
- * 기능: 예측·이상징후·고객·융합 분석의 개별 시연 영역에 출처를 표시합니다.
+ * 날짜: 2026-12-02
+ * 기능: 시연용 분석 화면과 실제 군집 분석이 사용하는 카드·지표·표를 제공합니다.
  */
 import { useState } from "react";
 import SourceBadge from "./SourceBadge.jsx";
-import {
-  BarList,
-  DonutChart,
-  SegmentPlot,
-  TrendChart,
-  formatAmount,
-  formatCount,
-  formatWon,
-} from "./ReportCharts.jsx";
+import { BarList, DonutChart, TrendChart, formatAmount, formatCount } from "./ReportCharts.jsx";
 
-function Card({ title, caption, children, className = "", action }) {
+export function Card({ title, caption, children, className = "", action, status = "mock" }) {
   return (
     <section className={`report-card ${className}`}>
       <div className="report-card-head">
@@ -24,7 +16,7 @@ function Card({ title, caption, children, className = "", action }) {
           {caption && <small>{caption}</small>}
         </div>
         <div className="report-card-actions">
-          <SourceBadge status="mock" />
+          <SourceBadge status={status} />
           {action}
         </div>
       </div>
@@ -33,7 +25,7 @@ function Card({ title, caption, children, className = "", action }) {
   );
 }
 
-function Kpis({ items }) {
+export function Kpis({ items, status = "mock" }) {
   return (
     <div className="report-kpis">
       {items.map((item) => (
@@ -41,7 +33,7 @@ function Kpis({ items }) {
           <div className="report-kpi-top">
             <span className="report-kpi-icon">{item.icon}</span>
             <span>{item.label}</span>
-            <SourceBadge status="mock" />
+            <SourceBadge status={status} />
           </div>
           <strong>{item.value}</strong>
           <small>{item.note}</small>
@@ -51,7 +43,12 @@ function Kpis({ items }) {
   );
 }
 
-function DataTable({ columns, rows, onRowClick, emptyText = "해당 조건의 항목이 없습니다." }) {
+export function DataTable({
+  columns,
+  rows,
+  onRowClick,
+  emptyText = "해당 조건의 항목이 없습니다.",
+}) {
   if (!rows.length) return <div className="report-inline-empty">{emptyText}</div>;
   return (
     <div className="report-table-scroll">
@@ -299,100 +296,6 @@ export function Anomalies({ snapshot, onDetail }) {
                 ["플랫폼", row.platform],
                 ["이상 점수", `${row.score}점`],
               ]),
-            )
-          }
-        />
-      </Card>
-    </div>
-  );
-}
-
-export function Customers({ snapshot, onDetail }) {
-  return (
-    <div className="report-section">
-      <div className="report-section-intro">
-        <div>
-          <h2>고객 분석</h2>
-          <p>소비 패턴이 유사한 고객군을 비교하는 화면 구조입니다.</p>
-        </div>
-      </div>
-      <div className="report-notice">
-        일관된 고객 식별 데이터와 군집 모델이 확보되면 실제 결과로 교체합니다. 아래 군집은 UI 시연용
-        예시입니다.
-      </div>
-      <Kpis
-        items={[
-          {
-            icon: "♧",
-            label: "시연 군집",
-            value: `${snapshot.segments.length}개`,
-            note: "실제 군집 수는 학습 결과에 따름",
-          },
-          {
-            icon: "▦",
-            label: "분석 거래",
-            value: `${formatCount(snapshot.count)}건`,
-            note: "고객 수와 구별된 거래 건수",
-          },
-          {
-            icon: "▣",
-            label: "평균 결제액",
-            value: formatWon(snapshot.average),
-            note: "선택 조건의 거래 기준",
-          },
-          { icon: "⌁", label: "고객 식별", value: "연동 대기", note: "실제 고객 단위 분석 미수행" },
-        ]}
-      />
-      <div className="report-grid-main equal">
-        <Card
-          title="소비 패턴 군집 분포"
-          caption="원 크기: 시연 비중 · 가로: 빈도 · 세로: 평균 결제액"
-        >
-          <SegmentPlot
-            segments={snapshot.segments}
-            onSelect={(row) =>
-              onDetail(
-                detail(row.name, "고객 식별 및 군집 모델 연동 후 실제 군집 특성으로 교체합니다.", [
-                  ["시연 비중", `${row.share}%`],
-                  ["거래 빈도", `월 ${row.frequency}회`],
-                  ["평균 결제액", formatWon(row.average)],
-                  ["주요 업종", row.focus],
-                ]),
-              )
-            }
-          />
-        </Card>
-        <Card title="군집별 비중">
-          <BarList
-            items={snapshot.segments.map((item) => ({
-              name: item.name,
-              share: item.share,
-              color: item.color,
-            }))}
-            valueKey="share"
-          />
-        </Card>
-      </div>
-      <Card title="군집별 소비 특성 비교">
-        <DataTable
-          rows={snapshot.segments}
-          columns={[
-            ["name", "시연 군집"],
-            ["share", "비중", (v) => `${v}%`],
-            ["frequency", "월 거래 빈도", (v) => `${v}회`],
-            ["average", "평균 결제액", formatWon],
-            ["focus", "주요 소비 업종"],
-          ]}
-          onRowClick={(row) =>
-            onDetail(
-              detail(
-                row.name,
-                "이 군집의 소비 특성은 시연용 분류이며 실제 금융상품 추천이나 고객 판단에 사용하지 않습니다.",
-                [
-                  ["비중", `${row.share}%`],
-                  ["주요 업종", row.focus],
-                ],
-              ),
             )
           }
         />
