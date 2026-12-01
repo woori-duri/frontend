@@ -1,5 +1,5 @@
 /**
- * 담당자: 김다윤
+ * 담당자: 김수아
  * 날짜: 2026-11-29
  * 기능: 업종 템플릿 초안과 플랫폼·계약·계좌 생성 로직을 제공합니다.
  */
@@ -16,7 +16,7 @@ export const now = () => new Date().toISOString();
 let lastId = 0;
 export const uid = () => (lastId = Math.max(Date.now() * 1000, lastId + 1));
 /**
- * 담당자: 김다윤
+ * 담당자: 김수아
  * 날짜: 2026-11-26
  * 기능: 업종별 정산 초안, 법령 참조와 숙박 특화 항목을 생성합니다.
  */
@@ -87,7 +87,7 @@ export function draft(id, v = 1, lawTable = law) {
   };
 }
 /**
- * 담당자: 김다윤
+ * 담당자: 김수아
  * 날짜: 2026-11-29
  * 기능: 등록된 여섯 업종의 모의 AI 초안을 생성하고 업종별 기본 데이터를 설정합니다.
  */
@@ -112,7 +112,7 @@ export function createMockIndustryDraft(industryName, version = 1, lawTable = la
 }
 export const policy = (t) => Object.fromEntries(keys.map((k) => [k, clone(t[k])]));
 /**
- * 담당자: 김다윤
+ * 담당자: 김수아
  * 날짜: 2026-11-24
  * 기능: 초기 승인 템플릿과 플랫폼·입점사·계약·계좌를 생성합니다.
  */
@@ -162,7 +162,7 @@ export function seed() {
   return db;
 }
 /**
- * 담당자: 김다윤
+ * 담당자: 김수아
  * 날짜: 2026-11-24
  * 기능: 후보 플랫폼에 승인본을 상속하고 연결된 계약과 계좌를 생성합니다.
  */

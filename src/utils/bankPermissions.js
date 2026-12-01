@@ -1,5 +1,5 @@
 /**
- * 담당자: 김다윤
+ * 담당자: 김수아
  * 날짜: 2026-11-29
  * 기능: 기존 은행 시연 계정의 역할과 템플릿 소유권·상태에 따른 화면 권한을 판단합니다.
  */
@@ -34,7 +34,7 @@ export function canDecideTemplate(user, template) {
 }
 
 /**
- * 담당자: 김다윤
+ * 담당자: 김수아
  * 날짜: 2026-11-29
  * 기능: 은행 메뉴의 주소 및 직접 입력한 심사 주소를 기존 화면 식별자로 변환합니다.
  */
@@ -42,8 +42,7 @@ export function bankPageFromLocation({ hash, pathname }) {
   const route = (hash || pathname)
     .replace(/^#/, "")
     .replace(/^\/+|\/+$/g, "")
-    .split("/")
-    .at(-1);
+    .split("/")[0];
   if (["review", "approval", "approvals"].includes(route)) return "review";
   return bankConsoleMenus.some(([name]) => name === route) ? route : "industry";
 }

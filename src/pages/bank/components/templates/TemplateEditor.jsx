@@ -1,5 +1,5 @@
 /**
- * 담당자: 김다윤
+ * 담당자: 김수아
  * 날짜: 2026-11-29
  * 기능: 여섯 업종의 템플릿을 공통 양식으로 편집하고 승인 흐름을 연결합니다.
  */
@@ -46,7 +46,7 @@ export default function TemplateEditor(state) {
   const industryCode = i.industry_id === 3 ? "HTL-01" : i.industry_code;
   const modifiedAt = edit.updated_at || edit.approved_at || edit.created_at;
   /**
-   * 담당자: 김다윤
+   * 담당자: 김수아
    * 날짜: 2026-11-29
    * 기능: 변경한 정책 카드의 담당자 검토 표시를 템플릿 초안에 함께 기록합니다.
    */
@@ -63,7 +63,7 @@ export default function TemplateEditor(state) {
     });
   }
   /**
-   * 담당자: 김다윤
+   * 담당자: 김수아
    * 날짜: 2026-11-26
    * 기능: 선택한 AI 제안 항목에 담당자 검토 완료 표시를 기록합니다.
    */
@@ -96,7 +96,7 @@ export default function TemplateEditor(state) {
     </>
   );
   /**
-   * 담당자: 김다윤
+   * 담당자: 김수아
    * 날짜: 2026-11-29
    * 기능: 승인된 정책을 복사해 다음 버전의 업종 초안을 엽니다.
    */

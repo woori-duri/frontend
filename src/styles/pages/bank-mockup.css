@@ -1,5 +1,5 @@
 /**
- * 담당자: 김다윤
+ * 담당자: 김수아
  * 날짜: 2026-11-29
  * 기능: 업종 템플릿 공통 양식과 플랫폼 관리 화면의 스타일을 적용합니다.
  */
@@ -1394,6 +1394,17 @@
   grid-template-columns: 320px minmax(0, 1fr);
   gap: 24px;
 }
+.bank-console .bank-mockup .ai-draft-original .industry-layout {
+  grid-template-columns: minmax(0, 1fr) 320px;
+}
+.bank-console .bank-mockup .ai-draft-original .policy-main {
+  grid-column: 1;
+  grid-row: 1;
+}
+.bank-console .bank-mockup .ai-draft-original .law-sidebar {
+  grid-column: 2;
+  grid-row: 1;
+}
 .bank-console .bank-mockup .industry-template-editor .law-sidebar {
   top: 88px;
 }
@@ -1518,6 +1529,34 @@
   border-radius: 12px;
   background: #fff;
 }
+.bank-console .industry-template-editor .ai-refund-review table {
+  width: 100%;
+  table-layout: fixed;
+}
+.bank-console .industry-template-editor .ai-refund-review th:first-child,
+.bank-console .industry-template-editor .ai-refund-review td:first-child {
+  width: 60%;
+}
+.bank-console .industry-template-editor .ai-refund-review td:first-child input {
+  width: 100%;
+  max-width: none;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.bank-console .industry-template-editor .ai-refund-review td:first-child input:focus {
+  border-color: #8abce8;
+  background: #fff;
+}
+.bank-console .industry-template-editor .ai-refund-review .review-rate-wrap input {
+  width: 80px;
+  text-align: center;
+  font-weight: 700;
+}
+.bank-console .industry-template-editor .ai-refund-legal-result {
+  color: #64748b;
+  font-size: 12px;
+}
 .bank-console .bank-mockup .industry-template-editor .template-simulation {
   padding: 0;
   z-index: 30;
@@ -1611,6 +1650,14 @@
   }
 }
 @media (max-width: 1023px) {
+  .bank-console .bank-mockup .ai-draft-original .industry-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bank-console .bank-mockup .ai-draft-original .policy-main,
+  .bank-console .bank-mockup .ai-draft-original .law-sidebar {
+    grid-column: 1;
+    grid-row: auto;
+  }
   .bank-console .bank-mockup .industry-template-editor .industry-layout {
     grid-template-columns: minmax(0, 1fr);
   }

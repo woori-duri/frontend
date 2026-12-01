@@ -55,6 +55,8 @@ export default function Page(state) {
               primary
               disabled={!writer}
               onClick={() => {
+                sessionStorage.removeItem("woori-bank-console-draft");
+                window.history.replaceState(null, "", "#platform");
                 setView("new");
                 setCandidate("");
                 setBaseId("");

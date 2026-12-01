@@ -107,6 +107,7 @@ export default function PlatformRegistration({
                   maxLength={80}
                 />
               </F>
+              <p className="muted" role="status">입력 내용은 이 브라우저에 임시 저장되어 새로고침 후에도 복원됩니다.</p>
               <div className="actions">
                 <B onClick={() => setStep(1)}>이전: 버전 선택</B>
                 <B primary disabled={!platformName.trim() || !writer} onClick={linkPlatform}>

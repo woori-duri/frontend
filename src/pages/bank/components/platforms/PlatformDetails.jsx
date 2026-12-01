@@ -1,5 +1,5 @@
 /**
- * 담당자: 김다윤
+ * 담당자: 김수아
  * 날짜: 2026-11-29
  * 기능: 상속 정책·취소 검토·계약·계좌와 승인 요약을 표시하고 지급보류율과 사유를 직접 입력합니다.
  */
@@ -64,7 +64,7 @@ export default function PlatformDetails(state) {
       .filter((row) => row.rate == null).length;
   const versions = pts.filter((version) => version.platform_id === p.platform_id);
   /**
-   * 담당자: 김다윤
+   * 담당자: 김수아
    * 날짜: 2026-11-26
    * 기능: 플랫폼 전용 지급보류 설정을 편집 중인 정책에 반영합니다.
    */

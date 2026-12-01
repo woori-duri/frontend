@@ -1,5 +1,5 @@
 /**
- * 담당자: 김다윤
+ * 담당자: 김수아
  * 날짜: 2026-11-29
  * 기능: 은행 시연 세션과 템플릿 소유권·상태 및 심사 이력을 관리합니다.
  */
@@ -41,6 +41,33 @@ export default function useBankConsole() {
     [detailTab, setDetailTab] = useState("policy");
   const writer = isWriter(user);
   const store = useRef(db);
+  const [storageLoaded, setStorageLoaded] = useState(false);
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("woori-bank-console-data") || "null");
+      if (saved?.db) {
+        store.current = saved.db;
+        setDb(saved.db);
+      }
+    } catch { localStorage.removeItem("woori-bank-console-data"); }
+    setStorageLoaded(true);
+  }, []);
+  useEffect(() => {
+    if (storageLoaded) localStorage.setItem("woori-bank-console-data", JSON.stringify({ db }));
+  }, [db, storageLoaded]);
+  useEffect(() => {
+    if (!storageLoaded) return;
+    const draft = JSON.parse(sessionStorage.getItem("woori-bank-console-draft") || "null");
+    if (draft?.page === bankPageFromLocation(window.location) && draft.view === "new") {
+      setView("new"); setStep(draft.step || 1); setBaseId(draft.baseId || ""); setPlatformName(draft.platformName || "");
+    }
+  }, [storageLoaded]);
+  useEffect(() => {
+    const route = bankPageFromLocation(window.location);
+    if (route === "platform" && view === "new")
+      sessionStorage.setItem("woori-bank-console-draft", JSON.stringify({ page: route, view, step, baseId, platformName }));
+    else sessionStorage.removeItem("woori-bank-console-draft");
+  }, [view, step, baseId, platformName]);
   const pendingIndustry = useRef(null);
 
   useEffect(() => {
@@ -58,7 +85,7 @@ export default function useBankConsole() {
   }, []);
 
   /**
-   * 담당자: 김다윤
+   * 담당자: 김수아
    * 날짜: 2026-11-29
    * 기능: 계정 로그인을 검증하거나 로그아웃할 때 이전 작업 화면과 사용자 상태를 정리합니다.
    */
@@ -93,7 +120,7 @@ export default function useBankConsole() {
     );
 
   /**
-   * 담당자: 김다윤
+   * 담당자: 김수아
    * 날짜: 2026-11-29
    * 기능: 승인 요청과 승인·반려 행위를 담당자와 시각 및 사유와 함께 시연 이력에 추가합니다.
    */
@@ -121,7 +148,7 @@ export default function useBankConsole() {
     ];
   }
   /**
-   * 담당자: 김다윤
+   * 담당자: 김수아
    * 날짜: 2026-11-24
    * 기능: 메모리의 은행 템플릿·플랫폼 데이터를 갱신합니다.
    */
@@ -130,7 +157,7 @@ export default function useBankConsole() {
     setDb(next);
   }
   /**
-   * 담당자: 김다윤
+   * 담당자: 김수아
    * 날짜: 2026-11-24
    * 기능: 메뉴 이동 시 검색·검토·상세 상태를 초기화합니다.
    */
@@ -149,7 +176,7 @@ export default function useBankConsole() {
     setDetailTab("policy");
   }
   /**
-   * 담당자: 김다윤
+   * 담당자: 김수아
    * 날짜: 2026-11-24
    * 기능: 검토 또는 편집할 템플릿의 복사본을 엽니다.
    */
@@ -165,7 +192,7 @@ export default function useBankConsole() {
     setDetailTab("policy");
   }
   /**
-   * 담당자: 김다윤
+   * 담당자: 김수아
    * 날짜: 2026-11-24
    * 기능: 저장 결과를 표시하고 목록으로 돌아갑니다.
    */
@@ -177,7 +204,7 @@ export default function useBankConsole() {
     setMsg(text);
   }
   /**
-   * 담당자: 김다윤
+   * 담당자: 김수아
    * 날짜: 2026-11-29
    * 기능: 현재 로그인 계정을 작성자로 지정해 신규 업종 초안을 엽니다.
    */
@@ -188,7 +215,7 @@ export default function useBankConsole() {
   }
 
   /**
-   * 담당자: 김다윤
+   * 담당자: 김수아
    * 날짜: 2026-11-29
    * 기능: 초안을 검증하고 저장하거나 업종 승인 요청을 등록합니다.
    */
@@ -215,7 +242,7 @@ export default function useBankConsole() {
     finish(submit ? "승인 요청을 저장했습니다." : "초안을 저장했습니다.");
   }
   /**
-   * 담당자: 김다윤
+   * 담당자: 김수아
    * 날짜: 2026-11-24
    * 기능: 승인자가 업종 템플릿을 승인하거나 사유와 함께 반려합니다.
    */
@@ -269,7 +296,7 @@ export default function useBankConsole() {
       )
     : [];
   /**
-   * 담당자: 김다윤
+   * 담당자: 김수아
    * 날짜: 2026-11-26
    * 기능: 승인 업종 템플릿에 입력한 플랫폼과 모의 계약·입점사·계좌를 연결합니다.
    */
@@ -310,7 +337,7 @@ export default function useBankConsole() {
     setStep(3);
   }
   /**
-   * 담당자: 김다윤
+   * 담당자: 김수아
    * 날짜: 2026-11-24
    * 기능: 원본 상속값과 비교하여 플랫폼 정책 변경분을 기록합니다.
    */
@@ -327,7 +354,7 @@ export default function useBankConsole() {
     });
   }
   /**
-   * 담당자: 김다윤
+   * 담당자: 김수아
    * 날짜: 2026-11-24
    * 기능: 현재 정책을 계약 조항과 모의 대조하고 검토 상태를 초기화합니다.
    */
@@ -385,7 +412,7 @@ export default function useBankConsole() {
     setMsg("모의 조항 대조가 완료되었습니다. 실제 AI 호출은 연결되지 않았습니다.");
   }
   /**
-   * 담당자: 김다윤
+   * 담당자: 김수아
    * 날짜: 2026-11-24
    * 기능: 현재 정책으로 대조한 계약서의 담당자 검토를 기록합니다.
    */
@@ -411,7 +438,7 @@ export default function useBankConsole() {
     setErr("");
   }
   /**
-   * 담당자: 김다윤
+   * 담당자: 김수아
    * 날짜: 2026-11-24
    * 기능: 플랫폼과 입점사의 모의 정산 계좌 확인 결과를 기록합니다.
    */
@@ -428,7 +455,7 @@ export default function useBankConsole() {
     setMsg("모의 계정계 계좌 확인 완료");
   }
   /**
-   * 담당자: 김다윤
+   * 담당자: 김수아
    * 날짜: 2026-11-24
    * 기능: 정책·보류율·계약 검토·계좌 확인을 검증하고 승인 요청을 저장합니다.
    */
@@ -475,7 +502,7 @@ export default function useBankConsole() {
     finish(submit ? "플랫폼 승인 요청 완료" : "플랫폼 초안 저장 완료");
   }
   /**
-   * 담당자: 김다윤
+   * 담당자: 김수아
    * 날짜: 2026-11-24
    * 기능: 플랫폼 승인과 입점사 활성화 및 계약 최종 조건을 반영합니다.
    */
@@ -528,7 +555,7 @@ export default function useBankConsole() {
     finish(ok ? "플랫폼 승인 완료" : "플랫폼 반려 완료");
   }
   /**
-   * 담당자: 김다윤
+   * 담당자: 김수아
    * 날짜: 2026-11-24
    * 기능: 승인된 플랫폼과 계약서에서 새 버전 초안을 생성합니다.
    */

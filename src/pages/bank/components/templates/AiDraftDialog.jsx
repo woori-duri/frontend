@@ -1,7 +1,7 @@
 /**
- * 담당자: 김다윤
- * 날짜: 2026-11-29
- * 기능: 서비스 설명과 입력 예시가 포함된 시연용 AI 초안 생성 대화상자를 표시합니다.
+ * 담당자: 김수아
+ * 날짜: 2026-11-30
+ * 기능: 자연어 설명을 백엔드에 전달하고 AI 초안 생성 상태를 표시합니다.
  */
 
 import { useEffect, useRef, useState } from "react";
@@ -25,6 +25,7 @@ export default function AiDraftDialog({ onDismiss, onCreate }) {
   const input = useRef(null);
   const [description, setDescription] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const element = dialog.current;
@@ -50,9 +51,12 @@ export default function AiDraftDialog({ onDismiss, onCreate }) {
     >
       <form
         noValidate
-        onSubmit={(event) => {
+        onSubmit={async (event) => {
           event.preventDefault();
-          const message = onCreate(description);
+          if (loading) return;
+          setLoading(true);
+          const message = await onCreate(description);
+          setLoading(false);
           if (message) {
             setError(message);
             input.current.focus();
@@ -136,7 +140,9 @@ export default function AiDraftDialog({ onDismiss, onCreate }) {
           <button type="button" className="btn" onClick={onDismiss}>
             취소
           </button>
-          <B primary>AI 초안 생성</B>
+          <B primary disabled={loading}>
+            {loading ? "생성 중…" : "AI 초안 생성"}
+          </B>
         </div>
       </form>
     </dialog>

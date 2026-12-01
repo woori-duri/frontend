@@ -1,5 +1,5 @@
 /**
- * 담당자: 김다윤
+ * 담당자: 김수아
  * 날짜: 2026-11-29
  * 기능: 편집 중인 수수료와 지급기한으로 목업의 정산 예시를 계산해 표시합니다.
  */
@@ -21,6 +21,9 @@ export default function TemplatePreview({ policy, industry }) {
   const fee = valid ? Math.floor((amount * rate) / 100) : null;
   const confirmationEvent = confirmationEventLabel(policy.confirm_rule, industry);
   const dayBasis = policy.settlement_cycle.day_basis === "BUSINESS" ? "영업일" : "달력일";
+  const scheduleKnown = policy.confirm_rule.days !== "" && policy.confirm_rule.days != null
+    && policy.settlement_cycle.payout_days !== "" && policy.settlement_cycle.payout_days != null
+    && Boolean(policy.settlement_cycle.day_basis);
 
   return (
     <section className="template-simulation" aria-label="정산 시뮬레이션">
@@ -65,9 +68,8 @@ export default function TemplatePreview({ policy, industry }) {
           <div>
             <span>지급 일정</span>
             <strong>
-              {confirmationEvent}+{policy.confirm_rule.days || 0}일 확정 후{" "}
-              {policy.settlement_cycle.payout_days || 0}
-              {dayBasis} 이내
+              {scheduleKnown ? <>{confirmationEvent}+{policy.confirm_rule.days}일 확정 후{" "}
+                {policy.settlement_cycle.payout_days}{dayBasis} 이내</> : "계약·법령 확인 필요"}
             </strong>
           </div>
         </div>

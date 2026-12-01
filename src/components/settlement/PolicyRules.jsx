@@ -1,5 +1,5 @@
 /**
- * 담당자: 김다윤
+ * 담당자: 김수아
  * 날짜: 2026-11-29
  * 기능: 정산 정책과 상속 정책을 편집하고 플랫폼 거래완료 기준을 설정합니다.
  */
@@ -17,6 +17,7 @@ export default function Rules({
   locked,
   onOpenEvidence,
   templateLayout = false,
+  aiGenerated = false,
 }) {
   const [newCustomLabel, setNewCustomLabel] = useState("");
   const [newCustomFormat, setNewCustomFormat] = useState("");
@@ -24,7 +25,7 @@ export default function Rules({
   const confirmation = p.confirm_rule;
   const customPlatformEvent = typeof confirmation.platform_event_name === "string";
   /**
-   * 담당자: 김다윤
+   * 담당자: 김수아
    * 날짜: 2026-11-26
    * 기능: 정책의 중첩 필드를 복사하여 편집하고 변경 상태를 상위 화면에 전달합니다.
    */
@@ -36,7 +37,7 @@ export default function Rules({
     onChange(a);
   }
   /**
-   * 담당자: 김다윤
+   * 담당자: 김수아
    * 날짜: 2026-11-26
    * 기능: 담당자가 입력한 업종 특화 항목을 템플릿 초안에 추가합니다.
    */
@@ -61,7 +62,7 @@ export default function Rules({
     setNewCustomFormat("");
   }
   /**
-   * 담당자: 김다윤
+   * 담당자: 김수아
    * 날짜: 2026-11-29
    * 기능: 거래 확정 기준의 업종 기본값 또는 직접 입력값을 정책에 반영합니다.
    */
@@ -147,7 +148,7 @@ export default function Rules({
             )}
           </div>
         )}
-        {k === "refund_policy" ? children : <fieldset disabled={locked}>{children}</fieldset>}
+        {k === "refund_policy" ? children : <fieldset disabled={locked && !(aiGenerated && k === "recipients")}>{children}</fieldset>}
       </section>
     );
   };
@@ -286,29 +287,6 @@ export default function Rules({
               <button
                 type="button"
                 className={
-                  "confirm-card " + (p.confirm_rule.trigger_source === "PLATFORM" ? "selected" : "")
-                }
-                aria-pressed={p.confirm_rule.trigger_source === "PLATFORM"}
-                onClick={() =>
-                  onChange({
-                    ...p,
-                    confirm_rule: {
-                      ...p.confirm_rule,
-                      trigger_source: "PLATFORM",
-                      event: customPlatformEvent ? "CUSTOM" : i.event_code,
-                    },
-                  })
-                }
-              >
-                <span className="radio-dot" />
-                <span>
-                  <b>플랫폼 거래완료 시점</b>
-                  <small>{platformConfirmationLabel(confirmation, i)}</small>
-                </span>
-              </button>
-              <button
-                type="button"
-                className={
                   "confirm-card " + (p.confirm_rule.trigger_source === "PG" ? "selected" : "")
                 }
                 aria-pressed={p.confirm_rule.trigger_source === "PG"}
@@ -327,6 +305,29 @@ export default function Rules({
                 <span>
                   <b>PG 결제 승인 시점</b>
                   <small>결제 승인으로 고정</small>
+                </span>
+              </button>
+              <button
+                type="button"
+                className={
+                  "confirm-card " + (p.confirm_rule.trigger_source === "PLATFORM" ? "selected" : "")
+                }
+                aria-pressed={p.confirm_rule.trigger_source === "PLATFORM"}
+                onClick={() =>
+                  onChange({
+                    ...p,
+                    confirm_rule: {
+                      ...p.confirm_rule,
+                      trigger_source: "PLATFORM",
+                      event: customPlatformEvent ? "CUSTOM" : i.event_code,
+                    },
+                  })
+                }
+              >
+                <span className="radio-dot" />
+                <span>
+                  <b>플랫폼 거래완료 시점</b>
+                  <small>{platformConfirmationLabel(confirmation, i)}</small>
                 </span>
               </button>
             </div>
@@ -354,7 +355,7 @@ export default function Rules({
                 )}
               </>
             )}
-            <F
+            {!aiGenerated && <F
               label={
                 p.confirm_rule.trigger_source === "PG"
                   ? "결제 승인 후 경과일"
@@ -370,7 +371,7 @@ export default function Rules({
                 />
                 <span>일</span>
               </div>
-            </F>
+            </F>}
           </>,
           false,
           templateLayout && onOpenEvidence && (
@@ -456,6 +457,7 @@ export default function Rules({
             industryId={i.industry_id}
             industryName={i.industry_name}
             templateLayout={templateLayout}
+            aiGenerated={aiGenerated}
             platform={Boolean(base)}
             locked={locked}
             onChange={(value) => onChange({ ...p, refund_policy: value })}

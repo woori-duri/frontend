@@ -13,6 +13,7 @@
 @import "./pages/template-catalog.css";
 @import "./components/forms-and-notices.css";
 @import "./pages/template-editor.css";
+@import "./pages/ai-draft-review.css";
 @import "./pages/platform-registration.css";
 @import "./components/rule-editor.css";
 @import "./components/workflow.css";

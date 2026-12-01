@@ -1,5 +1,5 @@
 /**
- * 담당자: 김다윤
+ * 담당자: 김수아
  * 날짜: 2026-11-29
  * 기능: 시즌별 취소 참고 비율과 적용 검토 표시를 제공하고 전액 환불과 담당자 검토를 구분합니다.
  */
@@ -16,12 +16,13 @@ export default function RefundReview({
   locked,
   onChange,
   templateLayout,
+  aiGenerated = false,
 }) {
   const groups = getReviewGroups(policy, industryId);
   const [active, setActive] = useState(groups[0].key);
   const group = groups.find((g) => g.key === active) || groups[0];
   /**
-   * 담당자: 김다윤
+   * 담당자: 김수아
    * 날짜: 2026-11-29
    * 기능: 빈 수수료율을 검토 필요로 유지하며 현재 시즌의 검토 기준을 갱신합니다.
    */
@@ -31,8 +32,13 @@ export default function RefundReview({
     selected.rows[index].rate = value === "" ? null : value;
     onChange({ ...policy, review_groups: next });
   }
+  function changeTiming(index, value) {
+    const next = clone(groups);
+    next.find((g) => g.key === group.key).rows[index].when = value;
+    onChange({ ...policy, review_groups: next });
+  }
   return (
-    <div className="refund-review">
+    <div className={aiGenerated ? "refund-review ai-refund-review" : "refund-review"}>
       {!templateLayout && (
         <div className="review-intro">
           <span className="chip inherited">전액 환불만 지원</span>
@@ -117,11 +123,11 @@ export default function RefundReview({
         <table>
           <thead>
             <tr>
-              <th>취소 시점</th>
+              <th>{aiGenerated && industryId === 3 ? "취소 시점 (숙박 예정일 기준)" : "취소 시점"}</th>
               <th>
-                {platform ? "수수료 기준 (검토용)" : templateLayout ? "예상 공제율" : "참고 수수료"}
+                  {aiGenerated ? "환불 및 위약금 공제 처리" : platform ? "수수료 기준 (검토용)" : templateLayout ? "예상 공제율" : "참고 수수료"}
               </th>
-              {templateLayout && (
+              {templateLayout && !aiGenerated && (
                 <>
                   <th>예상 환급액</th>
                   <th>검토 상태</th>
@@ -132,22 +138,25 @@ export default function RefundReview({
           <tbody>
             {group.rows.map((row, n) => (
               <tr key={row.key || n}>
-                <td>{row.when}</td>
+                <td>{aiGenerated ? <Input aria-label={`취소 시점 ${n + 1}`} value={row.when}
+                  placeholder="취소 시점 입력" disabled={locked} onChange={(value) => changeTiming(n, value)} /> : row.when}</td>
                 <td>
-                  {platform ? (
+                  {platform || aiGenerated ? (
                     <div className="review-rate-wrap">
                       <Input
                         type="number"
                         min="0"
                         max="100"
-                        step="1"
+                        step="any"
                         disabled={locked}
                         aria-label={`${row.when} 수수료율`}
                         value={row.rate ?? ""}
                         placeholder="검토 필요"
                         onChange={(v) => changeRate(n, v)}
                       />
-                      <span>%</span>
+                      <span>% 공제</span>
+                      {aiGenerated && row.rate == null && row.legal_standard?.includes("계약금 환급") &&
+                        <span className="ai-refund-legal-result">법령: 계약금 환급</span>}
                     </div>
                   ) : row.reference_rate == null ? (
                     "개별 검토"
@@ -163,7 +172,7 @@ export default function RefundReview({
                     </span>
                   )}
                 </td>
-                {templateLayout && (
+                {templateLayout && !aiGenerated && (
                   <>
                     <td>
                       {row.reference_rate == null
@@ -191,17 +200,17 @@ export default function RefundReview({
       {templateLayout ? (
         <>
           <div className="refund-reference-note">
-            <strong>목업 예시 참고표 · 조회 전용 · 공식 원문 미검증</strong>
+            <strong>{aiGenerated ? "AI가 추출한 법령 조건 · 담당자 검토 필요" : "목업 예시 참고표 · 조회 전용 · 공식 원문 미검증"}</strong>
             <br />
-            {industryId === 3
+            {aiGenerated ? "환불 조건의 적용 범위와 원문을 확인해 주세요." : industryId === 3
               ? "숙박 · 소비자 귀책 취소 · 시즌별 참고 기준."
               : `${industryName} 업종의 취소 · 환불 검토 기준입니다.`}{" "}
-            <strong>수치·기간은 화면 구성 예시이며 공식 원문 검증 전입니다.</strong>
+            <strong>{aiGenerated ? "각 조건의 법령 적용 여부를 확인해 주세요." : "수치·기간은 화면 구성 예시이며 공식 원문 검증 전입니다."}</strong>
           </div>
           <p className="refund-source-hint">
             근거 원문 · 귀책사유 · 시즌 · 예외 조건을 함께 확인합니다.
           </p>
-          <div className="refund-current-handling">
+          {!aiGenerated && <div className="refund-current-handling">
             <div className="refund-current-heading">
               <strong>현재 서비스 환불 처리</strong>
               <span className="chip inherited">전액 환불만 지원</span>
@@ -213,10 +222,10 @@ export default function RefundReview({
               <strong>담당자 개별 검토</strong>
             </div>
             <p>부분환불 자동 실행은 제공하지 않습니다.</p>
-          </div>
-          <div className="refund-inheritance-note">
+          </div>}
+          {!aiGenerated && <div className="refund-inheritance-note">
             플랫폼에는 전액 환불 조건을 상속하고, 상세 공제율은 업종 기준에서 참고합니다.
-          </div>
+          </div>}
           <div className="note warn spaced">
             <strong>부분환불 기준은 참고용으로만 보존</strong> · 이 표의 비율로 환불액을 자동
             계산하거나 실행하지 않습니다.
@@ -243,7 +252,7 @@ export default function RefundReview({
         </fieldset>
         {templateLayout && (
           <p className="refund-deadline-hint">
-            {policy.deadline_business_days}영업일은 시연용 제안값 · 적용 조건과 기산점 검토 필요
+            {aiGenerated ? "법령과 계약에서 환불 기한을 확인해 주세요." : `${policy.deadline_business_days}영업일은 시연용 제안값 · 적용 조건과 기산점 검토 필요`}
           </p>
         )}
       </div>

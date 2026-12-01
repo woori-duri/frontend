@@ -1,41 +1,30 @@
 /**
- * 담당자: 김다윤
- * 날짜: 2026-11-29
- * 기능: 업종 템플릿 목록에서 서비스 설명을 받아 시연 초안 편집 화면을 엽니다.
+ * 담당자: 김수아
+ * 날짜: 2026-11-30
+ * 기능: 서비스 설명을 백엔드 AI 초안 API에 전달하고 생성 결과를 엽니다.
  */
 import { useState } from "react";
-import { readIndustryDraftDescription } from "../../utils/industryDraftDescription.js";
 import * as d from "../../utils/safeReactData.js";
+import { readIndustryDraftDescription } from "../../utils/industryDraftDescription.js";
 import { Chip, B, Input, Head, Panel, Metrics, status } from "../../components/ui/BankControls.jsx";
 const { ind } = d;
 import AiDraftDialog from "./components/templates/AiDraftDialog.jsx";
 import TemplateEditor from "./components/templates/TemplateEditor.jsx";
+import AiDraftReview from "./components/templates/AiDraftReview.jsx";
 
 export default function Page(state) {
   const [aiOpen, setAiOpen] = useState(false);
-  const {
-    db,
-    page,
-    view,
-    q,
-    setQ,
-    filter,
-    setFilter,
-    writer,
-    open,
-    beginIndustryDraft,
-    templates,
-    platforms,
-  } = state;
+  const [apiDraft, setApiDraft] = useState(null);
+  const { page, view, setView, q, setQ, filter, setFilter, writer, open, templates, platforms } = state;
   /**
-   * 담당자: 김다윤
+   * 담당자: 김수아
    * 날짜: 2026-11-29
    * 기능: 서비스 설명에서 확인한 업종과 명시된 거래 확정 기준으로 새 버전의 초안을 엽니다.
    */
-  function createAiDraft(description) {
+  async function createAiDraft(description) {
     if (!writer) return "작성 담당자만 초안을 만들 수 있습니다.";
     if (!description.trim()) return "업종이나 운영하는 서비스를 설명해 주세요.";
-    const { matches, platformEvent } = readIndustryDraftDescription(description);
+    const { matches } = readIndustryDraftDescription(description);
     if (matches.length === 0) {
       return "숙박, 여행, 의약품, 항공, 문화, 배달 중 해당하는 업종을 설명에 포함해 주세요.";
     }
@@ -44,18 +33,27 @@ export default function Page(state) {
     }
 
     const [industry] = matches;
-    const existing = templates.filter((t) => t.industry_id === industry.industry_id);
-    const version = existing.length
-      ? Math.max(...existing.map((t) => Number(t.version.slice(1).split(".")[0]))) + 1
-      : 1;
-    const draft = d.createMockIndustryDraft(industry.industry_name, version, db.law);
-    if (platformEvent && platformEvent !== industry.event) {
-      draft.confirm_rule.event = "CUSTOM";
-      draft.confirm_rule.platform_event_name = platformEvent;
+    try {
+      const response = await fetch("/api/v1/industry-templates/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          industry_name: industry.industry_name === "문화" ? "문화·공연" : industry.industry_name,
+          description,
+        }),
+      });
+      const draft = await response.json();
+      if (!response.ok) return draft.message || "AI 초안 생성에 실패했습니다.";
+      setAiOpen(false);
+      setApiDraft(draft);
+      setView("edit");
+      return "";
+    } catch {
+      return "백엔드 연결을 확인해 주세요.";
     }
-    setAiOpen(false);
-    beginIndustryDraft(draft);
-    return "";
+  }
+  if (page === "industry" && apiDraft) {
+    return <AiDraftReview draft={apiDraft} onBack={() => { setApiDraft(null); setView("list"); }} />;
   }
   if (page === "industry" && view !== "edit") {
     let rows = templates.filter(

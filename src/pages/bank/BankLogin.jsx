@@ -1,6 +1,6 @@
 /**
- * 담당자: 김다윤
- * 날짜: 2026-11-29
+ * 담당자: 김수아
+ * 날짜: 2026-11-30
  * 기능: 사전 등록된 은행 시연 계정으로 로그인하고 입력과 결과를 표시합니다.
  */
 import { F, Input } from "../../components/ui/BankControls.jsx";
@@ -35,8 +35,8 @@ export default function BankLogin({ login, setLogin, pw, setPw, signIn, err }) {
         </form>
         <div className="note">
           <strong>시연 계정</strong>
-          <div>작성 담당자: admin / demo1234</div>
-          <div>승인 담당자: approver / demo1234</div>
+          <div>작성 담당자: admin / 1234</div>
+          <div>승인 담당자: approver / 1234</div>
         </div>
       </div>
     </div>
