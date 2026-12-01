@@ -1,12 +1,13 @@
 /**
- * 담당자: 김다윤
- * 날짜: 2026-11-24
+ * 담당자: 김수아
+ * 날짜: 2026-11-29
  * 기능: 원본 정산 정책과 입점사 데이터를 safe_demo의 화면 표시 형식으로 변환합니다.
  */
+import { confirmationEventLabel } from "./bankPolicy.js";
 
 /**
- * 담당자: 김다윤
- * 날짜: 2026-11-24
+ * 담당자: 김수아
+ * 날짜: 2026-11-29
  * 기능: 원본의 거래 확정·수수료·환불·특화 조건을 누락 없이 표시용 규칙으로 변환합니다.
  */
 export function policyToRules(policy, industry, prefix) {
@@ -27,7 +28,7 @@ export function policyToRules(policy, industry, prefix) {
     rule(
       "confirm",
       "거래 확정 시점",
-      `${industry.event} 수신 후 ${policy.confirm_rule.days}일 확정`,
+      `${confirmationEventLabel(policy.confirm_rule, industry)} 수신 후 ${policy.confirm_rule.days}일 확정`,
     ),
     rule("cycle", "정산 지급기한", payoutLabel(policy)),
     ...policy.refund_policy.rules.map((item, index) =>
@@ -56,7 +57,7 @@ export function payoutLabel(policy) {
 }
 
 /**
- * 담당자: 김다윤
+ * 담당자: 김수아
  * 날짜: 2026-11-24
  * 기능: 원본에 없는 사업자번호와 지역을 임의 생성하지 않고 입점사 표시 데이터를 구성합니다.
  */

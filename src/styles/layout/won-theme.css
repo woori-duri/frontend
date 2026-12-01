@@ -1,0 +1,449 @@
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-11-26
+ * 기능: 기존 업무 동작을 유지하며 모든 역할에 목업의 브랜드·탐색·카드·표·입력 디자인을 적용합니다.
+ */
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css");
+.app,
+.bank-console {
+  --blue: #0067ac;
+  --navy: #1e293b;
+  --ink: #1e293b;
+  --teal: #0067ac;
+  --wash: #f0f7ff;
+  --blue-50: #f0f7ff;
+  --line: #e2e8f0;
+  --muted: #64748b;
+  --bg: #f3f6fa;
+  background: var(--bg);
+  color: var(--ink);
+  font-family:
+    Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR:Regular", sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  letter-spacing: -0.025em;
+}
+.won-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.won-brand-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.won-brand-button:focus-visible {
+  outline: 2px solid #0067ac;
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+.won-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: #0067ac;
+  color: white;
+  box-shadow: 0 1px 3px #0f172a20;
+}
+.won-mark svg {
+  width: 23px;
+  height: 23px;
+}
+.won-brand-copy {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.4;
+}
+.won-brand-copy strong {
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.won-brand-copy strong b {
+  color: #0067ac;
+  font: inherit;
+  display: inline;
+}
+.won-brand-copy small {
+  font-size: 11px;
+  color: #94a3b8;
+  font-weight: 400;
+  margin-top: 2px;
+}
+.bank-console .shell {
+  display: block;
+}
+.bank-console .workspace,
+.app.won-participant-shell > .workspace {
+  padding: 0;
+}
+.bank-console .won-bank-header,
+.app .won-bank-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: block;
+  height: auto;
+  padding: 0;
+  background: white;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 1px 3px #0f172a0d;
+  backdrop-filter: none;
+}
+.won-bank-header::before {
+  content: "";
+  display: block;
+  height: 4px;
+  background: linear-gradient(90deg, #0067ac, #0078d4, #0095d9);
+}
+.won-header-inner {
+  max-width: 1360px;
+  margin: auto;
+  min-height: 68px;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.won-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.won-header-actions select {
+  width: auto;
+  margin: 0;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  padding: 7px 9px;
+  font-size: 12px;
+  background: white;
+}
+.won-environment {
+  font-size: 11px;
+  color: #0067ac;
+  background: #f0f7ff;
+  border: 1px solid #cbe3fa;
+  padding: 3px 8px;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+.won-user {
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.won-user small {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+}
+.won-bank-menu {
+  max-width: 1360px;
+  margin: auto;
+  display: flex;
+  gap: 4px;
+  padding: 0 24px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.won-bank-menu button {
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: white;
+  padding: 12px 15px;
+  white-space: nowrap;
+  font-size: 13px;
+  color: #64748b;
+  font-weight: 650;
+}
+.won-bank-menu button:hover {
+  color: #0067ac;
+  background: #f8fbff;
+}
+.won-bank-menu button.active {
+  color: #0067ac;
+  border-bottom-color: #0067ac;
+  font-weight: 800;
+}
+.bank-console main,
+.app.won-participant-shell main {
+  max-width: 1360px;
+  width: 100%;
+  margin: auto;
+  padding: 24px 24px 80px;
+}
+.app .page-head h1 {
+  font-size: 22px;
+  letter-spacing: -0.035em;
+}
+.app .panel,
+.app .card,
+.app .stat-card {
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 16px;
+  box-shadow:
+    0 2px 12px -2px #0f172a0d,
+    0 1px 3px #0f172a08;
+}
+.app .button {
+  border-radius: 8px;
+  border-color: #cbd5e1;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 9px 14px;
+}
+.app .button-primary {
+  background: #0067ac;
+  border-color: #0067ac;
+  color: white;
+  box-shadow: 0 1px 3px #0f172a14;
+}
+.app .button-primary:hover {
+  background: #004f85;
+  border-color: #004f85;
+}
+.app .button-ghost {
+  background: white;
+  color: #475569;
+}
+.app .scenario-bar {
+  border-radius: 12px;
+  border-color: #cbe3fa;
+  background: #f0f7ff;
+}
+.app th {
+  background: #f8fafc;
+  color: #64748b;
+}
+.app input,
+.app select,
+.app textarea {
+  border-radius: 9px;
+}
+.app input:focus,
+.app select:focus,
+.app textarea:focus {
+  outline-color: #0067ac;
+}
+.app .status {
+  font-size: 11px;
+}
+.app .stat-copy span {
+  font-size: 12px;
+}
+.app .stat-copy small {
+  font-size: 11px;
+}
+.bank-console .login {
+  background: #f3f6fa;
+}
+.bank-console .login-card {
+  border-color: #e2e8f0;
+  box-shadow: 0 10px 28px -6px #0067ac24;
+  border-top: 4px solid #0067ac;
+}
+.bank-console .login-card > .won-brand {
+  margin-bottom: 18px;
+}
+
+.bank-console h1 {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+.bank-console h2 {
+  font-size: 16px;
+  letter-spacing: -0.025em;
+}
+.bank-console .eyebrow {
+  color: #64748b;
+  letter-spacing: 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+.bank-console .head p {
+  font-size: 13px;
+}
+.bank-console .panel,
+.bank-console .pcard,
+.bank-console .metric {
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 16px;
+  box-shadow:
+    0 2px 12px -2px #0f172a0d,
+    0 1px 3px #0f172a08;
+}
+.bank-console .panel {
+  padding: 20px;
+}
+.bank-console .panel > h2 {
+  margin-bottom: 15px;
+}
+.bank-console .panel > h2::before {
+  content: "";
+  display: inline-block;
+  width: 4px;
+  height: 14px;
+  vertical-align: -2px;
+  border-radius: 3px;
+  background: #0067ac;
+  margin-right: 8px;
+}
+.bank-console .metric {
+  padding: 20px 23px;
+}
+.bank-console .metric small {
+  font-size: 13px;
+}
+.bank-console .ico {
+  background: #f0f7ff;
+  color: #0067ac;
+}
+.bank-console .btn {
+  border-radius: 8px;
+  border-color: #cbd5e1;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 9px 14px;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.bank-console .btn:hover {
+  background: #f8fafc;
+}
+.bank-console .btn.primary {
+  background: #0067ac;
+  border-color: #0067ac;
+  color: white;
+  box-shadow: 0 1px 3px #0f172a14;
+}
+.bank-console .btn.primary:hover {
+  background: #004f85;
+  border-color: #004f85;
+}
+.bank-console input:not([type="checkbox"]):not([type="radio"]),
+.bank-console select,
+.bank-console textarea {
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: white;
+  color: #1e293b;
+  padding: 9px 12px;
+  font-size: 13px;
+  min-width: 0;
+}
+.bank-console input:focus,
+.bank-console select:focus,
+.bank-console textarea:focus {
+  border-color: #0067ac;
+  outline: 0;
+  box-shadow: 0 0 0 3px #0067ac19;
+}
+.bank-console input:disabled,
+.bank-console select:disabled,
+.bank-console textarea:disabled {
+  background: #f8fafc;
+  color: #64748b;
+  opacity: 1;
+}
+.bank-console input[type="checkbox"] {
+  accent-color: #0067ac;
+}
+.bank-console .field {
+  color: #475569;
+  font-size: 13px;
+}
+.bank-console .chip {
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 11px;
+}
+.bank-console .chip.inherited,
+.bank-console .chip.ai {
+  background: #f0f7ff;
+  border-color: #cbe3fa;
+  color: #0067ac;
+}
+.bank-console .chip.ok {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+  color: #15803d;
+}
+.bank-console .chip.wait {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #a16207;
+}
+.bank-console .chip.no {
+  background: #fff1f2;
+  border-color: #fecdd3;
+  color: #be123c;
+}
+.bank-console .tabs {
+  gap: 4px;
+  background: #f1f5f9;
+  border-radius: 10px;
+  padding: 4px;
+}
+.bank-console .tabs button {
+  border-radius: 7px;
+  padding: 8px 13px;
+  font-weight: 650;
+}
+.bank-console .tabs button.active {
+  background: #0067ac;
+  color: white;
+}
+.bank-console table {
+  font-size: 13px;
+}
+.bank-console th {
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 12px;
+}
+.bank-console th,
+.bank-console td {
+  padding: 13px 15px;
+  border-bottom-color: #f1f5f9;
+}
+.bank-console .rowbtn {
+  color: #0067ac;
+  text-decoration: none;
+}
+.bank-console .rowbtn:hover {
+  text-decoration: underline;
+}
+.bank-console .note {
+  background: #f0f7ff;
+  border: 1px solid #cbe3fa;
+  border-left: 3px solid #0067ac;
+  border-radius: 0 10px 10px 0;
+  color: #475569;
+}
+.bank-console .note.warn {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #92400e;
+}
+.bank-console .banner {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #15803d;
+  border-radius: 9px;
+}
