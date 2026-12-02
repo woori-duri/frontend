@@ -26,11 +26,7 @@ export function canEditTemplate(user, template) {
 }
 
 export function canDecideTemplate(user, template) {
-  return (
-    isApprover(user) &&
-    template?.status === "IN_REVIEW" &&
-    !ownsTemplate(user, template)
-  );
+  return isApprover(user) && template?.status === "IN_REVIEW" && !ownsTemplate(user, template);
 }
 
 /**
@@ -43,6 +39,7 @@ export function bankPageFromLocation({ hash, pathname }) {
     .replace(/^#/, "")
     .replace(/^\/+|\/+$/g, "")
     .split("/")[0];
+  if (route === "platform-contract") return "platform";
   if (["review", "approval", "approvals"].includes(route)) return "review";
   return bankConsoleMenus.some(([name]) => name === route) ? route : "industry";
 }

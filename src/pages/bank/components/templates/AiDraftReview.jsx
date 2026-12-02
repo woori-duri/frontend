@@ -1,7 +1,7 @@
 /**
  * 담당자: 김수아
- * 날짜: 2026-12-01
- * 기능: 여섯 업종의 AI 초안 근거와 정책을 검토해 저장합니다.
+ * 날짜: 2026-12-02
+ * 기능: AI 초안의 환불 기준 원문을 보존하며 정책을 검토해 저장합니다.
  */
 import { useRef, useState } from "react";
 import { Chip } from "../../../../components/ui/BankControls.jsx";
@@ -92,7 +92,11 @@ export function toEditorPolicy(draft) {
     refund_policy: {
       review_groups: groups,
       rules: groups.flatMap((group) =>
-        group.rows.map((row) => ({ when: row.when, result: row.legal_standard })),
+        group.rows.map((row) => ({
+          when: row.when,
+          result: "REVIEW",
+          legal_standard: row.legal_standard,
+        })),
       ),
       deadline_business_days: draft.refund_policy?.refund_deadline_days ?? "",
       day_type: draft.refund_policy?.day_type || "BUSINESS_DAY",
@@ -169,7 +173,7 @@ export function toEditorPolicy(draft) {
   };
 }
 
-function toApiDraft(policy, original) {
+export function toApiDraft(policy, original) {
   const nullableNumber = (value) => (value === "" || value == null ? null : Number(value));
   const revised = (key, next) =>
     JSON.stringify(policy[key]) === JSON.stringify(toEditorPolicy(original)[key])

@@ -1,7 +1,7 @@
 /**
  * 담당자: 김수아
- * 날짜: 2026-11-29
- * 기능: 승인 담당자에게 검토 대기 템플릿과 담당자별 심사 이력을 표시합니다.
+ * 날짜: 2026-12-01
+ * 기능: 승인 담당자에게 서버 업종명을 포함한 검토 대기 템플릿과 심사 이력을 표시합니다.
  */
 import { canDecideTemplate, isApprover } from "../../utils/bankPermissions.js";
 import * as d from "../../utils/safeReactData.js";
@@ -9,6 +9,7 @@ import { B, Head, Panel, status } from "../../components/ui/BankControls.jsx";
 const { ind } = d;
 export default function Page(state) {
   const { page, user, open, templates, pts, getP, db } = state;
+  const templateIndustry = (template) => template.api_draft?.industry || ind(template.industry_id);
   if (page === "review" && isApprover(user)) {
     const history = db.review_history.slice().reverse();
     const ts = templates.filter((t) => t.status === "IN_REVIEW"),
@@ -21,7 +22,7 @@ export default function Page(state) {
           {ts.map((t) => (
             <div className="between ref" key={t.template_id}>
               <span>
-                {ind(t.industry_id).industry_name} {t.version}
+                {templateIndustry(t)?.industry_name || "업종 미확인"} {t.version}
               </span>
               <B onClick={() => open(t)}>{canDecideTemplate(user, t) ? "검토" : "조회"}</B>
             </div>

@@ -1,7 +1,7 @@
 /**
  * 담당자: 김수아
- * 날짜: 2026-12-01
- * 기능: 취소·환불 기준을 공통 구조로 표시하고 근거 없는 초안의 빈 상태를 설명합니다.
+ * 날짜: 2026-12-02
+ * 기능: 상속된 환불 기준 원문과 플랫폼 처리 선택값을 함께 표시합니다.
  */
 import { useState } from "react";
 import { getReviewGroups } from "../../data/mockupPolicy.js";
@@ -98,7 +98,7 @@ export default function RefundReview({
           <span>수수료 기준은 검토용이며 자동 공제에 사용되지 않습니다.</span>
         </div>
       )}
-      {platform && (
+      {platform && !templateLayout && (
         <fieldset disabled={locked}>
           <div className="scroll">
             <table className="refundtbl">
@@ -121,13 +121,19 @@ export default function RefundReview({
                     </td>
                     <td>
                       <Sel
-                        value={rule.result}
+                        value={["FULL", "REVIEW"].includes(rule.result) ? rule.result : "REVIEW"}
                         opts={[
                           ["FULL", "전액 환불"],
                           ["REVIEW", "담당자 개별 검토"],
                         ]}
                         onChange={(result) => changeRule(n, "result", result)}
                       />
+                      {(rule.legal_standard ||
+                        (!["FULL", "REVIEW"].includes(rule.result) && rule.result)) && (
+                        <div className="ai-refund-legal-result">
+                          {rule.legal_standard || rule.result}
+                        </div>
+                      )}
                     </td>
                     <td className="refund-rule-actions">
                       <button
@@ -192,7 +198,9 @@ export default function RefundReview({
             <thead>
               <tr>
                 <th>
-                  {aiGenerated && industryName === "숙박" ? "취소 시점 (숙박 예정일 기준)" : "취소 시점"}
+                  {aiGenerated && industryName === "숙박"
+                    ? "취소 시점 (숙박 예정일 기준)"
+                    : "취소 시점"}
                 </th>
                 <th>
                   {aiGenerated
@@ -234,7 +242,7 @@ export default function RefundReview({
                         <Input
                           aria-label={`취소 환불 처리 기준 ${n + 1}`}
                           value={row.legal_standard || ""}
-                placeholder="취소 처리 기준을 입력하세요"
+                          placeholder="취소 처리 기준을 입력하세요"
                           disabled={locked}
                           onChange={(value) => changeHandling(n, value)}
                         />

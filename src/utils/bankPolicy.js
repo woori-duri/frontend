@@ -1,7 +1,7 @@
 /**
  * 담당자: 김수아
- * 날짜: 2026-11-29
- * 기능: 거래 확정 기준과 간소화한 지급 일정을 표시하고 입력값을 검증합니다.
+ * 날짜: 2026-12-02
+ * 기능: 거래 확정 기준과 상속된 환불 처리 문구를 포함한 정책 입력값을 검증합니다.
  */
 /**
  * 담당자: 김수아
@@ -73,8 +73,8 @@ export function summary(p, i, k) {
 
 /**
  * 담당자: 김수아
- * 날짜: 2026-11-29
- * 기능: 수취 대상·수수료·지급기한·검토용 비율·특화 항목과 날짜 범위를 검증합니다.
+ * 날짜: 2026-12-02
+ * 기능: 수취 대상·지급기한·환불 처리 문구와 정책 입력값을 검증합니다.
  */
 export function validate(p) {
   const f = p.fee_policy;
@@ -95,21 +95,23 @@ export function validate(p) {
   )
     return "수수료 허용 범위를 확인하세요.";
   if (
-    !Number.isInteger(p.confirm_rule.days) ||
-    p.confirm_rule.days < 0 ||
-    p.confirm_rule.days > 365 ||
+    (p.confirm_rule.trigger_source === "PLATFORM" &&
+      (!Number.isInteger(p.confirm_rule.days) ||
+        p.confirm_rule.days < 0 ||
+        p.confirm_rule.days > 365)) ||
+    (p.confirm_rule.trigger_source !== "PLATFORM" && p.confirm_rule.trigger_source !== "PG") ||
     !Number.isInteger(p.settlement_cycle.payout_days) ||
     p.settlement_cycle.payout_days < 0 ||
     p.settlement_cycle.payout_days > 365
   )
-    return "경과일과 지급기한을 확인하세요.";
+    return "거래 확정 방식, 확정 후 경과일과 정산 지급기한을 확인하세요.";
   if (
     !Number.isInteger(p.refund_policy.deadline_business_days) ||
     p.refund_policy.deadline_business_days < 1 ||
     p.refund_policy.deadline_business_days > 365
   )
     return "환불 기한을 확인하세요.";
-  if (p.refund_policy.rules.some((r) => !r.when.trim() || !["FULL", "REVIEW"].includes(r.result)))
+  if (p.refund_policy.rules.some((r) => !r.when.trim() || !r.result?.trim()))
     return "환불 조건과 처리 방식을 확인하세요.";
   if (
     p.refund_policy.review_groups?.some((g) =>

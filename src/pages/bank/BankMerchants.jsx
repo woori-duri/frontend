@@ -1,6 +1,6 @@
 /**
- * 담당자: 김다윤
- * 날짜: 2026-11-24
+ * 담당자: 김수아
+ * 날짜: 2026-12-02
  * 기능: 은행이 전체 플랫폼의 입점사와 정산 계좌를 검색하고 조회합니다.
  */
 import * as d from "../../utils/safeReactData.js";
@@ -16,6 +16,7 @@ import {
 export default function Page(state) {
   const { db, page, q, setQ, filter, setFilter, platforms, getP, p } = state;
   if (page === "merchant") {
+    const registeredPlatforms = platforms.filter((platform) => platform.status === "ACTIVE");
     const rows = db.merchant.filter(
       (m) =>
         (filter === "all" || String(m.platform_id) === filter) &&
@@ -45,7 +46,10 @@ export default function Page(state) {
               onChange={setFilter}
               opts={[
                 ["all", "전체 플랫폼"],
-                ...platforms.map((p) => [String(p.platform_id), p.platform_name]),
+                ...registeredPlatforms.map((platform) => [
+                  String(platform.platform_id),
+                  platform.platform_name,
+                ]),
               ]}
             />
             <Input value={q} onChange={setQ} placeholder="입점사명·코드 검색" />

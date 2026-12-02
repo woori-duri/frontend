@@ -1,7 +1,7 @@
 /**
  * 담당자: 김수아
- * 날짜: 2026-11-30
- * 기능: 서비스 설명을 백엔드 AI 초안 API에 전달하고 생성 결과를 엽니다.
+ * 날짜: 2026-12-02
+ * 기능: DB 조회 업종 템플릿 목록과 AI 초안 검토 화면을 표시합니다.
  */
 import { useState } from "react";
 import * as d from "../../utils/safeReactData.js";
@@ -26,6 +26,7 @@ export default function Page(state) {
     writer,
     open,
     templates,
+    industryListError,
     platforms,
     registerSubmittedIndustry,
   } = state;
@@ -78,10 +79,14 @@ export default function Page(state) {
     );
   }
   if (page === "industry" && view !== "edit") {
+    const templateIndustry = (template) =>
+      template.api_draft?.industry || ind(template.industry_id);
     let rows = templates.filter(
       (t) =>
         (filter === "all" || t.status === filter) &&
-        `${ind(t.industry_id).industry_name} ${t.version}`.includes(q),
+        `${templateIndustry(t)?.industry_name || ""} ${templateIndustry(t)?.industry_code || ""} ${t.version}`.includes(
+          q,
+        ),
     );
     return (
       <>
@@ -124,15 +129,19 @@ export default function Page(state) {
             <Input value={q} onChange={setQ} placeholder="업종명 또는 버전 검색" />
           </div>
           <div className="template-rows">
+            {industryListError && <p className="empty">{industryListError}</p>}
+            {!industryListError && rows.length === 0 && (
+              <p className="empty">등록된 업종 템플릿이 없습니다. AI 초안을 만들어 주세요.</p>
+            )}
             {rows.map((t) => (
               <button className="template-btn" key={t.template_id} onClick={() => open(t)}>
                 <span className="domainicon">
                   {t.industry_id === 1 ? "✚" : t.industry_id === 2 ? "✈" : "▤"}
                 </span>
                 <span>
-                  <strong>{ind(t.industry_id).industry_name}</strong>
+                  <strong>{templateIndustry(t)?.industry_name || "업종 미확인"}</strong>
                   <span className="code">
-                    {ind(t.industry_id).industry_code} · {t.version}
+                    {templateIndustry(t)?.industry_code || "CODE 미확인"} · {t.version}
                   </span>
                 </span>
                 <Chip s={t.status} />
@@ -158,7 +167,7 @@ export default function Page(state) {
           onBack={() => state.go(state.user?.role === "APPROVER" ? "review" : "industry")}
           onDecide={state.decideIndustry}
           canDecide={state.user?.role === "APPROVER" && state.edit.status === "IN_REVIEW"}
-          canManage={state.user?.role === "APPROVER" && state.edit.status === "APPROVED"}
+          canManage={state.user?.role === "APPROVER" && state.edit.status === "APPROVED" && !/^(AIR|PHM)-/.test(state.edit.version)}
           reviewerId={state.user?.user_id}
           onChanged={state.refreshIndustryTemplates}
           onDeleted={() => state.afterIndustryDeletion(state.edit.template_id)}

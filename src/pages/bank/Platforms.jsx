@@ -1,7 +1,7 @@
 /**
- * 담당자: 김다윤
- * 날짜: 2026-11-26
- * 기능: 목업 기반 플랫폼 목록과 버전 우선 등록·정책·계약·계좌 화면을 연결합니다.
+ * 담당자: 김수아
+ * 날짜: 2026-12-02
+ * 기능: 검토 요청된 플랫폼 목록과 등록·정책·계약·계좌 화면을 연결합니다.
  */
 import * as d from "../../utils/safeReactData.js";
 import {
@@ -37,13 +37,16 @@ export default function Page(state) {
     writer,
     open,
     platforms,
+    dbPlatformTemplates,
+    platformListError,
     latest,
     getT,
     p,
   } = state;
   if (page === "platform" && view === "list") {
-    const rows = platforms.filter(
-      (p) => (filter === "all" || String(p.industry_id) === filter) && p.platform_name.includes(q),
+    const visibleTemplates = dbPlatformTemplates.filter((t) => t.status !== "DRAFT");
+    const rows = visibleTemplates.filter(
+      (t) => (filter === "all" || String(t.industry_id) === filter) && t.platform_name.includes(q),
     );
     return (
       <>
@@ -55,7 +58,6 @@ export default function Page(state) {
               primary
               disabled={!writer}
               onClick={() => {
-                sessionStorage.removeItem("woori-bank-console-draft");
                 window.history.replaceState(null, "", "#platform");
                 setView("new");
                 setCandidate("");
@@ -70,13 +72,13 @@ export default function Page(state) {
         />
         <Metrics
           items={[
-            ["등록 플랫폼", platforms.length],
+            ["등록 플랫폼", visibleTemplates.length],
             [
               "승인 검토 대기",
-              platforms.filter((platform) => latest(platform.platform_id)?.status === "IN_REVIEW")
+              dbPlatformTemplates.filter((template) => template.status === "IN_REVIEW")
                 .length,
             ],
-            ["등록 입점사", db.merchant.length],
+            ["등록 입점사", dbPlatformTemplates.reduce((sum, row) => sum + Number(row.merchant_count || 0), 0)],
           ]}
         />
         <Panel>
@@ -107,41 +109,39 @@ export default function Page(state) {
                 </tr>
               </thead>
               <tbody>
-                {!rows.length && (
+                {platformListError && <tr><td colSpan={6} className="empty">{platformListError}</td></tr>}
+                {!rows.length && !platformListError && (
                   <tr>
                     <td colSpan={6} className="empty">
                       등록된 플랫폼이 없습니다. 플랫폼 등록을 시작해 주세요.
                     </td>
                   </tr>
                 )}
-                {rows.map((p) => {
-                  let t = latest(p.platform_id);
-                  let base = getT(t.industry_template_id);
+                {rows.map((t) => {
                   return (
-                    <tr key={p.platform_id}>
+                    <tr key={t.platform_template_id}>
                       <td>
-                        <button className="rowbtn" onClick={() => open(t, "platform")}>
-                          {p.platform_name}
+                        <button className="rowbtn" onClick={() => {
+                          const editor = db.platform_template.find((item) => item.platform_template_id === t.platform_template_id && item.db_managed);
+                          if (editor) open(editor, "platform");
+                        }}>
+                          {t.platform_name}
                         </button>
                       </td>
-                      <td>{ind(p.industry_id).industry_name}</td>
-                      <td>{base?.version || t.industry_version || "—"}</td>
+                      <td>{t.industry_name}</td>
+                      <td>{t.industry_version}</td>
                       <td>{t.version}</td>
                       <td>
                         <Chip s={t.status} />
                       </td>
                       <td>
-                        {db.merchant.filter((m) => m.platform_id === p.platform_id).length}개사
+                        {t.merchant_count}개사
                       </td>
                     </tr>
                   );
                 })}
               </tbody>
             </table>
-          </div>
-          <div className="note neutral spaced">
-            의약품·항공 시연 승인본이 준비되어 있습니다. 숙박은 업종 템플릿에서 승인 후 ‘플랫폼에서
-            확인’을 눌러 이어갈 수 있습니다.
           </div>
         </Panel>
       </>
