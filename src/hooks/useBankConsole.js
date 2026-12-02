@@ -1,7 +1,7 @@
 /**
  * 담당자: 김수아
- * 날짜: 2026-12-02
- * 기능: 은행 콘솔의 입점사·템플릿 시연 자료를 비우고 브라우저에 남은 초안을 지웁니다.
+ * 날짜: 2026-12-03
+ * 기능: 은행 콘솔의 템플릿 상태와 플랫폼 승인 요청 검증을 관리합니다.
  */
 import { useEffect, useRef, useState } from "react";
 import {
@@ -144,8 +144,7 @@ export default function useBankConsole() {
                 TRV: "TRAVEL",
                 DLV: "DELIVERY",
               })[code] === item.industry_code || code === item.industry_code,
-          ) ||
-          d.industries.find((item) => name?.startsWith(item.industry_name));
+          ) || d.industries.find((item) => name?.startsWith(item.industry_name));
         return {
           ...toEditorPolicy(row),
           template_id: -row.template_id,
@@ -294,7 +293,7 @@ export default function useBankConsole() {
   }
   /**
    * 담당자: 김수아
-   * 날짜: 2026-11-24
+   * 날짜: 2026-12-03
    * 기능: 메뉴 이동 시 검색·검토·상세 상태를 초기화합니다.
    */
   function go(p) {
@@ -473,15 +472,26 @@ export default function useBankConsole() {
       return setErr("이미 등록된 플랫폼명입니다.");
     let bankPlatforms;
     try {
-      const response = await fetch(`/api/v1/platform-registration/bank-platforms?${new URLSearchParams({ name })}`);
+      const response = await fetch(
+        `/api/v1/platform-registration/bank-platforms?${new URLSearchParams({ name })}`,
+      );
       if (!response.ok) throw new Error("은행 플랫폼 조회에 실패했습니다.");
       bankPlatforms = await response.json();
     } catch (cause) {
       return setErr(cause.message);
     }
     const bankIndustryId = b.api_draft?.industry?.industry_id ?? b.industry_id;
-    const candidates = bankPlatforms.filter((row) => Number(row.industry_id) === Number(bankIndustryId) && !row.platform_code.startsWith("PL-MOCK-"));
-    if (candidates.length !== 1) return setErr(candidates.length ? "동일한 플랫폼이 여러 개입니다. 플랫폼 코드를 확인해 주세요." : "선택한 업종의 은행 플랫폼을 찾을 수 없습니다.");
+    const candidates = bankPlatforms.filter(
+      (row) =>
+        Number(row.industry_id) === Number(bankIndustryId) &&
+        !row.platform_code.startsWith("PL-MOCK-"),
+    );
+    if (candidates.length !== 1)
+      return setErr(
+        candidates.length
+          ? "동일한 플랫폼이 여러 개입니다. 플랫폼 코드를 확인해 주세요."
+          : "선택한 업종의 은행 플랫폼을 찾을 수 없습니다.",
+      );
     const bankPlatform = candidates[0];
     const fields = toEditorPolicy(b.api_draft);
     const platformId = bankPlatform.platform_id;
@@ -638,7 +648,7 @@ export default function useBankConsole() {
   /**
    * 담당자: 김수아
    * 날짜: 2026-11-24
-   * 기능: 정책·보류율·계약 검토·계좌 확인을 검증하고 승인 요청을 저장합니다.
+   * 기능: 정책·보류율·계좌 확인을 검증하고 플랫폼 승인 요청을 저장합니다.
    */
   async function savePlatform(submit) {
     const current = resolvePlatform();
@@ -651,15 +661,6 @@ export default function useBankConsole() {
       (!Number.isFinite(h.hold_rate) || h.hold_rate <= 0 || h.hold_rate > 100 || !h.reason.trim())
     )
       error = "지급보류율과 근거를 확인하세요.";
-    if (
-      submit &&
-      contracts.some(
-        (c) =>
-          !c.reviewed_at ||
-          c.comparison_snapshot !== JSON.stringify([edit.final_fields, edit.hold_policy]),
-      )
-    )
-      error = "현재 정책의 계약서 대조 및 담당자 확인이 필요합니다.";
     if (submit && accounts.some((a) => !a.is_verified)) error = "모의 정산 계좌 확인이 필요합니다.";
     if (error) return setErr(error);
     const t = {

@@ -65,7 +65,6 @@ export default function PlatformDetails(state) {
     contractRoute,
     onContractBack,
     setListSnapshot,
-    openContract,
     q,
     setView,
     view,
@@ -599,7 +598,6 @@ export default function PlatformDetails(state) {
           locked={locked}
           contractId={contractRoute[1]}
           ownerName={decodeURIComponent(contractRoute[2] || "")}
-          openContract={openContract}
           setListSnapshot={setListSnapshot}
           stateQ={q}
           stateFilter={filter}
@@ -620,7 +618,6 @@ export default function PlatformDetails(state) {
             onNext={() => setStep(5)}
             contractId={contractRoute?.[1]}
             ownerName={contractRoute?.[2] ? decodeURIComponent(contractRoute[2]) : ""}
-            openContract={openContract}
             setListSnapshot={setListSnapshot}
             stateQ={q}
             stateFilter={filter}

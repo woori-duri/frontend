@@ -1,7 +1,7 @@
 /**
  * 담당자: 김수아
  * 날짜: 2026-12-03
- * 기능: 은행 업무 화면의 카드와 입력 상태 및 계약정보 확인 목록을 꾸밉니다.
+ * 기능: 은행 업무 화면과 계약 검토 카드의 가독성 및 입력 상태를 꾸밉니다.
  */
 
 .bank-console .bank-mockup {
@@ -2161,15 +2161,98 @@
 .bank-console .bank-mockup .contract-review-page {
   width: min(1100px, 100%);
   margin: 0 auto;
-  padding: 24px;
-  border-radius: 12px;
+  padding: 28px;
+  border: 1px solid #e3eaf2;
+  border-radius: 24px;
   background: #fff;
-  box-shadow: 0 4px 18px rgb(15 35 60 / 9%);
+  box-shadow: 0 16px 45px rgb(15 35 60 / 8%);
 }
 
 .bank-console .bank-mockup .contract-result-row {
-  padding: 18px 0;
-  border-bottom: 1px solid #dbe4ee;
+  margin: 16px 0;
+  padding: 22px 24px;
+  border: 1px solid #e1e9f2;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 5px 16px rgb(15 35 60 / 4%);
+}
+
+.bank-console .bank-mockup .contract-result-mismatch {
+  border-color: #f0d3ce;
+  background: #fffdfc;
+}
+
+.bank-console .bank-mockup .contract-result-review {
+  border-color: #f0e0bc;
+}
+
+.bank-console .bank-mockup .contract-result-row h3 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.bank-console .bank-mockup .contract-result-values {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.bank-console .bank-mockup .contract-result-values > div {
+  display: grid;
+  gap: 8px;
+  padding: 16px 18px;
+  border-radius: 13px;
+  background: #f5f8fc;
+}
+
+.bank-console .bank-mockup .contract-result-values > div + div {
+  background: #edf5ff;
+}
+
+.bank-console .bank-mockup .contract-result-values span {
+  color: #61748c;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.bank-console .bank-mockup .contract-result-values strong {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.bank-console .bank-mockup .contract-result-reason {
+  margin: 16px 0 0;
+  color: #40536b;
+}
+
+.bank-console .bank-mockup .contract-result-details {
+  margin-top: 12px;
+  color: #526981;
+}
+
+.bank-console .bank-mockup .contract-result-details summary {
+  width: fit-content;
+  color: #075fa9;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bank-console .bank-mockup .contract-result-details p {
+  margin: 10px 0 0;
+}
+
+.bank-console .bank-mockup .contract-result-row > button,
+.bank-console .bank-mockup .contract-result-row .actions button {
+  margin-top: 16px;
+  border-radius: 10px;
+}
+
+.bank-console .bank-mockup .contract-result-row .actions input {
+  min-width: 180px;
+  padding: 10px 12px;
+  border: 1px solid #b8cce1;
+  border-radius: 10px;
 }
 
 .bank-console .bank-mockup .contract-result-row p {
@@ -2203,15 +2286,56 @@
 
 .bank-console .bank-mockup .contract-review-header {
   flex: none;
-  padding: 22px 24px 0;
+  padding: 18px 0 0;
   border-bottom: 1px solid #dbe4ee;
 }
 
+.bank-console .bank-mockup .contract-review-back button {
+  border-radius: 10px;
+}
+
+.bank-console .bank-mockup .contract-review-header h2 {
+  margin: 0;
+  font-size: 23px;
+}
+
+.bank-console .bank-mockup .contract-review-header .tabs {
+  display: inline-flex;
+  gap: 4px;
+  margin: 8px 0 18px;
+  padding: 4px;
+  border: 0;
+  border-radius: 12px;
+  background: #f0f4f8;
+}
+
+.bank-console .bank-mockup .contract-review-header .tabs button {
+  border-radius: 9px;
+}
+
+.bank-console .bank-mockup .contract-review-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 4px 0 8px;
+}
+
+.bank-console .bank-mockup .contract-review-toolbar strong {
+  font-size: 17px;
+}
+
+.bank-console .bank-mockup .contract-review-toolbar p {
+  margin: 5px 0 0;
+}
+
+.bank-console .bank-mockup .contract-review-toolbar button {
+  border-radius: 10px;
+}
+
 .bank-console .bank-mockup .contract-review-body {
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 20px 24px 32px;
+  overflow: visible;
+  padding: 24px 0 8px;
 }
 
 .bank-console .bank-mockup .contract-review-source {
@@ -2220,7 +2344,24 @@
   line-height: 1.7;
   padding: 16px;
   background: #f4f7fb;
-  border-radius: 8px;
+  border-radius: 14px;
+}
+
+@media (max-width: 680px) {
+  .bank-console .bank-mockup .contract-review-page {
+    padding: 18px;
+    border-radius: 18px;
+  }
+  .bank-console .bank-mockup .contract-review-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .bank-console .bank-mockup .contract-result-values {
+    grid-template-columns: 1fr;
+  }
+  .bank-console .bank-mockup .contract-result-row {
+    padding: 18px;
+  }
 }
 
 .bank-console .bank-mockup .contract-review-field {

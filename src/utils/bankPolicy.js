@@ -1,6 +1,6 @@
 /**
  * 담당자: 김수아
- * 날짜: 2026-12-02
+ * 날짜: 2026-12-03
  * 기능: 거래 확정 기준과 상속된 환불 처리 문구를 포함한 정책 입력값을 검증합니다.
  */
 /**
@@ -75,8 +75,8 @@ export function summary(p, i, k) {
 
 /**
  * 담당자: 김수아
- * 날짜: 2026-12-02
- * 기능: 수취 대상·지급기한·환불 처리 문구와 정책 입력값을 검증합니다.
+ * 날짜: 2026-12-03
+ * 기능: 화면에서 입력하는 수취 대상·지급기한·환불 정책 값을 검증합니다.
  */
 export function validate(p) {
   const f = p.fee_policy;
@@ -98,6 +98,8 @@ export function validate(p) {
     return "수수료 허용 범위를 확인하세요.";
   if (
     (p.confirm_rule.trigger_source === "PLATFORM" &&
+      p.confirm_rule.days != null &&
+      p.confirm_rule.days !== "" &&
       (!Number.isInteger(p.confirm_rule.days) ||
         p.confirm_rule.days < 0 ||
         p.confirm_rule.days > 365)) ||

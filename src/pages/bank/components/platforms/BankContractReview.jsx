@@ -1,7 +1,7 @@
 /**
  * 담당자: 김수아
  * 날짜: 2026-12-03
- * 기능: 입점사별 계약 대조 상태와 정산계좌를 분리된 목록으로 표시합니다.
+ * 기능: 계약서 AI 대조 결과를 읽기 쉬운 카드로 표시하고 개별 계약 수정과 재대조를 처리합니다.
  */
 import { useEffect, useRef, useState } from "react";
 import { B, Chip, Head } from "../../../../components/ui/BankControls.jsx";
@@ -40,9 +40,10 @@ function savedReview(contract) {
 function clauseText(contract, index) {
   const field = fields[index][0];
   if (contract[field]) return contract[field];
-  return (
-    contract.source_text?.split("\n").find((line) => line.startsWith(`제${index + 1}조 `)) || ""
-  );
+  const line = contract.source_text
+    ?.split("\n")
+    .find((entry) => entry.startsWith(`제${index + 1}조 `));
+  return line?.split(":").slice(1).join(":").trim() || "";
 }
 
 async function readResponse(response) {
@@ -70,7 +71,6 @@ export default function BankContractReview({
   onBack,
   contractId,
   ownerName,
-  openContract,
   setListSnapshot,
   stateQ,
   stateFilter,
@@ -88,6 +88,8 @@ export default function BankContractReview({
   });
   const [owner, setOwner] = useState(ownerName);
   const [draft, setDraft] = useState(null);
+  const [editField, setEditField] = useState(null);
+  const [editValue, setEditValue] = useState("");
   const [review, setReview] = useState(() => {
     const contracts = [
       ...(inquiry?.common_contracts || []),
@@ -127,8 +129,9 @@ export default function BankContractReview({
     setBatchProgress({ done: 0, total: reviewable.length });
     if (!reviewable.length) return () => controller.abort();
     let done = 0;
-    Promise.all(
-      reviewable.map(async (contract) => {
+    const reviewEach = async () => {
+      for (const contract of reviewable) {
+        if (controller.signal.aborted) break;
         try {
           const result = await readResponse(
             await fetch(`/api/v1/platform-registration/contracts/${contract.contract_id}/review`, {
@@ -147,45 +150,66 @@ export default function BankContractReview({
           if (!controller.signal.aborted)
             setBatchProgress({ done: ++done, total: reviewable.length });
         }
-      }),
-    );
+      }
+    };
+    reviewEach();
     return () => controller.abort();
   }, [batchKey, inquiry]);
 
-  const select = (contract, owner) =>
-    openContract(
-      {
-        ...contract,
-        comparison_result: batchResults[contract.contract_id] || contract.comparison_result,
-      },
-      owner,
-    );
+  const select = (contract, selectedOwner) => {
+    setActive(contract);
+    setOwner(selectedOwner);
+    setReview(batchResults[contract.contract_id] || savedReview(contract));
+    setTab("result");
+    setDraft(null);
+    setEditField(null);
+    setActionError("");
+  };
   const startEditing = () => {
     setDraft({
       source_text: active.source_text || "",
       ...Object.fromEntries(fields.map(([field], index) => [field, clauseText(active, index)])),
     });
   };
-  const close = () => onBack();
+  const close = () => {
+    if (contractId) onBack();
+    else {
+      setActive(null);
+      setReview(null);
+    }
+  };
   const canEdit = !locked && !active?.localDemo && ["DRAFT", "REJECTED"].includes(active?.status);
   const priority = { MISMATCH: 0, REVIEW: 1, MATCH: 2 };
   const resultItems = Array.isArray(review?.items)
     ? [...review.items].sort((a, b) => (priority[a.status] ?? 3) - (priority[b.status] ?? 3))
     : [];
-  const runReviewFor = async (contract = active) => {
-    if (!contract) return setActionError("먼저 검증할 계약을 선택하세요.");
+  /**
+   * 담당자: 김수아
+   * 날짜: 2026-12-03
+   * 기능: 현재 계약서의 한 항목을 저장하고 최신 정책으로 다시 대조합니다.
+   */
+  const saveField = async () => {
+    if (!canEdit || !editField || !editValue.trim() || working) return;
     setWorking(true);
     setActionError("");
     try {
+      const updated = await readResponse(
+        await fetch(`/api/v1/platform-registration/contracts/${active.contract_id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ [editField]: editValue.trim() }),
+        }),
+      );
+      setActive(updated);
+      setEditField(null);
       const result = await readResponse(
-        await fetch(`/api/v1/platform-registration/contracts/${contract.contract_id}/review`, {
+        await fetch(`/api/v1/platform-registration/contracts/${active.contract_id}/review`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ final_fields: policy, hold_policy: holdPolicy }),
         }),
       );
       setReview(result);
-      setActive(contract);
       refresh();
     } catch (cause) {
       setActionError(cause.message);
@@ -193,7 +217,6 @@ export default function BankContractReview({
       setWorking(false);
     }
   };
-  const runReview = () => runReviewFor(active);
   const save = async () => {
     if (!canEdit || !draft || working) return;
     setWorking(true);
@@ -251,17 +274,11 @@ export default function BankContractReview({
         <>
           <Head title="계약 검토" desc="정산 정책 기준으로 계약 조항을 확인합니다." />
           <main className="contract-review-page">
-            <B onClick={onBack}>← 입점사 목록</B>
+            <div className="contract-review-back">
+              <B onClick={close}>← 입점사 목록</B>
+            </div>
             <header className="contract-review-header">
-              <div className="between">
-                <h2 id="contract-review-title">{ownerName} 계약 검토</h2>
-                <B onClick={close} disabled={working}>
-                  닫기
-                </B>
-              </div>
-              <p className="muted">
-                {active.contract_version} · {active.status}
-              </p>
+              <h2 id="contract-review-title">{owner} 계약 검토</h2>
               <div className="tabs" role="group" aria-label="계약 검토 보기">
                 <button
                   type="button"
@@ -289,13 +306,11 @@ export default function BankContractReview({
               )}
               {tab === "result" ? (
                 <>
-                  <div className="between">
-                    <p className="muted">3단계 정산 정책 기준 · 계약 조항 6개</p>
-                    {!locked && !active.localDemo && (
-                      <B primary onClick={runReview} disabled={working}>
-                        {working ? "대조 중…" : "계약서 AI 대조"}
-                      </B>
-                    )}
+                  <div className="contract-review-toolbar">
+                    <div>
+                      <strong>계약 조건 대조 결과</strong>
+                      <p className="muted">정산·지급 정책 기준 · 계약 조항 6개</p>
+                    </div>
                   </div>
                   {active.localDemo && (
                     <p className="note">시연 계약은 원문을 열어볼 수 있습니다.</p>
@@ -307,7 +322,10 @@ export default function BankContractReview({
                     </p>
                   )}
                   {resultItems.map((item) => (
-                    <section className="section contract-result-row" key={item.field}>
+                    <section
+                      className={`section contract-result-row contract-result-${item.status.toLowerCase()}`}
+                      key={item.field}
+                    >
                       <div className="between">
                         <h3>{fields.find(([field]) => field === item.field)?.[1] || item.field}</h3>
                         <Chip
@@ -320,14 +338,59 @@ export default function BankContractReview({
                           }
                         />
                       </div>
-                      <p>
-                        <b>계약 조항</b> · {active[item.field] || "등록된 조항 없음"}
-                      </p>
-                      <p>
-                        <b>적용 정책</b> · {policyValue(item.field, policy, holdPolicy)}
-                      </p>
-                      <p>{item.reason}</p>
-                      {item.suggestion && <p className="muted">수정 제안 · {item.suggestion}</p>}
+                      <div className="contract-result-values">
+                        <div>
+                          <span>계약서 값</span>
+                          <strong>{item.contract_value || "원문에서 확인되지 않음"}</strong>
+                        </div>
+                        <div>
+                          <span>적용 정책</span>
+                          <strong>{policyValue(item.field, policy, holdPolicy)}</strong>
+                        </div>
+                      </div>
+                      <p className="contract-result-reason">{item.reason}</p>
+                      {(item.suggestion || item.evidence) && (
+                        <details className="contract-result-details">
+                          <summary>수정 제안 · 원문 근거 보기</summary>
+                          {item.suggestion && (
+                            <p>
+                              <b>수정 제안</b> · {item.suggestion}
+                            </p>
+                          )}
+                          {item.evidence && (
+                            <p>
+                              <b>원문 근거</b> · {item.evidence}
+                            </p>
+                          )}
+                        </details>
+                      )}
+                      {canEdit &&
+                        item.status === "MISMATCH" &&
+                        (editField === item.field ? (
+                          <div className="actions">
+                            <input
+                              aria-label={`${fields.find(([field]) => field === item.field)?.[1]} 수정값`}
+                              value={editValue}
+                              disabled={working}
+                              onChange={(event) => setEditValue(event.target.value)}
+                            />
+                            <B primary disabled={working || !editValue.trim()} onClick={saveField}>
+                              수정 저장
+                            </B>
+                            <B disabled={working} onClick={() => setEditField(null)}>
+                              취소
+                            </B>
+                          </div>
+                        ) : (
+                          <B
+                            onClick={() => {
+                              setEditField(item.field);
+                              setEditValue(item.contract_value || "");
+                            }}
+                          >
+                            이 항목 수정
+                          </B>
+                        ))}
                     </section>
                   ))}
                 </>
