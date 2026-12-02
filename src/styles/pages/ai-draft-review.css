@@ -1,7 +1,7 @@
 /**
  * 담당자: 김수아
- * 날짜: 2026-12-01
- * 기능: AI 초안 검토 화면에서 정책 카드와 법령 근거 표시를 꾸밉니다.
+ * 날짜: 2026-12-03
+ * 기능: AI 초안 검토 화면의 특화항목 선택 바와 정책 카드 및 법령 근거를 꾸밉니다.
  */
 .ai-draft-page {
   max-width: 1440px;
@@ -523,4 +523,40 @@
   .bank-console .ai-draft-original .ai-draft-grid {
     grid-template-columns: 1fr;
   }
+}
+.bank-console .ai-draft-original .custom-selection-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px;
+  margin-top: 16px;
+  overflow-x: auto;
+  border-radius: 999px;
+  background: #edf2f6;
+}
+.bank-console .ai-draft-original .custom-selection-tab {
+  flex: 0 0 auto;
+  min-height: 46px;
+  padding: 10px 19px;
+  border: 1px solid #d9e4ee;
+  border-radius: 999px;
+  background: #fff;
+  color: #19324c;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.bank-console .ai-draft-original .custom-selection-tab:hover,
+.bank-console .ai-draft-original .custom-selection-tab.is-selected {
+  border-color: #72a9e5;
+  background: #e3f0ff;
+  color: #1767b9;
+}
+.bank-console .ai-draft-original .custom-selection-tab:focus-visible {
+  outline: 2px solid #1767d9;
+  outline-offset: 2px;
+}
+.bank-console .ai-draft-original .custom-selection-bar + .custom-list {
+  margin-top: 12px;
 }

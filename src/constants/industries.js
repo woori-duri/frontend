@@ -17,7 +17,7 @@ export const policyKeys = [
 export const policyLabels = [
   "수취 대상",
   "수수료 정책",
-  "거래 확정 시점",
+  "정산 기준 시점",
   "정산 지급기한",
   "취소·환불 처리",
   "업종 특화 항목",

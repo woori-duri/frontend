@@ -1,7 +1,7 @@
 /**
  * 담당자: 김수아
- * 날짜: 2026-12-01
- * 기능: 거래 확정 시점을 지급기한 기준에 연결하고 정산 정책을 편집합니다.
+ * 날짜: 2026-12-03
+ * 기능: 업종 특화항목을 선택해 펼치고 정산 정책을 편집합니다.
  */
 import { useState } from "react";
 import { clone, uid } from "../../utils/safeReactData.js";
@@ -24,6 +24,7 @@ export default function Rules({
 }) {
   const [newCustomLabel, setNewCustomLabel] = useState("");
   const [newCustomFormat, setNewCustomFormat] = useState("");
+  const [expandedCustomKeys, setExpandedCustomKeys] = useState([]);
   const [newRecipient, setNewRecipient] = useState("");
   const [addingRecipient, setAddingRecipient] = useState(false);
   const detailedFieldFormats = templateLayout;
@@ -455,7 +456,7 @@ export default function Rules({
           <>
             {aiGenerated && !p.confirm_rule.trigger_source && (
               <div className="refund-empty-state">
-                <strong>거래 확정 시점 확인 필요</strong>
+                <strong>정산 기준 시점 확인 필요</strong>
                 <p>법령이나 계약에서 확인된 기준이 없습니다. 근거와 계약을 확인한 뒤 선택하세요.</p>
                 <button
                   type="button"
@@ -500,7 +501,7 @@ export default function Rules({
                 >
                   <span className="radio-dot" />
                   <span>
-                    <b>플랫폼 거래완료 시점</b>
+                    <b>플랫폼 거래 완료 시점</b>
                     <small>{platformConfirmationLabel(confirmation, i)}</small>
                   </span>
                 </button>
@@ -693,11 +694,36 @@ export default function Rules({
         {card(
           "custom_fields",
           <>
-            {!base && detailedFieldFormats && (
+            {detailedFieldFormats && (
               <p className="custom-intro">
-                업종별 예외 판단에 필요한 항목만 표시합니다. 법령 근거와 적용 조건을 확인하고 세부
-                값을 입력하세요.
+                {base
+                  ? "상속된 업종 특화 항목을 확인하고 플랫폼 계약에 필요한 세부 값만 수정하세요."
+                  : "업종별 예외 판단에 필요한 항목만 표시합니다. 법령 근거와 적용 조건을 확인하고 세부 값을 입력하세요."}
               </p>
+            )}
+            {(aiGenerated || base) && p.custom_fields.length > 0 && (
+              <div className="custom-selection-bar" role="group" aria-label="업종 특화항목 선택">
+                {p.custom_fields.map((c) => (
+                  <button
+                    type="button"
+                    className={
+                      "custom-selection-tab" +
+                      (expandedCustomKeys.includes(c.key) ? " is-selected" : "")
+                    }
+                    key={c.key}
+                    aria-expanded={expandedCustomKeys.includes(c.key)}
+                    onClick={() =>
+                      setExpandedCustomKeys((current) =>
+                        current.includes(c.key)
+                          ? current.filter((key) => key !== c.key)
+                          : [...current, c.key],
+                      )
+                    }
+                  >
+                    {c.label || "새 항목"}
+                  </button>
+                ))}
+              </div>
             )}
             <div className="custom-list">
               {detailedFieldFormats && !p.custom_fields.length && (
@@ -707,114 +733,159 @@ export default function Rules({
                     : "등록된 업종 특화 항목이 없습니다. 필요한 예외 조건은 담당자가 추가할 수 있습니다."}
                 </div>
               )}
-              {p.custom_fields.map((c, n) => (
-                <div className="custom custom-row" key={c.key}>
-                  <div
-                    className={
-                      "custom-grid " +
-                      (detailedFieldFormats && c.format === "" ? "format-empty" : "")
-                    }
-                  >
-                    <F label="항목명">
-                      <Input
-                        value={c.label}
-                        onChange={(v) => set("custom_fields", [n, "label"], v)}
-                      />
-                    </F>
-                    <F label="필수 여부">
-                      <Sel
-                        value={String(c.required)}
-                        opts={[
-                          ["true", "필수"],
-                          ["false", "선택"],
-                        ]}
-                        onChange={(v) => set("custom_fields", [n, "required"], v === "true")}
-                      />
-                    </F>
-                    <F label="입력 형식">
-                      <Sel
-                        value={
-                          detailedFieldFormats
-                            ? (c.format ?? (c.type === "number" ? "amount" : c.type))
-                            : c.type
-                        }
-                        opts={
-                          detailedFieldFormats
-                            ? [
-                                ["", "형식 선택"],
-                                ["text", "텍스트"],
-                                ["date_range", "날짜 범위"],
-                                ["percent", "비율 (%)"],
-                                ["amount", "금액 (원)"],
-                              ]
-                            : [
-                                ["text", "텍스트"],
-                                ["date_range", "날짜 범위"],
-                                ["number", "숫자"],
-                              ]
-                        }
-                        onChange={(v) => {
-                          let a = clone(p);
-                          a.custom_fields[n].type = detailedFieldFormats
-                            ? v === "date_range" || v === "text"
-                              ? v
-                              : v === ""
-                                ? "text"
-                                : "number"
-                            : v;
-                          if (detailedFieldFormats) a.custom_fields[n].format = v;
-                          a.custom_fields[n].default_value = v === "date_range" ? ["", ""] : "";
-                          onChange(a);
-                        }}
-                      />
-                    </F>
-                    {detailedFieldFormats && c.format === "" ? null : (
-                      <F label="세부 값">
-                        {c.type === "date_range" ? (
-                          <div className="date-range">
-                            {[0, 1].map((j) => (
+              {p.custom_fields.map(
+                (c, n) =>
+                  (!base || expandedCustomKeys.includes(c.key)) && (
+                    <div className="custom-field-option" key={c.key}>
+                      {detailedFieldFormats && !base && !aiGenerated && (
+                        <button
+                          type="button"
+                          className={
+                            "custom-field-trigger" +
+                            (expandedCustomKeys.includes(c.key) ? " is-open" : "")
+                          }
+                          aria-expanded={expandedCustomKeys.includes(c.key)}
+                          onClick={() =>
+                            setExpandedCustomKeys((current) =>
+                              current.includes(c.key)
+                                ? current.filter((key) => key !== c.key)
+                                : [...current, c.key],
+                            )
+                          }
+                        >
+                          <span>{c.label || "새 항목"}</span>
+                          <span aria-hidden="true">
+                            {expandedCustomKeys.includes(c.key) ? "−" : "+"}
+                          </span>
+                        </button>
+                      )}
+                      {(!detailedFieldFormats || expandedCustomKeys.includes(c.key)) && (
+                        <div className="custom custom-row">
+                          <div
+                            className={
+                              "custom-grid " +
+                              (detailedFieldFormats && c.format === "" ? "format-empty" : "")
+                            }
+                          >
+                            <F label="항목명">
                               <Input
-                                key={j}
-                                type="date"
-                                value={c.default_value[j]}
-                                onChange={(v) => set("custom_fields", [n, "default_value", j], v)}
+                                value={c.label}
+                                onChange={(v) => set("custom_fields", [n, "label"], v)}
                               />
-                            ))}
+                            </F>
+                            <F label="필수 여부">
+                              <Sel
+                                value={String(c.required)}
+                                opts={[
+                                  ["true", "필수"],
+                                  ["false", "선택"],
+                                ]}
+                                onChange={(v) =>
+                                  set("custom_fields", [n, "required"], v === "true")
+                                }
+                              />
+                            </F>
+                            <F label="입력 형식">
+                              <Sel
+                                value={
+                                  detailedFieldFormats
+                                    ? (c.format ?? (c.type === "number" ? "amount" : c.type))
+                                    : c.type
+                                }
+                                opts={
+                                  detailedFieldFormats
+                                    ? [
+                                        ["", "형식 선택"],
+                                        ["text", "텍스트"],
+                                        ["date_range", "날짜 범위"],
+                                        ["percent", "비율 (%)"],
+                                        ["amount", "금액 (원)"],
+                                      ]
+                                    : [
+                                        ["text", "텍스트"],
+                                        ["date_range", "날짜 범위"],
+                                        ["number", "숫자"],
+                                      ]
+                                }
+                                onChange={(v) => {
+                                  let a = clone(p);
+                                  a.custom_fields[n].type = detailedFieldFormats
+                                    ? v === "date_range" || v === "text"
+                                      ? v
+                                      : v === ""
+                                        ? "text"
+                                        : "number"
+                                    : v;
+                                  if (detailedFieldFormats) a.custom_fields[n].format = v;
+                                  a.custom_fields[n].default_value =
+                                    v === "date_range" ? ["", ""] : "";
+                                  onChange(a);
+                                }}
+                              />
+                            </F>
+                            {detailedFieldFormats && c.format === "" ? null : (
+                              <F label="세부 값">
+                                {c.type === "date_range" ? (
+                                  <div className="date-range">
+                                    {[0, 1].map((j) => (
+                                      <Input
+                                        key={j}
+                                        type="date"
+                                        value={c.default_value[j]}
+                                        onChange={(v) =>
+                                          set("custom_fields", [n, "default_value", j], v)
+                                        }
+                                      />
+                                    ))}
+                                  </div>
+                                ) : detailedFieldFormats &&
+                                  (c.format === "percent" || c.format === "amount") ? (
+                                  <div className="unit-input">
+                                    <Input
+                                      type="number"
+                                      placeholder={c.format === "percent" ? "0" : "금액 입력"}
+                                      value={c.default_value}
+                                      onChange={(v) =>
+                                        set("custom_fields", [n, "default_value"], v)
+                                      }
+                                    />
+                                    <span>{c.format === "percent" ? "%" : "원"}</span>
+                                  </div>
+                                ) : (
+                                  <Input
+                                    type={c.type === "number" ? "number" : "text"}
+                                    value={c.default_value}
+                                    onChange={(v) => set("custom_fields", [n, "default_value"], v)}
+                                  />
+                                )}
+                              </F>
+                            )}
+                            <button
+                              type="button"
+                              className="delete-item"
+                              onClick={() => {
+                                if (aiGenerated && !base) {
+                                  setExpandedCustomKeys((current) =>
+                                    current.filter((key) => key !== c.key),
+                                  );
+                                  return;
+                                }
+                                onChange({
+                                  ...p,
+                                  custom_fields: p.custom_fields.filter((_, j) => j !== n),
+                                });
+                              }}
+                            >
+                              삭제
+                            </button>
                           </div>
-                        ) : detailedFieldFormats &&
-                          (c.format === "percent" || c.format === "amount") ? (
-                          <div className="unit-input">
-                            <Input
-                              type="number"
-                              placeholder={c.format === "percent" ? "0" : "금액 입력"}
-                              value={c.default_value}
-                              onChange={(v) => set("custom_fields", [n, "default_value"], v)}
-                            />
-                            <span>{c.format === "percent" ? "%" : "원"}</span>
-                          </div>
-                        ) : (
-                          <Input
-                            type={c.type === "number" ? "number" : "text"}
-                            value={c.default_value}
-                            onChange={(v) => set("custom_fields", [n, "default_value"], v)}
-                          />
-                        )}
-                      </F>
-                    )}
-                    <button
-                      type="button"
-                      className="delete-item"
-                      onClick={() =>
-                        onChange({ ...p, custom_fields: p.custom_fields.filter((_, j) => j !== n) })
-                      }
-                    >
-                      삭제
-                    </button>
-                  </div>
-                </div>
-              ))}
+                        </div>
+                      )}
+                    </div>
+                  ),
+              )}
             </div>
-            {!base && detailedFieldFormats ? (
+            {detailedFieldFormats ? (
               <div className="custom-add-form">
                 <F label="신규 항목명">
                   <Input

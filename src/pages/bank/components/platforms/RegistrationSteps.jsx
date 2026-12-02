@@ -8,10 +8,10 @@ export default function Steps({ step }) {
     <div className="steps">
       {[
         "플랫폼·업종 선택",
-        "제휴 플랫폼 연동",
-        "정산 정책·지급보류",
-        "계약서·입점사 확인",
-        "최종 승인 요청",
+        "제휴 플랫폼 정보 확인",
+        "정산·지급 정책 설정",
+        "계약 정보 확인",
+        "등록 승인 요청",
       ].map((s, i) => (
         <div key={s} className={step === i + 1 ? "current" : step > i + 1 ? "done" : ""}>
           <b>{i + 1}</b>

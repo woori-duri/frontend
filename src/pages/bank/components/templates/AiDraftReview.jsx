@@ -13,6 +13,16 @@ import { fixedPayoutLabel } from "../../../../utils/bankPolicy.js";
 import RejectionDialog from "./RejectionDialog.jsx";
 
 export function toEditorPolicy(draft) {
+  const cultureTravelEvent =
+    draft.industry?.industry_code === "PRF" &&
+    draft.confirm_rule?.source === "PLATFORM" &&
+    draft.confirm_rule?.event === "TOUR_END";
+  const confirmEvent = cultureTravelEvent ? "PERFORMANCE_END" : draft.confirm_rule?.event || "";
+  const frontendIndustryCode =
+    { PHM: "PHARMA", ACC: "ACCOMMODATION", PRF: "CULTURE", TRV: "TRAVEL", DLV: "DELIVERY" }[
+      draft.industry?.industry_code
+    ] || draft.industry?.industry_code;
+  const defaultEvent = industries.find((item) => item.industry_code === frontendIndustryCode);
   const candidateDetails = draft.recipients?.option_details || [];
   const candidates = candidateDetails.map((item) => item.label);
   const selectedCodes = draft.recipients?.selected || [];
@@ -29,7 +39,13 @@ export function toEditorPolicy(draft) {
     rows: (group.conditions || []).map((rule, rowIndex) => ({
       key: rule.rule_id || `rule-${rowIndex}`,
       when: rule.cancel_timing || "",
-      rate: rule.deduction_rate ?? null,
+      rate:
+        rule.deduction_rate != null &&
+        Number.isFinite(Number(rule.deduction_rate)) &&
+        Number(rule.deduction_rate) >= 0 &&
+        Number(rule.deduction_rate) <= 100
+          ? Number(rule.deduction_rate)
+          : null,
       legal_standard: rule.legal_standard || "",
       source: rule.basis?.origin || "UNVERIFIED",
     })),
@@ -48,7 +64,7 @@ export function toEditorPolicy(draft) {
       max: draft.fee_policy?.max ?? "",
     },
     confirm_rule: {
-      ...(draft.confirm_rule?.source === "PLATFORM"
+      ...(draft.confirm_rule?.source === "PLATFORM" && confirmEvent !== defaultEvent?.event_code
         ? {
             platform_event_name:
               {
@@ -61,11 +77,11 @@ export function toEditorPolicy(draft) {
                 TOUR_END: "여행 종료",
                 DELIVERED: "배송 완료",
                 PERFORMANCE_END: "공연 관람 완료",
-              }[draft.confirm_rule.event] || draft.confirm_rule.event,
+              }[confirmEvent] || confirmEvent,
           }
         : {}),
       trigger_source: draft.confirm_rule?.source || "",
-      event: draft.confirm_rule?.event || "",
+      event: confirmEvent,
     },
     settlement_cycle: {
       payout_week_offset: "",
@@ -376,12 +392,22 @@ export default function AiDraftReview({
   const [savedDraft, setSavedDraft] = useState(draft);
   const evidenceDialog = useRef(null);
   const [selectedLaw, setSelectedLaw] = useState(null);
+  const frontendIndustryCode =
+    {
+      PHM: "PHARMA",
+      ACC: "ACCOMMODATION",
+      PRF: "CULTURE",
+      TRV: "TRAVEL",
+      DLV: "DELIVERY",
+    }[draft.industry?.industry_code] || draft.industry?.industry_code;
   const matchedIndustry =
-    industries.find((item) => item.industry_name === draft.industry?.industry_name) ||
+    industries.find((item) => item.industry_code === frontendIndustryCode) ||
+    industries.find((item) => draft.industry?.industry_name?.startsWith(item.industry_name)) ||
     industries.find((item) => item.industry_id === draft.industry_id) ||
     industries[0];
   const industry = {
     ...matchedIndustry,
+    industry_code: draft.industry?.industry_code || matchedIndustry.industry_code,
     industry_name: draft.industry?.industry_name || matchedIndustry.industry_name,
   };
   const citedIds = new Set((savedDraft.law_refs || []).map((ref) => ref.law_id));
@@ -389,7 +415,7 @@ export default function AiDraftReview({
   const locationNames = {
     recipients: "정산 수취 대상",
     fee_policy: "수수료 기준",
-    confirm_rule: "거래 확정 시점",
+    confirm_rule: "정산 기준 시점",
     settlement_cycle: "정산 주기 · 지급기한",
     refund_policy: "취소 · 환불 조건",
     custom_fields: "업종 특화 항목",
@@ -511,12 +537,11 @@ export default function AiDraftReview({
       if (
         policy.refund_policy.review_groups.some((group) =>
           group.rows.some(
-            (row) =>
-              row.key?.startsWith("custom-") && (!row.when.trim() || !row.legal_standard?.trim()),
+            (row) => row.key?.startsWith("custom-") && (!row.when.trim() || row.rate == null),
           ),
         )
       )
-        throw new Error("추가한 취소·환불 조건의 시점과 처리 기준을 입력해 주세요.");
+        throw new Error("추가한 취소·환불 조건의 시점과 공제율을 입력해 주세요.");
       const payload = toApiDraft(policy, savedDraft);
       if (submit) {
         const resubmitting = savedDraft.status === "REJECTED";

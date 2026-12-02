@@ -29,8 +29,10 @@ export function summary(p, i, k) {
       return p.recipients.selected.join(", ");
     case "fee_policy":
       return `${p.fee_policy.rate}% (허용 ${p.fee_policy.min}~${p.fee_policy.max}%)`;
-    case "confirm_rule":
-      return `${confirmationEventLabel(p.confirm_rule, i)} 전문 수신 + ${p.confirm_rule.days}일`;
+    case "confirm_rule": {
+      const label = `${confirmationEventLabel(p.confirm_rule, i)} 전문 수신`;
+      return Number.isInteger(p.confirm_rule.days) ? `${label} + ${p.confirm_rule.days}일` : label;
+    }
     case "settlement_cycle": {
       const cycle = p.settlement_cycle;
       if (fixedPayoutLabel(cycle)) return fixedPayoutLabel(cycle);

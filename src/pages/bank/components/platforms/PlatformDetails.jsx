@@ -1,13 +1,12 @@
 /**
  * 담당자: 김수아
- * 날짜: 2026-12-02
- * 기능: 플랫폼 정책과 은행 DB 입점사·계약 및 지급보류 조건을 표시하고 환불 정책 누락을 안전하게 처리합니다.
+ * 날짜: 2026-12-03
+ * 기능: 플랫폼 정산 정책과 지급보류 사유를 검증하고 계약 및 지급보류 조건을 표시합니다.
  */
 import { useEffect, useState } from "react";
 import * as d from "../../../../utils/safeReactData.js";
 import { policyKeys as keys, policyLabels as labels } from "../../../../constants/industries.js";
 import { summary } from "../../../../utils/bankPolicy.js";
-import { getReviewGroups } from "../../../../data/mockupPolicy.js";
 import {
   Chip,
   B,
@@ -95,14 +94,11 @@ export default function PlatformDetails(state) {
     h = edit.hold_policy,
     changedSections = keys.filter(
       (key) => JSON.stringify(edit.final_fields[key]) !== JSON.stringify(base[key]),
-    ).length,
-    feeReviewCount = getReviewGroups(
-      edit.final_fields.refund_policy || { rules: [] },
-      i.industry_id,
-    )
-      .flatMap((group) => group.rows)
-      .filter((row) => row.rate == null).length;
+    ).length;
   const versions = pts.filter((version) => version.platform_id === p.platform_id);
+  const holdRate = Number(h.hold_rate);
+  const holdRateInvalid =
+    h.hold_rate == null || !Number.isFinite(holdRate) || holdRate <= 0 || holdRate > 100;
   const verificationVisible = contractRoute
     ? true
     : locked
@@ -200,9 +196,7 @@ export default function PlatformDetails(state) {
    * 기능: 승인담당자 수정 시 변경된 정책과 업종 상속 차이를 편집 상태에 반영합니다.
    */
   function changeManagedPolicy(next) {
-    const changed = keys.filter(
-      (key) => JSON.stringify(next[key]) !== JSON.stringify(base[key]),
-    );
+    const changed = keys.filter((key) => JSON.stringify(next[key]) !== JSON.stringify(base[key]));
     setEdit({
       ...edit,
       final_fields: next,
@@ -224,19 +218,23 @@ export default function PlatformDetails(state) {
     const lookup = async () => {
       let bankPlatformId = p.platform_id;
       if (!edit.db_managed && String(p.platform_code || "").startsWith("PL-MOCK-")) {
-        const bankResponse = await fetch(`/api/v1/platform-registration/bank-platforms?${new URLSearchParams({ name: p.platform_name })}`, { signal: controller.signal });
-        if (!bankResponse.ok) throw new Error("은행 플랫폼 조회에 실패했습니다.");
-        const candidates = (await bankResponse.json()).filter((row) =>
-          !row.platform_code.startsWith("PL-MOCK-") && row.platform_name === p.platform_name,
+        const bankResponse = await fetch(
+          `/api/v1/platform-registration/bank-platforms?${new URLSearchParams({ name: p.platform_name })}`,
+          { signal: controller.signal },
         );
-        if (candidates.length !== 1) throw new Error("은행 플랫폼을 하나로 식별할 수 없습니다. 등록 단계에서 플랫폼을 다시 선택해 주세요.");
+        if (!bankResponse.ok) throw new Error("은행 플랫폼 조회에 실패했습니다.");
+        const candidates = (await bankResponse.json()).filter(
+          (row) =>
+            !row.platform_code.startsWith("PL-MOCK-") && row.platform_name === p.platform_name,
+        );
+        if (candidates.length !== 1)
+          throw new Error(
+            "은행 플랫폼을 하나로 식별할 수 없습니다. 등록 단계에서 플랫폼을 다시 선택해 주세요.",
+          );
         bankPlatformId = candidates[0].platform_id;
       }
       const lookupUrl = `/api/v1/platform-registration/platforms/${encodeURIComponent(bankPlatformId)}/merchants`;
-      const response = await fetch(
-        lookupUrl,
-        { signal: controller.signal },
-      );
+      const response = await fetch(lookupUrl, { signal: controller.signal });
       const body = await response.text();
       let result;
       try {
@@ -304,14 +302,11 @@ export default function PlatformDetails(state) {
   };
   /**
    * 담당자: 김수아
-   * 날짜: 2026-12-02
-   * 기능: 지급보류 설정이 유효하지 않으면 정책 화면의 수정할 입력란으로 안내합니다.
+   * 날짜: 2026-12-03
+   * 기능: 지급보류가 켜졌을 때 보류율과 사유를 확인하고 수정할 입력란으로 안내합니다.
    */
-  const requestApproval = () => {
-    if (
-      h.enabled &&
-      (!Number.isFinite(h.hold_rate) || h.hold_rate <= 0 || h.hold_rate > 100 || !h.reason?.trim())
-    ) {
+  const validateHoldPolicy = () => {
+    if (h.enabled && (holdRateInvalid || !h.reason?.trim())) {
       setHoldError(true);
       setErr("");
       setStep(3);
@@ -319,16 +314,25 @@ export default function PlatformDetails(state) {
         const target = document.getElementById(
           h.hold_rate == null
             ? "platform-hold-enabled"
-            : !Number.isFinite(h.hold_rate) || h.hold_rate <= 0 || h.hold_rate > 100
+            : holdRateInvalid
               ? "platform-hold-rate"
               : "platform-hold-reason",
         );
         target?.scrollIntoView({ behavior: "smooth", block: "center" });
         target?.focus({ preventScroll: true });
       });
-      return;
+      return false;
     }
     setHoldError(false);
+    return true;
+  };
+  /**
+   * 담당자: 김수아
+   * 날짜: 2026-12-03
+   * 기능: 지급보류 설정이 유효한 경우에만 플랫폼 템플릿 승인 요청을 제출합니다.
+   */
+  const requestApproval = () => {
+    if (!validateHoldPolicy()) return;
     savePlatform(true);
   };
   return (
@@ -382,7 +386,11 @@ export default function PlatformDetails(state) {
           </div>
         )}
       </div>
-      {manageError && <p className="note warn" role="alert">{manageError}</p>}
+      {manageError && (
+        <p className="note warn" role="alert">
+          {manageError}
+        </p>
+      )}
       {manageNotice && <p className="note">{manageNotice}</p>}
       {edit.rejection_reason && <p className="note warn">{edit.rejection_reason}</p>}
       {contractRoute ? null : locked ? (
@@ -412,70 +420,27 @@ export default function PlatformDetails(state) {
             sectionLabel="플랫폼 정산 템플릿"
             industryName={i.industry_name}
           >
-            <Chip s={edit.status} />
-            <B onClick={() => go("platform")}>플랫폼 목록</B>
+            {edit.status === "DRAFT" ? (
+              <span className="chip">수정 중</span>
+            ) : (
+              <Chip s={edit.status} />
+            )}
           </IndustryTemplateHeader>
           <div className="industry-template-workspace">
-            <section className="template-flow-bar">
+            <div className="platform-policy-intro">
               <div>
-                <b className="template-flow-status">플랫폼 템플릿 · {edit.version}</b>
-                <span className="industry-template-role">
-                  {p.platform_name} · {i.industry_name} 업종 승인본 상속
-                </span>
+                <h2>정산·지급 정책 설정</h2>
+                <p>
+                  {p.platform_name} · {edit.version} · {i.industry_name} {base.version} 승인본 상속
+                </p>
               </div>
-              <span className="chip inherited">
-                상속 {keys.length - changedSections}개 · 수정 {changedSections}개
-              </span>
-            </section>
-            <div className="platform-template-summary">
-              <section className="template-summary industry-template-summary">
-                <div>
-                  <div className="industry-template-summary-title">
-                    <span className="industry-code">
-                      업종 코드: {p.industry_code || i.industry_code}
-                    </span>
-                    <h1>{p.platform_name} 정산 템플릿</h1>
-                    <Chip s={edit.status} />
-                  </div>
-                  <p>
-                    {i.industry_name} 업종 템플릿의 정산 정책을 상속했습니다. 플랫폼 계약에 맞게
-                    담당자가 수정할 수 있으며, 업종 승인본에는 영향을 주지 않습니다.
-                  </p>
-                </div>
-                <div className="summary-meta">
-                  <div>
-                    <span>상속 업종 템플릿</span>
-                    <strong>
-                      {i.industry_name} · {base.version}
-                    </strong>
-                  </div>
-                  <span className="summary-divider" aria-hidden="true" />
-                  <div>
-                    <span>통화 / 정산단위</span>
-                    <strong>KRW (원단위 절사)</strong>
-                  </div>
-                </div>
-              </section>
-              <div className="platform-template-meta">
-                <Row k="플랫폼" v={p.platform_name} />
-                <Row
-                  k="연결 입점사"
-                  v={`${p.merchant_count ?? db.merchant.filter((m) => m.platform_id === p.platform_id).length}개사`}
-                />
-                <Row k="수수료 검토 필요" v={`${feeReviewCount}건`} />
+              <div className="platform-policy-progress" aria-label="정책 편집 상태">
+                <span>
+                  <b>{changedSections}</b>개 수정
+                </span>
               </div>
             </div>
             <div className="policy-main platform-template-main">
-              <div className="note platform-template-inherit-note">
-                <b>
-                  {i.industry_name} {base.version} 승인 템플릿 상속
-                </b>
-                <span>
-                  {" "}
-                  업종 템플릿의 정산 항목과 환불 규칙을 그대로 가져왔습니다. 법령 근거 패널은
-                  표시하지 않습니다.
-                </span>
-              </div>
               <section className="industry-policy-section">
                 <div className="industry-policy-heading">
                   <h2>기본 정산 · 수수료 규칙</h2>
@@ -484,7 +449,9 @@ export default function PlatformDetails(state) {
                 <Rules
                   p={edit.final_fields}
                   i={i}
-                  onChange={canManageApproved && editingApproved ? changeManagedPolicy : updatePolicy}
+                  onChange={
+                    canManageApproved && editingApproved ? changeManagedPolicy : updatePolicy
+                  }
                   base={base}
                   locked={locked}
                   templateLayout
@@ -492,39 +459,55 @@ export default function PlatformDetails(state) {
                 />
               </section>
               <section className="pcard platform-hold-card">
-                <div className="between">
-                  <h3>지급보류 정책</h3>
-                  <span className="chip inherited">플랫폼 전용</span>
-                </div>
+                <h3>지급보류 정책</h3>
                 <p className="platform-hold-description">
-                  업종 템플릿에서 상속되지 않는 플랫폼별 지급보류 기준입니다.
+                  정산 회차마다 보류할 금액과 적용 사유를 설정합니다.
                 </p>
-                {holdError && (
-                  <p className="note warn" role="alert">
-                    지급보류를 사용하려면 보류율을 0% 초과 100% 이하로 설정하고 설정 사유를
-                    입력하세요. 사용하지 않으려면 체크를 해제하세요.
-                  </p>
-                )}
                 <fieldset disabled={locked}>
-                  <div className="section">
-                    <label className="hold-policy-toggle">
-                      <input
+                  <div className="section platform-hold-toggle-row">
+                    <div className="platform-hold-choices">
+                      <button
                         id="platform-hold-enabled"
-                        type="checkbox"
-                        checked={h.enabled}
-                        onChange={(e) =>
+                        type="button"
+                        className={"platform-hold-choice" + (h.enabled ? " selected" : "")}
+                        aria-pressed={h.enabled}
+                        onClick={() =>
                           changeHold({
-                            enabled: e.target.checked,
-                            hold_rate: e.target.checked ? h.hold_rate : 0,
+                            enabled: !h.enabled,
+                            hold_rate: h.enabled ? 0 : h.hold_rate,
                           })
                         }
-                      />
-                      <span>
-                        {h.hold_rate == null
-                          ? "조건부 지급보류 사용"
-                          : "매 정산 회차 지급보류 사용"}
-                      </span>
-                    </label>
+                      >
+                        <span className="radio-dot" aria-hidden="true" />
+                        <span className="platform-hold-choice-copy">
+                          <b>
+                            {h.hold_rate == null
+                              ? "조건부 지급보류 사용"
+                              : "매 정산 회차 지급보류 사용"}
+                          </b>
+                          <small>
+                            {h.hold_rate == null
+                              ? "선택하면 정해진 조건에 따라 지급을 보류합니다."
+                              : "선택하면 정산 회차마다 설정한 비율만큼 지급을 보류합니다."}
+                          </small>
+                        </span>
+                        {h.enabled && (
+                          <span className="platform-hold-choice-state" aria-hidden="true">
+                            선택됨
+                          </span>
+                        )}
+                      </button>
+                    </div>
+                    {h.enabled && (
+                      <p className="platform-hold-choice-help">
+                        버튼을 다시 누르면 지급보류 설정이 해제됩니다.
+                      </p>
+                    )}
+                    {holdError && h.enabled && h.hold_rate == null && (
+                      <p className="platform-hold-field-error" role="alert">
+                        지급보류율을 설정해 주세요.
+                      </p>
+                    )}
                   </div>
                   {h.enabled && h.hold_rate == null && (
                     <>
@@ -541,21 +524,47 @@ export default function PlatformDetails(state) {
                           type="number"
                           min="0"
                           max="100"
+                          aria-invalid={holdError && holdRateInvalid}
+                          aria-describedby={
+                            holdError && holdRateInvalid ? "platform-hold-rate-error" : undefined
+                          }
                           value={h.hold_rate}
                           onChange={(v) => changeHold({ hold_rate: v })}
                         />
+                        {holdError && holdRateInvalid && (
+                          <span
+                            className="platform-hold-field-error"
+                            id="platform-hold-rate-error"
+                            role="alert"
+                          >
+                            0% 초과 100% 이하로 입력해 주세요.
+                          </span>
+                        )}
                       </F>
                       <F label="설정 사유">
                         <textarea
                           id="platform-hold-reason"
+                          required={h.enabled}
+                          aria-invalid={holdError && !h.reason?.trim()}
+                          aria-describedby={
+                            holdError && !h.reason?.trim()
+                              ? "platform-hold-reason-error"
+                              : undefined
+                          }
+                          placeholder="예: 계약상 정산 리스크 대비"
                           value={h.reason}
                           onChange={(e) => changeHold({ reason: e.target.value })}
                         />
+                        {holdError && !h.reason?.trim() && (
+                          <span
+                            className="platform-hold-field-error"
+                            id="platform-hold-reason-error"
+                            role="alert"
+                          >
+                            설정 사유를 입력해 주세요.
+                          </span>
+                        )}
                       </F>
-                      <Row
-                        k="100만원 지급 예정액 기준"
-                        v={`보류 ${Math.round((1000000 * (Number(h.hold_rate) || 0)) / 100).toLocaleString()}원 / 지급 ${Math.round(1000000 * (1 - (Number(h.hold_rate) || 0) / 100)).toLocaleString()}원`}
-                      />
                     </>
                   )}
                 </fieldset>
@@ -564,15 +573,15 @@ export default function PlatformDetails(state) {
           </div>
           {!locked && !canManageApproved && (
             <div className="actions">
-              <B onClick={() => savePlatform(false)}>초안 저장</B>
               <B
                 primary
                 onClick={() => {
+                  if (!validateHoldPolicy()) return;
                   setStep(4);
                   setErr("");
                 }}
               >
-                계약서 대조 및 입점사 확인 →
+                다음
               </B>
             </div>
           )}
@@ -595,7 +604,6 @@ export default function PlatformDetails(state) {
           stateQ={q}
           stateFilter={filter}
           onBack={onContractBack}
-          onSave={() => savePlatform(false)}
           onNext={() => setStep(5)}
         />
       ) : (
@@ -609,7 +617,6 @@ export default function PlatformDetails(state) {
             holdPolicy={edit.hold_policy}
             accounts={accounts}
             locked={locked}
-            onSave={() => savePlatform(false)}
             onNext={() => setStep(5)}
             contractId={contractRoute?.[1]}
             ownerName={contractRoute?.[2] ? decodeURIComponent(contractRoute[2]) : ""}

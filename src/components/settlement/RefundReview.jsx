@@ -28,6 +28,7 @@ export default function RefundReview({
    * 기능: 빈 수수료율을 검토 필요로 유지하며 현재 시즌의 검토 기준을 갱신합니다.
    */
   function changeRate(index, value) {
+    if (value !== "" && (!/^\d+(?:\.\d*)?$/.test(value) || Number(value) > 100)) return;
     const next = clone(groups);
     const selected = next.find((g) => g.key === group.key);
     selected.rows[index].rate = value === "" ? null : value;
@@ -36,16 +37,6 @@ export default function RefundReview({
   function changeTiming(index, value) {
     const next = clone(groups);
     next.find((g) => g.key === group.key).rows[index].when = value;
-    onChange({ ...policy, review_groups: next });
-  }
-  /**
-   * 담당자: 김수아
-   * 날짜: 2026-12-01
-   * 기능: 담당자가 추가한 취소·환불 처리 기준을 수정합니다.
-   */
-  function changeHandling(index, value) {
-    const next = clone(groups);
-    next.find((g) => g.key === group.key).rows[index].legal_standard = value;
     onChange({ ...policy, review_groups: next });
   }
   /**
@@ -237,20 +228,7 @@ export default function RefundReview({
                     )}
                   </td>
                   <td>
-                    {aiGenerated && row.key?.startsWith("custom-") ? (
-                      <div className="refund-staff-rule">
-                        <Input
-                          aria-label={`취소 환불 처리 기준 ${n + 1}`}
-                          value={row.legal_standard || ""}
-                          placeholder="취소 처리 기준을 입력하세요"
-                          disabled={locked}
-                          onChange={(value) => changeHandling(n, value)}
-                        />
-                        <small>담당자 입력 · 근거 확인 필요</small>
-                      </div>
-                    ) : aiGenerated && row.legal_standard && row.rate == null ? (
-                      <span className="ai-refund-legal-result">{row.legal_standard}</span>
-                    ) : platform || aiGenerated ? (
+                    {platform || aiGenerated ? (
                       <div className="review-rate-wrap">
                         <Input
                           type="number"
@@ -258,9 +236,9 @@ export default function RefundReview({
                           max="100"
                           step="any"
                           disabled={locked}
-                          aria-label={`${row.when} 수수료율`}
+                          aria-label={`${row.when || `취소 조건 ${n + 1}`} 공제율`}
                           value={row.rate ?? ""}
-                          placeholder="검토 필요"
+                          placeholder={aiGenerated ? "공제율 입력" : "검토 필요"}
                           onChange={(v) => changeRate(n, v)}
                         />
                         <span>% 공제</span>

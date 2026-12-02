@@ -1,15 +1,15 @@
 /**
  * 담당자: 김수아
- * 날짜: 2026-12-02
- * 기능: 입점사 목록 진입 시 모든 계약을 자동 대조하고 계약별 결과와 오류를 표시합니다.
+ * 날짜: 2026-12-03
+ * 기능: 입점사별 계약 대조 상태와 정산계좌를 분리된 목록으로 표시합니다.
  */
 import { useEffect, useRef, useState } from "react";
-import { B, Chip, Head, Panel } from "../../../../components/ui/BankControls.jsx";
+import { B, Chip, Head } from "../../../../components/ui/BankControls.jsx";
 
 const fields = [
   ["recipients_text", "수취 대상"],
   ["fee_policy_text", "수수료 정책"],
-  ["confirm_rule_text", "거래 확정 시점"],
+  ["confirm_rule_text", "정산 기준 시점"],
   ["settlement_cycle_text", "정산 지급기한"],
   ["refund_policy_text", "취소·환불 처리"],
   ["hold_policy_text", "지급보류"],
@@ -74,7 +74,6 @@ export default function BankContractReview({
   setListSnapshot,
   stateQ,
   stateFilter,
-  onSave,
   onNext,
 }) {
   const [tab, setTab] = useState("result");
@@ -218,84 +217,34 @@ export default function BankContractReview({
       setWorking(false);
     }
   };
-  const contractList = (contracts, owner) =>
-    contracts?.length
-      ? contracts.map((contract) => (
-          <section className="section" key={contract.contract_id}>
-            <div className="between">
-              <b>
-                {contract.contract_version} · {contract.status}
-              </b>
-              <B onClick={() => select(contract, owner)}>원문·상세 보기</B>
-            </div>
-            <p>
-              {batchResults[contract.contract_id]?.items || savedReview(contract)?.items
-                ? (batchResults[contract.contract_id] || savedReview(contract)).items.some(
-                    (item) => item.status === "MISMATCH",
-                  )
-                  ? "수정 필요"
-                  : (batchResults[contract.contract_id] || savedReview(contract)).items.every(
-                        (item) => item.status === "MATCH",
-                      )
-                    ? "통과"
-                    : "담당자 확인 필요"
-                : batchErrors[contract.contract_id]
-                  ? "대조 실패"
-                  : batchProgress && batchProgress.done < batchProgress.total
-                    ? "AI 대조 중…"
-                    : "AI 정책 대조 전"}{" "}
-              ·{" "}
-              {contract.fee_bps == null
-                ? "수수료 미설정"
-                : `수수료 ${(contract.fee_bps / 100).toFixed(2)}%`}
-            </p>
-            {batchErrors[contract.contract_id] && (
-              <p className="note warn">{batchErrors[contract.contract_id]}</p>
-            )}
-            <details>
-              <summary>계약서 원문 펼쳐보기</summary>
-              <pre className="contract-review-source">
-                {contract.source_text || "등록된 계약 원문이 없습니다."}
-              </pre>
-            </details>
-            {!locked && !contract.localDemo && (
-              <B
-                primary
-                disabled={working}
-                onClick={() => {
-                  setActive(contract);
-                  setOwner(owner);
-                  setReview(savedReview(contract));
-                  setDraft(null);
-                  setTab("result");
-                  runReviewFor(contract);
-                }}
-              >
-                {working && String(active?.contract_id) === String(contract.contract_id)
-                  ? "AI 대조 중…"
-                  : "이 계약 AI 대조"}
-              </B>
-            )}
-            {(batchResults[contract.contract_id] || savedReview(contract))?.items
-              ?.filter((item) => item.status !== "MATCH")
-              .map((item) => (
-                <p key={`${contract.contract_id}-${item.field}`}>
-                  <Chip
-                    s={
-                      item.status === "MATCH"
-                        ? "일치"
-                        : item.status === "MISMATCH"
-                          ? "불일치"
-                          : "확인 필요"
-                    }
-                  />
-                  {fields.find(([field]) => field === item.field)?.[1] || item.field}: {item.reason}
-                  {item.suggestion ? ` · 제안: ${item.suggestion}` : ""}
-                </p>
-              ))}
-          </section>
-        ))
-      : "계약 없음";
+  const contractRows = [
+    ...common.map((contract) => ({ contract, owner: "플랫폼 공통", code: "—" })),
+    ...merchants.flatMap((merchant) =>
+      (merchant.contracts || []).map((contract) => ({
+        contract,
+        owner: merchant.merchant_name,
+        code: merchant.merchant_code || "—",
+      })),
+    ),
+  ];
+  const contractStatus = (contract) => {
+    const result = batchResults[contract.contract_id] || savedReview(contract);
+    if (result?.items?.length) {
+      if (result.items.some((item) => item.status === "MISMATCH")) return "수정 필요";
+      if (result.items.every((item) => item.status === "MATCH")) return "통과";
+      return "확인 필요";
+    }
+    if (batchErrors[contract.contract_id]) return "대조 실패";
+    if (batchProgress && batchProgress.done < batchProgress.total) return "대조 중";
+    return "대조 전";
+  };
+  const maskedAccountNumber = (number) => {
+    if (!number) return "";
+    const value = String(number);
+    return value.length <= 4
+      ? "••••"
+      : `${"•".repeat(Math.min(value.length - 4, 8))}${value.slice(-4)}`;
+  };
   return (
     <>
       {active && (
@@ -432,16 +381,26 @@ export default function BankContractReview({
         </>
       )}
       {!active && (
-        <Panel>
-          <div className="between">
-            <h2>입점사 및 정산 계좌</h2>
-            <B onClick={refresh}>다시 조회</B>
-          </div>
-          <p className="muted">
-            {inquiry?.local_demo
-              ? "현재 시연 데이터에 연결된 입점사와 공통·개별 계약을 표시합니다."
-              : "은행 DB의 플랫폼에 연결된 입점사 전체와 공통·개별 계약 전체를 표시합니다."}
-          </p>
+        <div className="contract-info-page">
+          <section className="panel contract-info-summary">
+            <div className="between">
+              <div>
+                <h2>계약정보 확인</h2>
+                <p className="muted">입점사 계약과 정산계좌를 확인하고 다음 단계로 진행하세요.</p>
+              </div>
+            </div>
+            <div className="contract-info-counts">
+              <span>
+                입점사 <b>{merchants.length}곳</b>
+              </span>
+              <span>
+                계약서 <b>{contractRows.length}건</b>
+              </span>
+              <span>
+                정산계좌 <b>{visibleAccounts.length}건</b>
+              </span>
+            </div>
+          </section>
           {busy && <p className="empty">입점사와 계약을 불러오는 중입니다.</p>}
           {batchProgress && batchProgress.total > 0 && (
             <p className="muted" role="status">
@@ -449,79 +408,112 @@ export default function BankContractReview({
             </p>
           )}
           {error && <p className="note warn">{error}</p>}
-          {inquiry && (
+          <section className="panel contract-info-section contract-info-contracts">
+            <div className="contract-info-heading">
+              <h2>입점사 목록 · 계약서</h2>
+              <p className="muted">
+                입점사별 계약 상태를 확인하고 필요한 계약서를 상세 검토합니다.
+              </p>
+            </div>
+            {inquiry && (
+              <div className="scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>입점사 / 구분</th>
+                      <th>입점사 코드</th>
+                      <th>계약서</th>
+                      <th>AI 대조</th>
+                      <th>상세</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {contractRows.map(({ contract, owner, code }) => (
+                      <tr key={contract.contract_id}>
+                        <td>
+                          <b>{owner}</b>
+                        </td>
+                        <td>{code}</td>
+                        <td>
+                          <b>{owner === "플랫폼 공통" ? "공통 계약서" : "개별 계약서"}</b>
+                          <small>
+                            {contract.contract_version} · {contract.status}
+                          </small>
+                        </td>
+                        <td>
+                          <span
+                            className={`contract-info-status ${contractStatus(contract) === "통과" ? "ok" : contractStatus(contract) === "수정 필요" || contractStatus(contract) === "대조 실패" ? "error" : "pending"}`}
+                          >
+                            {contractStatus(contract)}
+                          </span>
+                          {batchErrors[contract.contract_id] && (
+                            <small className="contract-info-error">
+                              {batchErrors[contract.contract_id]}
+                            </small>
+                          )}
+                        </td>
+                        <td>
+                          <B onClick={() => select(contract, owner)}>계약서 보기 →</B>
+                        </td>
+                      </tr>
+                    ))}
+                    {!contractRows.length && (
+                      <tr>
+                        <td colSpan={5}>등록된 계약서가 없습니다.</td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+          <section className="panel contract-info-section contract-info-accounts">
+            <div className="contract-info-heading">
+              <h2>정산계좌</h2>
+              <p className="muted">수취 주체별 등록된 정산계좌를 이 화면에서 바로 확인합니다.</p>
+            </div>
             <div className="scroll">
               <table>
                 <thead>
                   <tr>
-                    <th>입점사</th>
-                    <th>코드</th>
-                    <th>상태</th>
-                    <th>계약 전체</th>
+                    <th>수취 주체</th>
+                    <th>정산 계좌</th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr>
-                    <td>플랫폼 공통</td>
-                    <td>—</td>
-                    <td>—</td>
-                    <td>{contractList(common, "플랫폼 공통")}</td>
-                  </tr>
-                  {merchants.map((merchant) => (
-                    <tr key={merchant.merchant_id ?? merchant.merchant_external_id ?? merchant.merchant_code}>
-                      <td>{merchant.merchant_name}</td>
-                      <td>{merchant.merchant_code}</td>
-                      <td>{merchant.status || merchant.merchant_status || "—"}</td>
-                      <td>{contractList(merchant.contracts, merchant.merchant_name)}</td>
-                    </tr>
-                  ))}
-                  {!merchants.length && (
+                  {!visibleAccounts.length && (
                     <tr>
-                      <td colSpan={4}>등록된 입점사가 없습니다.</td>
+                      <td colSpan={2}>연결된 정산계좌가 없습니다.</td>
                     </tr>
                   )}
+                  {visibleAccounts.map((account) => (
+                    <tr
+                      key={
+                        account.account_id ??
+                        `${account.owner_type}-${account.merchant_id ?? "platform"}`
+                      }
+                    >
+                      <td>{account.account_holder || account.owner_type}</td>
+                      <td>
+                        {[account.bank_name, maskedAccountNumber(account.account_number)]
+                          .filter(Boolean)
+                          .join(" ") || "등록된 계좌 정보 없음"}
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
-          )}
-          <h3>정산 계좌</h3>
-          <div className="scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>수취 주체</th>
-                  <th>정산 계좌</th>
-                  <th>확인 상태</th>
-                </tr>
-              </thead>
-              <tbody>
-                {!visibleAccounts.length && (
-                  <tr>
-                    <td colSpan={3}>연결된 정산계좌가 없습니다.</td>
-                  </tr>
-                )}
-                {visibleAccounts.map((account) => (
-                  <tr key={account.account_id ?? `${account.owner_type}-${account.merchant_id ?? "platform"}`}>
-                    <td>{account.account_holder || account.owner_type}</td>
-                    <td>{[account.bank_name, account.account_number].filter(Boolean).join(" ")}</td>
-                    <td>
-                      <Chip s={account.is_verified ? "확인 완료" : "미확인"} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          </section>
           {!locked && (
             <div className="actions">
-              <B onClick={onBack}>이전: 정책 수정</B>
-              <B onClick={onSave}>초안 저장</B>
+              <B onClick={onBack}>이전</B>
               <B primary onClick={next}>
-                최종 확인 →
+                다음
               </B>
             </div>
           )}
-        </Panel>
+        </div>
       )}
     </>
   );

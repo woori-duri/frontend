@@ -1,7 +1,7 @@
 /**
  * 담당자: 김수아
  * 날짜: 2026-12-02
- * 기능: 은행 시연 상태를 메모리에서 관리하고 브라우저에 남은 콘솔 초안을 지웁니다.
+ * 기능: 은행 콘솔의 입점사·템플릿 시연 자료를 비우고 브라우저에 남은 초안을 지웁니다.
  */
 import { useEffect, useRef, useState } from "react";
 import {
@@ -22,6 +22,7 @@ const { ind, keys, clone, now, uid } = d;
 const emptyBankData = {
   industry_template: [],
   platform_template: [],
+  merchant: [],
   review_history: [],
 };
 export default function useBankConsole() {
@@ -132,6 +133,7 @@ export default function useBankConsole() {
       .filter((row) => ["IN_REVIEW", "APPROVED", "REJECTED"].includes(row.status))
       .map((row) => {
         const code = row.industry?.industry_code;
+        const name = row.industry?.industry_name;
         const industry =
           d.industries.find(
             (item) =>
@@ -143,12 +145,12 @@ export default function useBankConsole() {
                 DLV: "DELIVERY",
               })[code] === item.industry_code || code === item.industry_code,
           ) ||
-          d.industries.find((item) => row.industry?.industry_name?.startsWith(item.industry_name));
+          d.industries.find((item) => name?.startsWith(item.industry_name));
         return {
           ...toEditorPolicy(row),
           template_id: -row.template_id,
           backend_template_id: row.template_id,
-          industry_id: industry?.industry_id ?? row.industry_id,
+          industry_id: industry?.industry_id ?? row.industry?.industry_id ?? row.industry_id,
           version: row.version,
           status: row.status,
           approved_by: row.approved_by,

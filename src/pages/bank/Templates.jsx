@@ -11,6 +11,7 @@ const { ind } = d;
 import AiDraftDialog from "./components/templates/AiDraftDialog.jsx";
 import TemplateEditor from "./components/templates/TemplateEditor.jsx";
 import AiDraftReview from "./components/templates/AiDraftReview.jsx";
+import IndustryIcon from "../../components/ui/IndustryIcon.jsx";
 
 export default function Page(state) {
   const [aiOpen, setAiOpen] = useState(false);
@@ -27,7 +28,6 @@ export default function Page(state) {
     open,
     templates,
     industryListError,
-    platforms,
     registerSubmittedIndustry,
   } = state;
   /**
@@ -110,7 +110,7 @@ export default function Page(state) {
                 .size,
             ],
             ["승인 검토 대기", templates.filter((t) => t.status === "IN_REVIEW").length],
-            ["등록 플랫폼", platforms.length],
+            ["등록 템플릿", templates.length],
           ]}
         />
         <Panel>
@@ -136,7 +136,7 @@ export default function Page(state) {
             {rows.map((t) => (
               <button className="template-btn" key={t.template_id} onClick={() => open(t)}>
                 <span className="domainicon">
-                  {t.industry_id === 1 ? "✚" : t.industry_id === 2 ? "✈" : "▤"}
+                  <IndustryIcon code={templateIndustry(t)?.industry_code} />
                 </span>
                 <span>
                   <strong>{templateIndustry(t)?.industry_name || "업종 미확인"}</strong>

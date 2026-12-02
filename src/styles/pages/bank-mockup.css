@@ -1,7 +1,7 @@
 /**
  * 담당자: 김수아
- * 날짜: 2026-12-02
- * 기능: 업종 템플릿 카드와 플랫폼 등록 업종 선택 스타일을 적용합니다.
+ * 날짜: 2026-12-03
+ * 기능: 은행 업무 화면의 카드와 입력 상태 및 계약정보 확인 목록을 꾸밉니다.
  */
 
 .bank-console .bank-mockup {
@@ -1114,8 +1114,255 @@
   padding-top: 12px;
   border-top: 1px solid #e2e8f0;
 }
+.bank-console .bank-mockup .ai-create-ready,
+.bank-console .bank-mockup .ai-create-loading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 142px;
+  padding: 12px 20px;
+  overflow: hidden;
+  border-radius: 18px;
+  background: linear-gradient(110deg, #f1f8ff, #eaf5ff 70%, #f6f8ff);
+}
+.bank-console .bank-mockup .ai-create-ready-mascot {
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 118px;
+  flex: none;
+}
+.bank-console .bank-mockup .ai-create-ready-mascot img {
+  width: 92px;
+  height: 92px;
+  object-fit: contain;
+}
+.bank-console .bank-mockup .ai-create-ready-copy {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.bank-console .bank-mockup .ai-create-ready-copy strong {
+  color: #17345d;
+  font-size: 16px;
+  font-weight: 800;
+}
+.bank-console .bank-mockup .ai-create-ready-copy span {
+  color: #526b88;
+  font-size: 13px;
+}
+.bank-console .bank-mockup .ai-create-ready-copy small {
+  color: #829bb8;
+  font-size: 11px;
+}
+.bank-console .bank-mockup .ai-create-ready-copy small:last-child {
+  margin-top: 3px;
+}
+.bank-console .bank-mockup .ai-create-loading-mascot {
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 118px;
+  flex: none;
+  animation: seipi-drift 3s ease-in-out infinite;
+}
+.bank-console .bank-mockup .ai-create-loading-mascot img {
+  width: 105px;
+  height: 105px;
+  object-fit: contain;
+}
+.bank-console .bank-mockup .ai-create-loading-messages {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.bank-console .bank-mockup .ai-create-loading-message {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: #9bb4d0;
+  font-size: 13px;
+  transition:
+    color 300ms ease,
+    transform 300ms ease,
+    opacity 300ms ease;
+}
+.bank-console .bank-mockup .ai-create-loading-message.current {
+  color: #17345d;
+  font-size: 16px;
+  font-weight: 800;
+  animation: ai-message-rise 350ms ease-out both;
+}
+.bank-console .bank-mockup .ai-create-loading-message.done {
+  opacity: 0.72;
+}
+.bank-console .bank-mockup .ai-create-loading-mark {
+  width: 22px;
+  flex: none;
+  color: #3182f6;
+  font-size: 16px;
+  text-align: center;
+}
+.bank-console .bank-mockup .ai-create-loading-message.current .ai-create-loading-mark {
+  animation: ai-dots-pulse 1.2s ease-in-out infinite;
+}
+@keyframes seipi-drift {
+  0%,
+  100% {
+    transform: translate(-3px, 2px) rotate(-2deg);
+  }
+  50% {
+    transform: translate(5px, -5px) rotate(2deg);
+  }
+}
+@keyframes ai-message-rise {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes ai-dots-pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+@media (max-width: 560px) {
+  .bank-console .bank-mockup .ai-create-ready,
+  .bank-console .bank-mockup .ai-create-loading {
+    gap: 8px;
+    padding: 12px;
+  }
+  .bank-console .bank-mockup .ai-create-ready-mascot,
+  .bank-console .bank-mockup .ai-create-loading-mascot {
+    width: 80px;
+  }
+  .bank-console .bank-mockup .ai-create-ready-mascot img {
+    width: 72px;
+    height: 72px;
+  }
+  .bank-console .bank-mockup .ai-create-ready-copy strong {
+    font-size: 14px;
+  }
+  .bank-console .bank-mockup .ai-create-loading-mascot img {
+    width: 76px;
+    height: 76px;
+  }
+  .bank-console .bank-mockup .ai-create-loading-message.current {
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bank-console .bank-mockup .ai-create-loading-mascot,
+  .bank-console .bank-mockup .ai-create-loading-message.current,
+  .bank-console .bank-mockup .ai-create-loading-message.current .ai-create-loading-mark {
+    animation: none;
+  }
+}
 .bank-console .bank-mockup .custom-grid.format-empty {
   grid-template-columns: 1.2fr 0.7fr 1fr auto;
+}
+.bank-console .bank-mockup .policy-layout.registration-layout {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 1120px;
+  margin-inline: auto;
+}
+.bank-console .bank-mockup .registration-layout > .panel {
+  padding: 28px 32px;
+}
+.bank-console .bank-mockup .registration-picker-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-top: 28px;
+  margin-bottom: 12px;
+}
+.bank-console .bank-mockup .registration-picker-heading h3,
+.bank-console .bank-mockup .registration-selection-summary h3 {
+  margin: 0 0 5px;
+  color: #18324f;
+  font-size: 15px;
+}
+.bank-console .bank-mockup .registration-picker-heading p {
+  margin: 0;
+  color: #64748b;
+  font-size: 12px;
+}
+.bank-console .bank-mockup .registration-picker-heading > span {
+  flex: none;
+  padding: 6px 10px;
+  border-radius: 99px;
+  background: #eef6ff;
+  color: #0067b1;
+  font-size: 12px;
+  font-weight: 700;
+}
+.bank-console .bank-mockup .registration-selection-summary {
+  margin-top: 20px;
+  padding: 18px 20px;
+  border: 1px solid #cfe2f5;
+  border-radius: 12px;
+  background: #f7fbff;
+}
+.bank-console .bank-mockup .registration-review-intro {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 24px 0;
+  padding: 20px 22px;
+  border: 1px solid #cfe2f5;
+  border-radius: 14px;
+  background: #f3f8fe;
+}
+.bank-console .bank-mockup .registration-review-icon {
+  display: grid;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 50%;
+  background: #0067b1;
+  color: white;
+  font-weight: 700;
+}
+.bank-console .bank-mockup .registration-review-intro h3 {
+  margin: 0 0 5px;
+  color: #18324f;
+  font-size: 16px;
+}
+.bank-console .bank-mockup .registration-review-intro p {
+  margin: 0;
+  color: #526b86;
+  font-size: 13px;
+}
+.bank-console .bank-mockup .registration-review-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.bank-console .bank-mockup .registration-review-item {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+  padding: 18px 20px;
+  border: 1px solid #dce6f0;
+  border-radius: 12px;
+  background: #fff;
+}
+.bank-console .bank-mockup .registration-review-item span {
+  color: #64748b;
+  font-size: 12px;
+}
+.bank-console .bank-mockup .registration-review-item strong {
+  overflow-wrap: anywhere;
+  color: #18324f;
+  font-size: 17px;
 }
 .bank-console .bank-mockup .registration-layout .registration-empty {
   display: grid;
@@ -1132,9 +1379,9 @@
 /* 담당자: 김다윤 | 날짜: 2026-12-02 | 기능: 업종 승인본 세로 목록과 원형 선택 상태를 표시합니다. */
 .bank-console .bank-mockup .registration-options {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
-  margin: 12px 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 14px 0 0;
 }
 .bank-console .bank-mockup .registration-option {
   display: flex;
@@ -1162,6 +1409,25 @@
   border-color: #0067b1;
   background: #eef6ff;
   color: #005a9c;
+}
+.bank-console .bank-mockup .registration-option:hover {
+  border-color: #80b7e2;
+  background: #f7fbff;
+}
+.bank-console .bank-mockup .registration-option:focus-visible {
+  outline: 3px solid #9bcaf1;
+  outline-offset: 2px;
+}
+@media (max-width: 700px) {
+  .bank-console .bank-mockup .registration-layout > .panel {
+    padding: 20px;
+  }
+  .bank-console .bank-mockup .registration-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bank-console .bank-mockup .registration-review-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .bank-console .bank-mockup .registration-radio {
   display: grid;
@@ -1357,50 +1623,129 @@
   max-width: 1440px;
   padding-inline: 32px;
 }
-.bank-console .platform-template-editor .template-flow-bar,
-.bank-console .platform-template-editor .industry-template-summary,
+.bank-console .platform-template-editor .platform-policy-intro {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 8px 0 20px;
+  padding: 0 4px;
+}
+.bank-console .platform-template-editor .platform-policy-intro h2 {
+  margin: 0 0 6px;
+  color: #143657;
+  font-size: clamp(22px, 2vw, 28px);
+  letter-spacing: -0.04em;
+}
+.bank-console .platform-template-editor .platform-policy-intro p {
+  margin: 0;
+  color: #6b8199;
+  font-size: 13px;
+}
+.bank-console .platform-template-editor .platform-policy-progress {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.bank-console .platform-template-editor .platform-policy-progress span {
+  padding: 9px 12px;
+  border: 1px solid #d6e6f5;
+  border-radius: 10px;
+  background: #fff;
+  color: #617a92;
+  font-size: 12px;
+}
+.bank-console .platform-template-editor .platform-policy-progress b {
+  color: #0877cf;
+}
 .bank-console .platform-template-editor .platform-hold-card {
   border: 1px solid #dce8f5;
   border-radius: 18px;
   background: #fff;
   box-shadow: 0 5px 18px rgb(41 83 126 / 7%);
 }
-.bank-console .platform-template-editor .industry-template-summary {
-  flex: 1 1 700px;
-}
-.bank-console .platform-template-editor .platform-template-summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
-  gap: 14px;
-}
-.bank-console .platform-template-editor .platform-template-meta {
-  flex: 0 1 230px;
-  padding: 14px 20px;
-  border: 1px solid #dce8f5;
-  border-radius: 18px;
-  background: #fff;
-  box-shadow: 0 5px 18px rgb(41 83 126 / 7%);
-}
-.bank-console .platform-template-editor .platform-template-meta .row {
-  padding-block: 10px;
-}
 .bank-console .platform-template-editor .platform-template-main {
   min-width: 0;
 }
-.bank-console .platform-template-editor .platform-template-inherit-note {
-  margin-top: 18px;
-  padding: 14px 18px;
-  border: 1px solid #d5e8fb;
-  border-left: 3px solid #0877cf;
-  border-radius: 0 12px 12px 0;
-  background: #f0f7ff;
-  color: #365470;
+.bank-console .platform-template-editor .policygrid .pcard {
+  border: 1px solid #dce8f5;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgb(41 83 126 / 5%);
+}
+.bank-console .platform-template-editor .policygrid .pcard:focus-within {
+  border-color: #8bbbe9;
+  box-shadow: 0 0 0 3px rgb(8 119 207 / 10%);
+}
+.bank-console .platform-template-editor .custom-intro {
+  margin: 4px 0 0;
+  color: #617a92;
   font-size: 13px;
   line-height: 1.6;
 }
-.bank-console .platform-template-editor .platform-template-inherit-note b {
-  color: #18324f;
+.bank-console .platform-template-editor .custom-selection-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 74px;
+  margin-top: 18px;
+  padding: 10px 12px;
+  overflow-x: auto;
+  border-radius: 999px;
+  background: #edf2f6;
+}
+.bank-console .platform-template-editor .custom-selection-tab {
+  flex: 0 0 auto;
+  min-height: 48px;
+  padding: 10px 20px;
+  border: 1px solid #dce7f1;
+  border-radius: 999px;
+  background: #f8fbff;
+  color: #607b93;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.bank-console .platform-template-editor .custom-selection-tab:hover,
+.bank-console .platform-template-editor .custom-selection-tab.is-selected {
+  border-color: #72a9e5;
+  background: #fff;
+  color: #1767b9;
+}
+.bank-console .platform-template-editor .custom-selection-tab:focus-visible {
+  outline: 2px solid #1767d9;
+  outline-offset: 2px;
+}
+.bank-console .platform-template-editor .custom-selection-bar + .custom-list:empty {
+  display: none;
+}
+.bank-console .platform-template-editor .custom-field-option {
+  overflow: hidden;
+  border: 1px solid #d9e7f5;
+  border-radius: 12px;
+  background: #fbfdff;
+}
+.bank-console .platform-template-editor .custom-field-option .custom-row {
+  margin: 0 !important;
+  padding: 16px;
+}
+.bank-console .platform-template-editor .custom-add-form {
+  margin-top: 30px;
+  padding: 18px;
+  border: 1px solid #dce8f5;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+@media (max-width: 700px) {
+  .bank-console .platform-template-editor .platform-policy-intro {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .bank-console .platform-template-editor .platform-policy-progress {
+    flex-wrap: wrap;
+  }
 }
 .bank-console .platform-template-editor .industry-policy-heading {
   margin: 22px 0 14px;
@@ -1436,6 +1781,67 @@
 .bank-console .platform-template-editor .platform-hold-card fieldset > .section:first-child {
   grid-column: 1 / -1;
 }
+.bank-console .platform-template-editor .platform-hold-toggle-row {
+  margin: 0 0 4px;
+}
+.bank-console .platform-template-editor .platform-hold-choices {
+  width: 100%;
+}
+.bank-console .platform-template-editor .platform-hold-choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 74px;
+  padding: 14px 18px;
+  border: 1px solid #d6e0ea;
+  border-radius: 11px;
+  background: #fff;
+  color: #17324e;
+  text-align: left;
+  cursor: pointer;
+}
+.bank-console .platform-template-editor .platform-hold-choice.selected {
+  border: 2px solid #0067ac;
+  padding: 13px 17px;
+  background: #edf4ff;
+}
+.bank-console .platform-template-editor .platform-hold-choice:focus-visible {
+  outline: 2px solid #0876c7;
+  outline-offset: 3px;
+}
+.bank-console .platform-template-editor .platform-hold-choice.selected .radio-dot {
+  border: 4px solid #0067ac;
+}
+.bank-console .platform-template-editor .platform-hold-choice b {
+  display: block;
+  font-size: 14px;
+}
+.bank-console .platform-template-editor .platform-hold-choice-copy {
+  flex: 1;
+  min-width: 0;
+}
+.bank-console .platform-template-editor .platform-hold-choice small {
+  display: block;
+  margin-top: 3px;
+  color: #70869c;
+  font-size: 12px;
+}
+.bank-console .platform-template-editor .platform-hold-choice-state {
+  flex: none;
+  padding: 6px 12px;
+  border: 1px solid #c6def4;
+  border-radius: 999px;
+  background: #fff;
+  color: #0067ac;
+  font-size: 12px;
+  font-weight: 700;
+}
+.bank-console .platform-template-editor .platform-hold-choice-help {
+  margin: 10px 2px 0;
+  color: #71869b;
+  font-size: 12px;
+}
 .bank-console .platform-template-editor .platform-hold-card fieldset > .row {
   grid-column: 1 / -1;
 }
@@ -1448,6 +1854,29 @@
   border-color: #d6e3f1;
   border-radius: 11px;
   background: #fbfdff;
+}
+.bank-console .platform-template-editor .platform-hold-card input[type="number"],
+.bank-console .platform-template-editor .platform-hold-card textarea {
+  box-sizing: border-box;
+  height: 48px;
+  min-height: 48px;
+}
+.bank-console .platform-template-editor .platform-hold-card textarea {
+  resize: vertical;
+}
+.bank-console .platform-template-editor .platform-hold-card [aria-invalid="true"] {
+  border-color: #d96359;
+}
+.bank-console .platform-template-editor .platform-hold-card .platform-hold-field-error {
+  display: block;
+  margin: 2px 0 0;
+  color: #bd4037;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.bank-console .platform-template-editor .original + .refund-review {
+  margin-top: 18px;
 }
 .bank-console .platform-template-editor .industry-template-header-actions .chip {
   white-space: nowrap;
@@ -1796,4 +2225,131 @@
 
 .bank-console .bank-mockup .contract-review-field {
   display: block;
+}
+
+.bank-console .bank-mockup .contract-info-page {
+  display: grid;
+  gap: 16px;
+}
+
+.bank-console .bank-mockup .contract-info-page > .panel {
+  margin-top: 0;
+}
+
+.bank-console .bank-mockup .contract-info-summary {
+  border-color: #c7deda;
+  background: #f4faf8;
+}
+
+.bank-console .bank-mockup .contract-info-summary .muted,
+.bank-console .bank-mockup .contract-info-heading .muted {
+  margin: 4px 0 0;
+}
+
+.bank-console .bank-mockup .contract-info-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin-top: 16px;
+  padding-top: 13px;
+  border-top: 1px solid #d5e8e2;
+  color: var(--muted);
+}
+
+.bank-console .bank-mockup .contract-info-counts b {
+  margin-left: 5px;
+  color: var(--ink);
+}
+
+.bank-console .bank-mockup .contract-info-section {
+  border-left: 4px solid var(--teal);
+}
+
+.bank-console .bank-mockup .contract-info-accounts {
+  border-left-color: var(--blue);
+}
+
+.bank-console .bank-mockup .contract-info-heading {
+  margin-bottom: 16px;
+}
+
+.bank-console .bank-mockup .contract-info-heading h2 {
+  font-size: 19px;
+  line-height: 1.4;
+}
+
+.bank-console .bank-mockup .contract-info-heading .muted {
+  font-size: 14px;
+}
+
+.bank-console .bank-mockup .contract-info-section table {
+  min-width: 760px;
+  font-size: 14px;
+}
+
+.bank-console .bank-mockup .contract-info-section th {
+  font-size: 13px;
+  padding: 13px 12px;
+}
+
+.bank-console .bank-mockup .contract-info-section td {
+  padding: 16px 12px;
+  font-size: 14px;
+}
+
+.bank-console .bank-mockup .contract-info-section td b {
+  font-size: inherit;
+  line-height: 1.5;
+}
+
+.bank-console .bank-mockup .contract-info-section td .btn {
+  font-size: 13px;
+}
+
+.bank-console .bank-mockup .contract-info-contracts td {
+  vertical-align: middle;
+}
+
+.bank-console .bank-mockup .contract-info-contracts td small {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.bank-console .bank-mockup .contract-info-status {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.bank-console .bank-mockup .contract-info-status.ok {
+  color: #126c50;
+  background: #e4f4ec;
+}
+
+.bank-console .bank-mockup .contract-info-status.pending {
+  color: #895d14;
+  background: #fff3dc;
+}
+
+.bank-console .bank-mockup .contract-info-status.error {
+  color: #a33a38;
+  background: #fdebea;
+}
+
+.bank-console .bank-mockup .contract-info-error {
+  max-width: 260px;
+  overflow-wrap: anywhere;
+  color: #a33a38 !important;
+}
+
+@media (max-width: 700px) {
+  .bank-console .bank-mockup .contract-info-summary .between {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
 }
