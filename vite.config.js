@@ -1,16 +1,21 @@
 /**
  * 담당자: 최윤하
- * 날짜: 2026-12-01
- * 기능: 기존 은행 API와 분리된 로컬 분석 API 개발 프록시를 구성합니다.
+ * 날짜: 2026-12-02
+ * 기능: 기존 은행 분석 API와 로컬 AI 시연 인증 프록시의 개발 경로를 구성합니다.
  */
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import fs from "node:fs";
 import path from "node:path";
 import siteConfiguration from "./.figma/make/site.json";
 // Vite config — https://vitejs.dev/config/
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode, command }) => {
+  const env = loadEnv(mode, process.cwd(), "");
+  const demoProxyUrl = env.AI_DEMO_PROXY_URL;
+  if (command === "serve" && !demoProxyUrl) {
+    throw new Error("AI_DEMO_PROXY_URL 환경변수에 로컬 시연 프록시 주소를 설정해 주세요.");
+  }
   // .figma/make/deploy-preview passes `--mode development` for cached-preview builds.
   const emitSourcemaps = mode === "development";
   return {
@@ -35,6 +40,12 @@ export default defineConfig(({ mode }) => {
     },
     server: {
       proxy: {
+        "/ai-analytics": {
+          target: demoProxyUrl,
+          changeOrigin: true,
+          timeout: 210000,
+          proxyTimeout: 210000,
+        },
         "/analytics-api": {
           target: process.env.ANALYTICS_API_URL || "http://127.0.0.1:8000",
           changeOrigin: true,

@@ -1,0 +1,217 @@
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-02
+ * 기능: 은행 분석 리포트의 색상으로 AI 응답과 시연 인증 안내를 배치합니다.
+ */
+.analytics-workspace .ai-finance {
+  gap: 13px;
+}
+.analytics-workspace .ai-intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.analytics-workspace .ai-intro h3 {
+  color: var(--report-ink);
+  font-size: 19px;
+}
+.analytics-workspace .ai-intro p {
+  color: var(--report-muted);
+  font-size: 13px;
+  margin-top: 4px;
+}
+.analytics-workspace .ai-model-meta {
+  display: grid;
+  gap: 3px;
+  color: var(--report-muted);
+  font-size: 12px;
+}
+.analytics-workspace .ai-model-meta span:first-child {
+  color: var(--report-blue);
+  font-weight: 700;
+}
+.analytics-workspace .ai-suggestions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 8px;
+}
+.analytics-workspace .ai-suggestions button {
+  display: grid;
+  gap: 5px;
+  padding: 12px;
+  text-align: left;
+  white-space: normal;
+  background: #f5f9fd;
+  border: 1px solid var(--report-line);
+  border-radius: 8px;
+}
+.analytics-workspace .ai-suggestions small {
+  color: var(--report-blue);
+  font-weight: 700;
+}
+.analytics-workspace .ai-conversation {
+  display: grid;
+  gap: 12px;
+  max-height: 65vh;
+  overflow-y: auto;
+}
+.analytics-workspace .ai-message {
+  max-width: 100%;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--report-line);
+  border-radius: 10px;
+  background: #fff;
+}
+.analytics-workspace .ai-message.is-user {
+  width: fit-content;
+  max-width: min(85%, 700px);
+  justify-self: end;
+  background: #eaf3fe;
+  border-color: #cee2f5;
+}
+.analytics-workspace .ai-message.is-error {
+  border-color: #e9b8bd;
+  background: #fff5f5;
+}
+.analytics-workspace .ai-message.is-waiting {
+  color: var(--report-blue);
+}
+.analytics-workspace .ai-message p {
+  overflow-wrap: anywhere;
+}
+.analytics-workspace .ai-answer {
+  display: grid;
+  gap: 12px;
+}
+.analytics-workspace .ai-answer-label {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+}
+.analytics-workspace .ai-answer-label span,
+.analytics-workspace .ai-provenance {
+  color: var(--report-muted);
+  font-size: 12px;
+}
+.analytics-workspace .ai-answer-text {
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+.analytics-workspace .ai-state-label {
+  color: #a45b18;
+  font-weight: 700;
+}
+.analytics-workspace .ai-insights {
+  padding-left: 20px;
+  list-style: disc;
+}
+.analytics-workspace .ai-compose {
+  display: grid;
+  gap: 7px;
+}
+.analytics-workspace .ai-compose label {
+  font-weight: 700;
+}
+.analytics-workspace .ai-compose textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 86px;
+  padding: 10px;
+  border: 1px solid #bdccda;
+  border-radius: 7px;
+  font: inherit;
+}
+.analytics-workspace .ai-compose > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.analytics-workspace .ai-compose small {
+  color: var(--report-muted);
+}
+.analytics-workspace .ai-dots {
+  display: inline-block;
+  animation: ai-pulse 1s infinite alternate;
+}
+@keyframes ai-pulse {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.analytics-workspace .ai-bars {
+  display: grid;
+  gap: 9px;
+}
+.analytics-workspace .ai-bars-row {
+  display: grid;
+  grid-template-columns: minmax(90px, 150px) minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  font-size: 12px;
+}
+.analytics-workspace .ai-bars-group,
+.analytics-workspace .ai-bars-stack {
+  display: flex;
+  min-height: 20px;
+  gap: 3px;
+}
+.analytics-workspace .ai-bars-group {
+  flex-direction: column;
+}
+.analytics-workspace .ai-bars-segment {
+  min-height: 10px;
+  border-radius: 3px;
+}
+.analytics-workspace .ai-point-chart svg {
+  display: block;
+  max-width: 100%;
+  background: #f9fbfe;
+}
+.analytics-workspace .ai-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 12px;
+}
+.analytics-workspace .ai-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.analytics-workspace .ai-legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.analytics-workspace .ai-anomaly-note {
+  color: #a43d4a;
+  font-size: 12px;
+}
+.analytics-workspace .ai-login-link {
+  display: inline-block;
+  margin-top: 8px;
+  color: var(--report-blue);
+  font-weight: 700;
+  text-decoration: underline;
+}
+.analytics-workspace .ai-heatmap td {
+  text-align: center;
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .analytics-workspace .ai-compose > div {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .analytics-workspace .ai-message.is-user {
+    max-width: 100%;
+  }
+}

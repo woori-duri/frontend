@@ -1,7 +1,7 @@
 /**
  * 담당자: 최윤하
  * 날짜: 2026-12-02
- * 기능: 실제 분석 기능에 맞춰 은행 리포트 본문의 메뉴와 출처 안내를 구성합니다.
+ * 기능: 은행 리포트의 기존 분석 메뉴와 AI 금융 분석 화면을 연결합니다.
  */
 import { useState } from "react";
 import "../../styles/pages/report-workspace.css";
@@ -9,6 +9,7 @@ import LiveReport from "./reports/LiveReport.jsx";
 import LiveForecast from "./reports/LiveForecast.jsx";
 import LiveClusters from "./reports/LiveClusters.jsx";
 import LiveAnomalies from "./reports/LiveAnomalies.jsx";
+import AiFinance from "./reports/AiFinance.jsx";
 
 const menus = [
   ["overview", "종합 분석", "결제와 정산 실적, 거래 구성 및 교차 분석"],
@@ -16,6 +17,7 @@ const menus = [
   ["anomalies", "이상징후", "저장된 배치의 탐지 추이와 검토 근거"],
   ["merchants", "입점사 군집", "입점사 단위의 실적과 거래 특성 비교"],
   ["payments", "결제 패턴 군집", "개별 결제 거래 단위의 특성 비교"],
+  ["ai", "AI 금융 분석", "자연어 질문에 대한 분석 설명과 시각화 응답"],
 ];
 
 export default function Reports() {
@@ -49,7 +51,8 @@ export default function Reports() {
       {tab === "forecast" && <LiveForecast />}
       {tab === "anomalies" && <LiveAnomalies />}
       {(tab === "merchants" || tab === "payments") && <LiveClusters key={tab} kind={tab} />}
-      <footer className="analytics-footer">금융 특화 LLM · 준비 중</footer>
+      {tab === "ai" && <AiFinance />}
+      <footer className="analytics-footer">금융 특화 LLM · API 연동 준비 중</footer>
     </div>
   );
 }

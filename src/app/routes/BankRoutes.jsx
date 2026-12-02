@@ -1,14 +1,9 @@
 /**
-<<<<<<< HEAD
  * 담당자: 최윤하
  * 원 작성자: 김다윤
  * 날짜: 2026-11-26
  * 기능: 은행 업무 화면을 연결하고 리포트 진입 제목과 설명을 표시합니다.
-=======
- * 담당자: 김수아
- * 날짜: 2026-11-29
- * 기능: 은행 화면의 직접 접근 권한을 확인하고 기존 메뉴와 업무 페이지를 연결합니다.
->>>>>>> 26d6f12d98b0e13f724661ce8e2f68fb181020a3
+ * 병합 기여자: 김수아
  */
 import ScenarioBar from "../../components/settlement/ScenarioBar.jsx";
 import Templates from "../../pages/bank/Templates.jsx";

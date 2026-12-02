@@ -361,6 +361,7 @@ export function Timeline({
   dateRange,
   area = false,
   forecastStart,
+  highlightAnomalies = false,
 }) {
   const chart = useRef(null);
   const [width, setWidth] = useState(660);
@@ -544,6 +545,22 @@ export function Timeline({
               </g>
             );
           })}
+          {highlightAnomalies &&
+            rows.map((row, i) =>
+              row.anomaly && Number.isFinite(row[series[0]?.[0]]) ? (
+                <circle
+                  key={`anomaly-${i}`}
+                  cx={x(i)}
+                  cy={y(row[series[0][0]])}
+                  r="9"
+                  fill="none"
+                  stroke="#d35462"
+                  strokeWidth="3"
+                >
+                  <title>{`${row.date} · 이상점 · ${format(row[series[0][0]])}`}</title>
+                </circle>
+              ) : null,
+            )}
           {rows.map((row, i) => {
             const position = x(i);
             const from = i ? (x(i - 1) + position) / 2 : left;
