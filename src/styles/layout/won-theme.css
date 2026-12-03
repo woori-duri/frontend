@@ -1,7 +1,7 @@
 /**
- * 담당자: 김다윤
- * 날짜: 2026-11-26
- * 기능: 기존 업무 동작을 유지하며 모든 역할에 목업의 브랜드·탐색·카드·표·입력 디자인을 적용합니다.
+ * 담당자: 최윤하
+ * 날짜: 2026-12-03
+ * 기능: WON 공통 테마와 은행 업무의 좌측 탐색 및 세션 헤더 스타일을 정의합니다.
  */
 @import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css");
 .app,
@@ -446,4 +446,78 @@
   border: 1px solid #bbf7d0;
   color: #15803d;
   border-radius: 9px;
+}
+
+.bank-console .bank-workspace-shell {
+  display: grid;
+  grid-template: auto 1fr / 216px minmax(0, 1fr);
+  background: #f6f8fb;
+}
+.bank-workspace-shell > .workspace {
+  grid-column: 2;
+}
+.bank-workspace-shell > .won-bank-header {
+  grid-area: 1 / 2;
+  box-shadow: none;
+}
+.bank-workspace-shell > .won-bank-header::before {
+  display: none;
+}
+.bank-workspace-shell .won-header-inner {
+  min-height: 62px;
+  justify-content: flex-end;
+}
+.bank-workspace-shell .won-header-actions select,
+.bank-workspace-shell .won-user {
+  font-size: 14px;
+}
+.bank-workspace-shell .won-user small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.won-bank-sidebar {
+  grid-area: 1 / 1 / 3 / 2;
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100dvh;
+  overflow: auto;
+  padding: 25px 12px;
+  border-inline-end: 1px solid var(--line);
+  background: white;
+}
+.won-bank-sidebar .won-brand {
+  margin: 0 5px 23px;
+}
+.won-bank-sidebar .won-brand-copy {
+  word-break: keep-all;
+}
+.won-bank-sidebar .won-brand-copy strong {
+  white-space: normal;
+  font-size: 16px;
+}
+.won-bank-sidebar .won-brand-copy small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.won-bank-sidebar .won-bank-menu {
+  flex-direction: column;
+  gap: 5px;
+  padding: 0;
+}
+.won-bank-sidebar .won-bank-menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 9px 11px;
+  border: 0;
+  border-radius: 9px;
+  font-size: 15px;
+  color: var(--ink);
+  text-align: left;
+}
+.won-bank-sidebar .won-bank-menu button.active {
+  color: var(--blue);
+  background: #e7f2ff;
 }

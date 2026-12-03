@@ -1,43 +1,107 @@
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-03
+ * 기능: 은행 정산 리포트의 조회 조건, 주요 지표, 시연 추이 및 처리 품질을 표시합니다.
+ */
 import { money } from "../../utils/format.js";
 import Button from "../../components/ui/Button.jsx";
-import StatCard from "../../components/ui/StatCard.jsx";
+import Icon from "../../components/ui/Icon.jsx";
 import Panel from "../../components/ui/Panel.jsx";
+
+const reportStats = [
+  {
+    label: "총 매출",
+    value: money(28640000),
+    note: "이전 기간 대비 +8.4%",
+    icon: "chart",
+    tone: "sales",
+  },
+  {
+    label: "지급액",
+    value: money(25920000),
+    note: "매출과 별도 집계",
+    icon: "check",
+    tone: "paid",
+  },
+  { label: "미지급액", value: money(280000), note: "보류·실패 3건", icon: "bell", tone: "pending" },
+  { label: "실패율", value: "1.2%", note: "표본 248건", icon: "chart", tone: "failed" },
+];
 
 function Reports() {
   return (
-    <>
-      <div className="filter-bar">
-        <select>
+    <div className="bank-report">
+      <header className="report-heading">
+        <div>
+          <h1>정산 리포트</h1>
+          <p>매출 흐름과 지급 현황, 정산 처리 품질을 확인합니다.</p>
+        </div>
+        <div className="report-heading-mark" aria-hidden="true">
+          <Icon name="chart" />
+        </div>
+      </header>
+      <div className="report-filters">
+        <select aria-label="조회 기간">
           <option>최근 30일</option>
         </select>
-        <select>
+        <select aria-label="업종">
           <option>업종 전체</option>
         </select>
-        <select>
+        <select aria-label="지역">
           <option>지역 전체</option>
         </select>
-        <select>
+        <select aria-label="거래시간">
           <option>거래시간 전체</option>
         </select>
         <Button variant="ghost">조건 적용</Button>
       </div>
-      <div className="stats report-stats">
-        <StatCard label="총 매출" value={money(28640000)} note="이전 기간 대비 +8.4%" />
-        <StatCard label="지급액" value={money(25920000)} note="매출과 별도 집계" tone="green" />
-        <StatCard label="미지급액" value={money(280000)} note="보류·실패 3건" tone="orange" />
-        <StatCard label="실패율" value="1.2%" note="표본 248건" tone="red" />
-      </div>
+      <dl className="report-stats" aria-label="정산 주요 지표">
+        {reportStats.map(({ label, value, note, icon, tone }) => (
+          <div className={`report-stat report-stat--${tone}`} key={label}>
+            <span className="report-stat-icon">
+              <Icon name={icon} />
+            </span>
+            <div>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+              <small>{note}</small>
+            </div>
+          </div>
+        ))}
+      </dl>
       <div className="report-grid">
-        <Panel title="일별 매출과 지급액">
+        <Panel
+          title="일별 매출과 지급액 추이"
+          action={
+            <div className="chart-legend">
+              <span>
+                <i />
+                매출
+              </span>
+              <span>
+                <i className="payout" />
+                지급액
+              </span>
+            </div>
+          }
+        >
           <div className="chart">
-            <div className="chart-y">
+            <div className="chart-y" aria-hidden="true">
               <span>400만</span>
               <span>300만</span>
               <span>200만</span>
               <span>100만</span>
               <span>0</span>
             </div>
-            <svg viewBox="0 0 600 180" preserveAspectRatio="none">
+            <svg
+              viewBox="0 0 600 180"
+              preserveAspectRatio="none"
+              role="img"
+              aria-label="일별 추이. 매출과 지급액이 등락하며 상승하고, 매출이 지급액보다 높습니다."
+            >
+              <path
+                className="chart-gridlines"
+                d="M0 0H600 M0 45H600 M0 90H600 M0 135H600 M0 180H600"
+              />
               <path
                 className="area"
                 d="M0 150 L80 116 L160 130 L240 72 L320 92 L400 44 L480 75 L600 34 L600 180 L0 180Z"
@@ -51,16 +115,6 @@ function Reports() {
                 points="0,165 80,132 160,142 240,94 320,108 400,68 480,96 600,55"
               />
             </svg>
-            <div className="chart-legend">
-              <span>
-                <i className="blue" />
-                매출
-              </span>
-              <span>
-                <i className="green" />
-                지급액
-              </span>
-            </div>
           </div>
         </Panel>
         <Panel title="업종별 지급 비중">
@@ -89,7 +143,7 @@ function Reports() {
         </Panel>
       </div>
       <Panel title="처리 품질">
-        <div className="metrics">
+        <div className="report-quality">
           <div>
             <span>평균 처리시간</span>
             <b>18분 24초</b>
@@ -119,7 +173,7 @@ function Reports() {
           </span>
         </div>
       </Panel>
-    </>
+    </div>
   );
 }
 

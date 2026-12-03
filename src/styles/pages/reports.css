@@ -1,96 +1,271 @@
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-03
+ * 기능: 은행 리포트의 제목, 조회 조건, 지표 및 차트의 시각적 위계를 정의합니다.
+ */
+.bank-report {
+  --report-subtle: #53657b;
+  --report-payout: #398abf;
+  --report-travel: #168760;
+  --report-medicine: #8657bd;
+  display: grid;
+  gap: 20px;
+}
+.report-heading {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  padding: 24px clamp(18px, 3vw, 36px);
+  min-height: 132px;
+  background: linear-gradient(105deg, #f7fbff, #e9f3ff 58%, #dcecff);
+  border-radius: 18px;
+}
+.bank-console .report-heading h1 {
+  margin: 0;
+  font-size: clamp(28px, 3vw, 42px);
+  font-weight: 820;
+  line-height: 1.15;
+  letter-spacing: -0.055em;
+}
+.report-heading p {
+  margin: 8px 0 0;
+  color: var(--report-subtle);
+  font-size: 15px;
+}
+.report-heading-mark {
+  position: absolute;
+  z-index: -1;
+  right: 7%;
+  top: 18px;
+  display: grid;
+  place-items: center;
+  width: 150px;
+  height: 115px;
+  border: 1px solid #ffffffbe;
+  border-radius: 28px;
+  color: #ffffffed;
+  background: linear-gradient(150deg, #e8f5ff, #7bb7ee);
+  box-shadow:
+    30px -16px 0 #88c3ef55,
+    -29px 25px 0 #a8c9f266;
+  transform: skewX(-12deg) rotate(-8deg);
+}
+.bank-report .report-heading-mark svg {
+  width: 62px;
+  height: 62px;
+}
+.report-filters {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.bank-report .report-filters select,
+.bank-report .report-filters .button {
+  width: auto;
+  min-height: 42px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid #d5e0ec;
+  border-radius: 9px;
+  background: white;
+  font-size: 14px;
+}
+.report-filters select {
+  flex: 1 1 135px;
+}
+.bank-report .report-filters .button {
+  color: var(--blue);
+  font-weight: 750;
+}
+.report-stats,
+.report-quality {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+.report-stat {
+  --stat-accent: #0067ac;
+  --stat-background: #eaf3ff;
+  --stat-icon: #d6e9ff;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 17px 14px;
+  background: var(--stat-background);
+  border-radius: 14px;
+}
+.report-stat--paid {
+  --stat-accent: #087350;
+  --stat-background: #ebf7f2;
+  --stat-icon: #d3f0e5;
+}
+.report-stat--pending {
+  --stat-accent: #955909;
+  --stat-background: #fcf5e8;
+  --stat-icon: #fae9c5;
+}
+.report-stat--failed {
+  --stat-accent: #af3751;
+  --stat-background: #fbeef2;
+  --stat-icon: #f8dce5;
+}
+.report-stat-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  color: var(--stat-accent);
+  background: var(--stat-icon);
+}
+.report-stat dt,
+.report-quality span {
+  font-size: 14px;
+  font-weight: 650;
+}
+.report-stat dd,
+.report-quality b {
+  margin: 2px 0;
+  font-size: clamp(20px, 2vw, 30px);
+  font-weight: 800;
+  line-height: 1.22;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.report-stat small,
+.report-quality small {
+  color: var(--report-subtle);
+  font-size: 13px;
+}
 .report-grid {
   display: grid;
-  grid-template-columns: 1.5fr 0.8fr;
+  grid-template-columns: minmax(0, 1.67fr) minmax(0, 1fr);
   gap: 16px;
 }
-.report-grid .panel {
+.bank-console .bank-report .panel,
+.bank-console .bank-report .panel + .panel {
   min-width: 0;
+  margin: 0;
+  padding: 18px;
+  box-shadow: none;
+}
+.bank-report .panel-title {
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin: 0 0 17px;
+}
+.bank-report .panel-title h3 {
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.35;
 }
 .chart {
-  position: relative;
-  height: 210px;
-  padding: 8px 12px 25px 40px;
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  grid-template-rows: 184px;
+  gap: 8px;
+  align-items: stretch;
+  padding: 8px 3px 9px 0;
 }
-.chart svg {
+.bank-report .chart svg {
+  align-self: center;
   width: 100%;
-  height: 160px;
+  height: 184px;
   overflow: visible;
 }
-.chart .area {
-  fill: rgba(23, 103, 217, 0.07);
-}
-.line1,
-.line2 {
-  fill: none;
-  stroke: var(--blue);
-  stroke-width: 3;
+.chart .chart-gridlines {
+  stroke: #e1e9f1;
+  stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
-.line2 {
-  stroke: var(--green);
-  stroke-width: 2;
-  stroke-dasharray: 5 5;
+.chart .area {
+  fill: #e9f3fe;
+  stroke: none;
+}
+.chart .line1,
+.chart .line2 {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 2.5px;
+  vector-effect: non-scaling-stroke;
+}
+.chart .line2 {
+  stroke: var(--report-payout);
+  stroke-dasharray: 5 4;
 }
 .chart-y {
-  position: absolute;
-  inset: 7px auto 30px 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  color: #8799aa;
-  font-size: 8px;
+  margin-block: -8px;
+  line-height: 16px;
+  white-space: nowrap;
+  text-align: right;
+  color: var(--report-subtle);
+  font-size: 12px;
 }
-.chart-legend {
-  display: flex;
-  justify-content: center;
-  gap: 20px;
-  font-size: 8px;
-}
+.chart-legend,
 .chart-legend span {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 12px;
+  font-size: 13px;
+}
+.chart-legend span {
+  gap: 6px;
 }
 .chart-legend i,
 .legend-list i {
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 3px;
   background: var(--blue);
 }
-.chart-legend i.green,
+.chart-legend i.payout {
+  background: var(--report-payout);
+}
 .legend-list i.green {
-  background: var(--green);
+  background: var(--report-travel);
 }
 .legend-list i.purple {
-  background: var(--purple);
+  background: var(--report-medicine);
 }
 .donut-wrap {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 24px;
-  min-height: 210px;
+  gap: 14px;
+  min-height: 201px;
 }
 .donut {
-  width: 135px;
-  height: 135px;
+  position: relative;
+  width: clamp(116px, 11vw, 168px);
+  aspect-ratio: 1;
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: conic-gradient(var(--blue) 0 46%, var(--green) 46% 78%, var(--purple) 78%);
+  background: conic-gradient(
+    var(--blue) 0 46%,
+    var(--report-travel) 46% 78%,
+    var(--report-medicine) 78%
+  );
 }
 .donut::before {
   content: "";
   position: absolute;
-  width: 82px;
-  height: 82px;
+  inset: 17%;
   border-radius: 50%;
   background: white;
 }
 .donut span {
   position: relative;
-  z-index: 1;
   text-align: center;
 }
 .donut b,
@@ -98,48 +273,43 @@
   display: block;
 }
 .donut b {
-  font-size: 13px;
+  font-size: 20px;
+  line-height: 1.2;
 }
 .donut small {
-  color: var(--muted);
-  font-size: 8px;
+  margin-top: 3px;
+  color: var(--report-subtle);
+  font-size: 12px;
+}
+.legend-list {
+  min-width: 108px;
 }
 .legend-list p {
   display: flex;
   align-items: center;
   gap: 7px;
-  min-width: 100px;
-  font-size: 9px;
+  margin: 4px 0;
+  font-size: 14px;
 }
 .legend-list b {
   margin-left: auto;
 }
-.metrics {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
+.report-quality {
   margin-bottom: 16px;
 }
-.metrics > div {
-  padding: 3px 18px;
-  border-right: 1px solid var(--line);
+.report-quality > div {
+  padding: 2px 10px;
+  border-inline-start: 1px solid var(--line);
 }
-.metrics > div:last-child {
+.report-quality > div:first-child {
+  padding-inline-start: 0;
   border: 0;
 }
-.metrics span,
-.metrics b,
-.metrics small {
+.report-quality span,
+.report-quality b,
+.report-quality small {
   display: block;
 }
-.metrics span {
-  color: var(--muted);
-  font-size: 9px;
-}
-.metrics b {
-  margin: 6px 0 3px;
-  font-size: 14px;
-}
-.metrics small {
-  color: #8597a9;
-  font-size: 8px;
+.report-quality b {
+  font-size: clamp(19px, 1.9vw, 24px);
 }

@@ -1,7 +1,7 @@
 /**
- * 담당자: 김다윤
- * 날짜: 2026-11-26
- * 기능: 기존 역할별 화면 배치를 유지하며 공통 목업 상단 탐색의 반응형 표시를 조정합니다.
+ * 담당자: 최윤하
+ * 날짜: 2026-12-03
+ * 기능: 화면 너비에 따라 공통 레이아웃과 은행 리포트의 메뉴, 지표 및 차트를 재배치합니다.
  */
 @media (max-width: 1120px) {
   .updated,
@@ -477,5 +477,73 @@
   .bank-console main,
   .app.won-participant-shell main {
     padding: 18px 14px 60px;
+  }
+}
+
+@media (max-width: 720px), (961px <= width <= 1230px) {
+  .bank-report .report-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 960px) {
+  .bank-console .bank-workspace-shell {
+    display: flex;
+    flex-direction: column;
+  }
+  .bank-workspace-shell > .won-bank-sidebar {
+    position: static;
+    height: auto;
+    width: 100%;
+    padding: 14px 14px 8px;
+    border-inline-end: 0;
+  }
+  .won-bank-sidebar .won-brand {
+    margin-bottom: 10px;
+  }
+  .won-bank-sidebar .won-bank-menu {
+    flex-direction: row;
+  }
+  .bank-workspace-shell > .won-bank-header {
+    position: static;
+  }
+}
+@media (721px <= width <= 850px) {
+  .report-stat {
+    gap: 8px;
+    padding-inline: 10px;
+  }
+  .report-stat-icon {
+    width: 28px;
+    height: 28px;
+  }
+}
+@media (max-width: 720px) {
+  .bank-report .report-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bank-report .report-quality {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .report-quality > div:nth-child(odd) {
+    padding-inline-start: 0;
+    border: 0;
+  }
+  .report-heading-mark {
+    opacity: 0.35;
+  }
+}
+@media (max-width: 440px) {
+  .report-stat {
+    display: block;
+    padding: 12px;
+  }
+  .report-stat-icon {
+    margin-bottom: 7px;
+  }
+  .report-stat dd {
+    font-size: clamp(16px, 5vw, 20px);
+  }
+  .bank-report .report-filters .button {
+    width: 100%;
   }
 }

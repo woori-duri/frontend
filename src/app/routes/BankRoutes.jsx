@@ -1,7 +1,7 @@
 /**
- * 담당자: 김수아
- * 날짜: 2026-11-29
- * 기능: 은행 화면의 직접 접근 권한을 확인하고 기존 메뉴와 업무 페이지를 연결합니다.
+ * 담당자: 최윤하
+ * 날짜: 2026-12-03
+ * 기능: 은행 업무 화면의 접근 권한을 확인하고 메뉴를 각 페이지에 연결합니다.
  */
 import ScenarioBar from "../../components/settlement/ScenarioBar.jsx";
 import Templates from "../../pages/bank/Templates.jsx";
@@ -87,12 +87,7 @@ export default function BankRoutes({ state, legacyState }) {
         </>
       );
     case "reports":
-      return (
-        <>
-          <Head title="리포트" desc="정산 처리 현황을 확인합니다." />
-          <Reports />
-        </>
-      );
+      return <Reports />;
     default:
       return null;
   }
