@@ -1,7 +1,7 @@
 /**
  * 담당자: 김수아
- * 날짜: 2026-11-29
- * 기능: 로그인 계정의 유형과 업무 역할을 표시하고 허용된 메뉴를 연결합니다.
+ * 날짜: 2026-12-03
+ * 기능: 은행 업무 메뉴 이동 시 새 화면을 맨 위에서 표시하고 계정·역할 탐색을 연결합니다.
  */
 import WonBrand from "./WonBrand.jsx";
 import { B } from "../ui/BankControls.jsx";
@@ -9,10 +9,14 @@ import { bankConsoleMenus } from "../../constants/bankNavigation.js";
 import { bankRoleLabel, canAccessBankPage } from "../../utils/bankPermissions.js";
 export default function BankNavigation({ state, navigateRole }) {
   const { page, user, go, logout } = state;
+  const navigate = (key) => {
+    go(key);
+    window.scrollTo(0, 0);
+  };
   return (
     <header className="won-bank-header">
       <div className="won-header-inner">
-        <WonBrand onClick={() => go("dashboard")} />
+        <WonBrand onClick={() => navigate("dashboard")} />
         <div className="won-header-actions">
           <span className="won-environment">은행 관리자</span>
           <select
@@ -42,7 +46,7 @@ export default function BankNavigation({ state, navigateRole }) {
               type="button"
               className={page === key ? "active" : ""}
               aria-current={page === key ? "page" : undefined}
-              onClick={() => go(key)}
+              onClick={() => navigate(key)}
             >
               {label}
             </button>

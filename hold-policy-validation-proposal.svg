@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="480" viewBox="0 0 1200 480">
+  <!-- 검토용 UI 시안: 지급보류 사유 누락 안내 -->
+  <defs>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="8" stdDeviation="16" flood-color="#274b73" flood-opacity=".08"/></filter>
+    <style>text{font-family:Pretendard,'Noto Sans KR','Malgun Gothic',sans-serif;fill:#17324e}.muted{fill:#71869b}.label{font-size:14px;font-weight:700}.error{fill:#c64338}</style>
+  </defs>
+  <rect width="1200" height="480" fill="#f2f6fb"/>
+  <text x="64" y="48" font-size="13" class="muted">정산·지급 정책 설정</text>
+  <rect x="54" y="75" width="1092" height="350" rx="20" fill="#fff" stroke="#dbe8f5" filter="url(#shadow)"/>
+  <rect x="79" y="102" width="4" height="45" rx="2" fill="#0876c7"/>
+  <text x="103" y="127" font-size="21" font-weight="800">지급보류 정책</text>
+  <text x="103" y="149" font-size="13" class="muted">정산 회차마다 보류할 금액과 적용 사유를 설정합니다.</text>
+  <rect x="80" y="175" width="1038" height="66" rx="13" fill="#f7fbff" stroke="#d8e9f8"/>
+  <rect x="101" y="197" width="36" height="22" rx="11" fill="#0876c7"/>
+  <circle cx="126" cy="208" r="8" fill="#fff"/>
+  <text x="153" y="204" font-size="14" font-weight="750">매 정산 회차 지급보류 사용</text>
+  <text x="153" y="225" font-size="12" class="muted">보류율과 설정 사유를 입력해 주세요.</text>
+  <text x="82" y="281" class="label">지급보류율 (%)</text>
+  <text x="629" y="281" class="label">설정 사유</text>
+  <rect x="80" y="297" width="519" height="52" rx="11" fill="#fff" stroke="#cbdbea"/>
+  <text x="99" y="329" font-size="17" font-weight="700">10</text>
+  <rect x="627" y="297" width="491" height="52" rx="11" fill="#fff" stroke="#d96359" stroke-width="1.5"/>
+  <text x="646" y="329" font-size="13" fill="#93a4b4">예: 계약상 정산 리스크 대비</text>
+  <text x="628" y="378" font-size="13" font-weight="650" class="error">설정 사유를 입력해 주세요.</text>
+</svg>

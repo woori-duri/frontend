@@ -27,7 +27,7 @@ export function policyToRules(policy, industry, prefix) {
     ),
     rule(
       "confirm",
-      "거래 확정 시점",
+      "정산 기준 시점",
       `${confirmationEventLabel(policy.confirm_rule, industry)} 수신 후 ${policy.confirm_rule.days}일 확정`,
     ),
     rule("cycle", "정산 지급기한", payoutLabel(policy)),

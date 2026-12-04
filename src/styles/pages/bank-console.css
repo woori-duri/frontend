@@ -1,7 +1,7 @@
 /**
  * 담당자: 김다윤
- * 날짜: 2026-11-24
- * 기능: 원본 은행 콘솔의 레이아웃·로그인·정책·계약 화면 스타일을 은행 영역에만 적용합니다.
+ * 날짜: 2026-12-03
+ * 기능: 은행 콘솔과 업종 특화항목 선택 화면의 스타일을 은행 영역에만 적용합니다.
  */
 .bank-console {
   --ink: #142b41;
@@ -882,6 +882,34 @@
 .bank-console .refundtbl select {
   font-size: 13px;
 }
+.bank-console .refund-rule-actions {
+  width: 76px;
+  text-align: center;
+}
+.bank-console .refund-row-add,
+.bank-console .refund-row-delete {
+  border: 1px solid #d6e1ed;
+  border-radius: 8px;
+  background: #fff;
+  color: #315477;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 7px 11px;
+}
+.bank-console .refund-row-add {
+  margin-top: 9px;
+}
+.bank-console .refund-row-delete {
+  color: #a64343;
+}
+.bank-console .refund-deadline-input {
+  width: 125px;
+}
+.bank-console .refund-deadline-input input {
+  min-width: 0;
+}
 .bank-console .pcard .section {
   border: 0;
   margin-top: 7px;
@@ -1363,8 +1391,35 @@
 }
 .bank-console .custom-list {
   display: grid;
-  gap: 8px;
+  gap: 10px;
   margin-top: 12px;
+}
+.bank-console .custom-field-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 13px 16px;
+  border: 1px solid #d5e1ee;
+  border-radius: 10px;
+  background: #f8fbff;
+  color: #203e5b;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.bank-console .custom-field-trigger:hover,
+.bank-console .custom-field-trigger.is-open {
+  border-color: #76a9e4;
+  background: #eff6ff;
+}
+.bank-console .custom-field-trigger:focus-visible {
+  outline: 2px solid #1767d9;
+  outline-offset: 2px;
+}
+.bank-console .custom-field-option .custom-row {
+  margin-top: 8px !important;
 }
 .bank-console .custom-row {
   margin: 0 !important;

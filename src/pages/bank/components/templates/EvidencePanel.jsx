@@ -47,7 +47,7 @@ export default function EvidencePanel({ ref, references, laws, industry }) {
       summary: "결제대금예치업자 등의 정산주기 고지 및 약정 기한 내 지급 의무",
       detail:
         "거래 확정 이벤트와 정산 지급기한을 계약에 맞게 검토하기 위한 시연용 자료입니다. 공식 법령 원문이나 특정 지급기한을 보장하는 근거가 아닙니다.",
-      linkedText: "적용 위치: 거래 확정 시점, 정산 주기 · 지급기한",
+      linkedText: "적용 위치: 정산 기준 시점, 정산 주기 · 지급기한",
     },
   ];
   const items = evidence.map(({ key, title, summary, law, detail, linkedText }) => ({

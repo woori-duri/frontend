@@ -1,7 +1,7 @@
 /**
  * 담당자: 김수아
- * 날짜: 2026-11-29
- * 기능: 여섯 업종의 템플릿을 공통 양식으로 편집하고 승인 흐름을 연결합니다.
+ * 날짜: 2026-12-01
+ * 기능: 여섯 업종의 템플릿을 시뮬레이션 없이 편집하고 승인 흐름을 연결합니다.
  */
 import { useRef, useState } from "react";
 import {
@@ -13,7 +13,6 @@ import * as d from "../../../../utils/safeReactData.js";
 import { Chip, B, F, status as templateStatus } from "../../../../components/ui/BankControls.jsx";
 import Rules from "../../../../components/settlement/PolicyRules.jsx";
 import IndustryTemplateHeader from "./IndustryTemplateHeader.jsx";
-import TemplatePreview from "./TemplatePreview.jsx";
 import EvidencePanel from "./EvidencePanel.jsx";
 import RejectionDialog from "./RejectionDialog.jsx";
 const { ind, clone, uid } = d;
@@ -225,7 +224,6 @@ export default function TemplateEditor(state) {
           </B>
         </div>
       )}
-      <TemplatePreview policy={edit} industry={i} />
       {rejectOpen && (
         <RejectionDialog
           onDismiss={() => setRejectOpen(false)}

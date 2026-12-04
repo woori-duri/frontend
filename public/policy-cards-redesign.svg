@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="570" viewBox="0 0 1200 570">
+  <style>
+    text { font-family: 'Malgun Gothic','Noto Sans KR',sans-serif; fill:#17324f }
+    .title { font-size:18px; font-weight:700 }
+    .label { font-size:13px; font-weight:700 }
+    .value { font-size:18px; font-weight:700 }
+    .note { font-size:13px; fill:#61748b }
+    .card { fill:#fff; stroke:#c5dafa; stroke-width:1.5 }
+    .field { fill:#fff; stroke:#cdd9e7 }
+  </style>
+  <rect width="1200" height="570" fill="#f3f7fc"/>
+  <rect x="28" y="24" width="558" height="246" rx="18" class="card"/>
+  <rect x="614" y="24" width="558" height="246" rx="18" class="card"/>
+  <rect x="28" y="298" width="558" height="246" rx="18" class="card"/>
+  <rect x="614" y="298" width="558" height="246" rx="18" class="card"/>
+  <text x="54" y="61" class="title">수취 대상</text><rect x="151" y="40" width="39" height="24" rx="5" fill="#fff1ed" stroke="#ffcbc1"/><text x="159" y="57" font-size="12" fill="#b85039">필수</text>
+  <text x="640" y="61" class="title">수수료 정책</text><rect x="756" y="40" width="39" height="24" rx="5" fill="#fff1ed" stroke="#ffcbc1"/><text x="764" y="57" font-size="12" fill="#b85039">필수</text>
+  <text x="54" y="335" class="title">정산 기준 시점</text><rect x="194" y="314" width="39" height="24" rx="5" fill="#fff1ed" stroke="#ffcbc1"/><text x="202" y="331" font-size="12" fill="#b85039">필수</text>
+  <text x="640" y="335" class="title">정산 주기 · 지급기한</text><rect x="833" y="314" width="39" height="24" rx="5" fill="#fff1ed" stroke="#ffcbc1"/><text x="841" y="331" font-size="12" fill="#b85039">필수</text>
+  <path d="M54 77H560 M640 77H1146 M54 351H560 M640 351H1146" stroke="#e8eef5"/>
+  <rect x="54" y="98" width="130" height="43" rx="10" fill="#0069b4"/><circle cx="73" cy="119" r="10" fill="#fff"/><text x="68" y="124" font-size="12" fill="#0069b4">✓</text><text x="92" y="126" font-size="15" font-weight="700" fill="#fff">플랫폼</text><path d="M154 99V140" stroke="#b5d8f0"/><text x="164" y="126" font-size="17" fill="#fff">×</text>
+  <rect x="194" y="98" width="165" height="43" rx="10" class="field"/><circle cx="214" cy="119" r="10" fill="#fff" stroke="#b8cadc"/><text x="233" y="126" font-size="15" font-weight="700">의약품공급자</text><path d="M330 99V140" stroke="#e2e8f0"/><text x="340" y="126" font-size="17" fill="#64748b">×</text>
+  <rect x="54" y="155" width="162" height="38" rx="9" fill="#f7fbff" stroke="#a9c4df" stroke-dasharray="4 3"/><text x="69" y="179" font-size="13" font-weight="700" fill="#1767a7">＋ 수취 대상 추가</text>
+  <text x="54" y="235" class="note">계약서의 지급 주체를 확인해 선택하세요.</text>
+  <text x="640" y="110" class="label">기본 수수료율</text><text x="856" y="110" class="label">협의 허용 범위</text>
+  <rect x="640" y="123" width="171" height="46" rx="10" class="field"/><text x="671" y="153" class="value">8</text><text x="780" y="152" font-size="15">%</text>
+  <rect x="856" y="123" width="119" height="46" rx="10" class="field"/><text x="881" y="153" class="value">2.45</text><text x="988" y="152" font-size="15">~</text><rect x="1010" y="123" width="113" height="46" rx="10" class="field"/><text x="1042" y="153" class="value">11</text><text x="1133" y="152" font-size="15">%</text>
+  <text x="640" y="235" class="note">수수료율과 허용 범위는 업계 사례를 참고한 검토값입니다. 계약 조건을 확인하세요.</text>
+  <rect x="54" y="372" width="232" height="70" rx="10" class="field"/><circle cx="77" cy="407" r="10" fill="#fff" stroke="#b8cadc"/><text x="98" y="402" class="label">PG 결제 승인</text><text x="98" y="424" font-size="12" fill="#64748b">승인 전문 수신 시점</text>
+  <rect x="298" y="372" width="262" height="70" rx="10" fill="#edf6ff" stroke="#0069b4" stroke-width="2"/><circle cx="321" cy="407" r="10" fill="#0069b4"/><circle cx="321" cy="407" r="4" fill="#fff"/><text x="342" y="402" class="label">플랫폼 거래완료</text><text x="342" y="424" font-size="12" fill="#64748b">납품 검수 완료</text>
+  <text x="54" y="469" class="label">플랫폼 거래완료 기준</text><rect x="54" y="481" width="506" height="43" rx="9" class="field"/><text x="70" y="508" font-size="14" font-weight="700">납품 검수 완료</text><text x="534" y="507" font-size="15">⌄</text>
+  <text x="640" y="385" class="label">지급 주기</text><text x="853" y="385" class="label">매월 지급일</text>
+  <rect x="640" y="396" width="180" height="46" rx="10" class="field"/><text x="656" y="426" font-size="15" font-weight="700">월 1회</text><text x="790" y="425" font-size="15">⌄</text>
+  <rect x="853" y="396" width="110" height="46" rx="10" class="field"/><text x="884" y="426" class="value">10</text><text x="975" y="426" font-size="15">일</text>
+  <text x="640" y="509" class="note">계약서의 지급 주기·기한과 휴일 처리 기준을 확인하세요.</text>
+</svg>
