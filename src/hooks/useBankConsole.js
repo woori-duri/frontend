@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   bankHomePage,
   bankPageFromLocation,
+  isBankPageRoute,
   canAccessBankPage,
   canDecideTemplate,
   canEditTemplate,
@@ -230,7 +231,11 @@ export default function useBankConsole() {
         await logoutFromServer();
         return setErr("은행 담당자 계정으로 로그인해 주세요.");
       }
-      go(window.location.hash ? bankPageFromLocation(window.location) : bankHomePage(account));
+      go(
+        isBankPageRoute(window.location)
+          ? bankPageFromLocation(window.location)
+          : bankHomePage(account),
+      );
       setUser(account);
     } catch (error) {
       setErr(error.message);
@@ -263,7 +268,7 @@ export default function useBankConsole() {
       refreshPlatformTemplates().catch((error) => setPlatformListError(error.message));
   }, [user?.user_id, page, view]);
 
-  // 담당자: 최종관 / 날짜: 2026-12-05 / 기능: 서버 로그인 쿠키를 지우고, 다음 로그인 때 역할별 첫 화면이 열리도록 주소의 화면 표시를 비웁니다.
+  // 담당자: 최종관 / 날짜: 2026-12-05 / 기능: 서버 로그인 쿠키를 지우고 은행 로그인 주소(#/bank/login)로 돌아가, 다음 로그인 때 역할별 첫 화면이 열리게 합니다.
   function logout() {
     logoutFromServer();
     setUser(null);
@@ -271,7 +276,7 @@ export default function useBankConsole() {
     setLogin("");
     setModal("");
     go("industry");
-    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    window.history.replaceState(null, "", "#/bank/login");
   }
 
   const resolveIndustry = () =>

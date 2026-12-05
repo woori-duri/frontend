@@ -82,6 +82,26 @@ export function canDecideTemplate(user, template) {
   return isApprover(user) && template?.status === "IN_REVIEW" && !ownsTemplate(user, template);
 }
 
+const routeOf = ({ hash, pathname }) =>
+  (hash || pathname)
+    .replace(/^#/, "")
+    .replace(/^\/+|\/+$/g, "")
+    .split("/")[0];
+
+/**
+ * 담당자: 최종관
+ * 날짜: 2026-12-05
+ * 기능: 주소가 은행 업무 화면(#industry 등)을 가리키는지, 은행 로그인(#/bank/login)까지 포함해 은행 쪽 주소인지 판단합니다.
+ */
+export function isBankPageRoute(location) {
+  const route = routeOf(location);
+  return (
+    ["platform-contract", "review", "approval", "approvals"].includes(route) ||
+    bankConsoleMenus.some(([name]) => name === route)
+  );
+}
+export const isBankRoute = (location) => routeOf(location) === "bank" || isBankPageRoute(location);
+
 /**
  * 담당자: 김수아
  * 날짜: 2026-11-29
