@@ -155,7 +155,7 @@ export default function AiDraftDialog({ onDismiss, onCreate }) {
             aria-live="polite"
           >
             <div className="ai-create-loading-mascot" aria-hidden="true">
-              <img src="/seipi-loading.png" alt="" />
+              <img src="/wooriduri.png" alt="" />
             </div>
             <div className="ai-create-loading-messages">
               {progressMessages.map((message, index) => (
@@ -174,7 +174,7 @@ export default function AiDraftDialog({ onDismiss, onCreate }) {
         ) : (
           <section className="ai-create-ready" aria-label="AI 초안 생성 안내">
             <div className="ai-create-ready-mascot" aria-hidden="true">
-              <img src="/seipi-loading.png" alt="" />
+              <img src="/wooriduri.png" alt="" />
             </div>
             <div className="ai-create-ready-copy">
               <strong>세이피가 정산 초안을 도와드릴게요</strong>
