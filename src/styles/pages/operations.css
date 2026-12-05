@@ -266,3 +266,13 @@
 .notice + .notice {
   margin-top: 8px;
 }
+.operations-date {
+  flex: 0 0 auto;
+  margin-right: 4px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.operations-more {
+  justify-content: center;
+  margin-top: 12px;
+}

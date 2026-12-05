@@ -1,7 +1,7 @@
 /**
  * 담당자: 최종관
  * 날짜: 2026-12-05
- * 기능: 정산 운영 화면에서 날짜를 고르고 PG 마감 → 대외계 수집 → 정산 → 지급 4단계를 순서대로 실행하며 진행 상황과 단계별 결과를 보여 줍니다.
+ * 기능: 정산 운영 화면에서 날짜를 고르고 PG 마감 → 대외계 수집 → 정산 → 지급 4단계를 순서대로 실행하며 진행 상황과 단계별 결과를 보여 주고, 고른 날짜와 단계 완료를 화면 아래쪽 정산 현황에 알립니다.
  */
 import { useEffect, useState } from "react";
 import Button from "../../../../components/ui/Button.jsx";
@@ -53,7 +53,7 @@ async function callApi(path, body) {
   return result;
 }
 
-export default function DailySettlementSteps() {
+export default function DailySettlementSteps({ onDateChange, onStepDone }) {
   const [progress, setProgress] = useState(null);
   const [selected, setSelected] = useState(null);
   const [startDate, setStartDate] = useState("2026-12-01");
@@ -73,6 +73,9 @@ export default function DailySettlementSteps() {
   useEffect(() => {
     load();
   }, []);
+  useEffect(() => {
+    if (selected) onDateChange?.(selected);
+  }, [selected]);
 
   const isDone = (date, step) =>
     (progress?.completed ?? []).some((c) => c.date === date && c.step === step);
@@ -111,6 +114,7 @@ export default function DailySettlementSteps() {
       const result = await callApi(step.path, body);
       setResults((prev) => ({ ...prev, [`${selected}|${step.key}`]: summarize(step.key, result) }));
       await load();
+      onStepDone?.();
     } catch (cause) {
       setError(cause.message);
       await load();

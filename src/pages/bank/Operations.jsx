@@ -1,143 +1,224 @@
 /**
  * 담당자: 최종관
  * 날짜: 2026-12-05
- * 기능: 정산 운영 화면 맨 위에 날짜별 정산 처리(날짜 선택과 PG 마감·수집·정산·지급 4단계 버튼)를 추가했습니다.
+ * 기능: 정산 운영 화면에서 날짜별 정산 처리(4단계 버튼)를 실행하고, 고른 날짜의 플랫폼별 정산 현황과 판매자별 정산·지급 상태를 실제 데이터로 보여 줍니다.
  */
-import { useState } from "react";
-import DailySettlementSteps from "./components/operations/DailySettlementSteps.jsx";
+import { useEffect, useState } from "react";
 import { money } from "../../utils/format.js";
-import Icon from "../../components/ui/Icon.jsx";
 import Status from "../../components/ui/Status.jsx";
 import Button from "../../components/ui/Button.jsx";
 import StatCard from "../../components/ui/StatCard.jsx";
 import Panel from "../../components/ui/Panel.jsx";
-import Timeline from "../../components/settlement/Timeline.jsx";
+import DailySettlementSteps from "./components/operations/DailySettlementSteps.jsx";
 
-function Operations({ data, setDrawer, approvePayments, transfer, resolveIssue, confirmResult }) {
-  const [selectedRound, setSelectedRound] = useState(null);
-  const rounds = [
-    {
-      id: "woori-delivery",
-      platform: "우리배달",
-      industry: "배달",
-      round: "2025년 6월 2차",
-      amount: 200000,
-      fee: 20000,
-      payout: 180000,
-      recipients: 3,
-      status: data.roundState,
-      updated: "오늘 10:16",
-    },
-    {
-      id: "sky-travel",
-      platform: "하늘여행",
-      industry: "여행/항공",
-      round: "2025년 6월 1차",
-      amount: 4840000,
-      fee: 242000,
-      payout: 4598000,
-      recipients: 12,
-      status: "완료",
-      updated: "어제 17:42",
-    },
-    {
-      id: "woori-medi",
-      platform: "우리메디",
-      industry: "의약품",
-      round: "2025년 5월 월간",
-      amount: 12340000,
-      fee: 370200,
-      payout: 11969800,
-      recipients: 24,
-      status: "검토 중",
-      updated: "06.17 14:08",
-    },
-  ];
-  const selected = rounds.find((round) => round.id === selectedRound);
+const API = "/api/settlements/operations";
+const REQUEST_STATUS = { RECEIVED: "접수", PROCESSING: "처리 중", COMPLETED: "완료", HELD: "보류" };
+const APPROVAL_STATUS = { PENDING: "승인 대기", APPROVED: "승인", HELD: "보류", CANCELED: "취소" };
+const PAYOUT_STATUS = { SCHEDULED: "지급 예정", RESERVED: "지급 준비", PAID: "지급 완료", CANCELED: "취소", HELD: "보류" };
+const ITEM_PAGE = 50;
+
+const won = (amount) => money(Math.round(Number(amount ?? 0)));
+const dayLabel = (date) => (date ? `${Number(date.slice(5, 7))}월 ${Number(date.slice(8, 10))}일` : "");
+const time = (value) =>
+  value
+    ? new Intl.DateTimeFormat("ko-KR", {
+        timeZone: "Asia/Seoul",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      }).format(new Date(value.endsWith("Z") || value.includes("+") ? value : `${value}Z`))
+    : "-";
+
+async function getJson(url) {
+  const response = await fetch(url, { credentials: "same-origin" });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    if (response.status === 403) throw new Error("정산 담당자만 조회할 수 있습니다.");
+    throw new Error(result.message || "정산 현황을 불러오지 못했습니다.");
+  }
+  return result;
+}
+
+/**
+ * 담당자: 최종관
+ * 날짜: 2026-12-05
+ * 기능: 정산 요청 목록을 모두 받아, 고른 날짜의 일별 정산 요청(AUTO-yyyyMMdd)만 골라 돌려줍니다.
+ *       요청 접수 시각은 실제 처리 시각이라 날짜 조회 조건 대신 요청 번호의 업무일로 고릅니다.
+ */
+async function fetchDailyRequests(date) {
+  const reference = `AUTO-${date.replaceAll("-", "")}`;
+  const rows = [];
+  for (let page = 0; page < 20; page += 1) {
+    const result = await getJson(`${API}?page=${page}&size=100`);
+    rows.push(...result.items);
+    if (rows.length >= result.total || result.items.length === 0) break;
+  }
+  return rows.filter((row) => row.externalRequestId === reference);
+}
+
+function Operations() {
+  const [date, setDate] = useState(null);
+  const [requests, setRequests] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [nameFilter, setNameFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [selectedId, setSelectedId] = useState(null);
+  const [items, setItems] = useState({ rows: [], total: 0, page: 0 });
+  const [itemsLoading, setItemsLoading] = useState(false);
+
+  async function loadRequests(target = date) {
+    if (!target) return;
+    setLoading(true);
+    setError("");
+    try {
+      setRequests(await fetchDailyRequests(target));
+    } catch (cause) {
+      setError(cause.message);
+      setRequests([]);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function loadItems(requestId, page = 0) {
+    setItemsLoading(true);
+    setError("");
+    try {
+      const result = await getJson(`${API}/${requestId}/items?page=${page}&size=${ITEM_PAGE}`);
+      setItems((prev) => ({
+        rows: page === 0 ? result.items : [...prev.rows, ...result.items],
+        total: result.total,
+        page,
+      }));
+    } catch (cause) {
+      setError(cause.message);
+    } finally {
+      setItemsLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    setSelectedId(null);
+    loadRequests(date);
+  }, [date]);
+
+  useEffect(() => {
+    if (selectedId) loadItems(selectedId, 0);
+  }, [selectedId]);
+
+  function refreshAfterStep() {
+    loadRequests();
+    if (selectedId) loadItems(selectedId, 0);
+  }
+
+  const visible = requests.filter(
+    (row) =>
+      (statusFilter === "all" || row.status === statusFilter) &&
+      (!nameFilter.trim() || row.platformName.includes(nameFilter.trim())),
+  );
+  const count = (status) => requests.filter((row) => row.status === status).length;
+  const selected = requests.find((row) => row.requestId === selectedId);
+
   return (
     <>
-      <DailySettlementSteps />
+      <DailySettlementSteps onDateChange={setDate} onStepDone={refreshAfterStep} />
       <div className="filter-bar">
-        <select>
-          <option>업종 전체</option>
-          <option>배달</option>
-          <option>여행/항공</option>
-          <option>의약품</option>
-        </select>
-        <select
-          value={selectedRound || "all"}
-          onChange={(e) => setSelectedRound(e.target.value === "all" ? null : e.target.value)}
-        >
-          <option value="all">플랫폼 전체</option>
-          {rounds.map((round) => (
-            <option key={round.id} value={round.id}>
-              {round.platform}
+        <b className="operations-date">{dayLabel(date)} 정산 현황</b>
+        <input
+          placeholder="플랫폼 이름"
+          value={nameFilter}
+          onChange={(e) => setNameFilter(e.target.value)}
+        />
+        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+          <option value="all">상태 전체</option>
+          {Object.entries(REQUEST_STATUS).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
             </option>
           ))}
         </select>
-        <select>
-          <option>회차 전체</option>
-          <option>2025년 6월 2차</option>
-          <option>2025년 6월 1차</option>
-          <option>2025년 5월 월간</option>
-        </select>
-        <select>
-          <option>상태 전체</option>
-        </select>
-        <input type="date" defaultValue="2025-06-18" />
-        <Button variant="ghost">조회</Button>
+        <Button variant="ghost" onClick={() => refreshAfterStep()} disabled={loading || !date}>
+          새로 고침
+        </Button>
       </div>
+      {error && (
+        <p className="notice orange operations-guide">
+          <b>확인 필요</b>
+          <span>{error}</span>
+        </p>
+      )}
 
       {!selected ? (
         <>
           <div className="stats operations-stats">
-            <StatCard label="정산 회차" value="3건" note="선택한 조회 기간" />
-            <StatCard label="완료" value="1건" note="하늘여행" tone="green" />
-            <StatCard label="진행 중" value="1건" note="우리배달" tone="blue" />
-            <StatCard label="확인 필요" value="1건" note="우리메디" tone="orange" />
+            <StatCard label="정산 요청" value={`${requests.length}건`} note={`${dayLabel(date)} 플랫폼별`} />
+            <StatCard label="완료" value={`${count("COMPLETED")}건`} note="지급까지 끝남" tone="green" />
+            <StatCard
+              label="진행 중"
+              value={`${count("RECEIVED") + count("PROCESSING")}건`}
+              note="접수·처리 중"
+              tone="blue"
+            />
+            <StatCard label="보류" value={`${count("HELD")}건`} note="확인 필요" tone="orange" />
           </div>
           <Panel title="플랫폼별 정산 현황">
             <div className="notice blue operations-guide">
               <b>조회 방법</b>
               <span>
-                먼저 플랫폼별 전체 정산 상태를 확인하고, 행을 선택하면 해당 회차의 수취인별 지급
-                상태가 열립니다.
+                위에서 날짜를 고르면 그날 정산 요청이 플랫폼별로 나옵니다. 행을 선택하면 판매자별
+                정산·지급 상태가 열립니다.
               </span>
             </div>
             <div className="table-wrap operations-table">
               <table>
                 <thead>
                   <tr>
-                    <th>플랫폼 / 회차</th>
-                    <th>업종</th>
-                    <th>거래금액</th>
-                    <th>수수료</th>
-                    <th>지급 합계</th>
-                    <th>지급 대상</th>
+                    <th>플랫폼 / 요청</th>
+                    <th>판매자 항목</th>
+                    <th>승인</th>
+                    <th>보류</th>
+                    <th>지급 완료</th>
+                    <th>정산 기준 금액</th>
+                    <th>판매자 지급액</th>
                     <th>정산 상태</th>
-                    <th>최근 갱신</th>
+                    <th>접수 시각</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {rounds.map((round) => (
-                    <tr key={round.id} onClick={() => setSelectedRound(round.id)}>
+                  {visible.map((row) => (
+                    <tr key={row.requestId} onClick={() => setSelectedId(row.requestId)}>
                       <td>
-                        <b>{round.platform}</b>
-                        <small>{round.round}</small>
+                        <b>{row.platformName}</b>
+                        <small>{row.externalRequestId}</small>
                       </td>
-                      <td>{round.industry}</td>
-                      <td>{money(round.amount)}</td>
-                      <td>{money(round.fee)}</td>
+                      <td>{row.itemCount}건</td>
+                      <td>{row.approvedCount}건</td>
+                      <td>{row.heldCount}건</td>
+                      <td>{row.paidCount}건</td>
+                      <td>{won(row.settlementBaseAmount)}</td>
                       <td>
-                        <b>{money(round.payout)}</b>
+                        <b>{won(row.sellerPayoutAmount)}</b>
                       </td>
-                      <td>{round.recipients}건</td>
                       <td>
-                        <Status>{round.status}</Status>
+                        <Status>{REQUEST_STATUS[row.status] ?? row.status}</Status>
                       </td>
-                      <td>{round.updated}</td>
+                      <td>{time(row.receivedAt)}</td>
                     </tr>
                   ))}
+                  {!visible.length && (
+                    <tr>
+                      <td colSpan={9} className="muted">
+                        {loading
+                          ? "불러오는 중…"
+                          : requests.length
+                            ? "조건에 맞는 정산 요청이 없습니다."
+                            : `${dayLabel(date)} 정산 요청이 아직 없습니다. ③ 정산을 실행하면 생깁니다.`}
+                      </td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </div>
@@ -147,132 +228,108 @@ function Operations({ data, setDrawer, approvePayments, transfer, resolveIssue, 
         <Panel>
           <div className="round-head">
             <div>
-              <Button variant="text" onClick={() => setSelectedRound(null)}>
+              <Button variant="text" onClick={() => setSelectedId(null)}>
                 전체 정산 목록
               </Button>
               <div className="eyebrow">
-                {selected.platform} · {selected.industry}
+                {selected.platformName} · {selected.externalRequestId}
               </div>
-              <h2>{selected.round} 정산</h2>
+              <h2>{dayLabel(date)} 정산</h2>
               <p>
-                적용 규칙 {selected.industry} 승인본 · 지급 대상 {selected.recipients}건
+                판매자 항목 {selected.itemCount}건 · 승인 {selected.approvedCount}건 · 보류{" "}
+                {selected.heldCount}건 · 지급 완료 {selected.paidCount}건
               </p>
             </div>
             <div className="round-total">
-              <span>총 거래금액</span>
-              <b>{money(selected.amount)}</b>
-              <Status>{selected.status}</Status>
+              <span>정산 기준 금액</span>
+              <b>{won(selected.settlementBaseAmount)}</b>
+              <Status>{REQUEST_STATUS[selected.status] ?? selected.status}</Status>
             </div>
           </div>
-          {selected.id !== "woori-delivery" ? (
-            <>
-              <Timeline current={selected.status === "완료" ? 6 : 3} />
-              <div className="amount-equation">
-                <div>
-                  <span>총 거래금액</span>
-                  <b>{money(selected.amount)}</b>
-                </div>
-                <i>−</i>
-                <div>
-                  <span>플랫폼 수수료</span>
-                  <b>{money(selected.fee)}</b>
-                </div>
-                <i>=</i>
-                <div>
-                  <span>지급 합계</span>
-                  <b>{money(selected.payout)}</b>
-                </div>
-                <em>{selected.status === "완료" ? "정산 완료" : "검토 진행 중"}</em>
-              </div>
-              <div className="notice blue round-context">
-                <b>{selected.platform} 지급 대상</b>
-                <span>
-                  이 회차에는 {selected.recipients}건의 지급 대상이 연결되어 있습니다. 샘플
-                  데이터에서는 플랫폼 단위 상태와 합계만 제공합니다.
-                </span>
-              </div>
-            </>
-          ) : (
-            <>
-              {data.scenario !== "정상 지급" && data.roundState !== "완료" && (
-                <div className={`issue-banner ${data.scenario === "응답 단절" ? "blue" : ""}`}>
-                  <Icon name="bell" />
-                  <div>
-                    <b>{data.scenario}</b>
-                    <p>
-                      {data.payments.find((p) => p.reason)?.reason ||
-                        "문제를 확인하고 다음 조치를 진행해 주세요."}
-                    </p>
-                  </div>
-                  {data.scenario === "응답 단절" ? (
-                    <Button onClick={confirmResult}>지급 결과 조회</Button>
-                  ) : (
-                    <Button onClick={resolveIssue}>문제 해결·다시 확인</Button>
-                  )}
-                </div>
-              )}
-              <Timeline
-                current={
-                  data.roundState === "완료"
-                    ? 6
-                    : data.approved
-                      ? 4
-                      : data.scenario === "대사 불일치"
-                        ? 1
-                        : 3
-                }
-              />
-              <div className="amount-equation">
-                <div>
-                  <span>총 거래금액</span>
-                  <b>{money(200000)}</b>
-                </div>
-                <i>−</i>
-                <div>
-                  <span>플랫폼 수수료 10%</span>
-                  <b>{money(20000)}</b>
-                </div>
-                <i>=</i>
-                <div>
-                  <span>입점사 지급 합계</span>
-                  <b>{money(180000)}</b>
-                </div>
-                <em>배분 합계 정상</em>
-              </div>
-              <div className="section-title-row">
-                <div>
-                  <h4>우리배달 회차의 수취인별 지급</h4>
-                  <p>
-                    한강분식과 봄날식당은 별도 플랫폼이 아니라 우리배달 회차에 포함된 지급
-                    대상입니다.
-                  </p>
-                </div>
-                <div className="button-row">
-                  <Button variant="ghost" onClick={approvePayments}>
-                    지급 승인
-                  </Button>
-                  <Button onClick={transfer}>모의 이체 실행</Button>
-                </div>
-              </div>
-              <div className="payment-cards">
-                {data.payments.map((p) => (
-                  <button key={p.id} onClick={() => setDrawer(`${p.recipient} 지급 상세`)}>
-                    <div>
-                      <span className="recipient-icon">{p.recipient.slice(0, 1)}</span>
-                      <div>
-                        <b>{p.recipient}</b>
-                        <small>
-                          {p.type} · {p.id}
-                        </small>
-                      </div>
-                    </div>
-                    <strong>{money(p.amount)}</strong>
-                    <Status>{p.state}</Status>
-                    {p.reason && <p>{p.reason}</p>}
-                  </button>
+          <div className="amount-equation">
+            <div>
+              <span>정산 기준 금액</span>
+              <b>{won(selected.settlementBaseAmount)}</b>
+            </div>
+            <i>−</i>
+            <div>
+              <span>플랫폼 수수료</span>
+              <b>
+                {won(Number(selected.settlementBaseAmount ?? 0) - Number(selected.sellerPayoutAmount ?? 0))}
+              </b>
+            </div>
+            <i>=</i>
+            <div>
+              <span>판매자 지급액</span>
+              <b>{won(selected.sellerPayoutAmount)}</b>
+            </div>
+          </div>
+          <div className="section-title-row">
+            <div>
+              <h4>판매자별 정산·지급</h4>
+              <p>
+                {items.total}건 중 {items.rows.length}건 표시
+              </p>
+            </div>
+          </div>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>판매자 / 주문</th>
+                  <th>정산 기준 금액</th>
+                  <th>수수료</th>
+                  <th>판매자 정산액</th>
+                  <th>지급 예정일</th>
+                  <th>승인</th>
+                  <th>판매자 지급</th>
+                  <th>사유</th>
+                </tr>
+              </thead>
+              <tbody>
+                {items.rows.map((item) => (
+                  <tr key={item.itemId}>
+                    <td>
+                      <b>{item.merchantName}</b>
+                      <small>{item.orderId}</small>
+                    </td>
+                    <td>{won(item.settlementBaseAmount)}</td>
+                    <td>{won(item.platformFeeAmount)}</td>
+                    <td>
+                      <b>{won(item.sellerSettlementAmount)}</b>
+                    </td>
+                    <td>{item.scheduledPayoutDate ?? "-"}</td>
+                    <td>
+                      <Status>{APPROVAL_STATUS[item.approvalStatus] ?? item.approvalStatus}</Status>
+                    </td>
+                    <td>
+                      {item.merchantPayoutStatus ? (
+                        <Status>{PAYOUT_STATUS[item.merchantPayoutStatus] ?? item.merchantPayoutStatus}</Status>
+                      ) : (
+                        "-"
+                      )}
+                    </td>
+                    <td className="muted">
+                      {item.eligibilityReason || item.calculationReason || item.tradeReason || ""}
+                    </td>
+                  </tr>
                 ))}
-              </div>
-            </>
+                {!items.rows.length && (
+                  <tr>
+                    <td colSpan={8} className="muted">
+                      {itemsLoading ? "불러오는 중…" : "판매자 항목이 없습니다."}
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+          {items.rows.length < items.total && (
+            <div className="button-row operations-more">
+              <Button variant="ghost" disabled={itemsLoading} onClick={() => loadItems(selected.requestId, items.page + 1)}>
+                {itemsLoading ? "불러오는 중…" : "더 보기"}
+              </Button>
+            </div>
           )}
         </Panel>
       )}
