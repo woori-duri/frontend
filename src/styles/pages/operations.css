@@ -276,3 +276,43 @@
   justify-content: center;
   margin-top: 12px;
 }
+/* 담당자: 최종관 / 날짜: 2026-12-05 / 기능: 정산 운영 화면의 문제 유형별 현황 칸 모양 */
+.issue-types {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.issue-type {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: white;
+  text-align: left;
+  cursor: pointer;
+}
+.issue-type small,
+.issue-type b {
+  display: block;
+}
+.issue-type small {
+  color: var(--muted);
+  font-size: 9px;
+}
+.issue-type b {
+  margin-top: 4px;
+  font-size: 14px;
+}
+.issue-type.ok b {
+  color: var(--green);
+}
+.issue-type.warn b {
+  color: var(--orange);
+}
+.issue-type.danger b {
+  color: #be123c;
+}
+.issue-type.selected {
+  border-color: var(--blue);
+  background: #f0f6ff;
+}

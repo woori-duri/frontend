@@ -1,7 +1,7 @@
 /**
  * 담당자: 최종관
  * 날짜: 2026-12-05
- * 기능: 정산 운영 화면에서 날짜별 정산 처리(4단계 버튼)를 실행하고, 고른 날짜의 플랫폼별 정산 현황과 판매자별 정산·지급 상태를 실제 데이터로 보여 줍니다.
+ * 기능: 정산 운영 화면에서 날짜별 정산 처리(4단계 버튼)를 실행하고, 문제 유형별 현황과 고른 날짜의 플랫폼별 정산 현황·판매자별 정산·지급 상태를 실제 데이터로 보여 줍니다.
  */
 import { useEffect, useState } from "react";
 import { money } from "../../utils/format.js";
@@ -10,6 +10,7 @@ import Button from "../../components/ui/Button.jsx";
 import StatCard from "../../components/ui/StatCard.jsx";
 import Panel from "../../components/ui/Panel.jsx";
 import DailySettlementSteps from "./components/operations/DailySettlementSteps.jsx";
+import IssueBoard from "./components/operations/IssueBoard.jsx";
 
 const API = "/api/settlements/operations";
 const REQUEST_STATUS = { RECEIVED: "접수", PROCESSING: "처리 중", COMPLETED: "완료", HELD: "보류" };
@@ -68,6 +69,7 @@ function Operations() {
   const [selectedId, setSelectedId] = useState(null);
   const [items, setItems] = useState({ rows: [], total: 0, page: 0 });
   const [itemsLoading, setItemsLoading] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   async function loadRequests(target = date) {
     if (!target) return;
@@ -110,6 +112,7 @@ function Operations() {
   }, [selectedId]);
 
   function refreshAfterStep() {
+    setRefreshKey((key) => key + 1);
     loadRequests();
     if (selectedId) loadItems(selectedId, 0);
   }
@@ -125,6 +128,7 @@ function Operations() {
   return (
     <>
       <DailySettlementSteps onDateChange={setDate} onStepDone={refreshAfterStep} requests={requests} />
+      <IssueBoard refreshKey={refreshKey} />
       <div className="filter-bar">
         <b className="operations-date">{dayLabel(date)} 정산 현황</b>
         <input
