@@ -1,8 +1,9 @@
 /**
  * 담당자: 최종관
- * 날짜: 2026-12-05
+ * 날짜: 2026-12-06
  * 기능: 정산 운영 화면에서 날짜별 정산 처리(4단계 버튼)를 실행하고, 그 바로 아래에 고른 날짜의 정산 현황(눌러서 펼침)을,
- *       맨 아래에 문제 유형별 현황을 실제 데이터로 보여 줍니다. 건수 카드를 누르면 그 상태의 요청만 표에 남깁니다.
+ *       맨 아래에 문제 유형별 현황(고른 날짜 처리 + 미해결 누적, 단계 실행 중 실시간 갱신)을 실제 데이터로 보여 줍니다. 건수 카드를 누르면 그 상태의 요청만 표에 남기고(다시 누르면 전체),
+ *       요청마다 보류 사유별 건수를 보여 줍니다. 판매자 상세 위·아래의 돌아가기 버튼으로 플랫폼 목록에 돌아옵니다.
  */
 import { useEffect, useState } from "react";
 import { money } from "../../utils/format.js";
@@ -62,6 +63,8 @@ async function fetchDailyRequests(date) {
 
 function Operations() {
   const [date, setDate] = useState(null);
+  /** 날짜별 단계가 실행 중이면 문제 유형별 현황이 실시간으로 갱신됩니다. */
+  const [live, setLive] = useState(false);
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -113,6 +116,22 @@ function Operations() {
     if (selectedId) loadItems(selectedId, 0);
   }, [selectedId]);
 
+  /** 판매자 상세에서 플랫폼 목록으로 돌아가고, 보던 위치(정산 현황)로 화면을 옮깁니다. */
+  function backToList() {
+    setSelectedId(null);
+    requestAnimationFrame(() =>
+      document.querySelector(".operations-toggle")?.scrollIntoView({ behavior: "smooth", block: "start" }),
+    );
+  }
+
+  /** 행을 누르면 판매자 상세를 열고 그 위치로 화면을 옮깁니다. */
+  function openDetail(requestId) {
+    setSelectedId(requestId);
+    requestAnimationFrame(() =>
+      document.querySelector(".operations-back")?.scrollIntoView({ behavior: "smooth", block: "start" }),
+    );
+  }
+
   function refreshAfterStep() {
     setRefreshKey((key) => key + 1);
     loadRequests();
@@ -130,11 +149,18 @@ function Operations() {
       (!nameFilter.trim() || row.platformName.includes(nameFilter.trim())),
   );
   const count = (status) => requests.filter((row) => row.status === status).length;
+  // 같은 카드를 다시 누르면 전체로 돌아간다.
+  const pickStatus = (status) => setStatusFilter(statusFilter === status ? "all" : status);
   const selected = requests.find((row) => row.requestId === selectedId);
 
   return (
     <>
-      <DailySettlementSteps onDateChange={setDate} onStepDone={refreshAfterStep} requests={requests} />
+      <DailySettlementSteps
+        onDateChange={setDate}
+        onStepDone={refreshAfterStep}
+        onRunningChange={setLive}
+        requests={requests}
+      />
       <button
         type="button"
         className="operations-toggle"
@@ -183,27 +209,31 @@ function Operations() {
               value={`${requests.length}건`}
               note={`${dayLabel(date)} 플랫폼별`}
               onClick={() => setStatusFilter("all")}
+              active={statusFilter === "all"}
             />
             <StatCard
               label="완료"
               value={`${count("COMPLETED")}건`}
               note="지급까지 끝남"
               tone="green"
-              onClick={() => setStatusFilter("COMPLETED")}
+              onClick={() => pickStatus("COMPLETED")}
+              active={statusFilter === "COMPLETED"}
             />
             <StatCard
               label="진행 중"
               value={`${count("RECEIVED") + count("PROCESSING")}건`}
               note="접수·처리 중"
               tone="blue"
-              onClick={() => setStatusFilter("IN_PROGRESS")}
+              onClick={() => pickStatus("IN_PROGRESS")}
+              active={statusFilter === "IN_PROGRESS"}
             />
             <StatCard
               label="보류"
               value={`${count("HELD")}건`}
               note="확인 필요"
               tone="orange"
-              onClick={() => setStatusFilter("HELD")}
+              onClick={() => pickStatus("HELD")}
+              active={statusFilter === "HELD"}
             />
           </div>
           <Panel title="플랫폼별 정산 현황">
@@ -226,12 +256,13 @@ function Operations() {
                     <th>정산 기준 금액</th>
                     <th>판매자 지급액</th>
                     <th>정산 상태</th>
+                    <th>보류 사유</th>
                     <th>접수 시각</th>
                   </tr>
                 </thead>
                 <tbody>
                   {visible.map((row) => (
-                    <tr key={row.requestId} onClick={() => setSelectedId(row.requestId)}>
+                    <tr key={row.requestId} onClick={() => openDetail(row.requestId)}>
                       <td>
                         <b>{row.platformName}</b>
                         <small>{row.externalRequestId}</small>
@@ -247,16 +278,17 @@ function Operations() {
                       <td>
                         <Status>{REQUEST_STATUS[row.status] ?? row.status}</Status>
                       </td>
+                      <td className="muted">{row.holdReasons ?? "-"}</td>
                       <td>{time(row.receivedAt)}</td>
                     </tr>
                   ))}
                   {!visible.length && (
                     <tr>
-                      <td colSpan={9} className="muted">
+                      <td colSpan={10} className="muted">
                         {loading
                           ? "불러오는 중…"
                           : requests.length
-                            ? "조건에 맞는 정산 요청이 없습니다."
+                            ? "이 상태의 정산 요청이 없습니다. 같은 카드를 다시 누르거나 정산 요청 카드를 누르면 전체로 돌아갑니다."
                             : `${dayLabel(date)} 정산 요청이 아직 없습니다. ③ 정산을 실행하면 생깁니다.`}
                       </td>
                     </tr>
@@ -268,11 +300,13 @@ function Operations() {
         </>
       ) : (
         <Panel>
+          <div className="button-row operations-back">
+            <Button variant="ghost" onClick={backToList}>
+              ← 플랫폼 목록으로 돌아가기
+            </Button>
+          </div>
           <div className="round-head">
             <div>
-              <Button variant="text" onClick={() => setSelectedId(null)}>
-                전체 정산 목록
-              </Button>
               <div className="eyebrow">
                 {selected.platformName} · {selected.externalRequestId}
               </div>
@@ -308,7 +342,7 @@ function Operations() {
           </div>
           <div className="section-title-row">
             <div>
-              <h4>판매자별 정산·지급</h4>
+              <h4>판매자별 정산·지급 (확인 필요 → 진행 중 → 끝남 순)</h4>
               <p>
                 {items.total}건 중 {items.rows.length}건 표시
               </p>
@@ -329,16 +363,26 @@ function Operations() {
                 </tr>
               </thead>
               <tbody>
-                {items.rows.map((item) => (
-                  <tr key={item.itemId}>
+                {items.rows.map((item, index) => (
+                  <tr
+                    key={item.itemId}
+                    className={index > 0 && items.rows[index - 1].itemGroup !== item.itemGroup ? "operations-group-start" : ""}
+                  >
                     <td>
                       <b>{item.merchantName}</b>
                       <small>{item.orderId}</small>
                     </td>
-                    <td>{won(item.settlementBaseAmount)}</td>
-                    <td>{won(item.platformFeeAmount)}</td>
+                    <td>{item.settlementBaseAmount == null ? "-" : won(item.settlementBaseAmount)}</td>
+                    <td>{item.sellerSettlementAmount == null ? "-" : won(item.platformFeeAmount)}</td>
                     <td>
-                      <b>{won(item.sellerSettlementAmount)}</b>
+                      {item.sellerSettlementAmount == null ? (
+                        <>
+                          <b>{won(item.orderAmount)}</b>
+                          <small>거래 금액(정산 전)</small>
+                        </>
+                      ) : (
+                        <b>{won(item.sellerSettlementAmount)}</b>
+                      )}
                     </td>
                     <td>{item.scheduledPayoutDate ?? "-"}</td>
                     <td>
@@ -351,8 +395,8 @@ function Operations() {
                         "-"
                       )}
                     </td>
-                    <td className="muted">
-                      {item.eligibilityReason || item.calculationReason || item.tradeReason || ""}
+                    <td className={item.itemGroup === "HELD" ? "operations-held" : "muted"}>
+                      {item.reason ?? (item.itemGroup === "DONE" ? "" : "-")}
                     </td>
                   </tr>
                 ))}
@@ -373,9 +417,14 @@ function Operations() {
               </Button>
             </div>
           )}
+          <div className="button-row operations-more">
+            <Button variant="ghost" onClick={backToList}>
+              ← 플랫폼 목록으로 돌아가기
+            </Button>
+          </div>
         </Panel>
       ))}
-      <IssueBoard refreshKey={refreshKey} />
+      <IssueBoard refreshKey={refreshKey} date={date} live={live} />
     </>
   );
 }
