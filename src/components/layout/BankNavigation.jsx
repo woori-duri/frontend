@@ -6,7 +6,12 @@
 import WonBrand from "./WonBrand.jsx";
 import { B } from "../ui/BankControls.jsx";
 import { bankConsoleMenus } from "../../constants/bankNavigation.js";
-import { bankRoleLabel, canAccessBankPage } from "../../utils/bankPermissions.js";
+/**
+ * 담당자: 최종관
+ * 날짜: 2026-12-05
+ * 기능: 왼쪽 메뉴를 역할과 상관없이 모두 표시합니다. 권한이 없는 메뉴는 화면 안에서 안내합니다.
+ */
+import { bankRoleLabel } from "../../utils/bankPermissions.js";
 export default function BankNavigation({ state, navigateRole }) {
   const { page, user, go, logout } = state;
   const navigate = (key) => {
@@ -38,19 +43,17 @@ export default function BankNavigation({ state, navigateRole }) {
         </div>
       </div>
       <nav className="won-bank-menu" aria-label="은행 업무 메뉴">
-        {bankConsoleMenus
-          .filter(([key]) => canAccessBankPage(user, key))
-          .map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              className={page === key ? "active" : ""}
-              aria-current={page === key ? "page" : undefined}
-              onClick={() => navigate(key)}
-            >
-              {label}
-            </button>
-          ))}
+        {bankConsoleMenus.map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            className={page === key ? "active" : ""}
+            aria-current={page === key ? "page" : undefined}
+            onClick={() => navigate(key)}
+          >
+            {label}
+          </button>
+        ))}
       </nav>
     </header>
   );

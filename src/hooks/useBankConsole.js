@@ -5,6 +5,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import {
+  bankHomePage,
   bankPageFromLocation,
   canAccessBankPage,
   canDecideTemplate,
@@ -218,7 +219,8 @@ export default function useBankConsole() {
   /**
    * 담당자: 최종관
    * 날짜: 2026-12-05
-   * 기능: 시연 계정 대신 백엔드 로그인 API로 로그인하고, 은행 담당자 역할이 없는 계정은 은행 화면에 들이지 않습니다.
+   * 기능: 백엔드 로그인 API로 로그인하고, 주소에 화면이 있으면 그 화면으로, 없으면 역할별 첫 화면으로 보냅니다.
+   *       은행 담당자 역할이 없는 계정은 은행 화면에 들이지 않습니다.
    */
   async function signIn() {
     setErr("");
@@ -228,7 +230,7 @@ export default function useBankConsole() {
         await logoutFromServer();
         return setErr("은행 담당자 계정으로 로그인해 주세요.");
       }
-      go(bankPageFromLocation(window.location));
+      go(window.location.hash ? bankPageFromLocation(window.location) : bankHomePage(account));
       setUser(account);
     } catch (error) {
       setErr(error.message);
@@ -261,7 +263,7 @@ export default function useBankConsole() {
       refreshPlatformTemplates().catch((error) => setPlatformListError(error.message));
   }, [user?.user_id, page, view]);
 
-  // 담당자: 최종관 / 날짜: 2026-12-05 / 기능: 화면 상태와 함께 서버의 로그인 쿠키도 지웁니다.
+  // 담당자: 최종관 / 날짜: 2026-12-05 / 기능: 서버 로그인 쿠키를 지우고, 다음 로그인 때 역할별 첫 화면이 열리도록 주소의 화면 표시를 비웁니다.
   function logout() {
     logoutFromServer();
     setUser(null);
@@ -269,6 +271,7 @@ export default function useBankConsole() {
     setLogin("");
     setModal("");
     go("industry");
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
   }
 
   const resolveIndustry = () =>
