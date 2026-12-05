@@ -118,7 +118,13 @@ export default function IssueBoard({ refreshKey, date, live = false }) {
   const [counts, setCounts] = useState([]);
   /** { window: 그날 지급 구간, processed: 그날 지급·환불 합계 } */
   const [day, setDay] = useState(null);
-  const [selected, setSelected] = useState(null);
+  // 담당자: 최종관 / 날짜: 2026-12-06 / 기능: 대시보드에서 누른 유형이 있으면 그 유형 목록을 바로 엽니다(정상 지급·환불 완료는 그날 칸).
+  const [selected, setSelected] = useState(() => {
+    const focus = sessionStorage.getItem("operations.focusIssue");
+    sessionStorage.removeItem("operations.focusIssue");
+    if (!focus) return null;
+    return DAY_TYPES.some((t) => t.type === focus) ? `DAY:${focus}` : focus;
+  });
   const [list, setList] = useState({ items: [], total: 0, page: 0 });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");

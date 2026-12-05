@@ -5,8 +5,8 @@
  */
 /**
  * 담당자: 최종관
- * 날짜: 2026-12-05
- * 기능: 로그인 상태에 따라 기업 로그인(#/login)·은행 로그인(#/bank/login)·은행 콘솔·플랫폼/입점자 화면 중 하나를 고르고,
+ * 날짜: 2026-12-06
+ * 기능: 실데이터 대시보드 화면에서는 공통 머리글과 가짜 샘플 시나리오 칸을 숨깁니다. 로그인 상태에 따라 기업 로그인(#/login)·은행 로그인(#/bank/login)·은행 콘솔·플랫폼/입점자 화면 중 하나를 고르고,
  *       상단 바에 로그인한 회사 이름을 넘깁니다. 전체 권한 계정만 은행↔플랫폼·입점자 화면을 전환할 수 있습니다.
  *       API가 401이면 로그인 화면으로 보내고(은행은 다시 로그인하면 같은 화면으로 복귀), 403이면 권한 없음 알림을 띄웁니다.
  */
@@ -32,6 +32,8 @@ import ParticipantNavigation from "./components/layout/ParticipantNavigation.jsx
 import PageHeader from "./components/layout/PageHeader.jsx";
 import AppRoutes from "./app/AppRoutes.jsx";
 import useDemoState from "./hooks/useDemoState.js";
+
+const LIVE_DASHBOARDS = ["대시보드", "내 정산 대시보드"];
 
 function App() {
   const state = useDemoState();
@@ -111,8 +113,13 @@ function App() {
       />
       <div className="workspace">
         <main>
-          <PageHeader role={role} page={page} setDrawer={setDrawer} />
-          <ScenarioBar data={data} applyScenario={applyScenario} reset={reset} />
+          {/* 담당자: 최종관 / 날짜: 2026-12-06 / 기능: 실데이터 대시보드는 자체 머리글을 쓰므로 공통 머리글과 가짜 샘플 시나리오 칸을 숨깁니다. */}
+          {!LIVE_DASHBOARDS.includes(page) && (
+            <>
+              <PageHeader role={role} page={page} setDrawer={setDrawer} />
+              <ScenarioBar data={data} applyScenario={applyScenario} reset={reset} />
+            </>
+          )}
           <AppRoutes {...state} />
         </main>
       </div>

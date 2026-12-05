@@ -29,4 +29,6 @@
 @import "./layout/won-theme.css";
 @import "./pages/bank-mockup.css";
 @import "./layout/side-navigation.css";
+/* 담당자: 최종관 / 날짜: 2026-12-06 / 기능: 권한별 대시보드 스타일을 반응형 규칙 앞에 불러옵니다. */
+@import "./pages/dashboard.css";
 @import "./responsive.css";
