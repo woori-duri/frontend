@@ -124,7 +124,7 @@ function Operations() {
 
   return (
     <>
-      <DailySettlementSteps onDateChange={setDate} onStepDone={refreshAfterStep} />
+      <DailySettlementSteps onDateChange={setDate} onStepDone={refreshAfterStep} requests={requests} />
       <div className="filter-bar">
         <b className="operations-date">{dayLabel(date)} 정산 현황</b>
         <input
