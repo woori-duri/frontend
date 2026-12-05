@@ -2,7 +2,7 @@
  * 담당자: 최종관
  * 날짜: 2026-12-05
  * 기능: 정산 운영 화면에서 날짜별 정산 처리(4단계 버튼)를 실행하고, 그 바로 아래에 고른 날짜의 정산 현황(눌러서 펼침)을,
- *       맨 아래에 문제 유형별 현황을 실제 데이터로 보여 줍니다.
+ *       맨 아래에 문제 유형별 현황을 실제 데이터로 보여 줍니다. 건수 카드를 누르면 그 상태의 요청만 표에 남깁니다.
  */
 import { useEffect, useState } from "react";
 import { money } from "../../utils/format.js";
@@ -119,9 +119,14 @@ function Operations() {
     if (selectedId) loadItems(selectedId, 0);
   }
 
+  // "진행 중" 카드는 접수·처리 중을 함께 보여 준다.
+  const matchesStatus = (status) =>
+    statusFilter === "all" ||
+    status === statusFilter ||
+    (statusFilter === "IN_PROGRESS" && (status === "RECEIVED" || status === "PROCESSING"));
   const visible = requests.filter(
     (row) =>
-      (statusFilter === "all" || row.status === statusFilter) &&
+      matchesStatus(row.status) &&
       (!nameFilter.trim() || row.platformName.includes(nameFilter.trim())),
   );
   const count = (status) => requests.filter((row) => row.status === status).length;
@@ -151,6 +156,7 @@ function Operations() {
           />
           <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
             <option value="all">상태 전체</option>
+            <option value="IN_PROGRESS">진행 중(접수·처리 중)</option>
             {Object.entries(REQUEST_STATUS).map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
@@ -172,15 +178,33 @@ function Operations() {
       {open && (!selected ? (
         <>
           <div className="stats operations-stats">
-            <StatCard label="정산 요청" value={`${requests.length}건`} note={`${dayLabel(date)} 플랫폼별`} />
-            <StatCard label="완료" value={`${count("COMPLETED")}건`} note="지급까지 끝남" tone="green" />
+            <StatCard
+              label="정산 요청"
+              value={`${requests.length}건`}
+              note={`${dayLabel(date)} 플랫폼별`}
+              onClick={() => setStatusFilter("all")}
+            />
+            <StatCard
+              label="완료"
+              value={`${count("COMPLETED")}건`}
+              note="지급까지 끝남"
+              tone="green"
+              onClick={() => setStatusFilter("COMPLETED")}
+            />
             <StatCard
               label="진행 중"
               value={`${count("RECEIVED") + count("PROCESSING")}건`}
               note="접수·처리 중"
               tone="blue"
+              onClick={() => setStatusFilter("IN_PROGRESS")}
             />
-            <StatCard label="보류" value={`${count("HELD")}건`} note="확인 필요" tone="orange" />
+            <StatCard
+              label="보류"
+              value={`${count("HELD")}건`}
+              note="확인 필요"
+              tone="orange"
+              onClick={() => setStatusFilter("HELD")}
+            />
           </div>
           <Panel title="플랫폼별 정산 현황">
             <div className="notice blue operations-guide">
