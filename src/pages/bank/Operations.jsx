@@ -1,7 +1,8 @@
 /**
  * 담당자: 최종관
  * 날짜: 2026-12-05
- * 기능: 정산 운영 화면에서 날짜별 정산 처리(4단계 버튼)를 실행하고, 문제 유형별 현황과 고른 날짜의 플랫폼별 정산 현황·판매자별 정산·지급 상태를 실제 데이터로 보여 줍니다.
+ * 기능: 정산 운영 화면에서 날짜별 정산 처리(4단계 버튼)를 실행하고, 그 바로 아래에 고른 날짜의 정산 현황(눌러서 펼침)을,
+ *       맨 아래에 문제 유형별 현황을 실제 데이터로 보여 줍니다.
  */
 import { useEffect, useState } from "react";
 import { money } from "../../utils/format.js";
@@ -70,6 +71,7 @@ function Operations() {
   const [items, setItems] = useState({ rows: [], total: 0, page: 0 });
   const [itemsLoading, setItemsLoading] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [open, setOpen] = useState(false);
 
   async function loadRequests(target = date) {
     if (!target) return;
@@ -128,26 +130,38 @@ function Operations() {
   return (
     <>
       <DailySettlementSteps onDateChange={setDate} onStepDone={refreshAfterStep} requests={requests} />
-      <IssueBoard refreshKey={refreshKey} />
-      <div className="filter-bar">
+      <button
+        type="button"
+        className="operations-toggle"
+        onClick={() => setOpen(!open)}
+        aria-expanded={open}
+      >
         <b className="operations-date">{dayLabel(date)} 정산 현황</b>
-        <input
-          placeholder="플랫폼 이름"
-          value={nameFilter}
-          onChange={(e) => setNameFilter(e.target.value)}
-        />
-        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-          <option value="all">상태 전체</option>
-          {Object.entries(REQUEST_STATUS).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
-        <Button variant="ghost" onClick={() => refreshAfterStep()} disabled={loading || !date}>
-          새로 고침
-        </Button>
-      </div>
+        <span className="muted">
+          요청 {requests.length}건 · 완료 {count("COMPLETED")}건 · 보류 {count("HELD")}건
+        </span>
+        <span className="operations-toggle-icon">{open ? "접기 ▴" : "펼치기 ▾"}</span>
+      </button>
+      {open && (
+        <div className="filter-bar">
+          <input
+            placeholder="플랫폼 이름"
+            value={nameFilter}
+            onChange={(e) => setNameFilter(e.target.value)}
+          />
+          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+            <option value="all">상태 전체</option>
+            {Object.entries(REQUEST_STATUS).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+          <Button variant="ghost" onClick={() => refreshAfterStep()} disabled={loading || !date}>
+            새로 고침
+          </Button>
+        </div>
+      )}
       {error && (
         <p className="notice orange operations-guide">
           <b>확인 필요</b>
@@ -155,7 +169,7 @@ function Operations() {
         </p>
       )}
 
-      {!selected ? (
+      {open && (!selected ? (
         <>
           <div className="stats operations-stats">
             <StatCard label="정산 요청" value={`${requests.length}건`} note={`${dayLabel(date)} 플랫폼별`} />
@@ -336,7 +350,8 @@ function Operations() {
             </div>
           )}
         </Panel>
-      )}
+      ))}
+      <IssueBoard refreshKey={refreshKey} />
     </>
   );
 }

@@ -316,3 +316,23 @@
   border-color: var(--blue);
   background: #f0f6ff;
 }
+/* 담당자: 최종관 / 날짜: 2026-12-05 / 기능: 날짜별 정산 현황을 눌러서 펼치고 접는 줄 */
+.operations-toggle {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.operations-toggle-icon {
+  margin-left: auto;
+  color: var(--blue);
+  font-weight: 700;
+}
