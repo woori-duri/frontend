@@ -1,7 +1,7 @@
 /**
  * 담당자: 최종관
  * 날짜: 2026-12-05
- * 기능: 백엔드 로그인·로그아웃·내 정보 API를 호출하고 응답을 화면용 사용자 정보로 바꿉니다.
+ * 기능: 백엔드 로그인·로그아웃·내 정보 API를 호출해 화면용 사용자 정보로 바꾸고, 401·403 응답을 화면에 알립니다.
  */
 
 /** 서버 응답(camelCase)을 기존 은행 화면이 쓰는 사용자 형식으로 바꿉니다. */
@@ -59,4 +59,30 @@ export async function logoutFromServer() {
   } catch {
     // 화면 상태는 호출한 쪽에서 정리합니다.
   }
+}
+
+export const AUTH_EXPIRED_EVENT = "wooriduri:auth-expired";
+export const AUTH_FORBIDDEN_EVENT = "wooriduri:auth-forbidden";
+let guardInstalled = false;
+
+/**
+ * 담당자: 최종관
+ * 날짜: 2026-12-05
+ * 기능: 화면 곳곳의 /api 요청 응답을 한곳에서 살펴, 401이면 로그인 만료 이벤트를, 403이면 권한 없음 이벤트를 보냅니다.
+ *       로그인 API(/api/auth/*)는 제외해 로그인 실패나 로그인 확인이 만료로 처리되지 않게 합니다. 응답 자체는 바꾸지 않습니다.
+ */
+export function installAuthResponseGuard() {
+  if (guardInstalled) return;
+  guardInstalled = true;
+  const originalFetch = window.fetch.bind(window);
+  window.fetch = async (input, init) => {
+    const response = await originalFetch(input, init);
+    const url = typeof input === "string" ? input : (input?.href ?? input?.url ?? "");
+    const path = new URL(url, window.location.origin).pathname;
+    if (path.startsWith("/api/") && !path.startsWith("/api/auth/")) {
+      if (response.status === 401) window.dispatchEvent(new Event(AUTH_EXPIRED_EVENT));
+      else if (response.status === 403) window.dispatchEvent(new Event(AUTH_FORBIDDEN_EVENT));
+    }
+    return response;
+  };
 }

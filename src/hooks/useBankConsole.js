@@ -268,6 +268,14 @@ export default function useBankConsole() {
       refreshPlatformTemplates().catch((error) => setPlatformListError(error.message));
   }, [user?.user_id, page, view]);
 
+  // 담당자: 최종관 / 날짜: 2026-12-05 / 기능: 로그인이 만료되면 지금 화면 주소는 그대로 두고 로그인 화면을 띄워, 다시 로그인하면 같은 화면으로 돌아가게 합니다.
+  function expireSession() {
+    setUser(null);
+    setModal("");
+    setPw("");
+    setErr("로그인 시간이 끝났습니다. 다시 로그인해 주세요.");
+  }
+
   // 담당자: 최종관 / 날짜: 2026-12-05 / 기능: 서버 로그인 쿠키를 지우고 은행 로그인 주소(#/bank/login)로 돌아가, 다음 로그인 때 역할별 첫 화면이 열리게 합니다.
   function logout() {
     logoutFromServer();
@@ -878,6 +886,7 @@ export default function useBankConsole() {
     authChecking,
     signIn,
     logout,
+    expireSession,
     login,
     setLogin,
     pw,

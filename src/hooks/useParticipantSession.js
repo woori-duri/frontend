@@ -1,7 +1,7 @@
 /**
  * 담당자: 최종관
  * 날짜: 2026-12-05
- * 기능: 플랫폼·입점사 계정의 기업 로그인 상태를 관리하고, 새로고침해도 로그인 쿠키가 유효하면 되살립니다.
+ * 기능: 플랫폼·입점사 계정의 기업 로그인 상태를 관리하고, 새로고침해도 로그인 쿠키가 유효하면 되살리며, 만료되면 기업 로그인으로 돌려보냅니다.
  */
 import { useEffect, useState } from "react";
 import { fetchCurrentUser, loginWithServer, logoutFromServer } from "../utils/authApi.js";
@@ -69,5 +69,12 @@ export default function useParticipantSession({ onSignedIn } = {}) {
     window.history.replaceState(null, "", "#/login");
   }
 
-  return { user, checking, login, setLogin, pw, setPw, err, signIn, logout };
+  function expireSession() {
+    setUser(null);
+    setPw("");
+    setErr("로그인 시간이 끝났습니다. 다시 로그인해 주세요.");
+    window.history.replaceState(null, "", "#/login");
+  }
+
+  return { user, checking, login, setLogin, pw, setPw, err, signIn, logout, expireSession };
 }
