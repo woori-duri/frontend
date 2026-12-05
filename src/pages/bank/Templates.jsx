@@ -3,8 +3,14 @@
  * 날짜: 2026-12-02
  * 기능: DB 조회 업종 템플릿 목록과 AI 초안 검토 화면을 표시합니다.
  */
+/**
+ * 담당자: 최종관
+ * 날짜: 2026-12-05
+ * 기능: 승인 담당 판단을 시연 역할 문자열 대신 로그인 역할(isApprover)로 바꿔 전체 권한 계정도 승인할 수 있게 합니다.
+ */
 import { useState } from "react";
 import * as d from "../../utils/safeReactData.js";
+import { isApprover } from "../../utils/bankPermissions.js";
 import { readIndustryDraftDescription } from "../../utils/industryDraftDescription.js";
 import { Chip, B, Input, Head, Panel, Metrics, status } from "../../components/ui/BankControls.jsx";
 const { ind } = d;
@@ -164,10 +170,14 @@ export default function Page(state) {
               ? state.registerSubmittedIndustry
               : undefined
           }
-          onBack={() => state.go(state.user?.role === "APPROVER" ? "review" : "industry")}
+          onBack={() => state.go(isApprover(state.user) ? "review" : "industry")}
           onDecide={state.decideIndustry}
-          canDecide={state.user?.role === "APPROVER" && state.edit.status === "IN_REVIEW"}
-          canManage={state.user?.role === "APPROVER" && state.edit.status === "APPROVED" && !/^(AIR|PHM)-/.test(state.edit.version)}
+          canDecide={isApprover(state.user) && state.edit.status === "IN_REVIEW"}
+          canManage={
+            isApprover(state.user) &&
+            state.edit.status === "APPROVED" &&
+            !/^(AIR|PHM)-/.test(state.edit.version)
+          }
           reviewerId={state.user?.user_id}
           onChanged={state.refreshIndustryTemplates}
           onDeleted={() => state.afterIndustryDeletion(state.edit.template_id)}

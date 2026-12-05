@@ -3,14 +3,32 @@
  * 날짜: 2026-11-29
  * 기능: 기존 은행 시연 계정의 역할과 템플릿 소유권·상태에 따른 화면 권한을 판단합니다.
  */
+/**
+ * 담당자: 최종관
+ * 날짜: 2026-12-05
+ * 기능: 시연 계정 역할 대신 백엔드 로그인 역할(BANK_REGISTRAR·BANK_APPROVER·BANK_OPERATOR·SUPER_ADMIN)로 화면 권한을 판단하도록 바꿉니다.
+ *       DB 템플릿은 작성자 정보가 없어, 작성자가 없으면 소유권 검사를 하지 않습니다.
+ */
 import { bankConsoleMenus } from "../constants/bankNavigation.js";
 
-export const isWriter = (user) => user?.role === "TEMPLATE_MANAGER";
-export const isApprover = (user) => user?.role === "APPROVER";
-export const bankRoleLabel = (user) => (isApprover(user) ? "승인 담당자" : "작성 담당자");
+const BANK_ROLES = ["BANK_REGISTRAR", "BANK_APPROVER", "BANK_OPERATOR"];
+const hasRole = (user, role) => Boolean(user?.roles?.includes(role));
+
+export const isWriter = (user) => hasRole(user, "BANK_REGISTRAR");
+export const isApprover = (user) => hasRole(user, "BANK_APPROVER");
+export const isOperator = (user) => hasRole(user, "BANK_OPERATOR");
+export const isBankUser = (user) => BANK_ROLES.some((role) => hasRole(user, role));
+
+const ROLE_LABELS = {
+  SUPER_ADMIN: "전체 권한",
+  BANK_REGISTRAR: "등록 담당자",
+  BANK_APPROVER: "승인 담당자",
+  BANK_OPERATOR: "정산 담당자",
+};
+export const bankRoleLabel = (user) => ROLE_LABELS[user?.role] ?? "은행 담당자";
 
 export function canAccessBankPage(user, page) {
-  return page === "review" ? isApprover(user) : isWriter(user) || isApprover(user);
+  return page === "review" ? isApprover(user) : isBankUser(user);
 }
 
 export function ownsTemplate(user, template) {
@@ -20,7 +38,7 @@ export function ownsTemplate(user, template) {
 export function canEditTemplate(user, template) {
   return (
     isWriter(user) &&
-    ownsTemplate(user, template) &&
+    (template?.created_by == null || ownsTemplate(user, template)) &&
     ["DRAFT", "REJECTED"].includes(template.status)
   );
 }

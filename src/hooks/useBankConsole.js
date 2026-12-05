@@ -10,9 +10,10 @@ import {
   canDecideTemplate,
   canEditTemplate,
   isApprover,
+  isBankUser,
   isWriter,
 } from "../utils/bankPermissions.js";
-import { authenticateDemoAccount } from "../data/demoAccounts.js";
+import { fetchCurrentUser, loginWithServer, logoutFromServer } from "../utils/authApi.js";
 import * as d from "../utils/safeReactData.js";
 import { policyLabels as labels } from "../constants/industries.js";
 import { summary, validate } from "../utils/bankPolicy.js";
@@ -31,7 +32,8 @@ export default function useBankConsole() {
       ...clone(emptyBankData),
     })),
     [user, setUser] = useState(null),
-    [login, setLogin] = useState("admin"),
+    [authChecking, setAuthChecking] = useState(true),
+    [login, setLogin] = useState(""),
     [pw, setPw] = useState(""),
     [page, setPage] = useState(() => bankPageFromLocation(window.location)),
     [view, setView] = useState("list"),
@@ -92,7 +94,7 @@ export default function useBankConsole() {
         hold_policy: parse(row.hold_policy) || { enabled: false, hold_rate: 0, reason: "" },
         industry_snapshot: editorFields,
         db_managed: true,
-        created_by: 1,
+        created_by: null,
       };
     });
     const dbPlatforms = rows.map((row) => ({
@@ -157,7 +159,7 @@ export default function useBankConsole() {
           rejection_reason: row.rejection_reason,
           law_refs: row.law_refs,
           api_draft: row,
-          created_by: 1,
+          created_by: null,
           api_managed: true,
         };
       });
@@ -213,19 +215,40 @@ export default function useBankConsole() {
    * 날짜: 2026-11-29
    * 기능: 계정 로그인을 검증하거나 로그아웃할 때 이전 작업 화면과 사용자 상태를 정리합니다.
    */
+  /**
+   * 담당자: 최종관
+   * 날짜: 2026-12-05
+   * 기능: 시연 계정 대신 백엔드 로그인 API로 로그인하고, 은행 담당자 역할이 없는 계정은 은행 화면에 들이지 않습니다.
+   */
   async function signIn() {
     setErr("");
     try {
-      const account = await authenticateDemoAccount(login, pw);
-      if (!account) return setErr("아이디 또는 비밀번호를 확인하세요.");
+      const account = await loginWithServer(login, pw);
+      if (!isBankUser(account)) {
+        await logoutFromServer();
+        return setErr("은행 담당자 계정으로 로그인해 주세요.");
+      }
       go(bankPageFromLocation(window.location));
       setUser(account);
-    } catch {
-      setErr("시연 로그인은 HTTPS 또는 localhost에서 사용할 수 있습니다.");
+    } catch (error) {
+      setErr(error.message);
     } finally {
       setPw("");
     }
   }
+
+  // 담당자: 최종관 / 날짜: 2026-12-05 / 기능: 새로고침해도 로그인 쿠키가 유효하면 로그인 상태를 되살립니다.
+  useEffect(() => {
+    let active = true;
+    fetchCurrentUser()
+      .then((account) => {
+        if (active && isBankUser(account)) setUser(account);
+      })
+      .finally(() => active && setAuthChecking(false));
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (user && storageLoaded) {
@@ -238,7 +261,9 @@ export default function useBankConsole() {
       refreshPlatformTemplates().catch((error) => setPlatformListError(error.message));
   }, [user?.user_id, page, view]);
 
+  // 담당자: 최종관 / 날짜: 2026-12-05 / 기능: 화면 상태와 함께 서버의 로그인 쿠키도 지웁니다.
   function logout() {
+    logoutFromServer();
     setUser(null);
     setPw("");
     setLogin("");
@@ -842,6 +867,7 @@ export default function useBankConsole() {
     db,
     setDb,
     user,
+    authChecking,
     signIn,
     logout,
     login,

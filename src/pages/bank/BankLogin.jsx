@@ -3,6 +3,11 @@
  * 날짜: 2026-11-30
  * 기능: 사전 등록된 은행 시연 계정으로 로그인하고 입력과 결과를 표시합니다.
  */
+/**
+ * 담당자: 최종관
+ * 날짜: 2026-12-05
+ * 기능: 백엔드에 등록된 은행 담당자 계정으로 로그인하고, 로그인 아래에 역할별 아이디를 안내합니다(비밀번호는 표시하지 않음).
+ */
 import { F, Input } from "../../components/ui/BankControls.jsx";
 import WonBrand from "../../components/layout/WonBrand.jsx";
 export default function BankLogin({ login, setLogin, pw, setPw, signIn, err }) {
@@ -34,9 +39,11 @@ export default function BankLogin({ login, setLogin, pw, setPw, signIn, err }) {
           <button className="btn primary login-submit">로그인</button>
         </form>
         <div className="note">
-          <strong>시연 계정</strong>
-          <div>작성 담당자: admin / 1234</div>
-          <div>승인 담당자: approver / 1234</div>
+          <strong>역할별 아이디</strong>
+          <div>등록 담당자: bank_register</div>
+          <div>승인 담당자: bank_approver</div>
+          <div>정산 담당자: bank_settlement</div>
+          <div>전체 권한: super_admin</div>
         </div>
       </div>
     </div>

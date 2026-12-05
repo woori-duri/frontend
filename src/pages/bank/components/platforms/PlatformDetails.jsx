@@ -20,7 +20,11 @@ import {
 import Rules from "../../../../components/settlement/PolicyRules.jsx";
 import Steps from "./RegistrationSteps.jsx";
 import BankContractReview from "./BankContractReview.jsx";
-import { canDecideTemplate, canEditTemplate } from "../../../../utils/bankPermissions.js";
+import {
+  canDecideTemplate,
+  canEditTemplate,
+  isApprover,
+} from "../../../../utils/bankPermissions.js";
 import RejectionDialog from "../templates/RejectionDialog.jsx";
 import IndustryTemplateHeader from "../templates/IndustryTemplateHeader.jsx";
 import { toApiDraft } from "../templates/AiDraftReview.jsx";
@@ -88,7 +92,8 @@ export default function PlatformDetails(state) {
       industry_name: p.industry_name || fallbackIndustry.industry_name,
     },
     canManageApproved =
-      user?.role === "APPROVER" && Boolean(edit.db_managed) && edit.status === "APPROVED",
+      // 담당자: 최종관 / 날짜: 2026-12-05 / 기능: 승인본 관리 권한을 로그인 역할로 판단합니다.
+      isApprover(user) && Boolean(edit.db_managed) && edit.status === "APPROVED",
     locked = !canEditTemplate(user, edit) && !(canManageApproved && editingApproved),
     h = edit.hold_policy,
     changedSections = keys.filter(
