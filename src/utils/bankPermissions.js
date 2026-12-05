@@ -3,14 +3,67 @@
  * 날짜: 2026-11-29
  * 기능: 기존 은행 시연 계정의 역할과 템플릿 소유권·상태에 따른 화면 권한을 판단합니다.
  */
+/**
+ * 담당자: 최종관
+ * 날짜: 2026-12-05
+ * 기능: 백엔드 로그인 역할(BANK_REGISTRAR·BANK_APPROVER·BANK_OPERATOR·SUPER_ADMIN)로 메뉴별 화면 권한과 역할별 첫 화면을 정합니다.
+ *       메뉴별 역할은 백엔드 권한 규칙(AccessPolicy)과 같게 맞춥니다. DB 템플릿은 작성자 정보가 없어, 작성자가 없으면 소유권 검사를 하지 않습니다.
+ */
 import { bankConsoleMenus } from "../constants/bankNavigation.js";
 
-export const isWriter = (user) => user?.role === "TEMPLATE_MANAGER";
-export const isApprover = (user) => user?.role === "APPROVER";
-export const bankRoleLabel = (user) => (isApprover(user) ? "승인 담당자" : "작성 담당자");
+const BANK_ROLES = ["BANK_REGISTRAR", "BANK_APPROVER", "BANK_OPERATOR"];
+const hasRole = (user, role) => Boolean(user?.roles?.includes(role));
+
+export const isWriter = (user) => hasRole(user, "BANK_REGISTRAR");
+export const isApprover = (user) => hasRole(user, "BANK_APPROVER");
+export const isOperator = (user) => hasRole(user, "BANK_OPERATOR");
+export const isBankUser = (user) => BANK_ROLES.some((role) => hasRole(user, role));
+
+const ROLE_LABELS = {
+  SUPER_ADMIN: "전체 권한",
+  BANK_REGISTRAR: "등록 담당자",
+  BANK_APPROVER: "승인 담당자",
+  BANK_OPERATOR: "정산 담당자",
+};
+export const bankRoleLabel = (user) => ROLE_LABELS[user?.role] ?? "은행 담당자";
+
+const REGISTRAR = "BANK_REGISTRAR";
+const APPROVER = "BANK_APPROVER";
+const OPERATOR = "BANK_OPERATOR";
+
+/** 메뉴별로 열 수 있는 역할입니다. 왼쪽 메뉴는 모두 보이고, 권한이 없으면 화면 안에서 안내합니다. */
+const PAGE_ROLES = {
+  dashboard: [REGISTRAR, APPROVER, OPERATOR],
+  industry: [REGISTRAR, APPROVER, OPERATOR],
+  platform: [REGISTRAR, APPROVER, OPERATOR],
+  merchant: [REGISTRAR, APPROVER, OPERATOR],
+  review: [APPROVER],
+  settlement: [OPERATOR],
+  funds: [OPERATOR],
+  reports: [REGISTRAR, APPROVER, OPERATOR],
+};
 
 export function canAccessBankPage(user, page) {
-  return page === "review" ? isApprover(user) : isWriter(user) || isApprover(user);
+  const allowed = PAGE_ROLES[page];
+  return allowed ? allowed.some((role) => hasRole(user, role)) : isBankUser(user);
+}
+
+/** 권한 없음 화면에 보여 줄, 이 메뉴를 열 수 있는 담당자 이름입니다. */
+export function bankPageOwners(page) {
+  return (PAGE_ROLES[page] ?? []).map((role) => ROLE_LABELS[role]).join(", ");
+}
+
+/**
+ * 담당자: 최종관
+ * 날짜: 2026-12-05
+ * 기능: 로그인한 역할의 주 업무 화면을 첫 화면으로 정합니다(정산→정산 운영, 승인→심사·승인, 등록→업종 템플릿, 전체 권한→대시보드).
+ */
+export function bankHomePage(user) {
+  if (user?.role === "SUPER_ADMIN") return "dashboard";
+  if (isOperator(user)) return "settlement";
+  if (isApprover(user)) return "review";
+  if (isWriter(user)) return "industry";
+  return "dashboard";
 }
 
 export function ownsTemplate(user, template) {
@@ -20,7 +73,7 @@ export function ownsTemplate(user, template) {
 export function canEditTemplate(user, template) {
   return (
     isWriter(user) &&
-    ownsTemplate(user, template) &&
+    (template?.created_by == null || ownsTemplate(user, template)) &&
     ["DRAFT", "REJECTED"].includes(template.status)
   );
 }
@@ -28,6 +81,26 @@ export function canEditTemplate(user, template) {
 export function canDecideTemplate(user, template) {
   return isApprover(user) && template?.status === "IN_REVIEW" && !ownsTemplate(user, template);
 }
+
+const routeOf = ({ hash, pathname }) =>
+  (hash || pathname)
+    .replace(/^#/, "")
+    .replace(/^\/+|\/+$/g, "")
+    .split("/")[0];
+
+/**
+ * 담당자: 최종관
+ * 날짜: 2026-12-05
+ * 기능: 주소가 은행 업무 화면(#industry 등)을 가리키는지, 은행 로그인(#/bank/login)까지 포함해 은행 쪽 주소인지 판단합니다.
+ */
+export function isBankPageRoute(location) {
+  const route = routeOf(location);
+  return (
+    ["platform-contract", "review", "approval", "approvals"].includes(route) ||
+    bankConsoleMenus.some(([name]) => name === route)
+  );
+}
+export const isBankRoute = (location) => routeOf(location) === "bank" || isBankPageRoute(location);
 
 /**
  * 담당자: 김수아

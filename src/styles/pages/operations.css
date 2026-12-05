@@ -166,3 +166,153 @@
   font-size: 10px;
   font-weight: 700;
 }
+
+/* 담당자: 최종관 / 날짜: 2026-12-05 / 기능: 정산 운영 화면의 날짜별 정산 처리(날짜 선택·4단계 버튼) 모양 */
+.daily-start {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+  font-size: 10px;
+}
+.daily-start input {
+  height: 32px;
+  padding: 0 9px;
+}
+.daily-dates {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 14px;
+  overflow-x: auto;
+}
+.daily-date {
+  flex: 1 0 74px;
+  padding: 8px 6px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: white;
+  text-align: center;
+  cursor: pointer;
+}
+.daily-date b,
+.daily-date small {
+  display: block;
+}
+.daily-date b {
+  font-size: 10px;
+}
+.daily-date small {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 8px;
+}
+.daily-date.done small {
+  color: var(--green);
+}
+.daily-date.current small {
+  color: var(--blue);
+  font-weight: 700;
+}
+.daily-date.selected {
+  border-color: var(--blue);
+  background: #f0f6ff;
+}
+.daily-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.daily-step {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: white;
+}
+.daily-step.current {
+  border-color: var(--blue);
+}
+.daily-step.done {
+  background: #f4fbf7;
+}
+.daily-step b,
+.daily-step small {
+  display: block;
+}
+.daily-step b {
+  font-size: 11px;
+}
+.daily-step small {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 9px;
+}
+.daily-step p {
+  margin: 8px 0 0;
+  font-size: 9px;
+  color: var(--navy);
+}
+.daily-step-done {
+  align-self: flex-start;
+  color: var(--green);
+  font-size: 10px;
+  font-weight: 700;
+}
+.daily-steps + .notice,
+.notice + .notice {
+  margin-top: 8px;
+}
+.operations-date {
+  flex: 0 0 auto;
+  margin-right: 4px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.operations-more {
+  justify-content: center;
+  margin-top: 12px;
+}
+/* 담당자: 최종관 / 날짜: 2026-12-05 / 기능: 정산 운영 화면의 문제 유형별 현황 칸 모양 */
+.issue-types {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.issue-type {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: white;
+  text-align: left;
+  cursor: pointer;
+}
+.issue-type small,
+.issue-type b {
+  display: block;
+}
+.issue-type small {
+  color: var(--muted);
+  font-size: 9px;
+}
+.issue-type b {
+  margin-top: 4px;
+  font-size: 14px;
+}
+.issue-type.ok b {
+  color: var(--green);
+}
+.issue-type.warn b {
+  color: var(--orange);
+}
+.issue-type.danger b {
+  color: #be123c;
+}
+.issue-type.selected {
+  border-color: var(--blue);
+  background: #f0f6ff;
+}

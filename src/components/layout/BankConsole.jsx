@@ -9,9 +9,15 @@ import DetailDrawer from "../overlays/DetailDrawer.jsx";
 import ActionModal from "../overlays/ActionModal.jsx";
 import BankLogin from "../../pages/bank/BankLogin.jsx";
 import BankRoutes from "../../app/routes/BankRoutes.jsx";
+/**
+ * 담당자: 최종관
+ * 날짜: 2026-12-05
+ * 기능: 로그인 상태를 서버에서 확인하는 동안에는 로그인 화면을 잠깐 띄우지 않고 기다립니다.
+ */
 export default function BankConsole({ state, legacyState }) {
-  const { user, msg, setMsg, err, modal, setModal } = state;
+  const { user, authChecking, msg, setMsg, err, modal, setModal } = state;
   const { navigateRole } = legacyState;
+  if (!user && authChecking) return <div className="bank-console" aria-busy="true" />;
   if (!user)
     return (
       <div className="bank-console">
