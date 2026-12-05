@@ -1,4 +1,10 @@
+/**
+ * 담당자: 최종관
+ * 날짜: 2026-12-05
+ * 기능: 정산 운영 화면 맨 위에 날짜별 정산 처리(날짜 선택과 PG 마감·수집·정산·지급 4단계 버튼)를 추가했습니다.
+ */
 import { useState } from "react";
+import DailySettlementSteps from "./components/operations/DailySettlementSteps.jsx";
 import { money } from "../../utils/format.js";
 import Icon from "../../components/ui/Icon.jsx";
 import Status from "../../components/ui/Status.jsx";
@@ -50,6 +56,7 @@ function Operations({ data, setDrawer, approvePayments, transfer, resolveIssue, 
   const selected = rounds.find((round) => round.id === selectedRound);
   return (
     <>
+      <DailySettlementSteps />
       <div className="filter-bar">
         <select>
           <option>업종 전체</option>
