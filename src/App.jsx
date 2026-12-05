@@ -39,13 +39,14 @@ function App() {
 
   return (
     <div className="app won-participant-shell">
+      {/* 담당자: 최종관 / 날짜: 2026-12-05 / 기능: 상단 바를 본문 밖으로 옮겨 은행 화면처럼 전체 폭으로 깔고, 왼쪽 위 빈칸을 없앱니다. */}
+      <ParticipantNavigation
+        role={role}
+        page={page}
+        navigate={navigate}
+        navigateRole={navigateRole}
+      />
       <div className="workspace">
-        <ParticipantNavigation
-          role={role}
-          page={page}
-          navigate={navigate}
-          navigateRole={navigateRole}
-        />
         <main>
           <PageHeader role={role} page={page} setDrawer={setDrawer} />
           <ScenarioBar data={data} applyScenario={applyScenario} reset={reset} />
