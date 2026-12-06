@@ -1,8 +1,14 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-07
+ * 기능: 해시 대신 일반 URL 경로로 화면을 이동하고 기존 로그인·메뉴 동작을 유지합니다.
+ */
+/**
  * 담당자: 최종관
  * 날짜: 2026-12-05
  * 기능: 플랫폼·입점사 계정의 기업 로그인 상태를 관리하고, 새로고침해도 로그인 쿠키가 유효하면 되살리며, 만료되면 기업 로그인으로 돌려보냅니다.
  */
+import { navigateTo } from "../utils/navigation.js";
 import { useEffect, useState } from "react";
 import { fetchCurrentUser, loginWithServer, logoutFromServer } from "../utils/authApi.js";
 
@@ -51,7 +57,7 @@ export default function useParticipantSession({ onSignedIn } = {}) {
           "플랫폼·입점사 계정으로 로그인해 주세요. 은행 담당자는 은행 업무 로그인을 이용해 주세요.",
         );
       }
-      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      navigateTo("/login", { replace: true });
       setUser(account);
       onSignedIn?.(account);
     } catch (error) {
@@ -66,14 +72,14 @@ export default function useParticipantSession({ onSignedIn } = {}) {
     setUser(null);
     setLogin("");
     setErr("");
-    window.history.replaceState(null, "", "#/login");
+    navigateTo("/login", { replace: true });
   }
 
   function expireSession() {
     setUser(null);
     setPw("");
     setErr("로그인 시간이 끝났습니다. 다시 로그인해 주세요.");
-    window.history.replaceState(null, "", "#/login");
+    navigateTo("/login", { replace: true });
   }
 
   return { user, checking, login, setLogin, pw, setPw, err, signIn, logout, expireSession };
