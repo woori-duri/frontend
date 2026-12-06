@@ -1,0 +1,369 @@
+.filter-bar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 16px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  overflow-x: auto;
+}
+.filter-bar select {
+  min-width: 130px;
+}
+.filter-bar input {
+  padding: 0 9px;
+}
+.operations-guide {
+  margin-bottom: 14px;
+}
+.operations-table tbody tr {
+  cursor: pointer;
+}
+.operations-table tbody tr:hover {
+  background: #f4f8fd;
+}
+.round-context {
+  margin-top: 16px;
+}
+.round-total {
+  text-align: right;
+}
+.round-total span,
+.round-total b {
+  display: block;
+}
+.round-total span {
+  color: var(--muted);
+  font-size: 9px;
+}
+.round-total b {
+  margin: 3px 0 6px;
+  font: 700 20px "Inter:Bold";
+}
+.eyebrow {
+  color: var(--blue);
+  font-size: 9px;
+  font-weight: 700;
+}
+.issue-banner {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 14px;
+  padding: 12px 13px;
+  border: 1px solid #f0d4ae;
+  border-radius: 7px;
+  background: #fff8ed;
+  color: var(--orange);
+}
+.issue-banner.blue {
+  border-color: #c9dcf7;
+  background: #f0f6ff;
+  color: var(--blue);
+}
+.issue-banner > div {
+  flex: 1;
+}
+.issue-banner b,
+.issue-banner p {
+  margin: 0;
+}
+.issue-banner b {
+  font-size: 10px;
+}
+.issue-banner p {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 9px;
+}
+.amount-equation {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+  border-radius: 8px;
+  background: #f6f9fc;
+}
+.amount-equation div {
+  flex: 1;
+}
+.amount-equation span,
+.amount-equation b {
+  display: block;
+}
+.amount-equation span {
+  color: var(--muted);
+  font-size: 9px;
+}
+.amount-equation b {
+  margin-top: 4px;
+  font-size: 13px;
+}
+.amount-equation i {
+  color: #8da0b2;
+  font-style: normal;
+}
+.amount-equation em {
+  color: var(--green);
+  font-size: 8px;
+  font-style: normal;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.payment-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.payment-cards > button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: white;
+  text-align: left;
+}
+.payment-cards button > div {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.payment-cards b,
+.payment-cards small {
+  display: block;
+}
+.payment-cards b {
+  font-size: 10px;
+}
+.payment-cards small {
+  color: var(--muted);
+  font-size: 8px;
+}
+.payment-cards strong {
+  font: 700 13px "Inter:Bold";
+}
+.payment-cards p {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding-top: 8px;
+  border-top: 1px solid #edf1f5;
+  color: var(--orange);
+  font-size: 8px;
+}
+.recipient-icon {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #eaf3ff;
+  color: var(--blue);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* 담당자: 최종관 / 날짜: 2026-12-05 / 기능: 정산 운영 화면의 날짜별 정산 처리(날짜 선택·4단계 버튼) 모양 */
+.daily-start {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+  font-size: 10px;
+}
+.daily-start input {
+  height: 32px;
+  padding: 0 9px;
+}
+.daily-dates {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 14px;
+  overflow-x: auto;
+}
+.daily-date {
+  flex: 1 0 74px;
+  padding: 8px 6px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: white;
+  text-align: center;
+  cursor: pointer;
+}
+.daily-date b,
+.daily-date small {
+  display: block;
+}
+.daily-date b {
+  font-size: 10px;
+}
+.daily-date small {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 8px;
+}
+.daily-date.done small {
+  color: var(--green);
+}
+.daily-date.current small {
+  color: var(--blue);
+  font-weight: 700;
+}
+.daily-date.selected {
+  border-color: var(--blue);
+  background: #f0f6ff;
+}
+.daily-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.daily-step {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: white;
+}
+.daily-step.current {
+  border-color: var(--blue);
+}
+.daily-step.done {
+  background: #f4fbf7;
+}
+.daily-step b,
+.daily-step small {
+  display: block;
+}
+.daily-step b {
+  font-size: 11px;
+}
+.daily-step small {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 9px;
+}
+.daily-step p {
+  margin: 8px 0 0;
+  font-size: 9px;
+  color: var(--navy);
+}
+.daily-step-done {
+  align-self: flex-start;
+  color: var(--green);
+  font-size: 10px;
+  font-weight: 700;
+}
+.daily-steps + .notice,
+.notice + .notice {
+  margin-top: 8px;
+}
+.operations-date {
+  flex: 0 0 auto;
+  margin-right: 4px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.operations-more {
+  justify-content: center;
+  margin-top: 12px;
+}
+/* 담당자: 최종관 / 날짜: 2026-12-05 / 기능: 정산 운영 화면의 문제 유형별 현황 칸 모양 */
+.issue-types {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.issue-type {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: white;
+  text-align: left;
+  cursor: pointer;
+}
+.issue-type small,
+.issue-type b {
+  display: block;
+}
+.issue-type small {
+  color: var(--muted);
+  font-size: 9px;
+}
+.issue-type b {
+  margin-top: 4px;
+  font-size: 14px;
+}
+.issue-type.ok b {
+  color: var(--green);
+}
+.issue-type.warn b {
+  color: var(--orange);
+}
+.issue-type.danger b {
+  color: #be123c;
+}
+.issue-type.selected {
+  border-color: var(--blue);
+  background: #f0f6ff;
+}
+/* 담당자: 최종관 / 날짜: 2026-12-06 / 기능: 문제 유형별 현황의 "그날 처리"와 "미해결 누적" 줄 제목 */
+.issue-row-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 4px 0 8px;
+  font-size: 12px;
+}
+/* 담당자: 최종관 / 날짜: 2026-12-05 / 기능: 날짜별 정산 현황을 눌러서 펼치고 접는 줄 */
+.operations-toggle {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.operations-toggle-icon {
+  margin-left: auto;
+  color: var(--blue);
+  font-weight: 700;
+}
+/* 담당자: 최종관 / 날짜: 2026-12-05 / 기능: 정산 현황에서 지금 고른 건수 카드 표시 */
+.app .operations-stats .stat-card.active,
+.operations-stats .stat-card.active {
+  border-color: var(--blue);
+  background: #f0f6ff;
+  box-shadow: inset 0 0 0 1px var(--blue);
+}
+/* 담당자: 최종관 / 날짜: 2026-12-05 / 기능: 판매자 상세 위쪽의 플랫폼 목록 돌아가기 버튼 줄 */
+.operations-back {
+  margin-bottom: 12px;
+  scroll-margin-top: 90px;
+}
+.operations-toggle {
+  scroll-margin-top: 90px;
+}
+/* 담당자: 최종관 / 날짜: 2026-12-05 / 기능: 판매자 항목의 확인 필요 사유 강조와 묶음 사이 구분선 */
+.operations-held {
+  color: #be123c;
+  font-weight: 600;
+}
+tr.operations-group-start td {
+  border-top: 2px solid var(--line);
+}

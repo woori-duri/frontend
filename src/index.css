@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Inter:Bold";
+  src: url("https://static.figma.com/font/Inter_1") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+}
+@font-face {
+  font-family: "Inter:Regular";
+  src: url("https://static.figma.com/font/Inter_1") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+}
+@font-face {
+  font-family: "Noto Sans KR:Bold";
+  src: url("https://static.figma.com/font/NotoSansKR-VF_2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+}
+@font-face {
+  font-family: "Noto Sans KR:Regular";
+  src: url("https://static.figma.com/font/NotoSansKR-VF_2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+}
+
+:root {
+  --navy: #163354;
+  --blue: #1767d9;
+  --blue-50: #f2f7fe;
+  --line: #dce6f1;
+  --muted: #58708b;
+  --green: #087d58;
+  --orange: #b06a16;
+  --red: #c83f49;
+  --purple: #7951c8;
+  color: var(--navy);
+  font-family: "Noto Sans KR:Regular", "Noto Sans KR", sans-serif;
+  background: #f5f8fc;
+  font-synthesis: none;
+}
+* {
+  box-sizing: border-box;
+}
+@layer base {
+  body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+    background: #f5f8fc;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+  button {
+    cursor: pointer;
+  }
+}

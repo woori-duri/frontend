@@ -1,0 +1,32 @@
+.inquiry-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.inquiry-form .button {
+  align-self: flex-end;
+}
+.inquiry-result h3 {
+  margin: 13px 0 6px;
+  font-size: 14px;
+}
+.inquiry-result > p {
+  padding: 12px;
+  border-radius: 7px;
+  background: #f7f9fc;
+  color: var(--muted);
+  font-size: 9px;
+}
+.trial-result > span {
+  color: var(--muted);
+  font-size: 9px;
+}
+.trial-result > b {
+  display: block;
+  margin: 6px 0;
+  font: 700 24px "Inter:Bold";
+}
+.trial-result > p {
+  color: var(--muted);
+  font-size: 9px;
+}

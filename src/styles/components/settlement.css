@@ -1,0 +1,222 @@
+.timeline {
+  display: flex;
+  justify-content: stretch;
+  padding: 10px 2px 18px;
+}
+.timeline-item {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  gap: 7px;
+  color: #9aabbb;
+}
+.timeline-item:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: 12px;
+  left: 30px;
+  right: 8px;
+  height: 2px;
+  background: #e3eaf2;
+}
+.timeline-item.done:not(:last-child)::after {
+  background: #75bba4;
+}
+.timeline-item > span {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  width: 25px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #dce5ee;
+  border-radius: 50%;
+  background: white;
+  font-size: 9px;
+  font-weight: 700;
+}
+.timeline-item.done > span {
+  border-color: var(--green);
+  background: var(--green);
+  color: white;
+}
+.timeline-item.current > span {
+  border-color: var(--blue);
+  color: var(--blue);
+  box-shadow: 0 0 0 4px #e9f2ff;
+}
+.timeline-item b,
+.timeline-item small {
+  display: block;
+}
+.timeline-item b {
+  margin-top: 3px;
+  color: #687f96;
+  font-size: 9px;
+  white-space: nowrap;
+}
+.timeline-item.done b,
+.timeline-item.current b {
+  color: var(--navy);
+}
+.timeline-item small {
+  margin-top: 3px;
+  font-size: 8px;
+  white-space: nowrap;
+}
+.flow-summary {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  padding: 14px;
+  border-radius: 7px;
+  background: #f6f9fc;
+}
+.flow-summary > div {
+  padding: 0 15px;
+  border-right: 1px solid var(--line);
+}
+.flow-summary > div:last-child {
+  border: 0;
+}
+.flow-summary span,
+.flow-summary b {
+  display: block;
+}
+.flow-summary span {
+  color: var(--muted);
+  font-size: 9px;
+}
+.flow-summary b {
+  margin-top: 4px;
+  font-size: 11px;
+}
+.task-list button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  border: 0;
+  border-bottom: 1px solid #edf1f5;
+  background: white;
+  text-align: left;
+}
+.task-list button:last-child {
+  border: 0;
+}
+.task-list button > div {
+  flex: 1;
+}
+.task-list b,
+.task-list small {
+  display: block;
+}
+.task-list b {
+  font-size: 10px;
+}
+.task-list small {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 9px;
+}
+.task-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--blue);
+}
+.task-dot.orange {
+  background: var(--orange);
+}
+.task-dot.red {
+  background: var(--red);
+}
+.filters {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.chip {
+  padding: 5px 9px;
+  border: 0;
+  border-radius: 20px;
+  background: #f4f6f9;
+  color: var(--muted);
+  font-size: 9px;
+}
+.chip.active {
+  background: #eaf3ff;
+  color: var(--blue);
+  font-weight: 700;
+}
+.table-wrap {
+  overflow-x: auto;
+  margin: 0 -19px -19px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10px;
+}
+th {
+  padding: 10px 14px;
+  border-top: 1px solid #e7edf3;
+  border-bottom: 1px solid #e0e8f0;
+  background: #f7f9fc;
+  color: #60768d;
+  text-align: left;
+  font-weight: 500;
+  white-space: nowrap;
+}
+td {
+  padding: 12px 14px;
+  border-bottom: 1px solid #edf1f5;
+  white-space: nowrap;
+}
+tbody tr {
+  cursor: pointer;
+  transition: 0.15s;
+}
+tbody tr:hover {
+  background: #f6faff;
+}
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+td b,
+td small {
+  display: block;
+}
+td b {
+  font-size: 10px;
+}
+td small {
+  margin-top: 3px;
+  color: #8295a8;
+  font-size: 8px;
+}
+.positive {
+  color: var(--green);
+}
+.section-actions,
+.section-title-row,
+.round-head,
+.approval-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.section-heading {
+  margin: 0 0 5px;
+  font-size: 16px;
+}
+.section-copy {
+  margin: 0;
+  color: var(--muted);
+  font-size: 10px;
+}

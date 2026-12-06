@@ -1,0 +1,66 @@
+.review-feedback {
+  margin-bottom: 16px;
+  padding: 14px;
+  border: 1px solid #efd5ad;
+  border-radius: 8px;
+  background: #fff8ed;
+}
+.review-feedback.rejected {
+  border-color: #efc8cc;
+  background: #fff5f5;
+}
+.review-feedback > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.review-feedback > div b {
+  font-size: 10px;
+}
+.review-feedback p {
+  margin: 10px 0 5px;
+  color: var(--navy);
+  font-size: 10px;
+  line-height: 1.6;
+}
+.review-feedback small {
+  display: block;
+  color: var(--muted);
+  font-size: 8px;
+}
+.review-feedback .button {
+  margin-top: 10px;
+}
+.review-history-list {
+  display: grid;
+  gap: 10px;
+}
+.review-history-list > div {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fbfcfe;
+}
+.review-history-list > div > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.review-history-list > div > div span:last-child {
+  color: var(--muted);
+  font-size: 9px;
+}
+.review-history-list b {
+  font-size: 11px;
+}
+.review-history-list p {
+  margin: 7px 0;
+  color: var(--navy);
+  font-size: 10px;
+  line-height: 1.55;
+}
+.review-history-list small {
+  color: var(--muted);
+  font-size: 8px;
+}

@@ -1,0 +1,72 @@
+label > span {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 10px;
+  font-weight: 700;
+}
+label em {
+  color: var(--red);
+  font-style: normal;
+  font-size: 8px;
+}
+input,
+select,
+textarea {
+  border: 1px solid #cedae7;
+  border-radius: 6px;
+  background: white;
+  outline: none;
+}
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px #e6f0ff;
+}
+label input,
+label select {
+  width: 100%;
+  height: 37px;
+  padding: 0 10px;
+  font-size: 11px;
+}
+textarea {
+  width: 100%;
+  min-height: 100px;
+  padding: 10px;
+  resize: vertical;
+  font-size: 11px;
+}
+.notice {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 11px 13px;
+  border-radius: 7px;
+  color: var(--muted);
+  background: #f5f8fc;
+  font-size: 9px;
+  line-height: 1.5;
+}
+.notice b {
+  flex: 0 0 auto;
+  color: var(--navy);
+}
+.notice.purple {
+  background: #f5f1fc;
+}
+.notice.purple b {
+  color: var(--purple);
+}
+.notice.blue {
+  background: #edf5ff;
+}
+.notice.blue b {
+  color: var(--blue);
+}
+.notice.orange {
+  background: #fff6e8;
+}
+.notice.orange b {
+  color: var(--orange);
+}

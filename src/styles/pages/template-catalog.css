@@ -1,0 +1,79 @@
+.template-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.template-cards .panel {
+  margin: 0;
+}
+.template-card {
+  min-height: 154px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.template-card > div:nth-child(2) {
+  flex: 1;
+}
+.industry-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: #edf4fd;
+  color: var(--blue);
+}
+.template-card h3 {
+  margin: 12px 0 5px;
+  font-size: 15px;
+}
+.template-card p,
+.template-card small {
+  color: var(--muted);
+  font-size: 9px;
+}
+.add-card {
+  min-height: 194px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px dashed #afc8e7;
+  border-radius: 9px;
+  background: #f7fbff;
+  color: var(--blue);
+}
+.add-card span {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #e8f2ff;
+  font-size: 22px;
+}
+.add-card b {
+  font-size: 12px;
+}
+.add-card small {
+  color: var(--muted);
+  font-size: 9px;
+}
+.inline-create {
+  max-width: 620px;
+  margin-top: 17px;
+}
+.close {
+  border: 0;
+  background: none;
+  font-size: 22px;
+  color: #7b8da0;
+}
+.new-industry {
+  display: grid;
+  grid-template-columns: 1fr 2fr auto;
+  gap: 12px;
+  align-items: end;
+}

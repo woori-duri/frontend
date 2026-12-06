@@ -1,0 +1,107 @@
+.scenario-bar {
+  display: flex;
+  position: relative;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 18px;
+  padding: 12px 15px;
+  border: 1px solid #d5e3f5;
+  border-radius: 9px;
+  background: #edf5ff;
+}
+.scenario-bar > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.scenario-icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--blue);
+  background: white;
+}
+.scenario-bar b,
+.scenario-bar small {
+  display: block;
+}
+.scenario-bar b {
+  font-size: 12px;
+}
+.scenario-bar small {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 10px;
+}
+.scenario-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.scenario-actions select,
+.filter-bar select,
+.filter-bar input,
+.filters select {
+  height: 34px;
+  padding: 0 28px 0 10px;
+  border: 1px solid #cbd9e8;
+  border-radius: 6px;
+  background: white;
+  font-size: 11px;
+}
+.scenario-help {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 7px);
+  right: 0;
+  width: 430px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: white;
+  box-shadow: 0 10px 28px rgba(19, 52, 87, 0.12);
+  font-size: 11px;
+}
+.scenario-guide {
+  width: min(720px, calc(100vw - 300px));
+  padding: 16px;
+}
+.scenario-guide > b {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 12px;
+}
+.scenario-guide > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.scenario-guide button {
+  padding: 10px 11px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #f8fafc;
+  text-align: left;
+}
+.scenario-guide button.active {
+  border-color: #9ec2f3;
+  background: #edf5ff;
+  box-shadow: 0 0 0 2px #e4effd;
+}
+.scenario-guide strong,
+.scenario-guide span {
+  display: block;
+}
+.scenario-guide strong {
+  margin-bottom: 4px;
+  color: var(--navy);
+  font-size: 10px;
+}
+.scenario-guide span {
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.55;
+}

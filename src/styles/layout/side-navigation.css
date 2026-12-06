@@ -1,0 +1,58 @@
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-03
+ * 기능: 기존 UI 테마를 유지하며 역할별 업무 메뉴를 데스크톱 화면의 왼쪽에 배치합니다.
+ */
+@media (min-width: 791px) {
+  .bank-console .won-header-inner,
+  .app .won-header-inner {
+    max-width: none;
+    padding-left: 16px;
+  }
+
+  .bank-console .won-header-actions,
+  .app .won-header-actions {
+    margin-left: auto;
+  }
+
+  .bank-console .won-bank-menu,
+  .app .won-bank-menu {
+    position: fixed;
+    z-index: 30;
+    top: 72px;
+    bottom: 0;
+    left: 0;
+    width: 248px;
+    max-width: none;
+    margin: 0;
+    padding: 18px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    border-right: 1px solid var(--line);
+    background: white;
+  }
+
+  .bank-console .won-bank-menu button,
+  .app .won-bank-menu button {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 7px;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .bank-console .won-bank-menu button.active,
+  .app .won-bank-menu button.active {
+    background: var(--blue-50);
+  }
+
+  .bank-console .shell:not(.industry-template-shell) .workspace,
+  .app.won-participant-shell > .workspace {
+    padding-left: 248px;
+  }
+}
