@@ -1,9 +1,10 @@
 /**
  * 담당자: 최종관
  * 날짜: 2026-12-06
- * 기능: 등록 담당·승인 담당 대시보드에서 템플릿 진행 단계, 업종별 현황, 보완할 건·심사할 건, 최근 처리, 등록 중 플랫폼을 실시간으로 보여 줍니다.
+ * 기능: 등록 담당·승인 담당 대시보드에서 도입 신청(등록 담당), 템플릿 진행 단계, 업종별 현황, 보완할 건·심사할 건, 최근 처리, 등록 중 플랫폼을 실시간으로 보여 줍니다.
  */
 import useLiveData from "../../../../hooks/useLiveData.js";
+import OnboardingRequestsCard from "./OnboardingRequestsCard.jsx";
 import {
   Card,
   DashHead,
@@ -96,6 +97,8 @@ export function RegisterDashboard({ navigate }) {
           onClick={() => navigate("플랫폼 관리")}
         />
       </div>
+
+      <OnboardingRequestsCard />
 
       <div className="dash-row r-2-1">
         <Card

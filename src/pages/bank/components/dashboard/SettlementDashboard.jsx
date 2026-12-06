@@ -1,7 +1,7 @@
 /**
  * 담당자: 최종관
  * 날짜: 2026-12-06
- * 기능: 정산 담당 대시보드에서 업무일 지급·환불 결과, 날짜별 흐름, 쌓여 있는 건(정상 대기·업무 보류·처리 지연), 확인할 건과 처리 이력을 실시간으로 보여 줍니다.
+ * 기능: 정산 담당 대시보드에서 업무일 지급·환불 결과, 날짜별 흐름, 쌓여 있는 건(정상 대기·업무 보류·처리 지연), 확인할 건과 처리 이력, 입점자·플랫폼 문의함을 실시간으로 보여 줍니다.
  */
 import { useEffect, useMemo, useState } from "react";
 import useLiveData from "../../../../hooks/useLiveData.js";
@@ -26,6 +26,7 @@ import {
   shortDay,
   won,
 } from "../../../../components/dashboard/DashboardParts.jsx";
+import InquiryInbox from "./InquiryInbox.jsx";
 
 const POLL = 3000;
 const WAITING = [
@@ -112,6 +113,8 @@ export default function SettlementDashboard({ navigate }) {
           확인이 필요한 정산이 없습니다. 모든 건이 규칙대로 진행 중입니다.
         </Notice>
       )}
+
+      <InquiryInbox />
 
       <div className="dash-stats">
         <Stat

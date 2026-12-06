@@ -6,12 +6,14 @@
 /**
  * 담당자: 최종관
  * 날짜: 2026-12-06
- * 기능: 실데이터 대시보드 화면에서는 공통 머리글과 가짜 샘플 시나리오 칸을, 플랫폼 거래·정산·입점사 관리·정산 명세와 입점자 정산 예정·내역·정산 명세서·지급 계좌에서는 샘플 시나리오 칸을 숨깁니다. 로그인 상태에 따라 기업 로그인(#/login)·은행 로그인(#/bank/login)·은행 콘솔·플랫폼/입점자 화면 중 하나를 고르고,
+ * 기능: 실데이터 대시보드 화면에서는 공통 머리글과 가짜 샘플 시나리오 칸을, 플랫폼 거래·정산·입점사 관리·정산 명세·문의·보완 요청과 입점자 정산 예정·내역·정산 명세서·지급 계좌·문의·이의제기에서는 샘플 시나리오 칸을 숨깁니다. 로그인 상태에 따라 기업 로그인(#/login)·은행 로그인(#/bank/login)·은행 콘솔·플랫폼/입점자 화면 중 하나를 고르고,
  *       상단 바에 로그인한 회사 이름을 넘깁니다. 전체 권한 계정만 은행↔플랫폼·입점자 화면을 전환할 수 있습니다.
  *       API가 401이면 로그인 화면으로 보내고(은행은 다시 로그인하면 같은 화면으로 복귀), 403이면 권한 없음 알림을 띄웁니다.
+ *       #/trial은 로그인 없이 도입 전 체험 화면을 보여 줍니다.
  */
 import BankConsole from "./components/layout/BankConsole.jsx";
 import BusinessLogin from "./pages/login/BusinessLogin.jsx";
+import PublicTrial from "./pages/login/PublicTrial.jsx";
 import useParticipantSession, { participantRoleName } from "./hooks/useParticipantSession.js";
 import useLocationHash from "./hooks/useLocationHash.js";
 import { isBankRoute } from "./utils/bankPermissions.js";
@@ -34,8 +36,8 @@ import AppRoutes from "./app/AppRoutes.jsx";
 import useDemoState from "./hooks/useDemoState.js";
 
 const LIVE_DASHBOARDS = ["대시보드", "내 정산 대시보드"];
-const LIVE_PLATFORM_PAGES = ["거래·정산", "입점사 관리", "정산 명세"];
-const LIVE_MERCHANT_PAGES = ["정산 예정·내역", "정산 명세서", "지급 계좌"];
+const LIVE_PLATFORM_PAGES = ["거래·정산", "입점사 관리", "정산 명세", "문의·보완 요청"];
+const LIVE_MERCHANT_PAGES = ["정산 예정·내역", "정산 명세서", "지급 계좌", "문의·이의제기"];
 
 function App() {
   const state = useDemoState();
@@ -43,7 +45,7 @@ function App() {
   const participant = useParticipantSession({
     onSignedIn: (account) => state.navigateRole(participantRoleName(account)),
   });
-  useLocationHash();
+  const hash = useLocationHash();
   const signedIn = Boolean(participant.user || bankState.user);
   useEffect(() => {
     if (!signedIn) return undefined;
@@ -80,6 +82,8 @@ function App() {
     confirmModal,
   } = state;
 
+  // 도입 전 체험은 아직 계정이 없는 예비 플랫폼용이라 로그인 여부와 관계없이 연다.
+  if (hash === "#/trial") return <PublicTrial />;
   const bankUser = bankState.user;
   const superAdmin = bankUser?.role === "SUPER_ADMIN";
   if (!participant.user && !bankUser) {
@@ -117,7 +121,7 @@ function App() {
         <main>
           {/* 담당자: 최종관 / 날짜: 2026-12-06 / 기능: 실데이터 대시보드는 자체 머리글을 쓰므로 공통 머리글과 가짜 샘플 시나리오 칸을 숨깁니다. */}
           {!LIVE_DASHBOARDS.includes(page) && <PageHeader role={role} page={page} setDrawer={setDrawer} />}
-          {/* 담당자: 최종관 / 날짜: 2026-12-06 / 기능: 실데이터로 바꾼 플랫폼 거래·정산·입점사 관리·정산 명세와 입점자 정산 예정·내역·정산 명세서·지급 계좌에서도 가짜 샘플 시나리오 칸을 숨깁니다. */}
+          {/* 담당자: 최종관 / 날짜: 2026-12-06 / 기능: 실데이터로 바꾼 플랫폼 거래·정산·입점사 관리·정산 명세·문의·보완 요청과 입점자 정산 예정·내역·정산 명세서·지급 계좌·문의·이의제기에서도 가짜 샘플 시나리오 칸을 숨깁니다. */}
           {!LIVE_DASHBOARDS.includes(page) && !(role === "플랫폼 운영자" && LIVE_PLATFORM_PAGES.includes(page)) && !(role === "입점자" && LIVE_MERCHANT_PAGES.includes(page)) && (
             <ScenarioBar data={data} applyScenario={applyScenario} reset={reset} />
           )}

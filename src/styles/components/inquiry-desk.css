@@ -1,0 +1,403 @@
+/**
+ * 담당자: 최종관
+ * 날짜: 2026-12-06
+ * 기능: 입점자·플랫폼 문의 화면의 정산 건 고르기, 문의 카드 목록과 은행 대시보드의 문의 띠·문의함 패널 모양을 정합니다.
+ */
+
+/* 정산 건 고르기: 고른 건 요약 + 검색 + 상태 칩 + 스크롤 목록 */
+.inq-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.inq-field > .inq-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #1e293b;
+}
+.inq-field > .inq-label small {
+  margin-left: 6px;
+  font-weight: 500;
+  color: #64748b;
+}
+.inq-selected {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  border: 1px solid #b9d3f2;
+  border-radius: 11px;
+  background: #f3f8fe;
+  font-size: 13px;
+}
+.inq-selected.none {
+  border-style: dashed;
+  border-color: #d5dee9;
+  background: #fafcff;
+  color: #64748b;
+}
+.inq-selected b {
+  color: #0b4f8a;
+}
+.inq-selected small {
+  display: block;
+  color: #64748b;
+  font-size: 11.5px;
+  margin-top: 2px;
+}
+.inq-selected button {
+  border: 0;
+  background: none;
+  color: #0067ac;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.inq-picker {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+}
+.inq-picker-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid #eef2f7;
+  background: #fbfcfe;
+}
+.inq-picker-bar input {
+  flex: 1 1 180px;
+  min-width: 0;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid #dbe3ee;
+  border-radius: 9px;
+  font-size: 12.5px;
+  background: #fff;
+}
+.inq-picker-bar .dash-chips button {
+  padding: 4px 10px;
+  font-size: 11.5px;
+}
+.inq-rows {
+  max-height: 248px;
+  overflow-y: auto;
+}
+.inq-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  padding: 10px 14px;
+  border: 0;
+  border-bottom: 1px solid #f1f5f9;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+  font-size: 12.5px;
+}
+.inq-row:last-child {
+  border-bottom: 0;
+}
+.inq-row:hover {
+  background: #f8fbff;
+}
+.inq-row.on {
+  background: #eef5ff;
+  box-shadow: inset 3px 0 0 #0067ac;
+}
+.inq-row b {
+  display: block;
+  color: #0f172a;
+  font-size: 12.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.inq-row small {
+  display: block;
+  color: #64748b;
+  font-size: 11px;
+}
+.inq-row .status {
+  margin: 0;
+  font-size: 10.5px;
+}
+.inq-row .amt {
+  min-width: 96px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: #1e293b;
+}
+.inq-row .amt small {
+  font-weight: 500;
+}
+.inq-rows .inq-empty {
+  padding: 22px;
+  text-align: center;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+/* 유형 고르기: 알약 버튼 */
+.inq-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.inq-types button {
+  padding: 7px 13px;
+  border: 1px solid #dbe3ee;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #334155;
+  cursor: pointer;
+}
+.inq-types button.on {
+  border-color: #0067ac;
+  background: #0067ac;
+  color: #fff;
+}
+.inq-form textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 12px 14px;
+  border: 1px solid #dbe3ee;
+  border-radius: 11px;
+  font: inherit;
+  font-size: 13px;
+  resize: vertical;
+}
+.inq-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.inq-submit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.inq-submit small {
+  color: #64748b;
+  font-size: 11.5px;
+}
+.inq-submit .dash-btn.primary {
+  background: #0067ac;
+  border-color: #0067ac;
+  color: #fff;
+  padding: 9px 20px;
+}
+
+/* 문의 카드 목록 (내 문의·은행 문의함) */
+.inq-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.inq-card {
+  padding: 13px 15px;
+  border: 1px solid #e8edf4;
+  border-radius: 12px;
+  background: #fff;
+  font-size: 12.5px;
+}
+.inq-card.clickable {
+  cursor: pointer;
+}
+.inq-card.clickable:hover {
+  border-color: #b9d3f2;
+}
+.inq-card.on {
+  border-color: #0067ac;
+  box-shadow: 0 0 0 3px #e6f0fb;
+}
+.inq-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.inq-card-head b {
+  font-size: 13px;
+  color: #0f172a;
+}
+.inq-card-head .status {
+  margin: 0;
+  font-size: 11px;
+}
+.inq-card .meta {
+  margin-top: 3px;
+  color: #64748b;
+  font-size: 11.5px;
+}
+.inq-card .body {
+  margin: 8px 0 0;
+  color: #334155;
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+.inq-card .body.clip {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.inq-answer {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f0f7ff;
+  color: #0b3b66;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+.inq-answer b {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 11.5px;
+  color: #0067ac;
+}
+.inq-tag {
+  display: inline-block;
+  padding: 1px 7px;
+  margin-right: 4px;
+  border-radius: 6px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.inq-tag.platform {
+  background: #f2edfb;
+  color: #6d44c0;
+}
+.inq-tag.merchant {
+  background: #e8f6f1;
+  color: #087d58;
+}
+
+/* 은행 대시보드 문의 띠 */
+.inbox-strip {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: center;
+  width: 100%;
+  margin-bottom: 16px;
+  padding: 14px 18px;
+  border: 1px solid #dce6f1;
+  border-radius: 16px;
+  background: linear-gradient(90deg, #f6faff, #fff 60%);
+  box-shadow: 0 2px 12px -2px #0f172a0d;
+  text-align: left;
+  cursor: pointer;
+}
+.inbox-strip:hover {
+  border-color: #b6cef0;
+}
+.inbox-strip .who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.inbox-strip .who .stat-icon {
+  width: 38px;
+  height: 38px;
+}
+.inbox-strip .who b {
+  display: block;
+  font-size: 14px;
+  color: #0f172a;
+}
+.inbox-strip .who small {
+  display: block;
+  color: #64748b;
+  font-size: 11.5px;
+}
+.inbox-strip .who .n {
+  color: #c2410c;
+}
+.inbox-strip .peek {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  font-size: 12px;
+  color: #334155;
+}
+.inbox-strip .peek span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.inbox-strip .open {
+  color: #0067ac;
+  font-weight: 700;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+/* 은행 문의함 패널(오른쪽 서랍) */
+.drawer.inbox {
+  width: min(560px, 96vw);
+}
+.inbox-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.inbox-reply {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.inbox-reply textarea {
+  width: 100%;
+  min-height: 96px;
+  padding: 10px 12px;
+  border: 1px solid #dbe3ee;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 12.5px;
+  resize: vertical;
+}
+.inbox-reply .actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.inbox-reply .dash-btn.primary {
+  background: #0067ac;
+  border-color: #0067ac;
+  color: #fff;
+}
+
+@media (max-width: 900px) {
+  .inbox-strip {
+    grid-template-columns: 1fr;
+  }
+  .inq-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .inq-row .amt {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+}

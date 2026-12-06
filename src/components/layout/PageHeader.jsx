@@ -7,7 +7,8 @@ function PageHeader({ role, page, setDrawer }) {
     <div className="page-head">
       <div>
         <div className="breadcrumb">
-          우리SAFE정산 <span>/</span> {page}
+          {/* 담당자: 최종관 / 날짜: 2026-12-06 / 기능: 서비스 이름을 프로젝트 이름인 우리두리정산으로 바로잡습니다. */}
+          우리두리정산 <span>/</span> {page}
         </div>
         <h1>{page}</h1>
         <p>{pageDescriptions[page]}</p>
