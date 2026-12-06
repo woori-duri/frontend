@@ -1,0 +1,266 @@
+/**
+ * 담당자: 최종관
+ * 날짜: 2026-12-06
+ * 기능: 정산 담당 대시보드에 받은 문의(답변 대기 건수·최근 문의) 띠를 보여 주고, 누르면 문의함 패널에서 입점자·플랫폼 문의를 걸러 보고 확인 중·답변·종료로 처리합니다.
+ */
+import { useState } from "react";
+import useLiveData from "../../../../hooks/useLiveData.js";
+import { Chips, DIcon, Empty, kstTime } from "../../../../components/dashboard/DashboardParts.jsx";
+import { INQUIRY_STATUS, INQUIRY_TYPES } from "../../../../components/settlement/InquiryDesk.jsx";
+
+const POLL = 10000;
+const API = "/api/settlements/inquiries/bank";
+const STATUS_FILTERS = [
+  ["OPEN", "답변 대기"],
+  ["ANSWERED", "답변 완료"],
+  ["CLOSED", "종료"],
+  ["ALL", "전체"],
+];
+const REQUESTERS = [
+  ["", "전체"],
+  ["MERCHANT", "입점자"],
+  ["PLATFORM", "플랫폼"],
+];
+
+/** 문의를 남긴 쪽 이름: 플랫폼 문의는 플랫폼, 입점자 문의는 입점사(플랫폼). */
+function who(q) {
+  return q.requesterType === "PLATFORM"
+    ? q.platformName
+    : `${q.merchantName ?? "입점사"} (${q.platformName})`;
+}
+
+export default function InquiryInbox() {
+  const [open, setOpen] = useState(false);
+  const summary = useLiveData(`${API}?status=OPEN&page=0&size=2`, POLL);
+  const counts = Object.fromEntries((summary.data?.counts ?? []).map((c) => [c.status, c.count]));
+  const waiting = (counts.RECEIVED ?? 0) + (counts.IN_REVIEW ?? 0);
+  const latest = summary.data?.items ?? [];
+
+  return (
+    <>
+      <button type="button" className="inbox-strip" onClick={() => setOpen(true)}>
+        <span className="who">
+          <span className={`stat-icon stat-${waiting ? "orange" : "green"}`}>
+            <DIcon name="bell" />
+          </span>
+          <span>
+            <b>
+              받은 문의 · 답변 대기{" "}
+              <span className={waiting ? "n" : ""}>{waiting.toLocaleString("ko-KR")}건</span>
+            </b>
+            <small>
+              새 문의 {(counts.RECEIVED ?? 0).toLocaleString("ko-KR")} · 확인 중{" "}
+              {(counts.IN_REVIEW ?? 0).toLocaleString("ko-KR")} · 답변 완료{" "}
+              {(counts.ANSWERED ?? 0).toLocaleString("ko-KR")}
+            </small>
+          </span>
+        </span>
+        <span className="peek">
+          {latest.length ? (
+            latest.map((q) => (
+              <span key={q.inquiryId}>
+                <span
+                  className={`inq-tag ${q.requesterType === "PLATFORM" ? "platform" : "merchant"}`}
+                >
+                  {q.requesterType === "PLATFORM" ? "플랫폼" : "입점자"}
+                </span>
+                {who(q)} · {INQUIRY_TYPES[q.type] ?? q.type} — {q.content}
+              </span>
+            ))
+          ) : (
+            <span className="dash-muted">
+              {summary.error ? "문의를 불러오지 못했습니다" : "답변을 기다리는 문의가 없습니다"}
+            </span>
+          )}
+        </span>
+        <span className="open">문의함 열기 ›</span>
+      </button>
+      {open && <InboxDrawer onClose={() => setOpen(false)} onChanged={summary.reload} />}
+    </>
+  );
+}
+
+function InboxDrawer({ onClose, onChanged }) {
+  const [status, setStatus] = useState("OPEN");
+  const [requester, setRequester] = useState("");
+  const [selected, setSelected] = useState(null);
+  const query = `${API}?status=${status}&page=0&size=50${requester ? `&requester=${requester}` : ""}`;
+  const list = useLiveData(query, POLL);
+  const counts = Object.fromEntries((list.data?.counts ?? []).map((c) => [c.status, c.count]));
+  const countOf = (key) =>
+    key === "OPEN"
+      ? (counts.RECEIVED ?? 0) + (counts.IN_REVIEW ?? 0)
+      : key === "ALL"
+        ? Object.values(counts).reduce((a, b) => a + b, 0)
+        : (counts[key] ?? 0);
+  const items = list.data?.items ?? [];
+
+  const changed = () => {
+    list.reload();
+    onChanged();
+  };
+
+  return (
+    <>
+      <button className="drawer-scrim" onClick={onClose} aria-label="닫기" />
+      <aside className="drawer inbox">
+        <div className="drawer-head">
+          <div>
+            <small>입점자·플랫폼이 남긴 정산 문의</small>
+            <h2>정산 문의함</h2>
+          </div>
+          <button onClick={onClose}>×</button>
+        </div>
+        <div className="drawer-body">
+          <div className="inbox-filters">
+            <Chips
+              items={STATUS_FILTERS.map(([key, label]) => ({ key, label, count: countOf(key) }))}
+              value={status}
+              onChange={(key) => {
+                setStatus(key);
+                setSelected(null);
+              }}
+            />
+            <div className="inq-types">
+              {REQUESTERS.map(([key, label]) => (
+                <button
+                  key={key || "all"}
+                  type="button"
+                  className={requester === key ? "on" : ""}
+                  onClick={() => {
+                    setRequester(key);
+                    setSelected(null);
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+          {list.error && !list.data && <div className="dash-hint">{list.error}</div>}
+          {list.data && items.length === 0 ? (
+            <Empty tone="green" title="해당하는 문의가 없습니다" />
+          ) : (
+            <ul className="inq-cards">
+              {items.map((q) => (
+                <InboxCard
+                  key={q.inquiryId}
+                  q={q}
+                  open={selected === q.inquiryId}
+                  onToggle={() => setSelected(selected === q.inquiryId ? null : q.inquiryId)}
+                  onChanged={changed}
+                />
+              ))}
+            </ul>
+          )}
+        </div>
+      </aside>
+    </>
+  );
+}
+
+/**
+ * 담당자: 최종관
+ * 날짜: 2026-12-06
+ * 기능: 문의 한 건을 펼쳐 전체 내용을 보고, 확인 중으로 바꾸거나 답변을 보내거나 종료합니다. 서버가 거절하면 사유를 보여 줍니다.
+ */
+function InboxCard({ q, open, onToggle, onChanged }) {
+  const [answer, setAnswer] = useState(q.answer ?? "");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const closed = q.status === "CLOSED";
+
+  async function act(status) {
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch(`${API}/${q.inquiryId}`, {
+        method: "PUT",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status, answer: status === "IN_REVIEW" ? null : answer }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.message || "처리하지 못했습니다.");
+      onChanged();
+    } catch (cause) {
+      setError(cause.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <li className={`inq-card clickable${open ? " on" : ""}`} onClick={open ? undefined : onToggle}>
+      <div className="inq-card-head">
+        <b>
+          <span className={`inq-tag ${q.requesterType === "PLATFORM" ? "platform" : "merchant"}`}>
+            {q.requesterType === "PLATFORM" ? "플랫폼" : "입점자"}
+          </span>
+          #{q.inquiryId} {INQUIRY_TYPES[q.type] ?? q.type}
+        </b>
+        <span className={`status status-${(INQUIRY_STATUS[q.status] ?? ["", "blue"])[1]}`}>
+          {(INQUIRY_STATUS[q.status] ?? [q.status])[0]}
+        </span>
+      </div>
+      <div className="meta">
+        {who(q)}
+        {q.orderId ? ` · ${q.orderId}` : " · 일반 문의"} · {kstTime(q.createdAt)} 접수
+      </div>
+      <p className={`body${open ? "" : " clip"}`}>{q.content}</p>
+      {q.answer && !open && (
+        <div className="inq-answer">
+          <b>보낸 답변 · {kstTime(q.answeredAt)}</b>
+          {q.answer}
+        </div>
+      )}
+      {open && (
+        <div className="inbox-reply" onClick={(e) => e.stopPropagation()}>
+          <textarea
+            value={answer}
+            maxLength={2000}
+            disabled={closed || busy}
+            onChange={(e) => setAnswer(e.target.value)}
+            placeholder="입점자·플랫폼에게 보낼 답변을 입력하세요."
+          />
+          {error && <div className="dash-hint">{error}</div>}
+          <div className="actions">
+            <button type="button" className="dash-btn" onClick={onToggle}>
+              접기
+            </button>
+            {!closed && q.status !== "IN_REVIEW" && (
+              <button
+                type="button"
+                className="dash-btn"
+                disabled={busy}
+                onClick={() => act("IN_REVIEW")}
+              >
+                확인 중으로 표시
+              </button>
+            )}
+            {!closed && (
+              <button
+                type="button"
+                className="dash-btn"
+                disabled={busy}
+                onClick={() => act("CLOSED")}
+              >
+                종료
+              </button>
+            )}
+            {!closed && (
+              <button
+                type="button"
+                className="dash-btn primary"
+                disabled={busy || !answer.trim()}
+                onClick={() => act("ANSWERED")}
+              >
+                {q.answer ? "답변 수정" : "답변 보내기"}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+    </li>
+  );
+}
