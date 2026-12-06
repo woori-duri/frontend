@@ -1,7 +1,7 @@
 /**
  * 담당자: 최종관
- * 날짜: 2026-12-05
- * 기능: 모의 자금관리 화면에서 계정계의 실제 계좌 종류별 잔액 합계, 계좌 목록, 계좌별 거래 원장을 보여 줍니다(가짜 데이터 제거).
+ * 날짜: 2026-12-06
+ * 기능: 모의 자금관리 화면에서 PG 누적 입금·보관 중 재원·지급 완료·환불 완료 카드와 계좌 목록, 계좌별 거래 원장을 보여 줍니다.
  */
 import { useEffect, useState } from "react";
 import { money } from "../../utils/format.js";
@@ -16,7 +16,6 @@ const TYPES = {
   EXTERNAL_CLEARING: "외부 결제망",
   PG_RETURN: "PG 반환 계좌",
 };
-const CARD_TYPES = ["FUND", "PLATFORM", "MERCHANT", "EXTERNAL_CLEARING"];
 const ACCOUNT_STATUS = { ACTIVE: "정상", FROZEN: "동결", CLOSED: "해지" };
 const PAGE = 20;
 const LEDGER_PAGE = 50;
@@ -42,6 +41,48 @@ function entryLabel(entry) {
   return { title: "기타 이동", ref: `원장 ID ${entry.entry_id}` };
 }
 
+/**
+ * 담당자: 최종관
+ * 날짜: 2026-12-06
+ * 기능: 계좌 종류별 잔액 합계와 환불 완료 합계로 PG 누적 입금·보관 중 재원·지급 완료·환불 완료 카드 4개를 만듭니다.
+ */
+function fundCards(summary, refunds) {
+  const row = (key) => summary.find((r) => r.owner_type === key);
+  const sum = (key) => Number(row(key)?.balance ?? 0);
+  const count = (key) => Number(row(key)?.accounts ?? 0);
+  const fundHeld = Number(row("FUND")?.held_balance ?? 0);
+  return [
+    {
+      // 외부 결제망은 PG 입금 때만 줄어드는 상대계정이라, 부호를 뒤집으면 PG에서 받은 누적 입금액이다.
+      title: "PG 누적 입금",
+      note: "PG에서 은행으로 들어온 전체 금액",
+      amount: -sum("EXTERNAL_CLEARING"),
+      details: [`외부 결제망 ${count("EXTERNAL_CLEARING")}개 계정 기준`],
+    },
+    {
+      title: "재원 계좌 (보관 중)",
+      note: `${count("FUND")}개 계좌 합계 · 아직 지급 전인 돈`,
+      amount: sum("FUND"),
+      details: [`보류액 ${won(fundHeld)}`, `가용 ${won(sum("FUND") - fundHeld)}`],
+    },
+    {
+      title: "지급 완료",
+      note: "플랫폼·입점사 계좌로 송금된 금액",
+      amount: sum("PLATFORM") + sum("MERCHANT"),
+      details: [`플랫폼 ${won(sum("PLATFORM"))}`, `입점사 ${won(sum("MERCHANT"))}`],
+    },
+    {
+      // 지금 환불은 대부분 PG가 은행에 보내기 전에 빼고 고객에게 직접 돌려준 건이라 은행 돈이 움직이지 않는다.
+      title: "환불 완료",
+      note: refunds
+        ? `${refunds.count.toLocaleString("ko-KR")}건 · 고객 환불과 은행 반환 합계`
+        : "환불 합계를 불러오지 못했습니다",
+      amount: refunds ? Number(refunds.amount) : 0,
+      details: [`은행 반환 ${won(sum("PG_RETURN"))}`],
+    },
+  ];
+}
+
 async function getJson(url) {
   const response = await fetch(url, { credentials: "same-origin" });
   const result = await response.json().catch(() => ({}));
@@ -56,6 +97,7 @@ function Funds() {
   const [type, setType] = useState("FUND");
   const [page, setPage] = useState(0);
   const [accounts, setAccounts] = useState({ items: [], total: 0, summary: [] });
+  const [refunds, setRefunds] = useState(null);
   const [selected, setSelected] = useState(null);
   const [ledger, setLedger] = useState({ items: [], total: 0, page: 0 });
   const [loading, setLoading] = useState(false);
@@ -101,10 +143,16 @@ function Funds() {
   }, [type, page]);
 
   useEffect(() => {
+    // 카드 하나만 쓰는 값이라 실패해도 화면 전체 오류로 띄우지 않고 카드에 안내한다.
+    getJson("/api/settlements/operations/issues/refund-total")
+      .then(setRefunds)
+      .catch(() => setRefunds(null));
+  }, []);
+
+  useEffect(() => {
     if (selected) loadLedger(selected, 0);
   }, [selected]);
 
-  const summary = (key) => accounts.summary.find((row) => row.owner_type === key);
   const lastPage = Math.max(0, Math.ceil(accounts.total / PAGE) - 1);
 
   return (
@@ -123,24 +171,20 @@ function Funds() {
         </p>
       )}
       <div className="account-grid">
-        {CARD_TYPES.map((key) => {
-          const row = summary(key);
-          const balance = Number(row?.balance ?? 0);
-          const held = Number(row?.held_balance ?? 0);
-          return (
-            <Panel key={key}>
-              <div className="account-card">
-                <span>{TYPES[key]}</span>
-                <small>{row ? `${row.accounts}개 계좌 합계` : "계좌 없음"}</small>
-                <b>{won(balance)}</b>
-                <div>
-                  <span>보류액 {won(held)}</span>
-                  <span>가용 {won(balance - held)}</span>
-                </div>
+        {fundCards(accounts.summary, refunds).map((card) => (
+          <Panel key={card.title}>
+            <div className="account-card">
+              <span>{card.title}</span>
+              <small>{card.note}</small>
+              <b>{won(card.amount)}</b>
+              <div>
+                {card.details.map((detail) => (
+                  <span key={detail}>{detail}</span>
+                ))}
               </div>
-            </Panel>
-          );
-        })}
+            </div>
+          </Panel>
+        ))}
       </div>
 
       <Panel
