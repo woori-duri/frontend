@@ -546,6 +546,8 @@ export default function PlatformDetails(state) {
                           aria-describedby={
                             holdError && holdRateInvalid ? "platform-hold-rate-error" : undefined
                           }
+                          // 최종관 2026-12-06: 입점사 계약서 제6조(회차마다 10% 보류)에 맞춘 예시를 보여준다.
+                          placeholder="예: 10"
                           value={h.hold_rate}
                           onChange={(v) => changeHold({ hold_rate: v })}
                         />
@@ -569,7 +571,11 @@ export default function PlatformDetails(state) {
                               ? "platform-hold-reason-error"
                               : undefined
                           }
-                          placeholder="예: 계약상 정산 리스크 대비"
+                          placeholder={
+                            i.industry_name === "의약품"
+                              ? "예: 의약품 결제 취소·차지백 위험 대비, 위험 해소 시 해제"
+                              : "예: 항공권 결제 취소·차지백 위험 대비, 위험 해소 시 해제"
+                          }
                           value={h.reason}
                           onChange={(e) => changeHold({ reason: e.target.value })}
                         />
