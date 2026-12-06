@@ -31,4 +31,6 @@
 @import "./layout/side-navigation.css";
 /* 담당자: 최종관 / 날짜: 2026-12-06 / 기능: 권한별 대시보드 스타일을 반응형 규칙 앞에 불러옵니다. */
 @import "./pages/dashboard.css";
+/* 담당자: 최종관 / 날짜: 2026-12-06 / 기능: 입점자·플랫폼 문의 화면과 은행 문의함 스타일을 반응형 규칙 앞에 불러옵니다. */
+@import "./components/inquiry-desk.css";
 @import "./responsive.css";

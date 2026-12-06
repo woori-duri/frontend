@@ -9,18 +9,20 @@ import MerchantPage from "../pages/merchant/MerchantPage.jsx";
 /**
  * 담당자: 최종관
  * 날짜: 2026-12-06
- * 기능: 입점자의 내 정산 대시보드·정산 예정·내역·정산 명세서·지급 계좌 메뉴를 로그인한 입점사의 실데이터 화면으로 연결합니다(문의·이의제기는 기존 화면).
+ * 기능: 입점자의 내 정산 대시보드·정산 예정·내역·정산 명세서·지급 계좌·문의·이의제기 메뉴를 로그인한 입점사의 실데이터 화면으로 연결합니다.
  */
 import MerchantLiveDashboard from "../pages/merchant/MerchantLiveDashboard.jsx";
 import MerchantSettlements from "../pages/merchant/MerchantSettlements.jsx";
 import MerchantStatements from "../pages/merchant/MerchantStatements.jsx";
 import MerchantAccount from "../pages/merchant/MerchantAccount.jsx";
+import MerchantInquiries from "../pages/merchant/MerchantInquiries.jsx";
 
 const merchantLivePages = {
   "내 정산 대시보드": MerchantLiveDashboard,
   "정산 예정·내역": MerchantSettlements,
   "정산 명세서": MerchantStatements,
   "지급 계좌": MerchantAccount,
+  "문의·이의제기": MerchantInquiries,
 };
 
 // 역할별 메뉴 화면을 연결합니다. 실제 접근 권한은 서버에서 별도로 검증해야 합니다.
