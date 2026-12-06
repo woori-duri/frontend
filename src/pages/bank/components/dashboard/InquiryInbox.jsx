@@ -1,4 +1,10 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-06
+ * 기능: 기존 화면의 API 요청에 공통 서버 주소와 인증 쿠키 전달 설정을 적용합니다.
+ */
+import { apiFetch } from "@/utils/api.js";
+/**
  * 담당자: 최종관
  * 날짜: 2026-12-06
  * 기능: 정산 담당 대시보드에 받은 문의(답변 대기 건수·최근 문의) 띠를 보여 주고, 누르면 문의함 패널에서 입점자·플랫폼 문의를 걸러 보고 확인 중·답변·종료로 처리합니다.
@@ -174,9 +180,8 @@ function InboxCard({ q, open, onToggle, onChanged }) {
     setBusy(true);
     setError("");
     try {
-      const response = await fetch(`${API}/${q.inquiryId}`, {
+      const response = await apiFetch(`${API}/${q.inquiryId}`, {
         method: "PUT",
-        credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status, answer: status === "IN_REVIEW" ? null : answer }),
       });

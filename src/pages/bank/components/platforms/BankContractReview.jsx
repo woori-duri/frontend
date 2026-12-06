@@ -1,7 +1,18 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-06
+ * 기능: 기존 화면의 API 요청에 공통 서버 주소와 인증 쿠키 전달 설정을 적용합니다.
+ */
+import { apiFetch } from "@/utils/api.js";
+/**
  * 담당자: 김수아
  * 날짜: 2026-12-03
  * 기능: 계약서 AI 대조 결과를 읽기 쉬운 카드로 표시하고 개별 계약 수정과 재대조를 처리합니다.
+ */
+/**
+ * 담당자: 최종관
+ * 날짜: 2026-12-06
+ * 기능: 되살린 계약서 원문으로 AI 대조가 동작하도록, 종료(RETIRED) 판본은 대조하지 않고 현재 정책과 같은 기준으로 저장된 결과는 다시 부르지 않고 재사용합니다. 새 플랫폼 안내와 화면 문구도 정리합니다.
  */
 import { useEffect, useRef, useState } from "react";
 import { B, Chip, Head } from "../../../../components/ui/BankControls.jsx";
@@ -15,14 +26,47 @@ const fields = [
   ["hold_policy_text", "지급보류"],
 ];
 
+/**
+ * 담당자: 최종관
+ * 날짜: 2026-12-06
+ * 기능: 3단계에서 실제로 입력한 정책값(수취 대상, 기간별 환불 공제율과 환급 기한, 보류율, 확정 이벤트 이름)을 대조 화면의 "적용 정책"에 그대로 보여줍니다.
+ */
+const EVENT_NAMES = {
+  FLIGHT_USED: "탑승 완료",
+  DELIVERY_ACCEPTED: "납품 검수 완료",
+  PAYMENT_APPROVED: "PG 결제 승인",
+};
+function refundSummary(refund) {
+  if (!refund) return "";
+  const rows = [
+    ...(refund.review_groups || []).flatMap((group) => group.rows || []),
+    ...(refund.rules || []).map((rule) => ({ when: rule.when, rate: rule.result })),
+  ].filter((row) => String(row.when || "").trim());
+  const parts = rows.map((row) =>
+    row.rate === null || row.rate === undefined || row.rate === ""
+      ? row.when
+      : `${row.when} ${row.rate}%${Number.isFinite(Number(row.rate)) ? " 공제" : ""}`,
+  );
+  if (refund.deadline_business_days)
+    parts.push(
+      `환급 기한 ${refund.deadline_business_days}${refund.day_type === "CALENDAR_DAY" ? "일" : "영업일"}`,
+    );
+  return parts.join(" · ");
+}
 function policyValue(field, policy, holdPolicy) {
+  const cycle = policy.settlement_cycle || {};
   const values = {
-    recipients_text: policy.recipients?.selected?.join(", "),
+    recipients_text: (policy.recipients?.selected || []).join(", "),
     fee_policy_text: `${policy.fee_policy?.rate ?? "—"}% (상한 ${policy.fee_policy?.max ?? "—"}%)`,
-    confirm_rule_text: policy.confirm_rule?.event,
-    settlement_cycle_text: `${policy.settlement_cycle?.payout_days ?? "—"}일`,
-    refund_policy_text: policy.refund_policy?.basis_note || policy.refund_policy?.mode,
-    hold_policy_text: holdPolicy.enabled ? `${holdPolicy.hold_rate}% 보류` : "지급보류 미사용",
+    confirm_rule_text: EVENT_NAMES[policy.confirm_rule?.event] || policy.confirm_rule?.event || "",
+    settlement_cycle_text:
+      cycle.payout_days === undefined || cycle.payout_days === ""
+        ? ""
+        : `확정 후 ${cycle.payout_days}${String(cycle.day_basis || "").startsWith("CALENDAR") ? "일" : "영업일"} 이내`,
+    refund_policy_text: refundSummary(policy.refund_policy),
+    hold_policy_text: holdPolicy.enabled
+      ? `${holdPolicy.hold_rate}% 보류${holdPolicy.reason ? ` · ${holdPolicy.reason}` : ""}`
+      : "지급보류 미사용",
   };
   return values[field] || "정책값 없음";
 }
@@ -44,6 +88,18 @@ function clauseText(contract, index) {
     ?.split("\n")
     .find((entry) => entry.startsWith(`제${index + 1}조 `));
   return line?.split(":").slice(1).join(":").trim() || "";
+}
+
+/** 키 순서와 상관없이 같은 값이면 같은 문자열이 되도록 정렬해 직렬화한다. 서버 저장본처럼 undefined 키는 뺀다. */
+function stableStringify(value) {
+  if (Array.isArray(value)) return `[${value.map(stableStringify).join(",")}]`;
+  if (value && typeof value === "object")
+    return `{${Object.keys(value)
+      .filter((key) => value[key] !== undefined)
+      .sort()
+      .map((key) => `${JSON.stringify(key)}:${stableStringify(value[key])}`)
+      .join(",")}}`;
+  return JSON.stringify(value ?? null);
 }
 
 async function readResponse(response) {
@@ -103,12 +159,10 @@ export default function BankContractReview({
   const [batchResults, setBatchResults] = useState({});
   const [batchErrors, setBatchErrors] = useState({});
   const [batchProgress, setBatchProgress] = useState(null);
-  const reviewedBatch = useRef("");
+  const reviewController = useRef(null);
   const common = inquiry?.common_contracts || [];
   const merchants = inquiry?.merchants || [];
   const allContracts = [...common, ...merchants.flatMap((merchant) => merchant.contracts || [])];
-  const policyKey = JSON.stringify({ policy, holdPolicy });
-  const batchKey = `${inquiry?.platform_id || ""}:${allContracts.map((contract) => contract.contract_id).join(",")}:${policyKey}`;
   const visibleAccounts = inquiry?.settlement_account ?? accounts;
   const next = () => onNext();
 
@@ -117,44 +171,55 @@ export default function BankContractReview({
    * 날짜: 2026-12-02
    * 기능: 입점사 목록에 들어오면 조회된 모든 계약을 현재 정산 및 지급보류 정책과 자동 대조합니다.
    */
-  useEffect(() => {
-    if (!inquiry || !allContracts.length || reviewedBatch.current === batchKey) return undefined;
-    reviewedBatch.current = batchKey;
+  /**
+   * 담당자: 최종관
+   * 날짜: 2026-12-06
+   * 기능: 자동 대조를 없애고, 담당자가 "AI 대조 실행" 버튼을 누를 때만 계약서를 현재 정산·지급보류 정책과 대조합니다. 종료(RETIRED) 판본은 대조하지 않습니다.
+   */
+  const currentPolicy = stableStringify({ final_fields: policy, hold_policy: holdPolicy });
+  const isStale = (result) =>
+    Boolean(result?.items?.length) && stableStringify(result.policy_snapshot) !== currentPolicy;
+  const reviewTargets = allContracts.filter(
+    (contract) => !inquiry?.local_demo && contract.contract_id && contract.status !== "RETIRED",
+  );
+  const reviewing = Boolean(batchProgress && batchProgress.done < batchProgress.total);
+  useEffect(() => () => reviewController.current?.abort(), []);
+  async function runReview(targets) {
+    if (!targets.length || reviewing) return;
+    reviewController.current?.abort();
     const controller = new AbortController();
-    const reviewable = allContracts.filter(
-      (contract) => !inquiry.local_demo && contract.contract_id,
-    );
-    setBatchResults({});
-    setBatchErrors({});
-    setBatchProgress({ done: 0, total: reviewable.length });
-    if (!reviewable.length) return () => controller.abort();
+    reviewController.current = controller;
+    const ids = new Set(targets.map((contract) => contract.contract_id));
+    const keep = (previous) =>
+      Object.fromEntries(
+        Object.entries(previous).filter(([id]) => !ids.has(Number(id)) && !ids.has(id)),
+      );
+    setBatchResults(keep);
+    setBatchErrors(keep);
+    setBatchProgress({ done: 0, total: targets.length });
     let done = 0;
-    const reviewEach = async () => {
-      for (const contract of reviewable) {
+    for (const contract of targets) {
+      if (controller.signal.aborted) break;
+      try {
+        const result = await readResponse(
+          await apiFetch(`/api/v1/platform-registration/contracts/${contract.contract_id}/review`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ final_fields: policy, hold_policy: holdPolicy }),
+            signal: controller.signal,
+          }),
+        );
         if (controller.signal.aborted) break;
-        try {
-          const result = await readResponse(
-            await fetch(`/api/v1/platform-registration/contracts/${contract.contract_id}/review`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ final_fields: policy, hold_policy: holdPolicy }),
-              signal: controller.signal,
-            }),
-          );
-          if (!controller.signal.aborted)
-            setBatchResults((previous) => ({ ...previous, [contract.contract_id]: result }));
-        } catch (cause) {
-          if (!controller.signal.aborted)
-            setBatchErrors((previous) => ({ ...previous, [contract.contract_id]: cause.message }));
-        } finally {
-          if (!controller.signal.aborted)
-            setBatchProgress({ done: ++done, total: reviewable.length });
-        }
+        setBatchResults((previous) => ({ ...previous, [contract.contract_id]: result }));
+        if (String(active?.contract_id) === String(contract.contract_id)) setReview(result);
+      } catch (cause) {
+        if (!controller.signal.aborted)
+          setBatchErrors((previous) => ({ ...previous, [contract.contract_id]: cause.message }));
+      } finally {
+        if (!controller.signal.aborted) setBatchProgress({ done: ++done, total: targets.length });
       }
-    };
-    reviewEach();
-    return () => controller.abort();
-  }, [batchKey, inquiry]);
+    }
+  }
 
   const select = (contract, selectedOwner) => {
     setActive(contract);
@@ -194,7 +259,7 @@ export default function BankContractReview({
     setActionError("");
     try {
       const updated = await readResponse(
-        await fetch(`/api/v1/platform-registration/contracts/${active.contract_id}`, {
+        await apiFetch(`/api/v1/platform-registration/contracts/${active.contract_id}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ [editField]: editValue.trim() }),
@@ -203,7 +268,7 @@ export default function BankContractReview({
       setActive(updated);
       setEditField(null);
       const result = await readResponse(
-        await fetch(`/api/v1/platform-registration/contracts/${active.contract_id}/review`, {
+        await apiFetch(`/api/v1/platform-registration/contracts/${active.contract_id}/review`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ final_fields: policy, hold_policy: holdPolicy }),
@@ -223,7 +288,7 @@ export default function BankContractReview({
     setActionError("");
     try {
       const updated = await readResponse(
-        await fetch(`/api/v1/platform-registration/contracts/${active.contract_id}`, {
+        await apiFetch(`/api/v1/platform-registration/contracts/${active.contract_id}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(draft),
@@ -251,14 +316,16 @@ export default function BankContractReview({
     ),
   ];
   const contractStatus = (contract) => {
+    if (contract.status === "RETIRED") return "이전 판본";
     const result = batchResults[contract.contract_id] || savedReview(contract);
     if (result?.items?.length) {
+      if (!batchResults[contract.contract_id] && isStale(result)) return "다시 대조 필요";
       if (result.items.some((item) => item.status === "MISMATCH")) return "수정 필요";
       if (result.items.every((item) => item.status === "MATCH")) return "통과";
       return "확인 필요";
     }
     if (batchErrors[contract.contract_id]) return "대조 실패";
-    if (batchProgress && batchProgress.done < batchProgress.total) return "대조 중";
+    if (reviewing && !batchResults[contract.contract_id]) return "대조 중";
     return "대조 전";
   };
   const maskedAccountNumber = (number) => {
@@ -311,12 +378,30 @@ export default function BankContractReview({
                       <strong>계약 조건 대조 결과</strong>
                       <p className="muted">정산·지급 정책 기준 · 계약 조항 6개</p>
                     </div>
+                    {!active.localDemo && active.contract_id && active.status !== "RETIRED" && (
+                      <B
+                        primary
+                        disabled={reviewing || working}
+                        onClick={() => runReview([active])}
+                      >
+                        {reviewing
+                          ? "AI 대조 중…"
+                          : resultItems.length
+                            ? "AI 다시 대조"
+                            : "AI 대조 실행"}
+                      </B>
+                    )}
                   </div>
                   {active.localDemo && (
-                    <p className="note">시연 계약은 원문을 열어볼 수 있습니다.</p>
+                    <p className="note">은행 DB에 저장되지 않은 계약이라 원문만 볼 수 있습니다.</p>
                   )}
-                  {!resultItems.length && <p className="note">저장된 대조 결과가 없습니다.</p>}
-                  {!review?.policy_snapshot && resultItems.length > 0 && (
+                  {!resultItems.length && (
+                    <p className="note">
+                      저장된 대조 결과가 없습니다. "AI 대조 실행"을 누르면 계약서 원문을 현재 정책과
+                      대조합니다.
+                    </p>
+                  )}
+                  {(!review?.policy_snapshot || isStale(review)) && resultItems.length > 0 && (
                     <p className="note warn">
                       이 결과는 저장 당시 정책과 현재 정책이 달라 재대조가 필요할 수 있습니다.
                     </p>
@@ -465,12 +550,26 @@ export default function BankContractReview({
             </div>
           </section>
           {busy && <p className="empty">입점사와 계약을 불러오는 중입니다.</p>}
-          {batchProgress && batchProgress.total > 0 && (
-            <p className="muted" role="status">
-              계약서 AI 대조 {batchProgress.done}/{batchProgress.total}건 완료
-            </p>
+          {inquiry && reviewTargets.length > 0 && (
+            <div className="actions">
+              <span className="muted" role="status">
+                {batchProgress && batchProgress.total > 0
+                  ? `계약서 AI 대조 ${batchProgress.done}/${batchProgress.total}건 완료`
+                  : `계약서 ${reviewTargets.length}건을 3단계 정책과 AI로 대조할 수 있습니다. 한 건에 15~20초 걸립니다.`}
+              </span>
+              <B primary disabled={reviewing} onClick={() => runReview(reviewTargets)}>
+                {reviewing ? "AI 대조 중…" : "AI 대조 실행"}
+              </B>
+            </div>
           )}
           {error && <p className="note warn">{error}</p>}
+          {/* 최종관 2026-12-06: 새 플랫폼은 아직 은행에 등록된 입점사·계약이 없다고 안내한다. */}
+          {inquiry?.new_platform && (
+            <p className="note">
+              새로 등록하는 플랫폼이라 아직 은행에 등록된 입점사와 계약이 없습니다. 등록 승인 요청
+              후 플랫폼 코드가 정해지고, 입점사는 승인 뒤에 연결합니다.
+            </p>
+          )}
           <section className="panel contract-info-section contract-info-contracts">
             <div className="contract-info-heading">
               <h2>입점사 목록 · 계약서</h2>

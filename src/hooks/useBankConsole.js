@@ -1,4 +1,10 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-06
+ * 기능: 기존 화면의 API 요청에 공통 서버 주소와 인증 쿠키 전달 설정을 적용합니다.
+ */
+import { apiFetch } from "@/utils/api.js";
+/**
  * 담당자: 김수아
  * 날짜: 2026-12-03
  * 기능: 은행 콘솔의 템플릿 상태와 플랫폼 승인 요청 검증을 관리합니다.
@@ -66,7 +72,7 @@ export default function useBankConsole() {
    * 기능: DB에 저장된 플랫폼 템플릿만 콘솔 목록과 상세 편집 상태에 반영합니다.
    */
   async function refreshPlatformTemplates() {
-    const response = await fetch("/api/v1/platform-registration/templates");
+    const response = await apiFetch("/api/v1/platform-registration/templates");
     if (!response.ok) throw new Error("플랫폼 템플릿 DB 조회에 실패했습니다.");
     const rows = await response.json();
     setDbPlatformTemplates(rows);
@@ -130,7 +136,7 @@ export default function useBankConsole() {
    * 기능: DB 업종을 화면의 업종 코드에 맞춰 템플릿 목록과 플랫폼 선택에 반영합니다.
    */
   async function refreshIndustryTemplates() {
-    const response = await fetch("/api/v1/industry-templates");
+    const response = await apiFetch("/api/v1/industry-templates");
     if (!response.ok) throw new Error("업종 템플릿 조회에 실패했습니다.");
     const rows = await response.json();
     const mapped = rows
@@ -433,7 +439,7 @@ export default function useBankConsole() {
     if (!ok && !rejectionReason.trim()) return setErr("반려 사유를 입력하세요.");
     if (current.api_managed) {
       try {
-        const response = await fetch(
+        const response = await apiFetch(
           `/api/v1/industry-templates/${current.backend_template_id}/${ok ? "approve" : "reject"}`,
           {
             method: "POST",
@@ -502,6 +508,11 @@ export default function useBankConsole() {
    * 날짜: 2026-12-02
    * 기능: 승인 업종을 상속하는 플랫폼 초안을 만들고 정산 정책 설정 단계로 이동합니다.
    */
+  /**
+   * 담당자: 최종관
+   * 날짜: 2026-12-06
+   * 기능: 은행 DB에 이미 있는 플랫폼은 그 플랫폼의 새 버전 템플릿으로, 없는 이름은 새 플랫폼으로 진행합니다. 심사 중인 템플릿이 있는 플랫폼만 막고, 버전은 기존 버전 다음 번호로 정합니다.
+   */
   async function linkPlatform() {
     if (!writer) return;
     const b = getT(Number(baseId));
@@ -509,11 +520,14 @@ export default function useBankConsole() {
     if (!b || b.status !== "APPROVED" || !b.backend_template_id)
       return setErr("DB에 승인된 업종 템플릿을 선택하세요.");
     if (!name) return setErr("플랫폼명을 입력하세요.");
-    if (dbPlatformTemplates.some((x) => x.platform_name.trim() === name))
-      return setErr("이미 등록된 플랫폼명입니다.");
+    const sameName = dbPlatformTemplates.filter((x) => x.platform_name.trim() === name);
+    if (sameName.some((x) => x.status === "IN_REVIEW"))
+      return setErr(
+        "이 플랫폼은 이미 승인 심사 중인 템플릿이 있습니다. 심사가 끝난 뒤 다시 등록하세요.",
+      );
     let bankPlatforms;
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `/api/v1/platform-registration/bank-platforms?${new URLSearchParams({ name })}`,
       );
       if (!response.ok) throw new Error("은행 플랫폼 조회에 실패했습니다.");
@@ -527,22 +541,28 @@ export default function useBankConsole() {
         Number(row.industry_id) === Number(bankIndustryId) &&
         !row.platform_code.startsWith("PL-MOCK-"),
     );
-    if (candidates.length !== 1)
-      return setErr(
-        candidates.length
-          ? "동일한 플랫폼이 여러 개입니다. 플랫폼 코드를 확인해 주세요."
-          : "선택한 업종의 은행 플랫폼을 찾을 수 없습니다.",
-      );
-    const bankPlatform = candidates[0];
+    if (candidates.length > 1)
+      return setErr("동일한 플랫폼이 여러 개입니다. 플랫폼 코드를 확인해 주세요.");
+    if (!candidates.length && bankPlatforms.some((row) => row.platform_name === name))
+      return setErr("같은 이름의 플랫폼이 다른 업종으로 이미 등록되어 있습니다.");
+    // 은행 DB에 없는 플랫폼은 새 플랫폼으로 등록한다. 코드는 승인 요청 때 정해진다.
+    const isNew = !candidates.length;
+    const bankPlatform = isNew ? { platform_id: uid(), platform_code: null } : candidates[0];
     const fields = toEditorPolicy(b.api_draft);
     const platformId = bankPlatform.platform_id;
+    // 기존 플랫폼은 v1.0, v2.0 … 중 가장 큰 번호 다음, 버전이 다른 형식이면 등록된 템플릿 수 다음 번호를 쓴다.
+    const versionNumbers = sameName
+      .map((x) => /^v(\d+)\.0$/.exec(String(x.version))?.[1])
+      .filter(Boolean)
+      .map(Number);
+    const nextVersion = isNew ? 1 : Math.max(sameName.length, ...versionNumbers, 0) + 1;
     const template = {
       platform_template_id: uid(),
       platform_id: platformId,
       industry_template_id: b.template_id,
       backend_industry_template_id: b.backend_template_id,
       industry_snapshot: clone(fields),
-      version: "v1.0",
+      version: `v${nextVersion}.0`,
       status: "DRAFT",
       created_by: user.user_id,
       created_at: now(),
@@ -552,16 +572,21 @@ export default function useBankConsole() {
       hold_policy: { enabled: false, hold_rate: 0, reason: "" },
       rejection_reason: null,
     };
+    // 기존 플랫폼은 목록에서 불러온 항목(은행 업종 ID)을 이 항목으로 바꿔 화면 업종이 섞이지 않게 한다.
+    const loaded = db.platform.find((row) => row.platform_id === platformId);
     const platform = {
       platform_id: platformId,
       platform_code: bankPlatform.platform_code,
       platform_name: name,
+      new_platform: isNew,
       industry_id: b.industry_id,
-      status: "DRAFT",
+      industry_code: b.api_draft?.industry?.industry_code,
+      industry_name: b.api_draft?.industry?.industry_name,
+      status: isNew ? "DRAFT" : loaded?.status || "ACTIVE",
     };
     commit({
       ...db,
-      platform: [...db.platform, platform],
+      platform: [...db.platform.filter((row) => row.platform_id !== platformId), platform],
       platform_template: [...pts, template],
     });
     setPlatformName("");
@@ -696,12 +721,16 @@ export default function useBankConsole() {
     if (!canEditTemplate(user, current)) return;
     let error = submit ? validate(edit.final_fields) : "";
     const h = edit.hold_policy;
+    // 최종관 2026-12-06: 지급보류를 필수로 바꿔, 끈 상태로는 플랫폼 템플릿 승인 요청을 보내지 않는다.
     if (
       submit &&
-      h.enabled &&
-      (!Number.isFinite(h.hold_rate) || h.hold_rate <= 0 || h.hold_rate > 100 || !h.reason.trim())
+      (!h.enabled ||
+        !Number.isFinite(h.hold_rate) ||
+        h.hold_rate <= 0 ||
+        h.hold_rate > 100 ||
+        !h.reason?.trim())
     )
-      error = "지급보류율과 근거를 확인하세요.";
+      error = "지급보류는 필수입니다. 지급보류율과 근거를 확인하세요.";
     if (submit && accounts.some((a) => !a.is_verified)) error = "모의 정산 계좌 확인이 필요합니다.";
     if (error) return setErr(error);
     const t = {
@@ -720,7 +749,7 @@ export default function useBankConsole() {
         Object.keys(t.override_fields || {}).map((key) => [key, finalFields[key]]),
       );
       try {
-        const response = await fetch("/api/v1/platform-registration/templates/request-review", {
+        const response = await apiFetch("/api/v1/platform-registration/templates/request-review", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -737,7 +766,7 @@ export default function useBankConsole() {
         const saved = await response.json();
         await refreshPlatformTemplates();
         const persisted = (
-          await (await fetch("/api/v1/platform-registration/templates")).json()
+          await (await apiFetch("/api/v1/platform-registration/templates")).json()
         ).find((row) => row.platform_template_id === saved.platform_template_id);
         if (!persisted) throw new Error("저장된 플랫폼 템플릿을 조회하지 못했습니다.");
         finish("플랫폼 승인 요청 완료");
@@ -778,7 +807,7 @@ export default function useBankConsole() {
     if (ok && accounts.some((a) => !a.is_verified)) return setErr("계좌 확인이 필요합니다.");
     if (current?.db_managed) {
       try {
-        const response = await fetch(
+        const response = await apiFetch(
           `/api/v1/platform-registration/templates/${current.platform_template_id}/decision`,
           {
             method: "PUT",

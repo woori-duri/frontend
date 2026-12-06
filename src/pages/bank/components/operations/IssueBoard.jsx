@@ -1,4 +1,10 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-06
+ * 기능: 기존 화면의 API 요청에 공통 서버 주소와 인증 쿠키 전달 설정을 적용합니다.
+ */
+import { apiFetch } from "@/utils/api.js";
+/**
  * 담당자: 최종관
  * 날짜: 2026-12-06
  * 기능: 정산 운영 화면에서 정상 지급·환불 완료·지급일 대기·이용 전·환불 대기·대사 불일치·계좌 오류·응답 단절·일부 지급 실패 등 유형별 실제 건수를 보여 주고, 유형을 누르면 해당 건 목록(환불은 실제 환불 완료 시각 포함)을 보여 줍니다.
@@ -36,7 +42,13 @@ const WAITING = ["PAYOUT_WAITING", "SERVICE_NOT_COMPLETED", "REFUND_REQUESTED"];
 /** 끝난 정상 처리 유형(초록). */
 const DONE = ["PAID", "REFUND_DONE"];
 const tone = (row) =>
-  DONE.includes(row.type) && row.count ? "ok" : !row.count ? "" : WAITING.includes(row.type) ? "warn" : "danger";
+  DONE.includes(row.type) && row.count
+    ? "ok"
+    : !row.count
+      ? ""
+      : WAITING.includes(row.type)
+        ? "warn"
+        : "danger";
 const PAGE = 20;
 
 /** 지급 예정일이 아직 없는 이유를 유형에 맞게 보여 줍니다. 이용 완료일이 있어야 정산 주기로 날짜가 정해집니다. */
@@ -61,7 +73,7 @@ const time = (value) =>
     : "-";
 
 async function getJson(url) {
-  const response = await fetch(url, { credentials: "same-origin" });
+  const response = await apiFetch(url, {});
   const result = await response.json().catch(() => ({}));
   if (!response.ok) {
     if (response.status === 403) throw new Error("정산 담당자만 조회할 수 있습니다.");
@@ -112,7 +124,8 @@ function CountUp({ value, format = (n) => n.toLocaleString("ko-KR") }) {
   return format(shown);
 }
 
-const dayLabel = (date) => (date ? `${Number(date.slice(5, 7))}월 ${Number(date.slice(8, 10))}일` : "");
+const dayLabel = (date) =>
+  date ? `${Number(date.slice(5, 7))}월 ${Number(date.slice(8, 10))}일` : "";
 
 export default function IssueBoard({ refreshKey, date, live = false }) {
   const [counts, setCounts] = useState([]);
@@ -143,7 +156,11 @@ export default function IssueBoard({ refreshKey, date, live = false }) {
       ]);
       const merged = [
         ...summary.types,
-        ...TRANSFER_TYPES.map((t, i) => ({ type: t.type, label: t.label, count: transfers[i].total })),
+        ...TRANSFER_TYPES.map((t, i) => ({
+          type: t.type,
+          label: t.label,
+          count: transfers[i].total,
+        })),
       ];
       const ordered = ORDER.map((type) => merged.find((row) => row.type === type)).filter(Boolean);
       setCounts([...ordered.filter((row) => row.count), ...ordered.filter((row) => !row.count)]);
@@ -187,7 +204,9 @@ export default function IssueBoard({ refreshKey, date, live = false }) {
       const transfer = TRANSFER_TYPES.find((t) => t.type === type);
       const result = transfer
         ? await getJson(`/api/core/transfers?status=${transfer.status}&page=${page}&size=${PAGE}`)
-        : await getJson(`/api/settlements/operations/issues/${type}?page=${page}&size=${PAGE}${range}`);
+        : await getJson(
+            `/api/settlements/operations/issues/${type}?page=${page}&size=${PAGE}${range}`,
+          );
       const items = transfer ? result.items.map(transferRow) : result.items;
       setList((prev) => ({
         items: page === 0 ? items : [...prev.items, ...items],
@@ -228,7 +247,9 @@ export default function IssueBoard({ refreshKey, date, live = false }) {
     if (selected) loadList(selected, 0);
   }, [selected, day?.window?.from, day?.window?.source, refreshKey]);
 
-  const dayType = selected?.startsWith("DAY:") ? DAY_TYPES.find((t) => `DAY:${t.type}` === selected) : null;
+  const dayType = selected?.startsWith("DAY:")
+    ? DAY_TYPES.find((t) => `DAY:${t.type}` === selected)
+    : null;
   const current = dayType
     ? { label: `${dayLabel(date)} ${dayType.label}` }
     : counts.find((row) => row.type === selected);
@@ -260,8 +281,20 @@ export default function IssueBoard({ refreshKey, date, live = false }) {
               onClick={() => setSelected(selected === `DAY:${t.type}` ? null : `DAY:${t.type}`)}
             >
               <small>{t.label}</small>
-              <b>{count == null ? "-" : <><CountUp value={count} />건</>}</b>
-              {count ? <small><CountUp value={Number(amount)} format={(n) => won(n)} /></small> : null}
+              <b>
+                {count == null ? (
+                  "-"
+                ) : (
+                  <>
+                    <CountUp value={count} />건
+                  </>
+                )}
+              </b>
+              {count ? (
+                <small>
+                  <CountUp value={Number(amount)} format={(n) => won(n)} />
+                </small>
+              ) : null}
             </button>
           );
         })}
@@ -332,11 +365,15 @@ export default function IssueBoard({ refreshKey, date, live = false }) {
                       {row.amountType === "REFUND" && <small>환불 금액</small>}
                     </td>
                     <td>
-                      {listType?.startsWith("REFUND_")
-                        ? row.scheduledPayoutDate
-                          ? <b>{time(row.scheduledPayoutDate)}</b>
-                          : "환불 전"
-                        : row.scheduledPayoutDate ?? payoutDatePending(listType)}
+                      {listType?.startsWith("REFUND_") ? (
+                        row.scheduledPayoutDate ? (
+                          <b>{time(row.scheduledPayoutDate)}</b>
+                        ) : (
+                          "환불 전"
+                        )
+                      ) : (
+                        (row.scheduledPayoutDate ?? payoutDatePending(listType))
+                      )}
                     </td>
                     <td className="muted">{row.reason ?? ""}</td>
                     <td>{time(row.checkedAt)}</td>
@@ -354,7 +391,11 @@ export default function IssueBoard({ refreshKey, date, live = false }) {
           </div>
           {list.items.length < list.total && (
             <div className="button-row operations-more">
-              <Button variant="ghost" disabled={loading} onClick={() => loadList(selected, list.page + 1)}>
+              <Button
+                variant="ghost"
+                disabled={loading}
+                onClick={() => loadList(selected, list.page + 1)}
+              >
                 {loading ? "불러오는 중…" : "더 보기"}
               </Button>
             </div>

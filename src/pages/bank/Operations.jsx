@@ -1,4 +1,10 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-06
+ * 기능: 기존 화면의 API 요청에 공통 서버 주소와 인증 쿠키 전달 설정을 적용합니다.
+ */
+import { apiFetch } from "@/utils/api.js";
+/**
  * 담당자: 최종관
  * 날짜: 2026-12-06
  * 기능: 정산 운영 화면에서 날짜별 정산 처리(4단계 버튼)를 실행하고, 그 바로 아래에 고른 날짜의 정산 현황(눌러서 펼침)을,
@@ -17,11 +23,18 @@ import IssueBoard from "./components/operations/IssueBoard.jsx";
 const API = "/api/settlements/operations";
 const REQUEST_STATUS = { RECEIVED: "접수", PROCESSING: "처리 중", COMPLETED: "완료", HELD: "보류" };
 const APPROVAL_STATUS = { PENDING: "승인 대기", APPROVED: "승인", HELD: "보류", CANCELED: "취소" };
-const PAYOUT_STATUS = { SCHEDULED: "지급 예정", RESERVED: "지급 준비", PAID: "지급 완료", CANCELED: "취소", HELD: "보류" };
+const PAYOUT_STATUS = {
+  SCHEDULED: "지급 예정",
+  RESERVED: "지급 준비",
+  PAID: "지급 완료",
+  CANCELED: "취소",
+  HELD: "보류",
+};
 const ITEM_PAGE = 50;
 
 const won = (amount) => money(Math.round(Number(amount ?? 0)));
-const dayLabel = (date) => (date ? `${Number(date.slice(5, 7))}월 ${Number(date.slice(8, 10))}일` : "");
+const dayLabel = (date) =>
+  date ? `${Number(date.slice(5, 7))}월 ${Number(date.slice(8, 10))}일` : "";
 const time = (value) =>
   value
     ? new Intl.DateTimeFormat("ko-KR", {
@@ -35,7 +48,7 @@ const time = (value) =>
     : "-";
 
 async function getJson(url) {
-  const response = await fetch(url, { credentials: "same-origin" });
+  const response = await apiFetch(url, {});
   const result = await response.json().catch(() => ({}));
   if (!response.ok) {
     if (response.status === 403) throw new Error("정산 담당자만 조회할 수 있습니다.");
@@ -120,7 +133,9 @@ function Operations() {
   function backToList() {
     setSelectedId(null);
     requestAnimationFrame(() =>
-      document.querySelector(".operations-toggle")?.scrollIntoView({ behavior: "smooth", block: "start" }),
+      document
+        .querySelector(".operations-toggle")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" }),
     );
   }
 
@@ -128,7 +143,9 @@ function Operations() {
   function openDetail(requestId) {
     setSelectedId(requestId);
     requestAnimationFrame(() =>
-      document.querySelector(".operations-back")?.scrollIntoView({ behavior: "smooth", block: "start" }),
+      document
+        .querySelector(".operations-back")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" }),
     );
   }
 
@@ -201,229 +218,249 @@ function Operations() {
         </p>
       )}
 
-      {open && (!selected ? (
-        <>
-          <div className="stats operations-stats">
-            <StatCard
-              label="정산 요청"
-              value={`${requests.length}건`}
-              note={`${dayLabel(date)} 플랫폼별`}
-              onClick={() => setStatusFilter("all")}
-              active={statusFilter === "all"}
-            />
-            <StatCard
-              label="완료"
-              value={`${count("COMPLETED")}건`}
-              note="지급까지 끝남"
-              tone="green"
-              onClick={() => pickStatus("COMPLETED")}
-              active={statusFilter === "COMPLETED"}
-            />
-            <StatCard
-              label="진행 중"
-              value={`${count("RECEIVED") + count("PROCESSING")}건`}
-              note="접수·처리 중"
-              tone="blue"
-              onClick={() => pickStatus("IN_PROGRESS")}
-              active={statusFilter === "IN_PROGRESS"}
-            />
-            <StatCard
-              label="보류"
-              value={`${count("HELD")}건`}
-              note="확인 필요"
-              tone="orange"
-              onClick={() => pickStatus("HELD")}
-              active={statusFilter === "HELD"}
-            />
-          </div>
-          <Panel title="플랫폼별 정산 현황">
-            <div className="notice blue operations-guide">
-              <b>조회 방법</b>
-              <span>
-                위에서 날짜를 고르면 그날 정산 요청이 플랫폼별로 나옵니다. 행을 선택하면 판매자별
-                정산·지급 상태가 열립니다.
-              </span>
+      {open &&
+        (!selected ? (
+          <>
+            <div className="stats operations-stats">
+              <StatCard
+                label="정산 요청"
+                value={`${requests.length}건`}
+                note={`${dayLabel(date)} 플랫폼별`}
+                onClick={() => setStatusFilter("all")}
+                active={statusFilter === "all"}
+              />
+              <StatCard
+                label="완료"
+                value={`${count("COMPLETED")}건`}
+                note="지급까지 끝남"
+                tone="green"
+                onClick={() => pickStatus("COMPLETED")}
+                active={statusFilter === "COMPLETED"}
+              />
+              <StatCard
+                label="진행 중"
+                value={`${count("RECEIVED") + count("PROCESSING")}건`}
+                note="접수·처리 중"
+                tone="blue"
+                onClick={() => pickStatus("IN_PROGRESS")}
+                active={statusFilter === "IN_PROGRESS"}
+              />
+              <StatCard
+                label="보류"
+                value={`${count("HELD")}건`}
+                note="확인 필요"
+                tone="orange"
+                onClick={() => pickStatus("HELD")}
+                active={statusFilter === "HELD"}
+              />
             </div>
-            <div className="table-wrap operations-table">
+            <Panel title="플랫폼별 정산 현황">
+              <div className="notice blue operations-guide">
+                <b>조회 방법</b>
+                <span>
+                  위에서 날짜를 고르면 그날 정산 요청이 플랫폼별로 나옵니다. 행을 선택하면 판매자별
+                  정산·지급 상태가 열립니다.
+                </span>
+              </div>
+              <div className="table-wrap operations-table">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>플랫폼 / 요청</th>
+                      <th>판매자 항목</th>
+                      <th>승인</th>
+                      <th>보류</th>
+                      <th>지급 완료</th>
+                      <th>정산 기준 금액</th>
+                      <th>판매자 지급액</th>
+                      <th>정산 상태</th>
+                      <th>보류 사유</th>
+                      <th>접수 시각</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {visible.map((row) => (
+                      <tr key={row.requestId} onClick={() => openDetail(row.requestId)}>
+                        <td>
+                          <b>{row.platformName}</b>
+                          <small>{row.externalRequestId}</small>
+                        </td>
+                        <td>{row.itemCount}건</td>
+                        <td>{row.approvedCount}건</td>
+                        <td>{row.heldCount}건</td>
+                        <td>{row.paidCount}건</td>
+                        <td>{won(row.settlementBaseAmount)}</td>
+                        <td>
+                          <b>{won(row.sellerPayoutAmount)}</b>
+                        </td>
+                        <td>
+                          <Status>{REQUEST_STATUS[row.status] ?? row.status}</Status>
+                        </td>
+                        <td className="muted">{row.holdReasons ?? "-"}</td>
+                        <td>{time(row.receivedAt)}</td>
+                      </tr>
+                    ))}
+                    {!visible.length && (
+                      <tr>
+                        <td colSpan={10} className="muted">
+                          {loading
+                            ? "불러오는 중…"
+                            : requests.length
+                              ? "이 상태의 정산 요청이 없습니다. 같은 카드를 다시 누르거나 정산 요청 카드를 누르면 전체로 돌아갑니다."
+                              : `${dayLabel(date)} 정산 요청이 아직 없습니다. ③ 정산을 실행하면 생깁니다.`}
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </Panel>
+          </>
+        ) : (
+          <Panel>
+            <div className="button-row operations-back">
+              <Button variant="ghost" onClick={backToList}>
+                ← 플랫폼 목록으로 돌아가기
+              </Button>
+            </div>
+            <div className="round-head">
+              <div>
+                <div className="eyebrow">
+                  {selected.platformName} · {selected.externalRequestId}
+                </div>
+                <h2>{dayLabel(date)} 정산</h2>
+                <p>
+                  판매자 항목 {selected.itemCount}건 · 승인 {selected.approvedCount}건 · 보류{" "}
+                  {selected.heldCount}건 · 지급 완료 {selected.paidCount}건
+                </p>
+              </div>
+              <div className="round-total">
+                <span>정산 기준 금액</span>
+                <b>{won(selected.settlementBaseAmount)}</b>
+                <Status>{REQUEST_STATUS[selected.status] ?? selected.status}</Status>
+              </div>
+            </div>
+            <div className="amount-equation">
+              <div>
+                <span>정산 기준 금액</span>
+                <b>{won(selected.settlementBaseAmount)}</b>
+              </div>
+              <i>−</i>
+              <div>
+                <span>플랫폼 수수료</span>
+                <b>
+                  {won(
+                    Number(selected.settlementBaseAmount ?? 0) -
+                      Number(selected.sellerPayoutAmount ?? 0),
+                  )}
+                </b>
+              </div>
+              <i>=</i>
+              <div>
+                <span>판매자 지급액</span>
+                <b>{won(selected.sellerPayoutAmount)}</b>
+              </div>
+            </div>
+            <div className="section-title-row">
+              <div>
+                <h4>판매자별 정산·지급 (확인 필요 → 진행 중 → 끝남 순)</h4>
+                <p>
+                  {items.total}건 중 {items.rows.length}건 표시
+                </p>
+              </div>
+            </div>
+            <div className="table-wrap">
               <table>
                 <thead>
                   <tr>
-                    <th>플랫폼 / 요청</th>
-                    <th>판매자 항목</th>
-                    <th>승인</th>
-                    <th>보류</th>
-                    <th>지급 완료</th>
+                    <th>판매자 / 주문</th>
                     <th>정산 기준 금액</th>
-                    <th>판매자 지급액</th>
-                    <th>정산 상태</th>
-                    <th>보류 사유</th>
-                    <th>접수 시각</th>
+                    <th>수수료</th>
+                    <th>판매자 정산액</th>
+                    <th>지급 예정일</th>
+                    <th>승인</th>
+                    <th>판매자 지급</th>
+                    <th>사유</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {visible.map((row) => (
-                    <tr key={row.requestId} onClick={() => openDetail(row.requestId)}>
+                  {items.rows.map((item, index) => (
+                    <tr
+                      key={item.itemId}
+                      className={
+                        index > 0 && items.rows[index - 1].itemGroup !== item.itemGroup
+                          ? "operations-group-start"
+                          : ""
+                      }
+                    >
                       <td>
-                        <b>{row.platformName}</b>
-                        <small>{row.externalRequestId}</small>
-                      </td>
-                      <td>{row.itemCount}건</td>
-                      <td>{row.approvedCount}건</td>
-                      <td>{row.heldCount}건</td>
-                      <td>{row.paidCount}건</td>
-                      <td>{won(row.settlementBaseAmount)}</td>
-                      <td>
-                        <b>{won(row.sellerPayoutAmount)}</b>
+                        <b>{item.merchantName}</b>
+                        <small>{item.orderId}</small>
                       </td>
                       <td>
-                        <Status>{REQUEST_STATUS[row.status] ?? row.status}</Status>
+                        {item.settlementBaseAmount == null ? "-" : won(item.settlementBaseAmount)}
                       </td>
-                      <td className="muted">{row.holdReasons ?? "-"}</td>
-                      <td>{time(row.receivedAt)}</td>
+                      <td>
+                        {item.sellerSettlementAmount == null ? "-" : won(item.platformFeeAmount)}
+                      </td>
+                      <td>
+                        {item.sellerSettlementAmount == null ? (
+                          <>
+                            <b>{won(item.orderAmount)}</b>
+                            <small>거래 금액(정산 전)</small>
+                          </>
+                        ) : (
+                          <b>{won(item.sellerSettlementAmount)}</b>
+                        )}
+                      </td>
+                      <td>{item.scheduledPayoutDate ?? "-"}</td>
+                      <td>
+                        <Status>
+                          {APPROVAL_STATUS[item.approvalStatus] ?? item.approvalStatus}
+                        </Status>
+                      </td>
+                      <td>
+                        {item.merchantPayoutStatus ? (
+                          <Status>
+                            {PAYOUT_STATUS[item.merchantPayoutStatus] ?? item.merchantPayoutStatus}
+                          </Status>
+                        ) : (
+                          "-"
+                        )}
+                      </td>
+                      <td className={item.itemGroup === "HELD" ? "operations-held" : "muted"}>
+                        {item.reason ?? (item.itemGroup === "DONE" ? "" : "-")}
+                      </td>
                     </tr>
                   ))}
-                  {!visible.length && (
+                  {!items.rows.length && (
                     <tr>
-                      <td colSpan={10} className="muted">
-                        {loading
-                          ? "불러오는 중…"
-                          : requests.length
-                            ? "이 상태의 정산 요청이 없습니다. 같은 카드를 다시 누르거나 정산 요청 카드를 누르면 전체로 돌아갑니다."
-                            : `${dayLabel(date)} 정산 요청이 아직 없습니다. ③ 정산을 실행하면 생깁니다.`}
+                      <td colSpan={8} className="muted">
+                        {itemsLoading ? "불러오는 중…" : "판매자 항목이 없습니다."}
                       </td>
                     </tr>
                   )}
                 </tbody>
               </table>
             </div>
-          </Panel>
-        </>
-      ) : (
-        <Panel>
-          <div className="button-row operations-back">
-            <Button variant="ghost" onClick={backToList}>
-              ← 플랫폼 목록으로 돌아가기
-            </Button>
-          </div>
-          <div className="round-head">
-            <div>
-              <div className="eyebrow">
-                {selected.platformName} · {selected.externalRequestId}
+            {items.rows.length < items.total && (
+              <div className="button-row operations-more">
+                <Button
+                  variant="ghost"
+                  disabled={itemsLoading}
+                  onClick={() => loadItems(selected.requestId, items.page + 1)}
+                >
+                  {itemsLoading ? "불러오는 중…" : "더 보기"}
+                </Button>
               </div>
-              <h2>{dayLabel(date)} 정산</h2>
-              <p>
-                판매자 항목 {selected.itemCount}건 · 승인 {selected.approvedCount}건 · 보류{" "}
-                {selected.heldCount}건 · 지급 완료 {selected.paidCount}건
-              </p>
-            </div>
-            <div className="round-total">
-              <span>정산 기준 금액</span>
-              <b>{won(selected.settlementBaseAmount)}</b>
-              <Status>{REQUEST_STATUS[selected.status] ?? selected.status}</Status>
-            </div>
-          </div>
-          <div className="amount-equation">
-            <div>
-              <span>정산 기준 금액</span>
-              <b>{won(selected.settlementBaseAmount)}</b>
-            </div>
-            <i>−</i>
-            <div>
-              <span>플랫폼 수수료</span>
-              <b>
-                {won(Number(selected.settlementBaseAmount ?? 0) - Number(selected.sellerPayoutAmount ?? 0))}
-              </b>
-            </div>
-            <i>=</i>
-            <div>
-              <span>판매자 지급액</span>
-              <b>{won(selected.sellerPayoutAmount)}</b>
-            </div>
-          </div>
-          <div className="section-title-row">
-            <div>
-              <h4>판매자별 정산·지급 (확인 필요 → 진행 중 → 끝남 순)</h4>
-              <p>
-                {items.total}건 중 {items.rows.length}건 표시
-              </p>
-            </div>
-          </div>
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>판매자 / 주문</th>
-                  <th>정산 기준 금액</th>
-                  <th>수수료</th>
-                  <th>판매자 정산액</th>
-                  <th>지급 예정일</th>
-                  <th>승인</th>
-                  <th>판매자 지급</th>
-                  <th>사유</th>
-                </tr>
-              </thead>
-              <tbody>
-                {items.rows.map((item, index) => (
-                  <tr
-                    key={item.itemId}
-                    className={index > 0 && items.rows[index - 1].itemGroup !== item.itemGroup ? "operations-group-start" : ""}
-                  >
-                    <td>
-                      <b>{item.merchantName}</b>
-                      <small>{item.orderId}</small>
-                    </td>
-                    <td>{item.settlementBaseAmount == null ? "-" : won(item.settlementBaseAmount)}</td>
-                    <td>{item.sellerSettlementAmount == null ? "-" : won(item.platformFeeAmount)}</td>
-                    <td>
-                      {item.sellerSettlementAmount == null ? (
-                        <>
-                          <b>{won(item.orderAmount)}</b>
-                          <small>거래 금액(정산 전)</small>
-                        </>
-                      ) : (
-                        <b>{won(item.sellerSettlementAmount)}</b>
-                      )}
-                    </td>
-                    <td>{item.scheduledPayoutDate ?? "-"}</td>
-                    <td>
-                      <Status>{APPROVAL_STATUS[item.approvalStatus] ?? item.approvalStatus}</Status>
-                    </td>
-                    <td>
-                      {item.merchantPayoutStatus ? (
-                        <Status>{PAYOUT_STATUS[item.merchantPayoutStatus] ?? item.merchantPayoutStatus}</Status>
-                      ) : (
-                        "-"
-                      )}
-                    </td>
-                    <td className={item.itemGroup === "HELD" ? "operations-held" : "muted"}>
-                      {item.reason ?? (item.itemGroup === "DONE" ? "" : "-")}
-                    </td>
-                  </tr>
-                ))}
-                {!items.rows.length && (
-                  <tr>
-                    <td colSpan={8} className="muted">
-                      {itemsLoading ? "불러오는 중…" : "판매자 항목이 없습니다."}
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-          {items.rows.length < items.total && (
+            )}
             <div className="button-row operations-more">
-              <Button variant="ghost" disabled={itemsLoading} onClick={() => loadItems(selected.requestId, items.page + 1)}>
-                {itemsLoading ? "불러오는 중…" : "더 보기"}
+              <Button variant="ghost" onClick={backToList}>
+                ← 플랫폼 목록으로 돌아가기
               </Button>
             </div>
-          )}
-          <div className="button-row operations-more">
-            <Button variant="ghost" onClick={backToList}>
-              ← 플랫폼 목록으로 돌아가기
-            </Button>
-          </div>
-        </Panel>
-      ))}
+          </Panel>
+        ))}
       <IssueBoard refreshKey={refreshKey} date={date} live={live} />
     </>
   );

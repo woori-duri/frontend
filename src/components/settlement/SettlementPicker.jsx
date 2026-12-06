@@ -1,4 +1,10 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-06
+ * 기능: 기존 화면의 API 요청에 공통 서버 주소와 인증 쿠키 전달 설정을 적용합니다.
+ */
+import { apiFetch } from "@/utils/api.js";
+/**
  * 담당자: 최종관
  * 날짜: 2026-12-06
  * 기능: 문의 화면에서 정산 건을 고르는 부품으로, 주문번호 검색·상태 칩으로 좁힌 목록에서 한 건을 고르고 고른 건을 위에 요약해 보여 줍니다.
@@ -34,7 +40,7 @@ export default function SettlementPicker({ url, value, onChange, showMerchant = 
       setLoading(true);
       const query = new URLSearchParams({ status, page: "0", size: String(PAGE) });
       if (q.trim()) query.set("q", q.trim());
-      fetch(`${url}?${query}`, { credentials: "same-origin" })
+      apiFetch(`${url}?${query}`, {})
         .then((r) => (r.ok ? r.json() : Promise.reject(new Error())))
         .then((result) => active && setData(result))
         .catch(() => active && setData({ items: [], counts: [], total: 0 }))

@@ -1,4 +1,10 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-06
+ * 기능: 기존 화면의 API 요청에 공통 서버 주소와 인증 쿠키 전달 설정을 적용합니다.
+ */
+import { apiFetch } from "@/utils/api.js";
+/**
  * 담당자: 최종관
  * 날짜: 2026-12-05
  * 기능: 백엔드 로그인·로그아웃·내 정보 API를 호출해 화면용 사용자 정보로 바꾸고, 401·403 응답을 화면에 알립니다.
@@ -27,10 +33,9 @@ function toSessionUser(body) {
 export async function loginWithServer(username, password) {
   let response;
   try {
-    response = await fetch("/api/auth/login", {
+    response = await apiFetch("/api/auth/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      credentials: "same-origin",
       body: JSON.stringify({ username: username.trim(), password }),
     });
   } catch {
@@ -45,7 +50,7 @@ export async function loginWithServer(username, password) {
 /** 로그인 쿠키가 살아 있으면 사용자 정보를, 없거나 만료되었으면 null을 돌려줍니다. */
 export async function fetchCurrentUser() {
   try {
-    const response = await fetch("/api/auth/me", { credentials: "same-origin" });
+    const response = await apiFetch("/api/auth/me", {});
     return response.ok ? toSessionUser(await response.json()) : null;
   } catch {
     return null;
@@ -55,7 +60,7 @@ export async function fetchCurrentUser() {
 /** 서버의 로그인 쿠키를 지웁니다. 서버가 응답하지 않아도 화면 로그아웃은 계속합니다. */
 export async function logoutFromServer() {
   try {
-    await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
+    await apiFetch("/api/auth/logout", { method: "POST" });
   } catch {
     // 화면 상태는 호출한 쪽에서 정리합니다.
   }
