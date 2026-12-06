@@ -1,4 +1,10 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-06
+ * 기능: 기존 화면의 API 요청에 공통 서버 주소와 인증 쿠키 전달 설정을 적용합니다.
+ */
+import { apiFetch } from "@/utils/api.js";
+/**
  * 담당자: 김수아
  * 날짜: 2026-12-02
  * 기능: DB 조회 업종 템플릿 목록과 AI 초안 검토 화면을 표시합니다.
@@ -54,7 +60,7 @@ export default function Page(state) {
 
     const [industry] = matches;
     try {
-      const response = await fetch("/api/v1/industry-templates/generate", {
+      const response = await apiFetch("/api/v1/industry-templates/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

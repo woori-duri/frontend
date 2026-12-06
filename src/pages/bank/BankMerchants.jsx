@@ -1,4 +1,10 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-06
+ * 기능: 기존 화면의 API 요청에 공통 서버 주소와 인증 쿠키 전달 설정을 적용합니다.
+ */
+import { apiFetch } from "@/utils/api.js";
+/**
  * 담당자: 김수아
  * 날짜: 2026-12-02
  * 기능: 승인된 플랫폼 템플릿에 연결된 입점사만 조회해 검색·필터링합니다.
@@ -16,10 +22,10 @@ export default function Page({ page, q, setQ, filter, setFilter }) {
     async function loadMerchants() {
       try {
         const [merchantResponse, templateResponse] = await Promise.all([
-          fetch("/api/v1/platform-registration/bank-platforms/merchants/all", {
+          apiFetch("/api/v1/platform-registration/bank-platforms/merchants/all", {
             signal: controller.signal,
           }),
-          fetch("/api/v1/platform-registration/templates", {
+          apiFetch("/api/v1/platform-registration/templates", {
             signal: controller.signal,
           }),
         ]);

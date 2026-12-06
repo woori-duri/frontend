@@ -1,4 +1,10 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-06
+ * 기능: 기존 화면의 API 요청에 공통 서버 주소와 인증 쿠키 전달 설정을 적용합니다.
+ */
+import { apiFetch } from "@/utils/api.js";
+/**
  * 담당자: 최종관
  * 날짜: 2026-12-06
  * 기능: 도입 전 체험 본문으로, 업종·은행 승인 규칙·거래 데이터(업종 예시 또는 올린 엑셀·CSV와 열 맞추기)·체험 기간을 골라 플랫폼 입장의 도입 효과(정산 결과·수수료 입금 일정·역할·은행 보관 잔액, 펼쳐 보는 지급 일정·예시 거래)를 보여 주고 도입 신청을 받습니다.
@@ -63,7 +69,7 @@ export default function TrialSimulator() {
   const started = useRef(false);
 
   useEffect(() => {
-    fetch(`${API}/rules`)
+    apiFetch(`${API}/rules`)
       .then(async (r) => {
         const body = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(body.message || "정산 규칙을 불러오지 못했습니다.");
@@ -102,7 +108,7 @@ export default function TrialSimulator() {
     setBusy(true);
     setError("");
     try {
-      const response = await fetch(`${API}/simulate`, {
+      const response = await apiFetch(`${API}/simulate`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(

@@ -1,4 +1,10 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-06
+ * 기능: 기존 화면의 API 요청에 공통 서버 주소와 인증 쿠키 전달 설정을 적용합니다.
+ */
+import { apiFetch } from "@/utils/api.js";
+/**
  * 담당자: 김수아
  * 날짜: 2026-12-02
  * 기능: AI 초안의 환불 기준 원문을 보존하며 정책을 검토해 저장합니다.
@@ -467,7 +473,7 @@ export default function AiDraftReview({
     setSaving(true);
     setError("");
     try {
-      const response = await fetch(`/api/v1/industry-templates/${draft.template_id}`, {
+      const response = await apiFetch(`/api/v1/industry-templates/${draft.template_id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -493,7 +499,7 @@ export default function AiDraftReview({
     setSaving(true);
     setError("");
     try {
-      const response = await fetch(`/api/v1/industry-templates/${draft.template_id}`, {
+      const response = await apiFetch(`/api/v1/industry-templates/${draft.template_id}`, {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ reviewer_id: reviewerId }),
@@ -545,7 +551,7 @@ export default function AiDraftReview({
       const payload = toApiDraft(policy, savedDraft);
       if (submit) {
         const resubmitting = savedDraft.status === "REJECTED";
-        const response = await fetch(
+        const response = await apiFetch(
           resubmitting
             ? `/api/v1/industry-templates/${draft.template_id}/resubmit`
             : "/api/v1/industry-templates/request-review",

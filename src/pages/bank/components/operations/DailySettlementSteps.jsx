@@ -1,4 +1,10 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-06
+ * 기능: 기존 화면의 API 요청에 공통 서버 주소와 인증 쿠키 전달 설정을 적용합니다.
+ */
+import { apiFetch } from "@/utils/api.js";
+/**
  * 담당자: 최종관
  * 날짜: 2026-12-06
  * 기능: 정산 운영 화면에서 날짜를 고르고 PG 마감 → 대외계 수집 → 정산 → 지급(환불 처리 포함) 4단계를 실행 중 여부와 함께 순서대로 실행하며 진행 상황과 단계별 결과를 보여 주고, 고른 날짜와 단계 완료를 화면 아래쪽 정산 현황에 알립니다.
@@ -10,10 +16,28 @@ import Panel from "../../../../components/ui/Panel.jsx";
 import { money } from "../../../../utils/format.js";
 
 const STEPS = [
-  { key: "PG_CLOSE", no: "①", label: "PG 마감", desc: "PG사 결제 마감·입금 배치 생성", path: "pg-close" },
-  { key: "COLLECT", no: "②", label: "대외계 수집", desc: "주문·결제·입금 자료를 은행으로 수집", path: "external-collect" },
+  {
+    key: "PG_CLOSE",
+    no: "①",
+    label: "PG 마감",
+    desc: "PG사 결제 마감·입금 배치 생성",
+    path: "pg-close",
+  },
+  {
+    key: "COLLECT",
+    no: "②",
+    label: "대외계 수집",
+    desc: "주문·결제·입금 자료를 은행으로 수집",
+    path: "external-collect",
+  },
   { key: "SETTLE", no: "③", label: "정산", desc: "정산 금액 계산과 자동 승인", path: "settle" },
-  { key: "PAYOUT", no: "④", label: "지급", desc: "지급 예정일이 된 건 송금 · 환불 처리", path: "payout" },
+  {
+    key: "PAYOUT",
+    no: "④",
+    label: "지급",
+    desc: "지급 예정일이 된 건 송금 · 환불 처리",
+    path: "payout",
+  },
 ];
 const DAYS_SHOWN = 8;
 
@@ -32,11 +56,15 @@ function summarize(step, r) {
   if (step === "COLLECT") {
     const failed = (r.steps ?? []).filter((s) => s.status !== "OK");
     const count = (r.steps ?? []).reduce((sum, s) => sum + (s.count ?? 0), 0);
-    return failed.length ? `수집 실패: ${failed.map((s) => s.step).join(", ")}` : `수집 ${count}건 완료`;
+    return failed.length
+      ? `수집 실패: ${failed.map((s) => s.step).join(", ")}`
+      : `수집 ${count}건 완료`;
   }
   if (step === "SETTLE")
     return `신규 ${r.items}건 · 계산 ${r.calculated}건 · 승인 ${r.approved}건${r.held ? ` · 보류 ${r.held}건` : ""}`;
-  const refund = r.refundsCompleted ? ` · 고객 환불 ${r.refundsCompleted}건 ${won(r.refundAmount)}` : "";
+  const refund = r.refundsCompleted
+    ? ` · 고객 환불 ${r.refundsCompleted}건 ${won(r.refundAmount)}`
+    : "";
   return `송금 ${r.payouts}건 · ${won(r.amount)}${r.blocked ? ` · 지급 막힘 ${r.blocked}건` : ""}${refund}`;
 }
 
@@ -64,10 +92,9 @@ function pastSummary(step, deposits, requests, day) {
 }
 
 async function callApi(path, body) {
-  const response = await fetch(`/api/demo/${path}`, {
+  const response = await apiFetch(`/api/demo/${path}`, {
     method: body === undefined ? "GET" : "POST",
     headers: body === undefined ? undefined : { "Content-Type": "application/json" },
-    credentials: "same-origin",
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const result = await response.json().catch(() => ({}));
@@ -78,7 +105,12 @@ async function callApi(path, body) {
   return result;
 }
 
-export default function DailySettlementSteps({ onDateChange, onStepDone, onRunningChange, requests = [] }) {
+export default function DailySettlementSteps({
+  onDateChange,
+  onStepDone,
+  onRunningChange,
+  requests = [],
+}) {
   const [progress, setProgress] = useState(null);
   const [selected, setSelected] = useState(null);
   const [startDate, setStartDate] = useState("2026-12-01");
@@ -121,9 +153,9 @@ export default function DailySettlementSteps({ onDateChange, onStepDone, onRunni
     try {
       const window = await callApi(`payout-window?date=${date}`);
       if (!window.from) return setDay(null);
-      const response = await fetch(
+      const response = await apiFetch(
         `/api/settlements/operations/issues/processed?from=${window.from}&to=${window.to}`,
-        { credentials: "same-origin" },
+        {},
       );
       setDay(response.ok ? await response.json() : null);
     } catch {
@@ -213,25 +245,42 @@ export default function DailySettlementSteps({ onDateChange, onStepDone, onRunni
         </div>
         <p className="notice blue">
           <b>안내</b>
-          <span>시작일 전날까지의 결제·입금 자료를 먼저 모두 마감하고 수집합니다. 시작일은 한 번만 정할 수 있습니다.</span>
+          <span>
+            시작일 전날까지의 결제·입금 자료를 먼저 모두 마감하고 수집합니다. 시작일은 한 번만 정할
+            수 있습니다.
+          </span>
         </p>
         {error && <p className="notice orange">{error}</p>}
       </Panel>
     );
 
   const days = Array.from(
-    { length: Math.max(DAYS_SHOWN, Math.round((Date.parse(progress.nextDate) - Date.parse(progress.startDate)) / 864e5) + 1) },
+    {
+      length: Math.max(
+        DAYS_SHOWN,
+        Math.round((Date.parse(progress.nextDate) - Date.parse(progress.startDate)) / 864e5) + 1,
+      ),
+    },
     (_, i) => addDays(progress.startDate, i),
   );
   const dayState = (date) =>
-    STEPS.every((s) => isDone(date, s.key)) ? "done" : date === progress.nextDate ? "current" : "waiting";
+    STEPS.every((s) => isDone(date, s.key))
+      ? "done"
+      : date === progress.nextDate
+        ? "current"
+        : "waiting";
   const canRun = (step) =>
     running === null && selected === progress.nextDate && step.key === progress.nextStep;
 
   return (
     <Panel
       title="날짜별 정산 처리"
-      action={<span className="muted">다음 처리: {dayLabel(progress.nextDate)} {STEPS.find((s) => s.key === progress.nextStep)?.label}</span>}
+      action={
+        <span className="muted">
+          다음 처리: {dayLabel(progress.nextDate)}{" "}
+          {STEPS.find((s) => s.key === progress.nextStep)?.label}
+        </span>
+      }
     >
       <div className="daily-dates">
         {days.map((date) => (
@@ -251,9 +300,13 @@ export default function DailySettlementSteps({ onDateChange, onStepDone, onRunni
         {STEPS.map((step) => {
           const done = isDone(selected, step.key);
           const summary =
-            results[`${selected}|${step.key}`] ?? (done ? pastSummary(step.key, deposits, requests, day) : null);
+            results[`${selected}|${step.key}`] ??
+            (done ? pastSummary(step.key, deposits, requests, day) : null);
           return (
-            <div key={step.key} className={`daily-step ${done ? "done" : canRun(step) ? "current" : ""}`}>
+            <div
+              key={step.key}
+              className={`daily-step ${done ? "done" : canRun(step) ? "current" : ""}`}
+            >
               <div>
                 <b>
                   {step.no} {step.label}
@@ -277,7 +330,8 @@ export default function DailySettlementSteps({ onDateChange, onStepDone, onRunni
         <p className="notice">
           <b>순서</b>
           <span>
-            {dayLabel(progress.nextDate)}을 먼저 끝내야 {dayLabel(selected)} 단계를 실행할 수 있습니다.
+            {dayLabel(progress.nextDate)}을 먼저 끝내야 {dayLabel(selected)} 단계를 실행할 수
+            있습니다.
           </span>
         </p>
       )}
