@@ -320,10 +320,13 @@ export default function Rules({
             )}
             {templateLayout && !locked && addingRecipient && (
               <div className="recipient-add-form">
+                {/* 최종관 2026-12-06: 계약서 제1조의 입점사 표기와 맞도록 업종별 수취 대상 예시를 보여준다. */}
                 <Input
                   value={newRecipient}
                   onChange={setNewRecipient}
-                  placeholder="예: 의약품 공급사"
+                  placeholder={i?.industry_name === "항공" ? "예: 항공사" : "예: 의약품 공급사"}
+                  // 최종관 2026-12-06: 입력만 하고 추가 버튼을 누르지 않아 정책에 빠지는 일이 없도록 칸을 벗어나면 바로 추가한다.
+                  onBlur={() => newRecipient.trim() && addRecipient()}
                   aria-label="새 수취 대상명"
                   onKeyDown={(event) => {
                     if (event.key === "Enter") {
@@ -891,7 +894,12 @@ export default function Rules({
                   <Input
                     value={newCustomLabel}
                     onChange={setNewCustomLabel}
-                    placeholder="예: 기상특보 발효 여부"
+                    // 최종관 2026-12-06: 업종별 특화 항목 예시를 항공·의약품에 맞게 보여준다.
+                    placeholder={
+                      i?.industry_name === "의약품"
+                        ? "예: 냉장 보관 온도 이탈 여부"
+                        : "예: 기상특보 발효 여부"
+                    }
                     onKeyDown={(event) => {
                       if (event.key === "Enter" && newCustomLabel.trim() && newCustomFormat) {
                         addCustomField();

@@ -117,6 +117,9 @@ export function validate(p) {
     return "환불 기한을 확인하세요.";
   if (p.refund_policy.rules.some((r) => !r.when.trim() || !r.result?.trim()))
     return "환불 조건과 처리 방식을 확인하세요.";
+  // 최종관 2026-12-06: 회색 예시만 보이고 취소 시점이 빈 줄이 그대로 넘어가 AI 대조가 "확인 필요"가 되지 않게 막는다.
+  if (p.refund_policy.review_groups?.some((g) => g.rows.some((r) => !String(r.when || "").trim())))
+    return "취소·환불 조건에 취소 시점이 비어 있는 줄이 있습니다. 회색 글씨는 예시이니 직접 입력하고, 쓰지 않는 줄은 삭제하세요.";
   if (
     p.refund_policy.review_groups?.some((g) =>
       g.rows.some(
