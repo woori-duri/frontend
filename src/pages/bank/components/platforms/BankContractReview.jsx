@@ -1,4 +1,10 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-06
+ * 기능: 기존 화면의 API 요청에 공통 서버 주소와 인증 쿠키 전달 설정을 적용합니다.
+ */
+import { apiFetch } from "@/utils/api.js";
+/**
  * 담당자: 김수아
  * 날짜: 2026-12-03
  * 기능: 계약서 AI 대조 결과를 읽기 쉬운 카드로 표시하고 개별 계약 수정과 재대조를 처리합니다.
@@ -134,12 +140,15 @@ export default function BankContractReview({
         if (controller.signal.aborted) break;
         try {
           const result = await readResponse(
-            await fetch(`/api/v1/platform-registration/contracts/${contract.contract_id}/review`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ final_fields: policy, hold_policy: holdPolicy }),
-              signal: controller.signal,
-            }),
+            await apiFetch(
+              `/api/v1/platform-registration/contracts/${contract.contract_id}/review`,
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ final_fields: policy, hold_policy: holdPolicy }),
+                signal: controller.signal,
+              },
+            ),
           );
           if (!controller.signal.aborted)
             setBatchResults((previous) => ({ ...previous, [contract.contract_id]: result }));
@@ -194,7 +203,7 @@ export default function BankContractReview({
     setActionError("");
     try {
       const updated = await readResponse(
-        await fetch(`/api/v1/platform-registration/contracts/${active.contract_id}`, {
+        await apiFetch(`/api/v1/platform-registration/contracts/${active.contract_id}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ [editField]: editValue.trim() }),
@@ -203,7 +212,7 @@ export default function BankContractReview({
       setActive(updated);
       setEditField(null);
       const result = await readResponse(
-        await fetch(`/api/v1/platform-registration/contracts/${active.contract_id}/review`, {
+        await apiFetch(`/api/v1/platform-registration/contracts/${active.contract_id}/review`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ final_fields: policy, hold_policy: holdPolicy }),
@@ -223,7 +232,7 @@ export default function BankContractReview({
     setActionError("");
     try {
       const updated = await readResponse(
-        await fetch(`/api/v1/platform-registration/contracts/${active.contract_id}`, {
+        await apiFetch(`/api/v1/platform-registration/contracts/${active.contract_id}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(draft),

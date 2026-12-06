@@ -1,4 +1,10 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-06
+ * 기능: 기존 화면의 API 요청에 공통 서버 주소와 인증 쿠키 전달 설정을 적용합니다.
+ */
+import { apiFetch } from "@/utils/api.js";
+/**
  * 담당자: 최종관
  * 날짜: 2026-12-06
  * 기능: 플랫폼 운영자의 정산 명세 화면에서 플랫폼 수수료 수입 요약(누적·월·마지막 입금일), 업무일별 지급 명세(매출·PG 수수료·플랫폼 수수료·입점사 판매대금), 입점사별 내역, 주문별 명세서를 실데이터로 보여 줍니다.
@@ -213,9 +219,7 @@ function StatementItems({ date, total }) {
   useEffect(() => {
     let active = true;
     setLoading(true);
-    fetch(`/api/analytics/platform/statements/${date}/items?page=${page}&size=${PAGE}`, {
-      credentials: "same-origin",
-    })
+    apiFetch(`/api/analytics/platform/statements/${date}/items?page=${page}&size=${PAGE}`, {})
       .then((r) =>
         r.ok ? r.json() : Promise.reject(new Error(`명세서를 불러오지 못했습니다 (${r.status})`)),
       )
