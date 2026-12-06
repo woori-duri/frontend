@@ -33,4 +33,6 @@
 @import "./pages/dashboard.css";
 /* 담당자: 최종관 / 날짜: 2026-12-06 / 기능: 입점자·플랫폼 문의 화면과 은행 문의함 스타일을 반응형 규칙 앞에 불러옵니다. */
 @import "./components/inquiry-desk.css";
+/* 담당자: 최종관 / 날짜: 2026-12-06 / 기능: 로그인 없이 여는 도입 전 체험 화면과 로그인 화면 체험 링크 스타일을 불러옵니다. */
+@import "./pages/public-trial.css";
 @import "./responsive.css";
