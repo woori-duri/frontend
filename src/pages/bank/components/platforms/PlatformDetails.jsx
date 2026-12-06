@@ -1,4 +1,10 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-06
+ * 기능: 기존 화면의 API 요청에 공통 서버 주소와 인증 쿠키 전달 설정을 적용합니다.
+ */
+import { apiFetch } from "@/utils/api.js";
+/**
  * 담당자: 김수아
  * 날짜: 2026-12-03
  * 기능: 플랫폼 정산 정책과 지급보류 사유를 검증하고 계약 및 지급보류 조건을 표시합니다.
@@ -129,7 +135,7 @@ export default function PlatformDetails(state) {
       const overrides = Object.fromEntries(
         Object.keys(edit.override_fields || {}).map((key) => [key, finalFields[key]]),
       );
-      const response = await fetch(
+      const response = await apiFetch(
         `/api/v1/platform-registration/templates/${edit.platform_template_id}`,
         {
           method: "PUT",
@@ -174,7 +180,7 @@ export default function PlatformDetails(state) {
     setManageBusy(true);
     setManageError("");
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `/api/v1/platform-registration/templates/${edit.platform_template_id}`,
         {
           method: "DELETE",
@@ -222,7 +228,7 @@ export default function PlatformDetails(state) {
     const lookup = async () => {
       let bankPlatformId = p.platform_id;
       if (!edit.db_managed && String(p.platform_code || "").startsWith("PL-MOCK-")) {
-        const bankResponse = await fetch(
+        const bankResponse = await apiFetch(
           `/api/v1/platform-registration/bank-platforms?${new URLSearchParams({ name: p.platform_name })}`,
           { signal: controller.signal },
         );
@@ -238,7 +244,7 @@ export default function PlatformDetails(state) {
         bankPlatformId = candidates[0].platform_id;
       }
       const lookupUrl = `/api/v1/platform-registration/platforms/${encodeURIComponent(bankPlatformId)}/merchants`;
-      const response = await fetch(lookupUrl, { signal: controller.signal });
+      const response = await apiFetch(lookupUrl, { signal: controller.signal });
       const body = await response.text();
       let result;
       try {

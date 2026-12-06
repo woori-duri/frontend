@@ -1,4 +1,10 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-06
+ * 기능: 기존 화면의 API 요청에 공통 서버 주소와 인증 쿠키 전달 설정을 적용합니다.
+ */
+import { apiFetch } from "@/utils/api.js";
+/**
  * 담당자: 최종관
  * 날짜: 2026-12-06
  * 기능: 입점자 문의·이의제기와 플랫폼 문의·보완 요청이 함께 쓰는 문의 작성 양식(정산 건·유형·내용)과 내 문의 목록(처리 상태·은행 답변)을 실데이터로 보여 줍니다.
@@ -59,9 +65,8 @@ export default function InquiryDesk({
     setSending(true);
     setMessage(null);
     try {
-      const response = await fetch(apiBase, {
+      const response = await apiFetch(apiBase, {
         method: "POST",
-        credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type, itemId: item?.itemId ?? null, content }),
       });

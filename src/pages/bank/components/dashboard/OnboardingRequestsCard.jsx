@@ -1,4 +1,10 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-06
+ * 기능: 기존 화면의 API 요청에 공통 서버 주소와 인증 쿠키 전달 설정을 적용합니다.
+ */
+import { apiFetch } from "@/utils/api.js";
+/**
  * 담당자: 최종관
  * 날짜: 2026-12-06
  * 기능: 등록 담당 대시보드에서 도입 전 체험 화면으로 들어온 예비 플랫폼의 도입 신청(회사·담당자 연락처·체험 규칙·체험 요약)을 상태별로 보여 주고 연락함·종료로 처리합니다.
@@ -59,9 +65,8 @@ export default function OnboardingRequestsCard() {
   async function act(id, next) {
     setError("");
     try {
-      const response = await fetch(`${API}/${id}`, {
+      const response = await apiFetch(`${API}/${id}`, {
         method: "PUT",
-        credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: next }),
       });

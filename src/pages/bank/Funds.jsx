@@ -1,4 +1,10 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-06
+ * 기능: 기존 화면의 API 요청에 공통 서버 주소와 인증 쿠키 전달 설정을 적용합니다.
+ */
+import { apiFetch } from "@/utils/api.js";
+/**
  * 담당자: 최종관
  * 날짜: 2026-12-06
  * 기능: 모의 자금관리 화면에서 PG 누적 입금·보관 중 재원·지급 완료·환불 완료 카드와 계좌 목록, 계좌별 거래 원장을 보여 줍니다.
@@ -36,7 +42,8 @@ const time = (value) =>
 /** 원장 한 줄이 어떤 돈의 이동인지 사람이 읽을 수 있게 바꿉니다. */
 function entryLabel(entry) {
   if (entry.deposit_id) return { title: "PG 입금", ref: `입금 ID ${entry.deposit_id}` };
-  if (entry.transfer_payout_id) return { title: "지급 송금", ref: `지급 ID ${entry.transfer_payout_id}` };
+  if (entry.transfer_payout_id)
+    return { title: "지급 송금", ref: `지급 ID ${entry.transfer_payout_id}` };
   if (entry.refund_id) return { title: "환불", ref: `환불 ID ${entry.refund_id}` };
   return { title: "기타 이동", ref: `원장 ID ${entry.entry_id}` };
 }
@@ -84,7 +91,7 @@ function fundCards(summary, refunds) {
 }
 
 async function getJson(url) {
-  const response = await fetch(url, { credentials: "same-origin" });
+  const response = await apiFetch(url, {});
   const result = await response.json().catch(() => ({}));
   if (!response.ok) {
     if (response.status === 403) throw new Error("정산 담당자만 조회할 수 있습니다.");
@@ -253,13 +260,21 @@ function Funds() {
         </div>
         {accounts.total > PAGE && (
           <div className="button-row operations-more">
-            <Button variant="ghost" disabled={page === 0 || loading} onClick={() => setPage(page - 1)}>
+            <Button
+              variant="ghost"
+              disabled={page === 0 || loading}
+              onClick={() => setPage(page - 1)}
+            >
               이전
             </Button>
             <span className="muted">
               {page + 1} / {lastPage + 1}
             </span>
-            <Button variant="ghost" disabled={page >= lastPage || loading} onClick={() => setPage(page + 1)}>
+            <Button
+              variant="ghost"
+              disabled={page >= lastPage || loading}
+              onClick={() => setPage(page + 1)}
+            >
               다음
             </Button>
           </div>
