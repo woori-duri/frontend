@@ -5,15 +5,14 @@
  */
 /**
  * 담당자: 최종관
- * 날짜: 2026-12-05
- * 기능: 정산 운영·모의 자금관리가 실제 데이터를 쓰게 되어 두 화면 위의 가짜 샘플 시나리오 칸을 뺐습니다(대시보드는 유지).
+ * 날짜: 2026-12-06
+ * 기능: 정산 운영·모의 자금관리·대시보드가 실제 데이터를 쓰게 되어 가짜 샘플 시나리오 칸을 뺐고, 대시보드는 역할별 실데이터 화면으로 연결합니다.
  */
-import ScenarioBar from "../../components/settlement/ScenarioBar.jsx";
 import Templates from "../../pages/bank/Templates.jsx";
 import Platforms from "../../pages/bank/Platforms.jsx";
 import Approvals from "../../pages/bank/Approvals.jsx";
 import BankMerchants from "../../pages/bank/BankMerchants.jsx";
-import BankDashboard from "../../pages/bank/BankDashboard.jsx";
+import BankRoleDashboard from "../../pages/bank/components/dashboard/BankRoleDashboard.jsx";
 import Operations from "../../pages/bank/Operations.jsx";
 import Funds from "../../pages/bank/Funds.jsx";
 import Reports from "../../pages/bank/Reports.jsx";
@@ -37,6 +36,7 @@ export default function BankRoutes({ state, legacyState }) {
         리포트: "reports",
         "플랫폼 관리": "platform",
         "업종 템플릿": "industry",
+        "입점사 관리": "merchant",
       }[label] || "industry",
     );
   if (!canAccessBankPage(state.user, state.page)) {
@@ -51,13 +51,6 @@ export default function BankRoutes({ state, legacyState }) {
     );
   }
   const props = { ...legacyState, navigate };
-  const scenario = (
-    <ScenarioBar
-      data={legacyState.data}
-      applyScenario={legacyState.applyScenario}
-      reset={legacyState.reset}
-    />
-  );
   switch (state.page) {
     case "industry":
       return (
@@ -76,13 +69,8 @@ export default function BankRoutes({ state, legacyState }) {
     case "review":
       return <Approvals {...state} />;
     case "dashboard":
-      return (
-        <>
-          <Head title="대시보드" desc="오늘의 정산 흐름과 조치가 필요한 항목을 확인합니다." />
-          {scenario}
-          <BankDashboard {...props} bank={state} />
-        </>
-      );
+      // 담당자: 최종관 / 날짜: 2026-12-06 / 기능: 가짜 샘플 대신 역할별 실데이터 대시보드(정산·등록·승인)를 보여 줍니다.
+      return <BankRoleDashboard user={state.user} navigate={navigate} />;
     case "settlement":
       return (
         <>

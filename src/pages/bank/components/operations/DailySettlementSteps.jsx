@@ -1,7 +1,7 @@
 /**
  * 담당자: 최종관
- * 날짜: 2026-12-05
- * 기능: 정산 운영 화면에서 날짜를 고르고 PG 마감 → 대외계 수집 → 정산 → 지급 4단계를 순서대로 실행하며 진행 상황과 단계별 결과를 보여 주고, 고른 날짜와 단계 완료를 화면 아래쪽 정산 현황에 알립니다.
+ * 날짜: 2026-12-06
+ * 기능: 정산 운영 화면에서 날짜를 고르고 PG 마감 → 대외계 수집 → 정산 → 지급(환불 처리 포함) 4단계를 실행 중 여부와 함께 순서대로 실행하며 진행 상황과 단계별 결과를 보여 주고, 고른 날짜와 단계 완료를 화면 아래쪽 정산 현황에 알립니다.
  *       이미 끝난 단계는 DB에 남은 입금·정산 기록으로 결과를 다시 보여 줍니다.
  */
 import { useEffect, useState } from "react";
@@ -13,7 +13,7 @@ const STEPS = [
   { key: "PG_CLOSE", no: "①", label: "PG 마감", desc: "PG사 결제 마감·입금 배치 생성", path: "pg-close" },
   { key: "COLLECT", no: "②", label: "대외계 수집", desc: "주문·결제·입금 자료를 은행으로 수집", path: "external-collect" },
   { key: "SETTLE", no: "③", label: "정산", desc: "정산 금액 계산과 자동 승인", path: "settle" },
-  { key: "PAYOUT", no: "④", label: "지급", desc: "지급 예정일이 된 건 송금", path: "payout" },
+  { key: "PAYOUT", no: "④", label: "지급", desc: "지급 예정일이 된 건 송금 · 환불 처리", path: "payout" },
 ];
 const DAYS_SHOWN = 8;
 
@@ -36,7 +36,8 @@ function summarize(step, r) {
   }
   if (step === "SETTLE")
     return `신규 ${r.items}건 · 계산 ${r.calculated}건 · 승인 ${r.approved}건${r.held ? ` · 보류 ${r.held}건` : ""}`;
-  return `송금 ${r.payouts}건 · ${won(r.amount)}${r.blocked ? ` · 지급 막힘 ${r.blocked}건` : ""}`;
+  const refund = r.refundsCompleted ? ` · 고객 환불 ${r.refundsCompleted}건 ${won(r.refundAmount)}` : "";
+  return `송금 ${r.payouts}건 · ${won(r.amount)}${r.blocked ? ` · 지급 막힘 ${r.blocked}건` : ""}${refund}`;
 }
 
 /**
@@ -44,7 +45,12 @@ function summarize(step, r) {
  * 날짜: 2026-12-05
  * 기능: 이 화면에서 누르지 않은(이미 끝난) 단계의 결과를 그날 PG 입금 기록과 정산 요청 목록으로 요약합니다.
  */
-function pastSummary(step, deposits, requests) {
+/**
+ * 담당자: 최종관
+ * 날짜: 2026-12-06
+ * 기능: ④ 지급 요약은 정산 요청 합계(과거 밀린 건 포함) 대신 그날 지급 실행 구간에 실제로 끝난 지급·환불만 보여 줍니다.
+ */
+function pastSummary(step, deposits, requests, day) {
   const sum = (key) => requests.reduce((total, row) => total + Number(row[key] ?? 0), 0);
   if ((step === "PG_CLOSE" || step === "COLLECT") && deposits?.deposits)
     return step === "PG_CLOSE"
@@ -52,8 +58,8 @@ function pastSummary(step, deposits, requests) {
       : `PG 입금 ${deposits.deposits}건 · ${won(deposits.amount)} 은행 반영`;
   if (step === "SETTLE" && requests.length)
     return `정산 요청 ${requests.length}건 · 판매자 항목 ${sum("itemCount")}건 · 승인 ${sum("approvedCount")}건${sum("heldCount") ? ` · 보류 ${sum("heldCount")}건` : ""}`;
-  if (step === "PAYOUT" && requests.length)
-    return `판매자 지급 완료 ${sum("paidCount")}건 · 판매자 지급액 ${won(sum("sellerPayoutAmount"))}`;
+  if (step === "PAYOUT" && day)
+    return `이날 판매자 지급 ${day.paidCount}건 · ${won(day.paidAmount)}${day.refundCount ? ` · 고객 환불 ${day.refundCount}건 ${won(day.refundAmount)}` : ""}`;
   return null;
 }
 
@@ -72,7 +78,7 @@ async function callApi(path, body) {
   return result;
 }
 
-export default function DailySettlementSteps({ onDateChange, onStepDone, requests = [] }) {
+export default function DailySettlementSteps({ onDateChange, onStepDone, onRunningChange, requests = [] }) {
   const [progress, setProgress] = useState(null);
   const [selected, setSelected] = useState(null);
   const [startDate, setStartDate] = useState("2026-12-01");
@@ -80,6 +86,7 @@ export default function DailySettlementSteps({ onDateChange, onStepDone, request
   const [results, setResults] = useState({});
   const [error, setError] = useState("");
   const [deposits, setDeposits] = useState(null);
+  const [day, setDay] = useState(null);
 
   async function load() {
     try {
@@ -96,6 +103,10 @@ export default function DailySettlementSteps({ onDateChange, onStepDone, request
   useEffect(() => {
     if (selected) onDateChange?.(selected);
   }, [selected]);
+  // 단계가 도는 동안 아래 문제 유형별 현황이 실시간으로 숫자를 갱신하도록 알립니다.
+  useEffect(() => {
+    onRunningChange?.(Boolean(running));
+  }, [running]);
   async function loadDeposits(date = selected) {
     if (!date) return;
     try {
@@ -104,9 +115,26 @@ export default function DailySettlementSteps({ onDateChange, onStepDone, request
       setDeposits(null);
     }
   }
+  /** 고른 날짜의 ④ 지급 구간에 끝난 지급·환불 합계. 아직 지급 전이면 비웁니다. */
+  async function loadDay(date = selected) {
+    if (!date) return;
+    try {
+      const window = await callApi(`payout-window?date=${date}`);
+      if (!window.from) return setDay(null);
+      const response = await fetch(
+        `/api/settlements/operations/issues/processed?from=${window.from}&to=${window.to}`,
+        { credentials: "same-origin" },
+      );
+      setDay(response.ok ? await response.json() : null);
+    } catch {
+      setDay(null);
+    }
+  }
   useEffect(() => {
     setDeposits(null);
+    setDay(null);
     loadDeposits(selected);
+    loadDay(selected);
   }, [selected]);
 
   const isDone = (date, step) =>
@@ -147,6 +175,7 @@ export default function DailySettlementSteps({ onDateChange, onStepDone, request
       setResults((prev) => ({ ...prev, [`${selected}|${step.key}`]: summarize(step.key, result) }));
       await load();
       loadDeposits();
+      loadDay();
       onStepDone?.();
     } catch (cause) {
       setError(cause.message);
@@ -222,7 +251,7 @@ export default function DailySettlementSteps({ onDateChange, onStepDone, request
         {STEPS.map((step) => {
           const done = isDone(selected, step.key);
           const summary =
-            results[`${selected}|${step.key}`] ?? (done ? pastSummary(step.key, deposits, requests) : null);
+            results[`${selected}|${step.key}`] ?? (done ? pastSummary(step.key, deposits, requests, day) : null);
           return (
             <div key={step.key} className={`daily-step ${done ? "done" : canRun(step) ? "current" : ""}`}>
               <div>
