@@ -715,12 +715,16 @@ export default function useBankConsole() {
     if (!canEditTemplate(user, current)) return;
     let error = submit ? validate(edit.final_fields) : "";
     const h = edit.hold_policy;
+    // 최종관 2026-12-06: 지급보류를 필수로 바꿔, 끈 상태로는 플랫폼 템플릿 승인 요청을 보내지 않는다.
     if (
       submit &&
-      h.enabled &&
-      (!Number.isFinite(h.hold_rate) || h.hold_rate <= 0 || h.hold_rate > 100 || !h.reason.trim())
+      (!h.enabled ||
+        !Number.isFinite(h.hold_rate) ||
+        h.hold_rate <= 0 ||
+        h.hold_rate > 100 ||
+        !h.reason?.trim())
     )
-      error = "지급보류율과 근거를 확인하세요.";
+      error = "지급보류는 필수입니다. 지급보류율과 근거를 확인하세요.";
     if (submit && accounts.some((a) => !a.is_verified)) error = "모의 정산 계좌 확인이 필요합니다.";
     if (error) return setErr(error);
     const t = {
