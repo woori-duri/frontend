@@ -3,6 +3,11 @@
  * 날짜: 2026-12-02
  * 기능: 승인된 업종 버전을 선택하고 플랫폼 정산 설정 초안을 시작합니다.
  */
+/**
+ * 담당자: 최종관
+ * 날짜: 2026-12-06
+ * 기능: 은행 DB에 이미 등록된 플랫폼을 골라 그 플랫폼의 새 버전 템플릿을 등록할 수 있게 선택 목록과 등록 구분 표시를 추가합니다.
+ */
 import { useState } from "react";
 import { ind } from "../../../../utils/safeReactData.js";
 import { policyKeys, policyLabels } from "../../../../constants/industries.js";
@@ -24,6 +29,7 @@ export default function PlatformRegistration({
   linkPlatform,
   writer,
   setErr,
+  dbPlatformTemplates = [],
 }) {
   const [industryQuery, setIndustryQuery] = useState("");
   const selected = getT(Number(baseId));
@@ -34,6 +40,35 @@ export default function PlatformRegistration({
       .toLocaleLowerCase()
       .includes(industryQuery.trim().toLocaleLowerCase()),
   );
+  // 은행 업종 ID: 업종 템플릿은 화면용 ID와 은행 DB ID가 달라 API 초안의 값을 먼저 쓴다.
+  const bankIndustryId = (t) => Number(t?.api_draft?.industry?.industry_id ?? t?.industry_id);
+  const bankPlatforms = Object.values(
+    dbPlatformTemplates.reduce((acc, row) => {
+      const p = (acc[row.platform_id] ||= {
+        platform_id: row.platform_id,
+        platform_name: row.platform_name,
+        industry_id: Number(row.industry_id),
+        industry_name: row.industry_name,
+        industry_template_id: row.industry_template_id,
+        merchant_count: Number(row.merchant_count || 0),
+        reviewing: false,
+      });
+      if (row.status === "IN_REVIEW") p.reviewing = true;
+      return acc;
+    }, {}),
+  )
+    .filter((p) => !selected || p.industry_id === bankIndustryId(selected))
+    .sort((a, b) => a.platform_name.localeCompare(b.platform_name, "ko"));
+  const existing = bankPlatforms.find((p) => p.platform_name === platformName.trim());
+  function pickPlatform(p) {
+    setPlatformName(p.platform_name);
+    setErr("");
+    if (selected && bankIndustryId(selected) === p.industry_id) return;
+    const own =
+      approved.find((t) => Number(t.backend_template_id) === Number(p.industry_template_id)) ||
+      approved.find((t) => bankIndustryId(t) === p.industry_id);
+    if (own) setBaseId(String(own.template_id));
+  }
   return (
     <>
       <Head
@@ -54,10 +89,57 @@ export default function PlatformRegistration({
                     setPlatformName(value);
                     setErr("");
                   }}
-                  placeholder="예: 우리트래블"
+                  placeholder="예: 누리항공"
                   maxLength={80}
                 />
               </F>
+              {bankPlatforms.length > 0 && (
+                <>
+                  <div className="registration-picker-heading">
+                    <div>
+                      <h3>은행에 등록된 플랫폼에서 선택</h3>
+                      <p>
+                        고르면 그 플랫폼의 입점사·계약서·정산계좌로 새 버전을 등록합니다. 목록에
+                        없는 이름은 신규 플랫폼으로 등록됩니다.
+                      </p>
+                    </div>
+                    <span>{bankPlatforms.length}곳</span>
+                  </div>
+                  <div
+                    className="template-rows registration-options"
+                    role="group"
+                    aria-label="은행에 등록된 플랫폼 선택"
+                  >
+                    {bankPlatforms.map((p) => {
+                      const active = existing?.platform_id === p.platform_id;
+                      return (
+                        <button
+                          key={p.platform_id}
+                          type="button"
+                          className={`template-btn registration-option${active ? " selected" : ""}`}
+                          aria-pressed={active}
+                          disabled={p.reviewing}
+                          onClick={() => pickPlatform(p)}
+                        >
+                          <span
+                            className={`registration-radio${active ? " checked" : ""}`}
+                            aria-hidden="true"
+                          >
+                            {active && <span />}
+                          </span>
+                          <span>
+                            <strong>{p.platform_name}</strong>
+                            <span className="code">
+                              {p.industry_name} · 입점사 {p.merchant_count}곳
+                              {p.reviewing ? " · 승인 심사 중" : ""}
+                            </span>
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
               <div className="registration-picker-heading">
                 <div>
                   <h3>적용할 업종 승인 버전</h3>
@@ -158,6 +240,14 @@ export default function PlatformRegistration({
                 <div className="registration-review-item">
                   <span>플랫폼명</span>
                   <strong>{platformName}</strong>
+                </div>
+                <div className="registration-review-item">
+                  <span>등록 구분</span>
+                  <strong>
+                    {existing
+                      ? `기존 플랫폼 새 버전 · 입점사 ${existing.merchant_count}곳`
+                      : "신규 플랫폼"}
+                  </strong>
                 </div>
                 <div className="registration-review-item">
                   <span>적용 업종</span>

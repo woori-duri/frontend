@@ -220,6 +220,19 @@ export default function PlatformDetails(state) {
     setSourceInquiryError("");
     setSourceInquiry(null);
     const lookup = async () => {
+      // 최종관 2026-12-06: 은행 DB에 아직 없는 새 플랫폼은 입점사·계약이 없으므로 조회하지 않는다.
+      if (p.new_platform) {
+        setSourceInquiry({
+          platform_id: p.platform_id,
+          platform_name: p.platform_name,
+          local_demo: true,
+          new_platform: true,
+          settlement_account: [],
+          common_contracts: [],
+          merchants: [],
+        });
+        return;
+      }
       let bankPlatformId = p.platform_id;
       if (!edit.db_managed && String(p.platform_code || "").startsWith("PL-MOCK-")) {
         const bankResponse = await fetch(
@@ -288,6 +301,7 @@ export default function PlatformDetails(state) {
     verificationVisible,
     p.platform_id,
     p.platform_name,
+    p.new_platform,
     p.industry_code,
     db.merchant,
     db.platform_merchant_contract,
