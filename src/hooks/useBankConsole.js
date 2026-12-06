@@ -1,4 +1,10 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-06
+ * 기능: 기존 화면의 API 요청에 공통 서버 주소와 인증 쿠키 전달 설정을 적용합니다.
+ */
+import { apiFetch } from "@/utils/api.js";
+/**
  * 담당자: 김수아
  * 날짜: 2026-12-03
  * 기능: 은행 콘솔의 템플릿 상태와 플랫폼 승인 요청 검증을 관리합니다.
@@ -66,7 +72,7 @@ export default function useBankConsole() {
    * 기능: DB에 저장된 플랫폼 템플릿만 콘솔 목록과 상세 편집 상태에 반영합니다.
    */
   async function refreshPlatformTemplates() {
-    const response = await fetch("/api/v1/platform-registration/templates");
+    const response = await apiFetch("/api/v1/platform-registration/templates");
     if (!response.ok) throw new Error("플랫폼 템플릿 DB 조회에 실패했습니다.");
     const rows = await response.json();
     setDbPlatformTemplates(rows);
@@ -130,7 +136,7 @@ export default function useBankConsole() {
    * 기능: DB 업종을 화면의 업종 코드에 맞춰 템플릿 목록과 플랫폼 선택에 반영합니다.
    */
   async function refreshIndustryTemplates() {
-    const response = await fetch("/api/v1/industry-templates");
+    const response = await apiFetch("/api/v1/industry-templates");
     if (!response.ok) throw new Error("업종 템플릿 조회에 실패했습니다.");
     const rows = await response.json();
     const mapped = rows
@@ -433,7 +439,7 @@ export default function useBankConsole() {
     if (!ok && !rejectionReason.trim()) return setErr("반려 사유를 입력하세요.");
     if (current.api_managed) {
       try {
-        const response = await fetch(
+        const response = await apiFetch(
           `/api/v1/industry-templates/${current.backend_template_id}/${ok ? "approve" : "reject"}`,
           {
             method: "POST",
@@ -521,7 +527,7 @@ export default function useBankConsole() {
       );
     let bankPlatforms;
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `/api/v1/platform-registration/bank-platforms?${new URLSearchParams({ name })}`,
       );
       if (!response.ok) throw new Error("은행 플랫폼 조회에 실패했습니다.");
@@ -743,7 +749,7 @@ export default function useBankConsole() {
         Object.keys(t.override_fields || {}).map((key) => [key, finalFields[key]]),
       );
       try {
-        const response = await fetch("/api/v1/platform-registration/templates/request-review", {
+        const response = await apiFetch("/api/v1/platform-registration/templates/request-review", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -760,7 +766,7 @@ export default function useBankConsole() {
         const saved = await response.json();
         await refreshPlatformTemplates();
         const persisted = (
-          await (await fetch("/api/v1/platform-registration/templates")).json()
+          await (await apiFetch("/api/v1/platform-registration/templates")).json()
         ).find((row) => row.platform_template_id === saved.platform_template_id);
         if (!persisted) throw new Error("저장된 플랫폼 템플릿을 조회하지 못했습니다.");
         finish("플랫폼 승인 요청 완료");
@@ -801,7 +807,7 @@ export default function useBankConsole() {
     if (ok && accounts.some((a) => !a.is_verified)) return setErr("계좌 확인이 필요합니다.");
     if (current?.db_managed) {
       try {
-        const response = await fetch(
+        const response = await apiFetch(
           `/api/v1/platform-registration/templates/${current.platform_template_id}/decision`,
           {
             method: "PUT",
