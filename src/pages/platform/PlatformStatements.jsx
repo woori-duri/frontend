@@ -1,7 +1,7 @@
 /**
  * 담당자: 최종관
  * 날짜: 2026-12-06
- * 기능: 플랫폼 운영자의 정산 명세 화면에서 업무일별 지급 명세(매출·PG 수수료·플랫폼 수수료·입점사 판매대금), 입점사별 내역, 주문별 명세서를 실데이터로 보여 줍니다.
+ * 기능: 플랫폼 운영자의 정산 명세 화면에서 플랫폼 수수료 수입 요약(누적·월·마지막 입금일), 업무일별 지급 명세(매출·PG 수수료·플랫폼 수수료·입점사 판매대금), 입점사별 내역, 주문별 명세서를 실데이터로 보여 줍니다.
  */
 import { useEffect, useState } from "react";
 import useLiveData from "../../hooks/useLiveData.js";
@@ -10,6 +10,7 @@ import {
   Empty,
   LiveBadge,
   LoadState,
+  Stat,
   day,
   won,
 } from "../../components/dashboard/DashboardParts.jsx";
@@ -41,8 +42,37 @@ export default function PlatformStatements() {
     );
   }
 
+  // 플랫폼 수수료 수입: 명세마다 플랫폼 계좌로 송금된 금액을 더합니다(최근 명세가 속한 달 기준으로 월 합계).
+  const fee = (list) => list.reduce((total, x) => total + Number(x.platformPayoutAmount ?? 0), 0);
+  const latest = data.statements[0];
+  const month = latest.date.slice(0, 7);
+  const monthLabel = `${Number(month.slice(5, 7))}월`;
+
   return (
     <div className="dash">
+      <div className="dash-stats three">
+        <Stat
+          label="플랫폼 수수료 수입 (누적)"
+          value={won(fee(data.statements))}
+          tone="blue"
+          icon="layers"
+          note={`지급 명세 ${data.statements.length}건 · 플랫폼 계좌 입금 기준`}
+        />
+        <Stat
+          label={`${monthLabel} 수수료 수입`}
+          value={won(fee(data.statements.filter((x) => x.date.startsWith(month))))}
+          tone="green"
+          icon="chart"
+          note={`${monthLabel} 지급분 합계`}
+        />
+        <Stat
+          label="마지막 수수료 입금"
+          value={won(latest.platformPayoutAmount)}
+          tone="blue"
+          icon="calendar"
+          note={`${day(latest.date)} 지급`}
+        />
+      </div>
       <div className="dash-row r-1-3">
         <Card
           title="명세 목록"
@@ -65,7 +95,9 @@ export default function PlatformStatements() {
                 </div>
                 <div className="right">
                   <b>{won(x.sellerAmount)}</b>
-                  <small>판매대금</small>
+                  <small>
+                    판매대금 · 수수료 <span className="blue">{won(x.platformPayoutAmount)}</span>
+                  </small>
                 </div>
               </button>
             ))}
@@ -99,6 +131,22 @@ export default function PlatformStatements() {
             </div>
             <span className="status status-green">지급 완료</span>
           </div>
+          <div className="dash-stats two">
+            <Stat
+              label="입점사 계좌로 지급 (판매대금)"
+              value={won(s.sellerAmount)}
+              tone="green"
+              icon="send"
+              note={`입점사 ${s.merchants.length}곳`}
+            />
+            <Stat
+              label="플랫폼 계좌로 입금 (수수료 수입)"
+              value={won(s.platformPayoutAmount)}
+              tone="blue"
+              icon="layers"
+              note={`${s.count.toLocaleString("ko-KR")}건의 플랫폼 수수료`}
+            />
+          </div>
           <dl className="stmt-lines">
             <dt>총 주문 매출</dt>
             <dd>{won(s.baseAmount)}</dd>
@@ -112,8 +160,8 @@ export default function PlatformStatements() {
             <dd className="total">{won(s.sellerAmount)}</dd>
           </dl>
           <div className="dash-hint blue">
-            <b>계산 기준</b> 원화 정수로 계산하고, 플랫폼 수수료({won(s.platformPayoutAmount)})는
-            플랫폼 계좌로, 판매대금은 각 입점사 계좌로 따로 지급했습니다.
+            <b>계산 기준</b> 원화 정수로 계산합니다. 은행은 판매대금은 각 입점사 계좌로, 플랫폼
+            수수료는 플랫폼 계좌로 같은 날 따로 송금했습니다.
           </div>
 
           <h4 className="stmt-sub">입점사별 내역</h4>

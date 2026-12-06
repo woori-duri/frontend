@@ -1,7 +1,7 @@
 /**
  * 담당자: 최종관
  * 날짜: 2026-12-06
- * 기능: 권한별 대시보드(정산·등록·승인·플랫폼·입점사)의 머리글, 카드, 업무일 칸, 그래프, 목록, 이력 모양을 정합니다.
+ * 기능: 권한별 대시보드(정산·등록·승인·플랫폼·입점사)의 머리글, 카드, 업무일 칸, 그래프, 목록, 이력 모양과 플랫폼 거래·정산·정산 명세의 2·3·5칸 숫자 카드 정렬을 정합니다.
  */
 .dash { display: block; }
 .dash-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 16px; }
@@ -173,8 +173,20 @@ svg.dash-chart text, svg.dash-chart rect, svg.dash-chart path { stroke: none; }
 .dash-empty small { color: #64748b; font-weight: 500; font-size: 12px; }
 .dash .green { color: #15803d; } .dash .orange { color: #c2410c; } .dash .blue { color: #0067ac; } .dash .red { color: #be123c; }
 
+/* 2·3·5칸 숫자 카드. 5칸은 칸이 좁아 아이콘을 숫자 위로 올리고 글자가 칸 밖으로 나가지 않게 줄임표로 자릅니다. */
+.dash-stats.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dash-stats.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.dash-stats.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.dash-stats.five .stat-card { position: relative; flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px; min-width: 0; }
+.dash-stats.five .stat-card > svg { position: absolute; top: 18px; right: 14px; }
+.dash-stats.five .stat-icon { width: 32px; height: 32px; }
+.dash-stats.five .stat-copy { width: 100%; }
+.dash-stats.five .stat-copy > span,
+.dash-stats.five .stat-copy small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dash-stats.five .stat-copy strong { font-size: 20px; letter-spacing: -0.3px; font-variant-numeric: tabular-nums; }
+
 @media (max-width: 1180px) {
-  .dash-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dash-stats, .dash-stats.three, .dash-stats.five { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dash-row.r-2-1, .dash-row.r-3-2, .dash-row.r-1-1 { grid-template-columns: 1fr; }
 }
 
