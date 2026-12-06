@@ -100,7 +100,13 @@ export function isBankPageRoute(location) {
     bankConsoleMenus.some(([name]) => name === route)
   );
 }
-export const isBankRoute = (location) => routeOf(location) === "bank" || isBankPageRoute(location);
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-06
+ * 기능: 루트 주소의 기본 로그인 화면을 은행으로 정하고 명시적인 은행 주소와 업무 경로를 판별합니다.
+ */
+export const isBankRoute = (location) =>
+  ["", "bank"].includes(routeOf(location)) || isBankPageRoute(location);
 
 /**
  * 담당자: 김수아
