@@ -8,7 +8,8 @@ function Sidebar({ role, page, mobileOpen, navigate }) {
       <div className="brand">
         <span className="brand-mark">W</span>
         <div>
-          <b>우리SAFE정산</b>
+          {/* 담당자: 최종관 / 날짜: 2026-12-06 / 기능: 서비스 이름을 프로젝트 이름인 우리두리정산으로 바로잡습니다. */}
+          <b>우리두리정산</b>
           <small>기업 정산 업무 콘솔</small>
         </div>
       </div>
