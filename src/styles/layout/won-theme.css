@@ -33,19 +33,12 @@
   font: inherit;
   text-align: left;
 }
-.won-mark {
-  width: 34px;
-  height: 34px;
-  border-radius: var(--control-radius);
-  display: grid;
-  place-items: center;
+.won-brand-logo {
+  width: 104px;
+  height: auto;
+  display: block;
   flex: none;
-  background: var(--primary);
-  color: var(--surface);
-}
-.won-mark svg {
-  width: 24px;
-  height: 24px;
+  object-fit: contain;
 }
 .won-brand-copy {
   display: flex;
@@ -56,10 +49,6 @@
   font-size: 15px;
   font-weight: 700;
   white-space: nowrap;
-}
-.won-brand-copy strong b {
-  color: var(--primary);
-  font: inherit;
 }
 .won-brand-copy small {
   font-size: 12px;

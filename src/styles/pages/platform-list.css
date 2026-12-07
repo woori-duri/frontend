@@ -258,23 +258,30 @@
 .platform-preview .btn {
   width: 100%;
 }
-.bank-merchant-workspace {
+.bank-merchant-workspace,
+.platform-workspace {
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr);
   align-items: start;
   gap: 24px;
 }
-.merchant-platform-nav {
+.platform-main {
+  min-width: 0;
+}
+.merchant-platform-nav,
+.platform-industry-nav {
   min-width: 0;
   padding: 18px 12px;
   border: 1px solid var(--border);
   border-radius: 6px;
 }
-.merchant-platform-nav h2 {
+.merchant-platform-nav h2,
+.platform-industry-nav h2 {
   padding: 0 8px 14px;
   border-bottom: 1px solid var(--border);
 }
-.merchant-platform-nav button {
+.merchant-platform-nav button,
+.platform-industry-nav button {
   display: flex;
   justify-content: space-between;
   gap: 8px;
@@ -288,16 +295,31 @@
   text-align: left;
   cursor: pointer;
 }
-.merchant-platform-nav button:first-of-type {
+.merchant-platform-nav button:first-of-type,
+.platform-industry-nav button:first-of-type {
   margin-top: 10px;
 }
 .merchant-platform-nav button:hover,
-.merchant-platform-nav button.active {
+.merchant-platform-nav button.active,
+.platform-industry-nav button:hover,
+.platform-industry-nav button.active {
   background: var(--primary-light);
   color: var(--primary);
 }
-.merchant-platform-nav button strong {
+.merchant-platform-nav button strong,
+.platform-industry-nav button strong {
   font-variant-numeric: tabular-nums;
+}
+.merchant-industry-group {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.merchant-industry-group h3 {
+  margin: 0 8px 4px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
 }
 .merchant-table-area {
   min-width: 0;
@@ -319,7 +341,8 @@
   min-width: 180px;
   max-width: 320px;
 }
-.merchant-platform-select {
+.merchant-platform-select,
+.platform-industry-select {
   display: none;
 }
 .bank-merchant-catalog td strong {
@@ -356,13 +379,16 @@
 }
 @media (max-width: 900px) {
   .platform-catalog-grid:not(.platform-catalog-grid--full),
-  .bank-merchant-workspace {
+  .bank-merchant-workspace,
+  .platform-workspace {
     grid-template-columns: 1fr;
   }
-  .merchant-platform-nav {
+  .merchant-platform-nav,
+  .platform-industry-nav {
     display: none;
   }
-  .merchant-platform-select {
+  .merchant-platform-select,
+  .platform-industry-select {
     display: block;
   }
 }

@@ -198,7 +198,8 @@ export default function Page(state) {
               ? state.registerSubmittedIndustry
               : undefined
           }
-          onBack={() => state.go(isApprover(state.user) ? "review" : "industry")}
+          onBack={() => state.go("industry")}
+          onReturn={state.returnFromDetail}
           onDecide={state.decideIndustry}
           canDecide={isApprover(state.user) && state.edit.status === "IN_REVIEW"}
           canManage={

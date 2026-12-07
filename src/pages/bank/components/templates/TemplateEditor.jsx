@@ -121,7 +121,11 @@ export default function TemplateEditor(state) {
 
   return (
     <div className="industry-editor-page industry-template-editor">
-      <IndustryTemplateHeader go={go} industryName={i.industry_name}>
+      <IndustryTemplateHeader
+        go={go}
+        onBack={state.returnFromDetail}
+        industryName={i.industry_name}
+      >
         {reviewActions}
       </IndustryTemplateHeader>
       <div className="industry-template-workspace">

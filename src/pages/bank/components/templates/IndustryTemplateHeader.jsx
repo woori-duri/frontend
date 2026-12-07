@@ -8,6 +8,7 @@ import WonBrand from "../../../../components/layout/WonBrand.jsx";
 
 export default function IndustryTemplateHeader({
   go,
+  onBack,
   industryName,
   children,
   backTarget = "industry",
@@ -17,6 +18,14 @@ export default function IndustryTemplateHeader({
     <header className="industry-template-header">
       <div className="industry-template-header-inner">
         <div className="industry-template-header-identity">
+          <button
+            type="button"
+            className="industry-template-return"
+            onClick={onBack || (() => go(backTarget))}
+            aria-label="이전 화면으로 돌아가기"
+          >
+            ← <span>뒤로</span>
+          </button>
           <WonBrand onClick={() => go("dashboard")} />
           <nav aria-label="현재 위치" className="industry-template-breadcrumb">
             <button type="button" onClick={() => go(backTarget)}>
