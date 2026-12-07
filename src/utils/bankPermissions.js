@@ -1,4 +1,9 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-07
+ * 기능: 해시 대신 일반 URL 경로로 화면을 이동하고 기존 로그인·메뉴 동작을 유지합니다.
+ */
+/**
  * 담당자: 김수아
  * 날짜: 2026-11-29
  * 기능: 기존 은행 시연 계정의 역할과 템플릿 소유권·상태에 따른 화면 권한을 판단합니다.
@@ -82,11 +87,10 @@ export function canDecideTemplate(user, template) {
   return isApprover(user) && template?.status === "IN_REVIEW" && !ownsTemplate(user, template);
 }
 
-const routeOf = ({ hash, pathname }) =>
-  (hash || pathname)
-    .replace(/^#/, "")
-    .replace(/^\/+|\/+$/g, "")
-    .split("/")[0];
+const routeOf = ({ pathname }) => {
+  const parts = pathname.replace(/^\/+|\/+$/g, "").split("/");
+  return parts[0] === "bank" ? parts[1] || "" : parts[0];
+};
 
 /**
  * 담당자: 최종관
@@ -100,18 +104,23 @@ export function isBankPageRoute(location) {
     bankConsoleMenus.some(([name]) => name === route)
   );
 }
-export const isBankRoute = (location) => routeOf(location) === "bank" || isBankPageRoute(location);
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-07
+ * 기능: 루트 주소의 기본 로그인 화면을 은행으로 정하고 명시적인 은행 주소와 업무 경로를 판별합니다.
+ */
+export const isBankRoute = (location) =>
+  location.pathname.replace(/\/+$/, "").startsWith("/bank/") ||
+  ["", "bank"].includes(routeOf(location)) ||
+  isBankPageRoute(location);
 
 /**
  * 담당자: 김수아
  * 날짜: 2026-11-29
  * 기능: 은행 메뉴의 주소 및 직접 입력한 심사 주소를 기존 화면 식별자로 변환합니다.
  */
-export function bankPageFromLocation({ hash, pathname }) {
-  const route = (hash || pathname)
-    .replace(/^#/, "")
-    .replace(/^\/+|\/+$/g, "")
-    .split("/")[0];
+export function bankPageFromLocation(location) {
+  const route = routeOf(location);
   if (route === "platform-contract") return "platform";
   if (["review", "approval", "approvals"].includes(route)) return "review";
   return bankConsoleMenus.some(([name]) => name === route) ? route : "industry";

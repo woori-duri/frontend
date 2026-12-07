@@ -12,7 +12,7 @@ import { apiFetch } from "@/utils/api.js";
 import { useEffect, useState } from "react";
 import * as d from "../../../../utils/safeReactData.js";
 import { policyKeys as keys, policyLabels as labels } from "../../../../constants/industries.js";
-import { summary } from "../../../../utils/bankPolicy.js";
+import { summary, validate } from "../../../../utils/bankPolicy.js";
 import {
   Chip,
   B,
@@ -226,6 +226,19 @@ export default function PlatformDetails(state) {
     setSourceInquiryError("");
     setSourceInquiry(null);
     const lookup = async () => {
+      // 최종관 2026-12-06: 은행 DB에 아직 없는 새 플랫폼은 입점사·계약이 없으므로 조회하지 않는다.
+      if (p.new_platform) {
+        setSourceInquiry({
+          platform_id: p.platform_id,
+          platform_name: p.platform_name,
+          local_demo: true,
+          new_platform: true,
+          settlement_account: [],
+          common_contracts: [],
+          merchants: [],
+        });
+        return;
+      }
       let bankPlatformId = p.platform_id;
       if (!edit.db_managed && String(p.platform_code || "").startsWith("PL-MOCK-")) {
         const bankResponse = await apiFetch(
@@ -294,6 +307,7 @@ export default function PlatformDetails(state) {
     verificationVisible,
     p.platform_id,
     p.platform_name,
+    p.new_platform,
     p.industry_code,
     db.merchant,
     db.platform_merchant_contract,
@@ -315,14 +329,15 @@ export default function PlatformDetails(state) {
    * 날짜: 2026-12-03
    * 기능: 지급보류가 켜졌을 때 보류율과 사유를 확인하고 수정할 입력란으로 안내합니다.
    */
+  // 최종관 2026-12-06: 입점사 계약서마다 지급보류 조항이 있으므로 3단계에서 지급보류를 필수로 켜고 보류율·사유를 입력하게 한다.
   const validateHoldPolicy = () => {
-    if (h.enabled && (holdRateInvalid || !h.reason?.trim())) {
+    if (!h.enabled || holdRateInvalid || !h.reason?.trim()) {
       setHoldError(true);
       setErr("");
       setStep(3);
       requestAnimationFrame(() => {
         const target = document.getElementById(
-          h.hold_rate == null
+          !h.enabled || h.hold_rate == null
             ? "platform-hold-enabled"
             : holdRateInvalid
               ? "platform-hold-rate"
@@ -469,7 +484,9 @@ export default function PlatformDetails(state) {
                 />
               </section>
               <section className="pcard platform-hold-card">
-                <h3>지급보류 정책</h3>
+                <h3>
+                  지급보류 정책 <span className="required-badge">필수</span>
+                </h3>
                 <p className="platform-hold-description">
                   정산 회차마다 보류할 금액과 적용 사유를 설정합니다.
                 </p>
@@ -513,6 +530,11 @@ export default function PlatformDetails(state) {
                         버튼을 다시 누르면 지급보류 설정이 해제됩니다.
                       </p>
                     )}
+                    {holdError && !h.enabled && (
+                      <p className="platform-hold-field-error" role="alert">
+                        지급보류는 필수입니다. 사용을 선택하고 보류율과 사유를 입력해 주세요.
+                      </p>
+                    )}
                     {holdError && h.enabled && h.hold_rate == null && (
                       <p className="platform-hold-field-error" role="alert">
                         지급보류율을 설정해 주세요.
@@ -538,6 +560,8 @@ export default function PlatformDetails(state) {
                           aria-describedby={
                             holdError && holdRateInvalid ? "platform-hold-rate-error" : undefined
                           }
+                          // 최종관 2026-12-06: 입점사 계약서 제6조(회차마다 10% 보류)에 맞춘 예시를 보여준다.
+                          placeholder="예: 10"
                           value={h.hold_rate}
                           onChange={(v) => changeHold({ hold_rate: v })}
                         />
@@ -561,7 +585,11 @@ export default function PlatformDetails(state) {
                               ? "platform-hold-reason-error"
                               : undefined
                           }
-                          placeholder="예: 계약상 정산 리스크 대비"
+                          placeholder={
+                            i.industry_name === "의약품"
+                              ? "예: 의약품 결제 취소·차지백 위험 대비, 위험 해소 시 해제"
+                              : "예: 항공권 결제 취소·차지백 위험 대비, 위험 해소 시 해제"
+                          }
                           value={h.reason}
                           onChange={(e) => changeHold({ reason: e.target.value })}
                         />
@@ -587,6 +615,9 @@ export default function PlatformDetails(state) {
                 primary
                 onClick={() => {
                   if (!validateHoldPolicy()) return;
+                  // 최종관 2026-12-06: 승인 요청 때만 하던 정책 검사를 4단계로 넘어가기 전에도 해서, 빈 칸이 있는 채로 AI 대조를 하지 않게 한다.
+                  const policyError = validate(edit.final_fields);
+                  if (policyError) return setErr(policyError);
                   setStep(4);
                   setErr("");
                 }}

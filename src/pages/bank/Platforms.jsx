@@ -1,8 +1,14 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-07
+ * 기능: 해시 대신 일반 URL 경로로 화면을 이동하고 기존 로그인·메뉴 동작을 유지합니다.
+ */
+/**
  * 담당자: 김수아
  * 날짜: 2026-12-02
  * 기능: 검토 요청된 플랫폼 목록과 등록·정책·계약·계좌 화면을 연결합니다.
  */
+import { navigateTo } from "../../utils/navigation.js";
 import * as d from "../../utils/safeReactData.js";
 import {
   Chip,
@@ -58,7 +64,7 @@ export default function Page(state) {
               primary
               disabled={!writer}
               onClick={() => {
-                window.history.replaceState(null, "", "#platform");
+                navigateTo("/bank/platform", { replace: true });
                 setView("new");
                 setCandidate("");
                 setBaseId("");
@@ -75,10 +81,12 @@ export default function Page(state) {
             ["등록 플랫폼", visibleTemplates.length],
             [
               "승인 검토 대기",
-              dbPlatformTemplates.filter((template) => template.status === "IN_REVIEW")
-                .length,
+              dbPlatformTemplates.filter((template) => template.status === "IN_REVIEW").length,
             ],
-            ["등록 입점사", dbPlatformTemplates.reduce((sum, row) => sum + Number(row.merchant_count || 0), 0)],
+            [
+              "등록 입점사",
+              dbPlatformTemplates.reduce((sum, row) => sum + Number(row.merchant_count || 0), 0),
+            ],
           ]}
         />
         <Panel>
@@ -109,7 +117,13 @@ export default function Page(state) {
                 </tr>
               </thead>
               <tbody>
-                {platformListError && <tr><td colSpan={6} className="empty">{platformListError}</td></tr>}
+                {platformListError && (
+                  <tr>
+                    <td colSpan={6} className="empty">
+                      {platformListError}
+                    </td>
+                  </tr>
+                )}
                 {!rows.length && !platformListError && (
                   <tr>
                     <td colSpan={6} className="empty">
@@ -121,10 +135,17 @@ export default function Page(state) {
                   return (
                     <tr key={t.platform_template_id}>
                       <td>
-                        <button className="rowbtn" onClick={() => {
-                          const editor = db.platform_template.find((item) => item.platform_template_id === t.platform_template_id && item.db_managed);
-                          if (editor) open(editor, "platform");
-                        }}>
+                        <button
+                          className="rowbtn"
+                          onClick={() => {
+                            const editor = db.platform_template.find(
+                              (item) =>
+                                item.platform_template_id === t.platform_template_id &&
+                                item.db_managed,
+                            );
+                            if (editor) open(editor, "platform");
+                          }}
+                        >
                           {t.platform_name}
                         </button>
                       </td>
@@ -134,9 +155,7 @@ export default function Page(state) {
                       <td>
                         <Chip s={t.status} />
                       </td>
-                      <td>
-                        {t.merchant_count}개사
-                      </td>
+                      <td>{t.merchant_count}개사</td>
                     </tr>
                   );
                 })}

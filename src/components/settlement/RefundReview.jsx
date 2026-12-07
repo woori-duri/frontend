@@ -8,6 +8,22 @@ import { getReviewGroups } from "../../data/mockupPolicy.js";
 import { clone } from "../../utils/safeReactData.js";
 import { F, Input, Sel } from "../ui/BankControls.jsx";
 
+/**
+ * 담당자: 최종관
+ * 날짜: 2026-12-06
+ * 기능: 입점사 계약서 제5조(결제일로부터 7일 10%·14일 5%·21일 0%)와 맞도록 업종과 행 순서에 따른 취소 조건·공제율 예시를 만듭니다.
+ */
+const REFUND_EXAMPLE_STEPS = [
+  [7, 10],
+  [14, 5],
+  [21, 0],
+];
+function refundExample(industryName, index) {
+  const [days, rate] = REFUND_EXAMPLE_STEPS[index] || REFUND_EXAMPLE_STEPS.at(-1);
+  const subject = industryName === "의약품" ? "의약품 주문 취소" : "항공권 취소";
+  return { when: `예: 결제일로부터 ${days}일 이내 ${subject}`, rate: `예: ${rate}` };
+}
+
 export default function RefundReview({
   policy,
   industryId,
@@ -104,8 +120,10 @@ export default function RefundReview({
                 {policy.rules.map((rule, n) => (
                   <tr key={n}>
                     <td>
+                      {/* 최종관 2026-12-06: 계약서 제5조와 같은 형식의 취소 조건 예시를 보여준다. */}
                       <Input
                         aria-label={`취소 조건 ${n + 1}`}
+                        placeholder={refundExample(industryName, n).when}
                         value={rule.when}
                         onChange={(when) => changeRule(n, "when", when)}
                       />
@@ -219,7 +237,7 @@ export default function RefundReview({
                       <Input
                         aria-label={`취소 시점 ${n + 1}`}
                         value={row.when}
-                        placeholder="취소 시점 입력"
+                        placeholder={refundExample(industryName, n).when}
                         disabled={locked}
                         onChange={(value) => changeTiming(n, value)}
                       />
@@ -238,7 +256,8 @@ export default function RefundReview({
                           disabled={locked}
                           aria-label={`${row.when || `취소 조건 ${n + 1}`} 공제율`}
                           value={row.rate ?? ""}
-                          placeholder={aiGenerated ? "공제율 입력" : "검토 필요"}
+                          // 최종관 2026-12-06: 계약서 제5조 예시(7일 10%·14일 5%·21일 0%)에 맞춘 공제율 예시를 보여준다.
+                          placeholder={refundExample(industryName, n).rate}
                           onChange={(v) => changeRate(n, v)}
                         />
                         <span>% 공제</span>
@@ -340,7 +359,7 @@ export default function RefundReview({
                 min="1"
                 max="365"
                 value={policy.deadline_business_days}
-                placeholder=""
+                placeholder="예: 7"
                 onChange={(v) => onChange({ ...policy, deadline_business_days: v })}
               />
               <span>일</span>
