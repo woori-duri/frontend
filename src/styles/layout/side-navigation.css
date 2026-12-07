@@ -128,3 +128,83 @@
     width: auto;
   }
 }
+
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 로그인 후 은행 공통 헤더, 사이드바와 본문의 높이 및 여백을 정렬합니다.
+ */
+.bank-console .bank-workspace-shell {
+  --header-height: 70px;
+  --sidebar-width: 232px;
+  --bank-workspace-gutter: clamp(32px, 3vw, 40px);
+}
+.bank-console .bank-workspace-shell .won-header-inner {
+  height: 100%;
+  min-height: 0;
+  padding-inline: var(--bank-workspace-gutter) 32px;
+}
+.bank-console .bank-workspace-shell .won-header-path {
+  font-size: 14px;
+}
+.bank-console .bank-workspace-shell .won-header-path strong {
+  font-weight: 650;
+}
+.bank-console .bank-workspace-shell .won-profile-avatar {
+  width: 36px;
+  height: 36px;
+}
+.bank-console .bank-workspace-shell .won-profile-trigger {
+  gap: 10px;
+  padding-inline-end: 0;
+}
+.bank-console .bank-workspace-shell .won-sidebar-brand {
+  flex: 0 0 var(--header-height);
+  min-height: var(--header-height);
+  padding-inline: 24px;
+}
+.bank-console .bank-workspace-shell .won-sidebar-brand .won-brand-logo {
+  width: 152px;
+  translate: -8.5% 0;
+}
+.bank-console .bank-workspace-shell .won-bank-menu {
+  gap: 26px;
+  padding-block: 24px;
+}
+.bank-console .bank-workspace-shell .won-nav-label {
+  font-size: 12px;
+  font-weight: 500;
+}
+.bank-console .bank-workspace-shell .won-bank-menu button {
+  min-height: 44px;
+  gap: 12px;
+  border-radius: 8px;
+  font-size: 15px;
+}
+.bank-console .bank-workspace-shell > .workspace > main {
+  max-width: 1560px;
+  padding: 30px var(--bank-workspace-gutter) 56px;
+}
+.bank-console
+  .bank-workspace-shell
+  > .workspace
+  > main
+  > :is(.head, .page-head, .bank-report-heading) {
+  margin-bottom: 24px;
+}
+
+@media (max-width: 790px) {
+  .bank-console .bank-workspace-shell {
+    --bank-workspace-gutter: clamp(16px, 4vw, 24px);
+  }
+  .bank-console .bank-workspace-shell .won-header-inner {
+    padding-inline: var(--bank-workspace-gutter);
+  }
+  .bank-console .bank-workspace-shell .won-bank-menu {
+    gap: 12px;
+    padding-block: 8px;
+  }
+  .bank-console .bank-workspace-shell > .workspace > main {
+    padding-top: 24px;
+  }
+}

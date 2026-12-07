@@ -1,4 +1,10 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-08
+ * 기능: 플랫폼 등록 1단계의 검색 결과와 정책 미리보기 공간을 유지하며 카드와 입력창 크기를 조정합니다.
+ */
+
+/**
  * 담당자: 김수아
  * 날짜: 2026-12-03
  * 기능: 은행 업무 화면과 계약 검토 카드의 가독성 및 입력 상태를 꾸밉니다.
@@ -1072,41 +1078,127 @@
 }
 .bank-console .bank-mockup .registration-layout > .panel {
   padding: 28px 32px;
+  container: registration / inline-size;
 }
-.bank-console .bank-mockup .registration-picker-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  margin-top: 28px;
-  margin-bottom: 12px;
+.bank-console .bank-mockup .policy-layout.registration-layout--selection {
+  max-width: none;
+  margin-inline: 0;
 }
-.bank-console .bank-mockup .registration-picker-heading h3,
-.bank-console .bank-mockup .registration-selection-summary h3 {
-  margin: 0 0 5px;
+.bank-console .bank-mockup .registration-layout--selection > .panel {
+  padding: 32px;
+}
+.bank-console .bank-mockup .registration-template-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+  align-items: start;
+  gap: 28px;
+  --registration-pane-height: 352px;
+  --registration-input-height: 46px;
+  --registration-search-gap: 12px;
+}
+.bank-console .bank-mockup .registration-template-layout h3 {
+  margin: 0 0 10px;
   color: #18324f;
-  font-size: 15px;
+  font-size: 16px;
 }
-.bank-console .bank-mockup .registration-picker-heading p {
+.bank-console .bank-mockup .registration-template-layout input[type="text"],
+.bank-console .bank-mockup .registration-name-field input[type="text"] {
+  height: var(--registration-input-height, 46px);
+  font-size: 14px;
+}
+.bank-console .bank-mockup .registration-template-layout .field {
   margin: 0;
-  color: #64748b;
-  font-size: 12px;
 }
-.bank-console .bank-mockup .registration-picker-heading > span {
-  flex: none;
-  padding: 6px 10px;
-  border-radius: 99px;
-  background: #eef6ff;
-  color: #0067b1;
-  font-size: 12px;
-  font-weight: 700;
+.bank-console .bank-mockup .registration-scroll-pane {
+  min-width: 0;
+  overflow: auto;
+  border-radius: 12px;
+  background: #f3f7fb;
+  overflow-wrap: anywhere;
+}
+.bank-console .bank-mockup .registration-results {
+  height: calc(
+    var(--registration-pane-height) - var(--registration-input-height) -
+      var(--registration-search-gap)
+  );
+  margin-top: var(--registration-search-gap);
 }
 .bank-console .bank-mockup .registration-selection-summary {
-  margin-top: 20px;
-  padding: 18px 20px;
-  border: 1px solid #cfe2f5;
-  border-radius: 12px;
-  background: #f7fbff;
+  height: var(--registration-pane-height);
+  padding: 16px;
+}
+.bank-console .bank-mockup .registration-empty-state {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px;
+  text-align: center;
+}
+.bank-console .bank-mockup .registration-empty-state svg {
+  flex: none;
+  fill: none;
+  stroke: #8498af;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bank-console .bank-mockup .registration-empty-state strong {
+  font-size: 15px;
+  color: var(--ink);
+}
+.bank-console .bank-mockup .registration-empty-state p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.bank-console .bank-mockup .registration-preview-version {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.bank-console .bank-mockup .registration-preview-version div > span {
+  display: block;
+}
+.bank-console .bank-mockup .registration-preview-version div > span,
+.bank-console .bank-mockup .registration-selection-summary dt,
+.bank-console .bank-mockup .registration-preview-metrics .registration-preview-range {
+  color: var(--muted);
+  font-size: 12px;
+}
+.bank-console .bank-mockup .registration-preview-metrics,
+.bank-console .bank-mockup .registration-preview-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+  margin: 12px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.bank-console .bank-mockup .registration-selection-summary dd {
+  margin: 3px 0 0;
+}
+.bank-console .bank-mockup .registration-preview-metrics dd {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.bank-console .bank-mockup .registration-preview-metrics .registration-preview-rate {
+  color: #0067b1;
+  font-size: 24px;
+}
+.bank-console .bank-mockup .registration-preview-metrics .registration-preview-range {
+  font-weight: 400;
+}
+.bank-console .bank-mockup .registration-name-field {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.bank-console .bank-mockup .registration-name-field .actions {
+  margin-top: 12px;
 }
 .bank-console .bank-mockup .registration-review-intro {
   display: flex;
@@ -1163,50 +1255,34 @@
   color: #18324f;
   font-size: 17px;
 }
-.bank-console .bank-mockup .registration-layout .registration-empty {
-  display: grid;
-  min-height: 84px;
-  place-items: center;
-  margin: 10px 0 0;
-  padding: 12px;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  text-align: center;
-}
-
-/* 담당자: 김다윤 | 날짜: 2026-12-02 | 기능: 업종 승인본 세로 목록과 원형 선택 상태를 표시합니다. */
+/* 담당자: 김다윤 | 날짜: 2026-12-08 | 기능: 승인 버전 선택 카드의 크기와 업종명·버전 정보의 가독성을 조정합니다. */
 .bank-console .bank-mockup .registration-options {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin: 14px 0 0;
-}
-/* 담당자: 최윤하 / 날짜: 2026-12-07 / 기능: 숨긴 선택 항목의 원래 공간을 유지합니다. */
-.bank-console .bank-mockup .registration-option--hidden {
-  visibility: hidden;
+  gap: 8px;
+  padding: 8px;
 }
 .bank-console .bank-mockup .registration-option {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 58px;
-  padding: 14px 18px;
-  border: 1px solid #cbd5e1;
-  border-radius: 10px;
-  background: #fff;
+  gap: 10px;
+  min-width: 0;
+  min-height: 74px;
+  padding: 10px 12px;
   color: #334155;
   cursor: pointer;
-  text-align: left;
 }
-.bank-console .bank-mockup .registration-option strong {
-  flex: 0 0 90px;
-  line-height: 1.7;
+.bank-console .bank-mockup .registration-option .domainicon {
+  width: 36px;
+  height: 36px;
 }
-.bank-console .bank-mockup .registration-option span {
+.bank-console .bank-mockup .registration-option-text {
   min-width: 0;
-  line-height: 1.7;
   overflow-wrap: anywhere;
+}
+.bank-console .bank-mockup .registration-option-text strong {
+  display: block;
+  font-size: 16px;
+}
+.bank-console .bank-mockup .registration-option-text .code {
+  font-size: 13px;
 }
 .bank-console .bank-mockup .registration-option.selected {
   border-color: #0067b1;
@@ -1224,9 +1300,6 @@
 @media (max-width: 700px) {
   .bank-console .bank-mockup .registration-layout > .panel {
     padding: 20px;
-  }
-  .bank-console .bank-mockup .registration-options {
-    grid-template-columns: minmax(0, 1fr);
   }
   .bank-console .bank-mockup .registration-review-grid {
     grid-template-columns: minmax(0, 1fr);

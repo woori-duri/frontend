@@ -1,11 +1,12 @@
 /**
  * 담당자: 최윤하
- * 날짜: 2026-12-07
- * 기능: 독립적인 금융 질문을 전송하고 응답의 요약, 핵심 지표와 시각화를 분석 리포트로 표시합니다.
+ * 날짜: 2026-12-08
+ * 기능: 금융 AI 대화 문맥을 이어가고 기존 분석 카드와 시각화를 표시합니다.
  */
 import { useEffect, useRef, useState } from "react";
 import Button from "../../../../components/ui/Button.jsx";
 import { apiFetch } from "../../../../utils/api.js";
+import { createFinancialChatSession } from "./financialChatSession.js";
 import { ReportFailure, ReportSkeleton } from "./ReportFeedback.jsx";
 
 const suggestedQuestions = [
@@ -210,7 +211,14 @@ export default function FinancialChat({ view, defaultStartDate, defaultEndDate }
   const [turns, setTurns] = useState([]);
   const requestRef = useRef(null);
   const inputRef = useRef(null);
-  useEffect(() => () => requestRef.current?.abort(), []);
+  const [session] = useState(() => createFinancialChatSession(apiFetch));
+  useEffect(
+    () => () => {
+      requestRef.current?.abort();
+      session.reset();
+    },
+    [session],
+  );
   const pending = turns.at(-1)?.pending;
 
   function ask(event) {
@@ -221,6 +229,20 @@ export default function FinancialChat({ view, defaultStartDate, defaultEndDate }
     runAnalysis({ id: turns.length, text });
   }
 
+  function startConversation() {
+    requestRef.current?.abort();
+    requestRef.current = null;
+    session.reset();
+    setQuestion("");
+    setTurns([]);
+    inputRef.current?.focus();
+  }
+
+  /**
+   * 담당자: 최윤하
+   * 날짜: 2026-12-08
+   * 기능: 현재 대화의 문맥으로 분석을 요청하고 초기화된 대화에는 늦은 응답을 반영하지 않습니다.
+   */
   async function runAnalysis({ id, text, retry = false }) {
     if (requestRef.current) return;
     const controller = new AbortController();
@@ -234,24 +256,13 @@ export default function FinancialChat({ view, defaultStartDate, defaultEndDate }
       retry ? current.map((item) => (item.id === id ? turn : item)) : [...current, turn],
     );
     try {
-      const response = await apiFetch("/api/reports/analytics/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: text }),
-        signal: controller.signal,
-      });
-      if (response.status === 401) throw new Error("금융 AI를 사용하려면 다시 로그인해 주세요.");
-      if (response.status === 403) throw new Error("은행 리포트 조회 권한이 필요합니다.");
-      const body = await response.json().catch(() => null);
-      if (typeof body?.summary !== "string") {
-        throw new Error("분석 서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.");
-      }
+      const body = await session.ask(text, controller.signal);
       if (!controller.signal.aborted)
         updateTurn(body.status === "error" ? { error: body.summary } : { result: body });
     } catch (error) {
       if (!controller.signal.aborted) updateTurn({ error: error.message });
     } finally {
-      requestRef.current = null;
+      if (requestRef.current === controller) requestRef.current = null;
     }
   }
 
@@ -329,7 +340,12 @@ export default function FinancialChat({ view, defaultStartDate, defaultEndDate }
           rows={2}
         />
         <div>
-          <small>질문은 각각 독립적으로 분석합니다.</small>
+          <small>이전 분석을 이어서 질문할 수 있습니다.</small>
+          {turns.length > 0 && (
+            <Button variant="secondary" onClick={startConversation}>
+              새 대화
+            </Button>
+          )}
           <Button type="submit" disabled={pending || !question.trim()}>
             분석 요청
           </Button>

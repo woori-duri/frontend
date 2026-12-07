@@ -1,7 +1,7 @@
 /**
  * 담당자: 최윤하
- * 날짜: 2026-12-07
- * 기능: 은행 리포트 본문이 전용 제목과 분석 메뉴를 표시하도록 연결합니다.
+ * 날짜: 2026-12-08
+ * 기능: 은행 리포트 본문과 로그인 사용자별 금융 분석 화면을 연결합니다.
  */
 /**
  * 담당자: 김수아
@@ -91,7 +91,7 @@ export default function BankRoutes({ state, legacyState }) {
         </>
       );
     case "reports":
-      return <Reports />;
+      return <Reports key={state.user?.user_id ?? null} />;
     default:
       return null;
   }
