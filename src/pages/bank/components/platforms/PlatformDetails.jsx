@@ -9,6 +9,11 @@ import { apiFetch } from "@/utils/api.js";
  * 날짜: 2026-12-03
  * 기능: 플랫폼 정산 정책과 지급보류 사유를 검증하고 계약 및 지급보류 조건을 표시합니다.
  */
+/**
+ * 담당자: 최종관
+ * 날짜: 2026-12-07
+ * 기능: 지급보류를 선택 사항으로 바꿔, 사용을 선택했을 때만 보류율과 사유를 반드시 입력하게 합니다.
+ */
 import { useEffect, useState } from "react";
 import * as d from "../../../../utils/safeReactData.js";
 import { policyKeys as keys, policyLabels as labels } from "../../../../constants/industries.js";
@@ -329,15 +334,15 @@ export default function PlatformDetails(state) {
    * 날짜: 2026-12-03
    * 기능: 지급보류가 켜졌을 때 보류율과 사유를 확인하고 수정할 입력란으로 안내합니다.
    */
-  // 최종관 2026-12-06: 입점사 계약서마다 지급보류 조항이 있으므로 3단계에서 지급보류를 필수로 켜고 보류율·사유를 입력하게 한다.
+  // 최종관 2026-12-07: 지급보류는 선택 사항이다. 사용을 선택했을 때만 보류율과 사유를 반드시 입력하게 한다.
   const validateHoldPolicy = () => {
-    if (!h.enabled || holdRateInvalid || !h.reason?.trim()) {
+    if (h.enabled && (holdRateInvalid || !h.reason?.trim())) {
       setHoldError(true);
       setErr("");
       setStep(3);
       requestAnimationFrame(() => {
         const target = document.getElementById(
-          !h.enabled || h.hold_rate == null
+          h.hold_rate == null
             ? "platform-hold-enabled"
             : holdRateInvalid
               ? "platform-hold-rate"
@@ -485,10 +490,10 @@ export default function PlatformDetails(state) {
               </section>
               <section className="pcard platform-hold-card">
                 <h3>
-                  지급보류 정책 <span className="required-badge">필수</span>
+                  지급보류 정책 <span className="optional-badge">선택</span>
                 </h3>
                 <p className="platform-hold-description">
-                  정산 회차마다 보류할 금액과 적용 사유를 설정합니다.
+                  필요할 때만 사용합니다. 사용을 선택하면 정산 회차마다 보류할 비율과 사유를 반드시 입력해야 합니다.
                 </p>
                 <fieldset disabled={locked}>
                   <div className="section platform-hold-toggle-row">
@@ -528,11 +533,6 @@ export default function PlatformDetails(state) {
                     {h.enabled && (
                       <p className="platform-hold-choice-help">
                         버튼을 다시 누르면 지급보류 설정이 해제됩니다.
-                      </p>
-                    )}
-                    {holdError && !h.enabled && (
-                      <p className="platform-hold-field-error" role="alert">
-                        지급보류는 필수입니다. 사용을 선택하고 보류율과 사유를 입력해 주세요.
                       </p>
                     )}
                     {holdError && h.enabled && h.hold_rate == null && (
@@ -616,7 +616,7 @@ export default function PlatformDetails(state) {
                 onClick={() => {
                   if (!validateHoldPolicy()) return;
                   // 최종관 2026-12-06: 승인 요청 때만 하던 정책 검사를 4단계로 넘어가기 전에도 해서, 빈 칸이 있는 채로 AI 대조를 하지 않게 한다.
-                  const policyError = validate(edit.final_fields);
+                  const policyError = validate(edit.final_fields, { platform: true });
                   if (policyError) return setErr(policyError);
                   setStep(4);
                   setErr("");
