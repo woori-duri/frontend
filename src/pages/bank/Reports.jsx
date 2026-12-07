@@ -81,7 +81,9 @@ const ratio = (value) => (value == null ? "—" : percent.format(value));
 const elapsed = (seconds) =>
   seconds == null ? "—" : `${Math.floor(seconds / 60)}분 ${Math.floor(seconds % 60)}초`;
 
-function initialPeriod(startDate = "", endDate = "") {
+const REPORT_DEFAULT_START_DATE = "2026-11-01";
+const REPORT_DEFAULT_END_DATE = "2026-11-30";
+function initialPeriod(startDate = REPORT_DEFAULT_START_DATE, endDate = REPORT_DEFAULT_END_DATE) {
   return {
     start_date: startDate,
     end_date: endDate,
@@ -1310,27 +1312,15 @@ function Reports() {
   const section =
     selectedSections[tab] ?? (tab === "anomalies" ? "merchant-alerts" : items?.[0][0]);
   const [draft, setDraft] = useState(initialPeriod);
-  const [applied, setApplied] = useState(null);
-  const periodInitialized = useRef(false);
+  const [applied, setApplied] = useState(initialPeriod);
   const [validation, setValidation] = useState("");
   const [revision, setRevision] = useState(0);
   const [horizon, setHorizon] = useState(7);
   const options = useReport("filters");
   const filters = options.data?.data;
   const latest = filters?.latest_observed_date;
-  const defaultStartDate = filters?.default_start_date;
-  const defaultEndDate = filters?.default_end_date;
-  useEffect(() => {
-    if (!defaultStartDate || !defaultEndDate || periodInitialized.current) return;
-    periodInitialized.current = true;
-    const selected = {
-      ...draft,
-      start_date: draft.start_date || defaultStartDate,
-      end_date: draft.end_date || defaultEndDate,
-    };
-    setDraft(selected);
-    setApplied(selected);
-  }, [defaultStartDate, defaultEndDate, draft]);
+  const defaultStartDate = REPORT_DEFAULT_START_DATE;
+  const defaultEndDate = REPORT_DEFAULT_END_DATE;
 
   const query = applied ? queryFor(applied) : null;
   const filtersChanged = Boolean(applied && String(queryFor(draft)) !== String(query));
@@ -1351,7 +1341,6 @@ function Reports() {
       setValidation("조회 기간을 1일에서 366일 사이로 선택해 주세요.");
       return;
     }
-    periodInitialized.current = true;
     setValidation("");
     event.currentTarget.querySelector(".report-period").open = false;
     setApplied(draft);

@@ -18,6 +18,7 @@ export default function Page({ page, q, setQ, filter, setFilter }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [accountFilter, setAccountFilter] = useState("all");
+  const [platformIndustries, setPlatformIndustries] = useState(new Map());
 
   useEffect(() => {
     const controller = new AbortController();
@@ -43,6 +44,16 @@ export default function Page({ page, q, setQ, filter, setFilter }) {
             .filter((template) => template.status === "APPROVED")
             .map((template) => String(template.platform_id)),
         );
+        setPlatformIndustries(
+          new Map(
+            (Array.isArray(templateRows) ? templateRows : [])
+              .filter((template) => template.status === "APPROVED")
+              .map((template) => [
+                String(template.platform_id),
+                template.industry_name || "업종 미확인",
+              ]),
+          ),
+        );
         setMerchants(
           (Array.isArray(merchantRows) ? merchantRows : []).filter((merchant) =>
             approvedPlatformIds.has(String(merchant.platform_id)),
@@ -61,12 +72,16 @@ export default function Page({ page, q, setQ, filter, setFilter }) {
   const platforms = useMemo(() => {
     const byId = new Map();
     merchants.forEach((merchant) => byId.set(String(merchant.platform_id), merchant.platform_name));
-    return [...byId.entries()].map(([id, name]) => [
-      id,
-      name,
-      merchants.filter((merchant) => String(merchant.platform_id) === id).length,
-    ]);
-  }, [merchants]);
+    return [...byId.entries()]
+      .map(([id, name]) => [
+        id,
+        name,
+        merchants.filter((merchant) => String(merchant.platform_id) === id).length,
+        platformIndustries.get(id) || "업종 미확인",
+      ])
+      .sort((a, b) => a[3].localeCompare(b[3], "ko") || a[1].localeCompare(b[1], "ko"));
+  }, [merchants, platformIndustries]);
+  const platformGroups = [...new Set(platforms.map((platform) => platform[3]))];
   const rows = merchants.filter(
     (merchant) =>
       (filter === "all" || String(merchant.platform_id) === filter) &&
@@ -122,17 +137,24 @@ export default function Page({ page, q, setQ, filter, setFilter }) {
                 <span>전체 플랫폼</span>
                 <strong>{merchants.length}</strong>
               </button>
-              {platforms.map(([id, name, count]) => (
-                <button
-                  type="button"
-                  key={id}
-                  className={filter === id ? "active" : ""}
-                  onClick={() => setFilter(id)}
-                  aria-current={filter === id ? "true" : undefined}
-                >
-                  <span>{name}</span>
-                  <strong>{count}</strong>
-                </button>
+              {platformGroups.map((industry) => (
+                <div className="merchant-industry-group" key={industry}>
+                  <h3>{industry}</h3>
+                  {platforms
+                    .filter((platform) => platform[3] === industry)
+                    .map(([id, name, count]) => (
+                      <button
+                        type="button"
+                        key={id}
+                        className={filter === id ? "active" : ""}
+                        onClick={() => setFilter(id)}
+                        aria-current={filter === id ? "true" : undefined}
+                      >
+                        <span>{name}</span>
+                        <strong>{count}</strong>
+                      </button>
+                    ))}
+                </div>
               ))}
             </nav>
             <div className="merchant-table-area">

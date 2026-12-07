@@ -46,6 +46,7 @@ export default function useBankConsole() {
     [pw, setPw] = useState(""),
     [page, setPage] = useState(() => bankPageFromLocation(window.location)),
     [view, setView] = useState("list"),
+    [detailReturnPage, setDetailReturnPage] = useState(null),
     [selected, setSelected] = useState(null),
     [edit, setEdit] = useState(null),
     [step, setStep] = useState(1),
@@ -354,6 +355,7 @@ export default function useBankConsole() {
     setEdit(null);
     setPage(p);
     setView("list");
+    setDetailReturnPage(null);
     setSelected(null);
     setQ("");
     setFilter("all");
@@ -369,6 +371,7 @@ export default function useBankConsole() {
    */
   function open(t, p = "industry") {
     if (!canAccessBankPage(user, p) || !t) return;
+    if (view !== "edit") setDetailReturnPage(page);
     navigateTo(`/bank/${p}`);
     setPage(p);
     setEdit(clone(t));
@@ -378,6 +381,7 @@ export default function useBankConsole() {
     setStep(p === "platform" ? 3 : 1);
     setDetailTab("policy");
   }
+  const returnFromDetail = () => go(detailReturnPage || page);
   /**
    * 담당자: 김수아
    * 날짜: 2026-11-24
@@ -961,6 +965,7 @@ export default function useBankConsole() {
     commit,
     go,
     open,
+    returnFromDetail,
     finish,
     saveIndustry,
     decideIndustry,

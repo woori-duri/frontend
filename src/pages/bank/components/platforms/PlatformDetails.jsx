@@ -34,7 +34,6 @@ import {
   isApprover,
 } from "../../../../utils/bankPermissions.js";
 import RejectionDialog from "../templates/RejectionDialog.jsx";
-import IndustryTemplateHeader from "../templates/IndustryTemplateHeader.jsx";
 import { toApiDraft } from "../templates/AiDraftReview.jsx";
 const { ind, industries } = d;
 export default function PlatformDetails(state) {
@@ -364,9 +363,16 @@ export default function PlatformDetails(state) {
   };
   return (
     <>
+      <button type="button" className="detail-back" onClick={state.returnFromDetail}>
+        ← 이전 화면으로
+      </button>
       <Head
         title={p.platform_name + " 정산 템플릿 " + edit.version}
-        desc={i.industry_name + " · 상속 원본 " + base.version}
+        desc={
+          i.industry_name +
+          " · 상속 원본 " +
+          (base?.version || edit.industry_version || "버전 미확인")
+        }
         action={<B onClick={() => go("platform")}>목록으로</B>}
       />
       <div className="between">
@@ -437,24 +443,13 @@ export default function PlatformDetails(state) {
       )}
       {!contractRoute && (locked ? detailTab === "policy" : step === 3) && (
         <div className="industry-editor-page industry-template-editor platform-template-editor">
-          <IndustryTemplateHeader
-            go={go}
-            backTarget="platform"
-            sectionLabel="플랫폼 정산 템플릿"
-            industryName={i.industry_name}
-          >
-            {edit.status === "DRAFT" ? (
-              <span className="chip">수정 중</span>
-            ) : (
-              <Chip s={edit.status} />
-            )}
-          </IndustryTemplateHeader>
           <div className="industry-template-workspace">
             <div className="platform-policy-intro">
               <div>
                 <h2>정산·지급 정책 설정</h2>
                 <p>
-                  {p.platform_name} · {edit.version} · {i.industry_name} {base.version} 승인본 상속
+                  {p.platform_name} · {edit.version} · {i.industry_name}{" "}
+                  {base?.version || edit.industry_version || "버전 미확인"} 승인본 상속
                 </p>
               </div>
               <div className="platform-policy-progress" aria-label="정책 편집 상태">
