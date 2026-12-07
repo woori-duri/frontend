@@ -367,3 +367,227 @@
 tr.operations-group-start td {
   border-top: 2px solid var(--line);
 }
+
+/* 담당자: 최종관 / 날짜: 2026-12-07 / 기능: 날짜별 정산 처리의 실행·시작일 버튼을 흰 바탕에 파란 글씨로 바꿔 카드 안에서 잘 보이게 합니다. */
+.daily-step .button.button-primary,
+.daily-start .button.button-primary {
+  background: white;
+  border: 1.5px solid var(--blue);
+  color: var(--blue);
+  box-shadow: 0 1px 3px #0f172a14;
+}
+.daily-step .button.button-primary:hover:not(:disabled),
+.daily-start .button.button-primary:hover:not(:disabled) {
+  background: var(--blue-50);
+  border-color: #004f85;
+  color: #004f85;
+}
+.daily-step .button.button-primary:disabled,
+.daily-start .button.button-primary:disabled {
+  border-color: var(--line);
+  color: var(--muted);
+  box-shadow: none;
+  opacity: 1;
+}
+
+/* 담당자: 최종관 / 날짜: 2026-12-07 / 기능: 정산 운영 화면의 실시간 처리 로그(누적 합계 칸, 시간순 로그 줄) 모양 */
+.activity-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.activity-live {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  margin-right: 4px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.activity-live i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #16a34a;
+  animation: activity-pulse 2s ease-in-out infinite;
+}
+.activity-live.busy i {
+  background: var(--blue);
+  animation-duration: 0.8s;
+}
+.activity-live.paused i {
+  background: #cbd5e1;
+  animation: none;
+}
+@keyframes activity-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+.activity-totals {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.activity-totals div {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #f8fafc;
+}
+.activity-totals span,
+.activity-totals b,
+.activity-totals small {
+  display: block;
+}
+.activity-totals span {
+  color: var(--muted);
+  font-size: 10px;
+}
+.activity-totals b {
+  margin-top: 3px;
+  color: var(--navy);
+  font-size: 15px;
+}
+.activity-totals small {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 9px;
+}
+.activity-group {
+  padding: 2px 0;
+  border-radius: 10px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 10px;
+  font-weight: 700;
+  text-align: center;
+}
+.activity-group.pg {
+  background: #f1f5f9;
+  color: #475569;
+}
+.activity-group.collect {
+  background: #eaf3ff;
+  color: var(--blue);
+}
+.activity-group.deposit {
+  background: #e8f7ee;
+  color: #15803d;
+}
+.activity-group.settle {
+  background: #eef2ff;
+  color: #4338ca;
+}
+.activity-group.payout {
+  background: #e6f6f7;
+  color: #0f766e;
+}
+.activity-group.refund {
+  background: #fdf3e3;
+  color: var(--orange);
+}
+.activity-text {
+  color: var(--navy);
+}
+.activity-count {
+  color: #475569;
+  font-variant-numeric: tabular-nums;
+}
+.activity-amount {
+  color: var(--navy);
+  font-weight: 700;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* 담당자: 최종관 / 날짜: 2026-12-07 / 기능: 실시간 처리 로그의 단계별 탭, 시각·단계가 붙은 한 줄 로그와 새 줄의 글자가 빠르게 깜빡이는 모양 */
+.activity-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.activity-tab {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: white;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.activity-tab:hover {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+}
+.activity-tab.active {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: white;
+}
+.activity-tab-count {
+  min-width: 18px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #64748b;
+  font-size: 10px;
+  text-align: center;
+}
+.activity-tab.active .activity-tab-count {
+  background: #ffffff33;
+  color: white;
+}
+.activity-log {
+  max-height: 460px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: white;
+}
+.activity-log li {
+  display: grid;
+  grid-template-columns: 64px 150px 46px 1fr auto 130px;
+  gap: 10px;
+  align-items: center;
+  padding: 7px 12px;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 11px;
+}
+.activity-log li:last-child {
+  border-bottom: 0;
+}
+.activity-log time {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.activity-step {
+  overflow: hidden;
+  color: #475569;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.activity-log li.blink {
+  animation: activity-blink 0.3s ease-in-out 3;
+}
+@keyframes activity-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+.activity-log li.activity-empty {
+  display: block;
+  padding: 16px 12px;
+  color: var(--muted);
+}
