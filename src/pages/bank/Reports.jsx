@@ -1,10 +1,11 @@
 /**
  * 담당자: 최윤하
- * 날짜: 2026-12-06
+ * 날짜: 2026-12-07
  * 기능: 은행 리포트 본문을 다섯 상세 분석 탭으로 나누고 정보계 결과를 그래프와 표로 표시합니다.
  */
 import { useEffect, useRef, useState } from "react";
 import Button from "../../components/ui/Button.jsx";
+import { apiFetch } from "../../utils/api.js";
 
 const endpoint = "/api/reports/analytics";
 const tabs = [
@@ -54,8 +55,8 @@ function initialPeriod(endDate = "") {
 
 /**
  * 담당자: 최윤하
- * 날짜: 2026-12-06
- * 기능: 로그인 쿠키로 분석 요청을 보내고 조회 조건 변경 시 이전 요청을 취소합니다.
+ * 날짜: 2026-12-07
+ * 기능: 공통 API 주소와 로그인 쿠키로 분석 요청을 보내고 조회 조건 변경 시 이전 요청을 취소합니다.
  */
 function useReport(path, revision = 0) {
   const [result, setResult] = useState(null);
@@ -64,7 +65,7 @@ function useReport(path, revision = 0) {
     const controller = new AbortController();
     async function load() {
       try {
-        const response = await fetch(`${endpoint}/${path}`, {
+        const response = await apiFetch(`${endpoint}/${path}`, {
           credentials: "include",
           signal: controller.signal,
         });

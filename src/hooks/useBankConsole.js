@@ -1,8 +1,9 @@
 /**
  * 담당자: 김다윤
- * 날짜: 2026-12-06
- * 기능: 기존 화면의 API 요청에 공통 서버 주소와 인증 쿠키 전달 설정을 적용합니다.
+ * 날짜: 2026-12-07
+ * 기능: 공통 API·쿠키 설정을 유지하며 은행 메뉴를 일반 URL 및 브라우저 탐색 기록과 동기화합니다.
  */
+import { LOCATION_CHANGE_EVENT, navigateTo } from "../utils/navigation.js";
 import { apiFetch } from "@/utils/api.js";
 /**
  * 담당자: 김수아
@@ -214,8 +215,12 @@ export default function useBankConsole() {
       setWhy("");
       setErr("");
     }
-    window.addEventListener("hashchange", updatePage);
-    return () => window.removeEventListener("hashchange", updatePage);
+    window.addEventListener("popstate", updatePage);
+    window.addEventListener(LOCATION_CHANGE_EVENT, updatePage);
+    return () => {
+      window.removeEventListener("popstate", updatePage);
+      window.removeEventListener(LOCATION_CHANGE_EVENT, updatePage);
+    };
   }, []);
 
   /**
@@ -290,7 +295,7 @@ export default function useBankConsole() {
     setLogin("");
     setModal("");
     go("industry");
-    window.history.replaceState(null, "", "#/bank/login");
+    navigateTo("/bank/login", { replace: true });
   }
 
   const resolveIndustry = () =>
@@ -344,7 +349,7 @@ export default function useBankConsole() {
    * 기능: 메뉴 이동 시 검색·검토·상세 상태를 초기화합니다.
    */
   function go(p) {
-    window.history.replaceState(null, "", `#${p}`);
+    navigateTo(`/bank/${p}`);
     pendingIndustry.current = null;
     setEdit(null);
     setPage(p);
@@ -364,7 +369,7 @@ export default function useBankConsole() {
    */
   function open(t, p = "industry") {
     if (!canAccessBankPage(user, p) || !t) return;
-    window.history.replaceState(null, "", `#${p}`);
+    navigateTo(`/bank/${p}`);
     setPage(p);
     setEdit(clone(t));
     setView("edit");

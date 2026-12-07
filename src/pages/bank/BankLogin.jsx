@@ -1,4 +1,9 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-07
+ * 기능: 해시 대신 일반 URL 경로로 화면을 이동하고 기존 로그인·메뉴 동작을 유지합니다.
+ */
+/**
  * 담당자: 김수아
  * 날짜: 2026-11-30
  * 기능: 사전 등록된 은행 시연 계정으로 로그인하고 입력과 결과를 표시합니다.
@@ -46,7 +51,7 @@ export default function BankLogin({ login, setLogin, pw, setPw, signIn, err }) {
           <div>전체 권한: super_admin</div>
         </div>
         <p className="muted">
-          플랫폼·입점사는 <a href="#/login">기업 정산 로그인</a>을 이용해 주세요.
+          플랫폼·입점사는 <a href="/login">기업 정산 로그인</a>을 이용해 주세요.
         </p>
       </div>
     </div>
