@@ -1,3 +1,8 @@
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-07
+ * 기능: 기존 화면 기본 스타일을 유지하며 헤더 규칙이 분석 내부 헤더에 적용되지 않도록 범위를 제한합니다.
+ */
 .app {
   min-height: 100vh;
 }
@@ -126,7 +131,7 @@
   min-height: 100vh;
   padding-left: 248px;
 }
-header {
+header.won-bank-header {
   position: sticky;
   z-index: 20;
   top: 0;

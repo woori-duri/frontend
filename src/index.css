@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-07
+ * 기능: 전체 서비스의 브랜드, 상태, 타이포그래피, 여백과 공통 크기를 정의합니다.
+ */
+
 @font-face {
   font-family: "Inter:Bold";
   src: url("https://static.figma.com/font/Inter_1") format("woff2");
@@ -26,18 +32,66 @@
 }
 
 :root {
-  --navy: #163354;
-  --blue: #1767d9;
-  --blue-50: #f2f7fe;
-  --line: #dce6f1;
-  --muted: #58708b;
-  --green: #087d58;
-  --orange: #b06a16;
-  --red: #c83f49;
-  --purple: #7951c8;
-  color: var(--navy);
-  font-family: "Noto Sans KR:Regular", "Noto Sans KR", sans-serif;
-  background: #f5f8fc;
+  --primary: #0067ac;
+  --primary-hover: #00568f;
+  --primary-light: #eaf4fc;
+  --background: #f8fafc;
+  --surface: #ffffff;
+  --surface-muted: #f3f6fa;
+  --text: #111827;
+  --text-muted: #64748b;
+  --border: #e5e7eb;
+  --border-control: #b9c4d0;
+  --success: #059669;
+  --warning: #d97706;
+  --error: #dc2626;
+  --success-text: #047857;
+  --warning-text: #92400e;
+  --error-text: #b91c1c;
+  --success-light: #ecfdf5;
+  --warning-light: #fff7e6;
+  --error-light: #fef2f2;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --page-gutter: var(--space-8);
+  --content-max: 1640px;
+  --sidebar-width: 232px;
+  --header-height: 60px;
+  --control-height: 40px;
+  --control-radius: 8px;
+  --card-radius: 8px;
+  --panel-padding: var(--space-5);
+  --title-size: 30px;
+  --section-size: 20px;
+  --body-size: 15px;
+  --small-size: 13px;
+  --table-size: 14px;
+  --font-ui:
+    Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR:Regular",
+    "Malgun Gothic", sans-serif;
+
+  --navy: var(--text);
+  --ink: var(--text);
+  --blue: var(--primary);
+  --blue-50: var(--primary-light);
+  --teal: var(--primary);
+  --wash: var(--primary-light);
+  --line: var(--border);
+  --muted: var(--text-muted);
+  --green: var(--success-text);
+  --orange: var(--warning-text);
+  --red: var(--error-text);
+  --purple: #6748a5;
+  --bg: var(--background);
+
+  color: var(--text);
+  font-family: var(--font-ui);
+  background: var(--background);
   font-synthesis: none;
 }
 * {
@@ -48,7 +102,7 @@
     margin: 0;
     min-width: 320px;
     min-height: 100vh;
-    background: #f5f8fc;
+    background: var(--background);
   }
   button,
   input,

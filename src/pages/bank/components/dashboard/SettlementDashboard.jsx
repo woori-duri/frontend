@@ -1,4 +1,9 @@
 /**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-07
+ * 기능: 공통 오류 표시에서 기존 데이터 조회를 다시 실행하도록 연결합니다.
+ */
+/**
  * 담당자: 최종관
  * 날짜: 2026-12-06
  * 기능: 정산 담당 대시보드에서 업무일 지급·환불 결과, 날짜별 흐름, 쌓여 있는 건(정상 대기·업무 보류·처리 지연), 확인할 건과 처리 이력, 입점자·플랫폼 문의함을 실시간으로 보여 줍니다.
@@ -44,7 +49,7 @@ const HOLD = [
 export const FOCUS_KEY = "operations.focusIssue";
 
 export default function SettlementDashboard({ navigate }) {
-  const { data, error, loading, refreshedAt } = useLiveData(
+  const { data, error, loading, refreshedAt, reload } = useLiveData(
     "/api/analytics/dashboard/settlement",
     POLL,
   );
@@ -64,7 +69,7 @@ export default function SettlementDashboard({ navigate }) {
     navigate("정산 운영");
   };
 
-  if (!data) return <LoadState loading={loading} error={error} data={data} />;
+  if (!data) return <LoadState loading={loading} error={error} data={data} onRetry={reload} />;
 
   const days = data.days;
   const running = days.find((d) => d.state === "RUNNING");
@@ -313,10 +318,7 @@ function IssueSection({ type, setType, counts, openOperations }) {
 
   return (
     <div className="dash-row r-2-1">
-      <Card
-        title="확인할 정산 건"
-        sub={CHIP_TYPES.find(([t]) => t === type)?.[1]}
-      >
+      <Card title="확인할 정산 건" sub={CHIP_TYPES.find(([t]) => t === type)?.[1]}>
         <div style={{ marginBottom: 12 }}>
           <Chips
             value={type}

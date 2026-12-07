@@ -14,8 +14,10 @@ import { apiFetch } from "@/utils/api.js";
  * 날짜: 2026-12-06
  * 기능: 되살린 계약서 원문으로 AI 대조가 동작하도록, 종료(RETIRED) 판본은 대조하지 않고 현재 정책과 같은 기준으로 저장된 결과는 다시 부르지 않고 재사용합니다. 새 플랫폼 안내와 화면 문구도 정리합니다.
  */
+/** 담당자: 최윤하 / 날짜: 2026-12-07 / 기능: 계약 검토 보기 전환에 공통 내부 탭을 사용합니다. */
 import { useEffect, useRef, useState } from "react";
 import { B, Chip, Head } from "../../../../components/ui/BankControls.jsx";
+import Tabs from "../../../../components/ui/Tabs.jsx";
 
 const fields = [
   ["recipients_text", "수취 대상"],
@@ -346,24 +348,16 @@ export default function BankContractReview({
             </div>
             <header className="contract-review-header">
               <h2 id="contract-review-title">{owner} 계약 검토</h2>
-              <div className="tabs" role="group" aria-label="계약 검토 보기">
-                <button
-                  type="button"
-                  className={tab === "result" ? "active" : ""}
-                  aria-pressed={tab === "result"}
-                  onClick={() => setTab("result")}
-                >
-                  대조 결과
-                </button>
-                <button
-                  type="button"
-                  className={tab === "source" ? "active" : ""}
-                  aria-pressed={tab === "source"}
-                  onClick={() => setTab("source")}
-                >
-                  계약 원문
-                </button>
-              </div>
+              <Tabs
+                items={[
+                  ["result", "대조 결과"],
+                  ["source", "계약 원문"],
+                ]}
+                value={tab}
+                onChange={setTab}
+                label="계약 검토 보기"
+                level="secondary"
+              />
             </header>
             <div className="contract-review-body">
               {actionError && (

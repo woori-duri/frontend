@@ -1,4 +1,9 @@
 /**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-07
+ * 기능: 공통 오류 표시에서 기존 데이터 조회를 다시 실행하도록 연결합니다.
+ */
+/**
  * 담당자: 최종관
  * 날짜: 2026-12-06
  * 기능: 등록 담당·승인 담당 대시보드에서 도입 신청(등록 담당), 템플릿 진행 단계, 업종별 현황, 보완할 건·심사할 건, 최근 처리, 등록 중 플랫폼을 실시간으로 보여 줍니다.
@@ -32,8 +37,8 @@ function useTemplates() {
 }
 
 export function RegisterDashboard({ navigate }) {
-  const { data, error, loading, refreshedAt } = useTemplates();
-  if (!data) return <LoadState loading={loading} error={error} data={data} />;
+  const { data, error, loading, refreshedAt, reload } = useTemplates();
+  if (!data) return <LoadState loading={loading} error={error} data={data} onRetry={reload} />;
   const { industry: ind, platform: plt } = data;
   const sum = (key) => ind[key] + plt[key];
 
@@ -232,8 +237,8 @@ export function RegisterDashboard({ navigate }) {
 }
 
 export function ApproverDashboard({ navigate }) {
-  const { data, error, loading, refreshedAt } = useTemplates();
-  if (!data) return <LoadState loading={loading} error={error} data={data} />;
+  const { data, error, loading, refreshedAt, reload } = useTemplates();
+  if (!data) return <LoadState loading={loading} error={error} data={data} onRetry={reload} />;
   const { industry: ind, platform: plt } = data;
   const waiting = ind.inReview + plt.inReview;
   const latest = data.recent[0];

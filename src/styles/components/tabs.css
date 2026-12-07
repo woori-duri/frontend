@@ -1,0 +1,72 @@
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-07
+ * 기능: 모든 업무 화면의 내부 탭을 크기가 내용에 맞는 segmented control로 표시합니다.
+ */
+.ui-tabs {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  width: fit-content;
+  max-width: 100%;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--surface-muted);
+}
+.ui-tabs > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-muted);
+  font: 500 14px / 1.3 var(--font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ui-tabs > button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--surface) 68%, var(--surface-muted));
+  color: var(--text);
+}
+.ui-tabs > button[aria-selected="true"] {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--primary);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgb(17 24 39 / 6%);
+}
+.ui-tabs > button[aria-selected="true"]:hover {
+  color: var(--primary);
+  background: var(--surface);
+}
+.ui-tabs > button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.ui-tabs > button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.ui-tabs > button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+.ui-tabs--secondary {
+  background: #f8fafc;
+}
+.ui-tabs--secondary > button {
+  min-height: 34px;
+  padding-inline: 12px;
+  font-size: 13px;
+}
+@media (max-width: 790px) {
+  .ui-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+}

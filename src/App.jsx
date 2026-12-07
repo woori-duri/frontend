@@ -11,6 +11,7 @@
  *       API가 401이면 로그인 화면으로 보내고(은행은 다시 로그인하면 같은 화면으로 복귀), 403이면 권한 없음 알림을 띄웁니다.
  *       #/trial은 로그인 없이 도입 전 체험 화면을 보여 줍니다.
  */
+/** 담당자: 최윤하 / 날짜: 2026-12-07 / 기능: 역할별 공통 머리글에 제목과 화면 안내를 표시합니다. */
 import BankConsole from "./components/layout/BankConsole.jsx";
 import BusinessLogin from "./pages/login/BusinessLogin.jsx";
 import PublicTrial from "./pages/login/PublicTrial.jsx";
@@ -120,9 +121,7 @@ function App() {
       <div className="workspace">
         <main>
           {/* 담당자: 최종관 / 날짜: 2026-12-06 / 기능: 실데이터 대시보드는 자체 머리글을 쓰므로 공통 머리글과 가짜 샘플 시나리오 칸을 숨깁니다. */}
-          {!LIVE_DASHBOARDS.includes(page) && (
-            <PageHeader role={role} page={page} setDrawer={setDrawer} />
-          )}
+          {!LIVE_DASHBOARDS.includes(page) && <PageHeader page={page} setDrawer={setDrawer} />}
           {/* 담당자: 최종관 / 날짜: 2026-12-06 / 기능: 실데이터로 바꾼 플랫폼 거래·정산·입점사 관리·정산 명세·문의·보완 요청과 입점자 정산 예정·내역·정산 명세서·지급 계좌·문의·이의제기에서도 가짜 샘플 시나리오 칸을 숨깁니다. */}
           {!LIVE_DASHBOARDS.includes(page) &&
             !(role === "플랫폼 운영자" && LIVE_PLATFORM_PAGES.includes(page)) &&

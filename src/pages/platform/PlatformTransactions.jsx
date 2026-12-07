@@ -1,4 +1,9 @@
 /**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-07
+ * 기능: 공통 오류 표시에서 기존 데이터 조회를 다시 실행하도록 연결합니다.
+ */
+/**
  * 담당자: 최종관
  * 날짜: 2026-12-06
  * 기능: 플랫폼 운영자의 거래·정산 화면에서 로그인한 플랫폼 소속 주문의 상태별 건수·금액, 플랫폼 수수료 수입, 주문별 정산 진행(주문→이용 완료→승인→지급)을 실데이터로 보여 줍니다.
@@ -27,11 +32,11 @@ export default function PlatformTransactions({ navigate }) {
   const [status, setStatus] = useState("ALL");
   const [page, setPage] = useState(0);
   const [selected, setSelected] = useState(null);
-  const { data, error, loading, refreshedAt } = useLiveData(
+  const { data, error, loading, refreshedAt, reload } = useLiveData(
     `/api/analytics/platform/transactions?status=${status}&page=${page}&size=${PAGE}`,
     POLL,
   );
-  if (!data) return <LoadState loading={loading} error={error} data={data} />;
+  if (!data) return <LoadState loading={loading} error={error} data={data} onRetry={reload} />;
 
   const counts = Object.fromEntries(data.counts.map((c) => [c.status, c]));
   const lastPage = Math.max(0, Math.ceil(data.total / PAGE) - 1);

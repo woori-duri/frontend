@@ -3,6 +3,11 @@
  * 날짜: 2026-11-24
  * 기능: 은행 콘솔의 버튼·입력·상태·표시용 공통 UI를 제공합니다.
  */
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-07
+ * 기능: 은행 화면의 공통 제목과 요약 카드에서 제목과 숫자에 우선순위를 둡니다.
+ */
 export const status = {
   DRAFT: "초안",
   IN_REVIEW: "검토 중",
@@ -50,8 +55,8 @@ const Input = ({ value, onChange, type = "text", ...props }) => (
     {...props}
   />
 );
-const Sel = ({ value, onChange, opts }) => (
-  <select value={value} onChange={(e) => onChange(e.target.value)}>
+const Sel = ({ value, onChange, opts, ...props }) => (
+  <select value={value} onChange={(e) => onChange(e.target.value)} {...props}>
     {opts.map(([v, l]) => (
       <option key={v} value={v}>
         {l}
@@ -62,7 +67,6 @@ const Sel = ({ value, onChange, opts }) => (
 const Head = ({ title, desc, action }) => (
   <div className="head">
     <div>
-      <div className="eyebrow">기업 정산 업무</div>
       <h1>{title}</h1>
       <p>{desc}</p>
     </div>
@@ -76,15 +80,14 @@ const Row = ({ k, v }) => (
     <strong>{v}</strong>
   </div>
 );
-const Metrics = ({ items }) => (
-  <div className="metrics">
+const Metrics = ({ items, className = "" }) => (
+  <div className={`metrics ${className}`}>
     {items.map(([k, v]) => (
       <div className="metric" key={k}>
         <div>
           <small>{k}</small>
           <b>{v}</b>
         </div>
-        <div className="ico">✓</div>
       </div>
     ))}
   </div>
