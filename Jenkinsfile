@@ -1,17 +1,19 @@
 /**
  * 담당자: 김다윤
- * 날짜: 2026-12-06
- * 기능: 프론트 main 코드를 빌드하고 선택 시 S3 업로드와 CloudFront 캐시 갱신을 수행합니다.
+ * 날짜: 2026-12-07
+ * 기능: GitHub의 main 변경을 감지해 프론트를 빌드한 후 S3·CloudFront에 자동 배포합니다.
  */
 pipeline {
     agent any
+    // Job SCM의 Branch Specifier는 */main, GitHub Webhook은 /github-webhook/으로 설정합니다.
+    triggers { githubPush() }
     options {
         skipDefaultCheckout(true)
         disableConcurrentBuilds()
         timeout(time: 30, unit: 'MINUTES')
     }
     parameters {
-        booleanParam(name: 'DEPLOY_FRONTEND', defaultValue: false, description: '빌드 성공 후 운영 프론트를 S3·CloudFront에 배포합니다.')
+        booleanParam(name: 'DEPLOY_FRONTEND', defaultValue: true, description: '기본값은 빌드 성공 후 프론트 자동 배포입니다. 수동으로 빌드만 검증할 때 해제하세요.')
     }
     environment {
         AWS_PROFILE = 'wooriduri'
