@@ -3,10 +3,12 @@
  * 날짜: 2026-12-02
  * 기능: 상속된 환불 기준 원문과 플랫폼 처리 선택값을 함께 표시합니다.
  */
+/** 담당자: 최윤하 / 날짜: 2026-12-07 / 기능: 환불 기준 구분에 공통 내부 탭을 사용합니다. */
 import { useState } from "react";
 import { getReviewGroups } from "../../data/mockupPolicy.js";
 import { clone } from "../../utils/safeReactData.js";
 import { F, Input, Sel } from "../ui/BankControls.jsx";
+import Tabs from "../ui/Tabs.jsx";
 
 /**
  * 담당자: 최종관
@@ -172,20 +174,16 @@ export default function RefundReview({
       )}
       {(!aiGenerated || groups.length > 0) && (
         <div className={templateLayout ? "industry-template-season-row" : undefined}>
-          <div className="tabs season-tabs" role="tablist" aria-label="취소 기준 구분">
-            {groups.map((g) => (
-              <button
-                key={g.key}
-                type="button"
-                role="tab"
-                aria-selected={group.key === g.key}
-                className={group.key === g.key ? "active" : ""}
-                onClick={() => setActive(g.key)}
-              >
-                {templateLayout ? g.label.replace(" · ", " ") : g.label}
-              </button>
-            ))}
-          </div>
+          <Tabs
+            items={groups.map((g) => ({
+              value: g.key,
+              label: templateLayout ? g.label.replace(" · ", " ") : g.label,
+            }))}
+            value={group.key}
+            onChange={setActive}
+            label="취소 기준 구분"
+            level="secondary"
+          />
           {templateLayout && (
             <div className="season-indicator">
               조회 중인 시즌: <strong>{group.label.replace(" · ", " ")}</strong>

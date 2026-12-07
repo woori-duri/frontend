@@ -9,7 +9,9 @@ import { apiFetch } from "@/utils/api.js";
  * 날짜: 2026-12-03
  * 기능: 플랫폼 정산 정책과 지급보류 사유를 검증하고 계약 및 지급보류 조건을 표시합니다.
  */
+/** 담당자: 최윤하 / 날짜: 2026-12-07 / 기능: 플랫폼 정책 상세 전환에 공통 내부 탭을 사용합니다. */
 import { useEffect, useState } from "react";
+import Tabs from "../../../../components/ui/Tabs.jsx";
 import * as d from "../../../../utils/safeReactData.js";
 import { policyKeys as keys, policyLabels as labels } from "../../../../constants/industries.js";
 import { summary, validate } from "../../../../utils/bankPolicy.js";
@@ -419,21 +421,17 @@ export default function PlatformDetails(state) {
       {manageNotice && <p className="note">{manageNotice}</p>}
       {edit.rejection_reason && <p className="note warn">{edit.rejection_reason}</p>}
       {contractRoute ? null : locked ? (
-        <div className="tabs">
-          {[
+        <Tabs
+          items={[
             ["policy", "정산 정책"],
             ["verification", "계약서·입점사 확인"],
             ["summary", "최종 정책 요약"],
-          ].map(([k, l]) => (
-            <button
-              key={k}
-              className={detailTab === k ? "active" : ""}
-              onClick={() => setDetailTab(k)}
-            >
-              {l}
-            </button>
-          ))}
-        </div>
+          ]}
+          value={detailTab}
+          onChange={setDetailTab}
+          label="플랫폼 정책 상세"
+          level="secondary"
+        />
       ) : (
         <Steps step={step} />
       )}

@@ -1,0 +1,476 @@
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-07
+ * 기능: 모든 역할에서 제목, 카드, 버튼, 필터, 표와 상태의 공통 디자인을 적용합니다.
+ */
+
+:is(.bank-console, .app) :focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+:is(.bank-console, .app) :is(.head, .page-head, .dash-head, .bank-report-heading) {
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+:is(.bank-console, .app) :is(.head, .page-head, .dash-head, .bank-report-heading, .login-card) h1 {
+  color: var(--text);
+  font: 700 var(--title-size) / 1.25 var(--font-ui);
+  letter-spacing: -0.035em;
+  word-break: keep-all;
+}
+:is(.bank-console, .app) :is(.head, .page-head, .dash-head, .bank-report-heading) p {
+  margin-top: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--body-size);
+  line-height: 1.5;
+}
+:is(.bank-console, .app) :is(.page-actions, .head .actions, .dash-tools) {
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+:is(.bank-console, .app) :is(.panel > h2, .panel-title h3, .section-heading) {
+  margin-block: 0;
+  font: 600 var(--section-size) / 1.35 var(--font-ui);
+  letter-spacing: -0.025em;
+}
+:is(.bank-console, .app) .panel > h2 {
+  margin-bottom: var(--space-4);
+}
+
+:is(.bank-console, .app) :is(.panel, .stat-card, .dash .dash-stat, .metric, .pcard) {
+  min-width: 0;
+  padding: var(--panel-padding);
+  border: var(--panel-border, 1px solid var(--border));
+  border-radius: var(--panel-radius, var(--card-radius));
+  background: var(--surface);
+  box-shadow: none;
+}
+:is(.bank-console, .app) :is(.stats, .dash-stats, .metrics, .dash-row, .grid-main, .two-col) {
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+:is(.bank-console, .app) .dash-row,
+:is(.bank-console, .app) .panel {
+  margin-bottom: var(--space-5);
+}
+:is(.bank-console, .app) :is(.dash-row, .grid-main, .two-col) > .panel {
+  margin-bottom: 0;
+}
+:is(.bank-console, .app) .panel-title {
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+:is(.bank-console, .app) :is(.stat-card, .dash-stats.five .stat-card, .metric) {
+  align-items: flex-start;
+}
+:is(.bank-console, .app) .stat-card:hover {
+  transform: none;
+  box-shadow: none;
+}
+:is(.bank-console, .app) .stat-card:is(button, .link):hover,
+:is(.bank-console, .app) .stat-card.active {
+  border-color: var(--primary);
+}
+:is(.bank-console, .app) :is(.stat-copy, .dash-stats.five .stat-copy) {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+:is(.bank-console, .app) :is(.stat-copy, .dash-stats.five .stat-copy) > span,
+:is(.bank-console, .app) .metric small {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: normal;
+  word-break: keep-all;
+}
+:is(.bank-console, .app) :is(.stat-copy, .dash-stats.five .stat-copy) > small {
+  font-size: var(--small-size);
+  color: var(--text-muted);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+:is(.bank-console, .app) :is(.stat-copy strong, .dash-stats.five .stat-copy strong, .metric b) {
+  font: 700 clamp(24px, 1.8vw, 30px) / 1.18 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.045em;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+:is(.bank-console, .app) .stat-copy small[data-tone="orange"] {
+  color: var(--warning-text);
+}
+:is(.bank-console, .app) .stat-copy small[data-tone="red"] {
+  color: var(--error-text);
+}
+:is(.bank-console, .app) .dash-stat .stat-icon,
+:is(.bank-console, .app) .dash-stat:not(.link) > svg,
+:is(.bank-console, .app) .metric > .ico {
+  display: none;
+}
+
+:is(.bank-console, .app) :is(.button, .btn, .dash-btn) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-control);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  color: var(--text);
+  font: 500 14px / 1.4 var(--font-ui);
+  box-shadow: none;
+}
+:is(.bank-console, .app) :is(.button, .btn, .dash-btn):hover {
+  background: var(--surface-muted);
+}
+:is(.bank-console, .app) :is(.button-primary, .btn.primary, .dash-btn.primary),
+:is(.bank-console, .app) :is(.button-primary, .btn.primary, .dash-btn.primary):disabled {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--surface);
+}
+:is(.bank-console, .app)
+  :is(.button-primary, .btn.primary, .dash-btn.primary):hover:not(:disabled) {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+:is(.bank-console, .app) :is(.button-danger, .btn.danger) {
+  color: var(--error-text);
+  background: var(--error-light);
+  border-color: color-mix(in srgb, var(--error) 28%, var(--border));
+}
+:is(.bank-console, .app) :is(.button-text, .button-ghost) {
+  border-color: transparent;
+  background: transparent;
+  color: var(--primary);
+}
+:is(.bank-console, .app) :is(.button-text, .button-ghost):hover {
+  background: var(--primary-light);
+}
+:is(.bank-console, .app) :is(.button, .btn, .dash-btn):disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+:is(.bank-console, .app)
+  :is(
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]),
+    select,
+    textarea
+  ) {
+  min-width: 0;
+  min-height: var(--control-height);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-control);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  accent-color: var(--primary);
+}
+:is(.bank-console, .app) select:not([multiple]) {
+  appearance: none;
+  padding-right: var(--space-8);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2364748b' stroke-width='1.5'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-position: right 10px center;
+  background-repeat: no-repeat;
+  background-size: 16px;
+}
+:is(.bank-console, .app) input:is([type="checkbox"], [type="radio"]) {
+  accent-color: var(--primary);
+}
+:is(.bank-console, .app) :is(input, select, textarea):focus {
+  border-color: var(--primary);
+}
+:is(.bank-console, .app) :is(input, select, textarea):disabled {
+  color: var(--text-muted);
+  background-color: var(--surface-muted);
+}
+:is(.bank-console, .app) :is(.filter-bar, .filters, .section-actions, .section-title-row) {
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+:is(.bank-console, .app) :is(.field, .filter-bar label) {
+  color: var(--text-muted);
+  font-size: var(--small-size);
+  font-weight: 600;
+}
+:is(.bank-console, .app) .search:has(input) {
+  min-height: var(--control-height);
+  border-color: var(--border-control);
+  border-radius: var(--control-radius);
+}
+:is(.bank-console, .app) .search > input {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+:is(.bank-console, .app) table {
+  font-size: var(--table-size);
+  font-variant-numeric: tabular-nums;
+}
+:is(.bank-console, .app) :is(th, td) {
+  padding: var(--space-3) var(--space-4);
+  border-bottom-color: var(--border);
+  vertical-align: middle;
+}
+:is(.bank-console, .app) :is(thead th, .dash-table th) {
+  height: 44px;
+  color: var(--text-muted);
+  background: var(--surface-muted);
+  font-size: var(--small-size);
+  font-weight: 600;
+  white-space: nowrap;
+}
+:is(.bank-console, .app) tbody td {
+  height: 48px;
+}
+:is(.bank-console, .app) td :is(b, strong) {
+  font-size: inherit;
+}
+:is(.bank-console, .app) td small {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+:is(.bank-console, .app) :is(th, td):is(.num, .numeric) {
+  text-align: right;
+}
+:is(.bank-console, .app) tbody tr {
+  cursor: inherit;
+}
+:is(.bank-console, .app) :is(.table-wrap, .dash-table-wrap, .scroll-table, .event-table-wrap) {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+}
+:is(.bank-console, .app) .panel > .table-wrap {
+  margin: 0 calc(-1 * var(--panel-padding)) calc(-1 * var(--panel-padding));
+  max-width: none;
+}
+
+:is(.bank-console, .app) :is(span.status, span.chip) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 2px var(--space-2);
+  border: 0;
+  border-radius: 6px;
+  background: var(--surface-muted);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+:is(.bank-console, .app) :is(.status-blue, .chip.ai, .chip.inherited) {
+  background: var(--primary-light);
+  color: var(--primary);
+}
+:is(.bank-console, .app) :is(.status-green, .chip.ok) {
+  background: var(--success-light);
+  color: var(--success-text);
+}
+:is(.bank-console, .app) :is(.status-orange, .chip.wait) {
+  background: var(--warning-light);
+  color: var(--warning-text);
+}
+:is(.bank-console, .app) :is(.status-red, .chip.no) {
+  background: var(--error-light);
+  color: var(--error-text);
+}
+:is(.bank-console, .app) span.status-purple {
+  background: color-mix(in srgb, var(--purple) 9%, var(--surface));
+  color: var(--purple);
+}
+:is(.bank-console, .app) :is(.section-copy, .dash-sub, .dash-foot, .dash-zero, .scope-banner) {
+  font-size: var(--small-size);
+}
+:is(.bank-console, .app) :is(.dash-tabs, .tabs) > button {
+  min-height: var(--control-height);
+  padding-inline: var(--space-4);
+  border-color: var(--border);
+  border-radius: var(--control-radius);
+  font-size: 14px;
+  font-weight: 500;
+}
+:is(.bank-console, .app) :is(.dash-tabs, .tabs) > button:is(.on, .active) {
+  background: var(--primary-light);
+  color: var(--primary);
+  border-color: var(--primary-light);
+  font-weight: 600;
+}
+:is(.bank-console, .app) .dash-stats.five .stat-card.link {
+  padding-inline-end: var(--space-8);
+}
+
+@media (max-width: 1370px) and (min-width: 1181px) {
+  :is(.bank-console, .app) .dash-stats.five {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+:is(.bank-console, .app) :is(.empty, .dash-empty, .dash-loading) {
+  padding: var(--space-6);
+  color: var(--text-muted);
+  font-size: 14px;
+}
+:is(.bank-console, .app) .dash-loading {
+  padding: 0;
+  text-align: left;
+}
+.dash-loading-preview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-3);
+}
+.dash-loading-preview span {
+  display: block;
+  min-height: 112px;
+  border: 1px solid var(--border);
+  border-radius: var(--card-radius);
+  background: var(--surface);
+}
+.dash-loading-preview span::before,
+.dash-loading-preview span::after {
+  content: "";
+  display: block;
+  width: 45%;
+  height: 12px;
+  margin: var(--space-6) 0 0 var(--space-6);
+  border-radius: var(--control-radius);
+  background: var(--border);
+}
+.dash-loading-preview span::after {
+  width: 60%;
+  height: 22px;
+  margin-top: var(--space-3);
+}
+.dash-load-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--control-radius);
+  background: var(--error-light);
+  color: var(--error-text);
+}
+
+@media (max-width: 950px) {
+  :is(.bank-console, .app) :is(.head, .page-head, .dash-head) {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+}
+
+:is(.bank-console, .app) .table-row-action {
+  cursor: pointer;
+}
+:is(.bank-console, .app) .table-row-action:hover td {
+  background: var(--primary-light);
+}
+
+/* Compact finance dashboard and section rhythm. */
+:is(.bank-console, .app) .dash-head {
+  align-items: start;
+}
+:is(.bank-console, .app) .dash-head h1 {
+  font-size: var(--title-size);
+  font-weight: 700;
+}
+:is(.bank-console, .app) .dash-head p {
+  font-size: 14px;
+}
+:is(.bank-console, .app) :is(.dash-stats, .stats, .metrics) {
+  align-items: stretch;
+  gap: 12px;
+}
+:is(.bank-console, .app) :is(.dash-stat, .stat-card, .metric) {
+  min-height: 116px;
+}
+:is(.bank-console, .app) .compact-metrics .metric {
+  min-height: 88px;
+  padding: 12px 18px;
+}
+:is(.bank-console, .app) .dash-stat .stat-copy strong {
+  color: var(--text);
+}
+:is(.bank-console, .app) .dash-stat .stat-copy .v-red {
+  color: var(--error-text);
+}
+:is(.bank-console, .app) .dash-stat .stat-copy .v-orange {
+  color: var(--warning-text);
+}
+:is(.bank-console, .app) .dash-row {
+  gap: var(--space-4);
+}
+:is(.bank-console, .app) .dash-card .panel-title h3 {
+  font-size: 16px;
+  font-weight: 600;
+}
+:is(.bank-console, .app) .dash-li {
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  padding-inline: 0;
+  font-size: 13px;
+}
+:is(.bank-console, .app) .dash-li:last-child {
+  border-bottom: 0;
+}
+:is(.bank-console, .app) .dash-notice {
+  border-radius: var(--control-radius);
+}
+:is(.bank-console, .app) .dash-table {
+  font-size: var(--table-size);
+}
+:is(.bank-console, .app) .dash-table :is(th, td) {
+  padding-inline: var(--space-3);
+}
+:is(.bank-console, .app) .dash-days > div {
+  border-radius: 6px;
+}
+:is(.bank-console, .app) .dash-live {
+  border-radius: 6px;
+}
+:is(.bank-console, .app) .dash-chips button {
+  border-radius: 6px;
+}
+:is(.bank-console, .app) .dash-tabs {
+  border-bottom: 1px solid var(--border);
+  gap: var(--space-5);
+}
+:is(.bank-console, .app) .dash-tabs > button,
+:is(.bank-console, .app) .dash-tabs > button:is(.on, .active) {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-muted);
+}
+:is(.bank-console, .app) .dash-tabs > button.on {
+  border-bottom-color: var(--primary);
+  color: var(--primary);
+}
+:is(.bank-console, .app) :is(.template-card, .platform-request-card, .approval-card) {
+  border-radius: var(--card-radius);
+}
+:is(.bank-console, .app) .template-card :is(p, small) {
+  font-size: var(--small-size);
+}
+:is(.bank-console, .app) .platform-list-actions select {
+  min-height: var(--control-height);
+  font-size: 14px;
+}
+@media (max-width: 1450px) and (min-width: 1181px) {
+  :is(.bank-console, .app) .dash-stats.five {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

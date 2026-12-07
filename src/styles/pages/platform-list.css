@@ -74,3 +74,295 @@
   color: var(--red);
   font-size: 9px;
 }
+
+/* 담당자: 최윤하 / 날짜: 2026-12-07 / 기능: 플랫폼 목록과 선택 상세 패널, 입점사 탐색 화면을 정돈합니다. */
+.platform-catalog,
+.bank-merchant-catalog {
+  min-width: 0;
+}
+.platform-summary,
+.merchant-overview {
+  display: flex;
+  gap: 32px;
+  padding: 16px 0 20px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+}
+.platform-summary > div,
+.merchant-overview > div {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 160px;
+}
+.platform-summary span,
+.merchant-overview span {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.platform-summary strong,
+.merchant-overview strong {
+  font-size: 24px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.platform-summary strong small,
+.merchant-overview strong small {
+  margin-left: 2px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.platform-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.platform-toolbar > div {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-right: auto;
+  white-space: nowrap;
+}
+.platform-toolbar h2,
+.merchant-table-heading h2,
+.merchant-platform-nav h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+.platform-toolbar > div span,
+.merchant-table-heading p {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.platform-toolbar input {
+  width: 220px;
+}
+.platform-toolbar select {
+  max-width: 160px;
+}
+.platform-catalog .scroll,
+.merchant-table-area .scroll {
+  overflow-x: auto;
+  border-top: 1px solid var(--border);
+}
+.platform-catalog table,
+.bank-merchant-catalog table {
+  width: 100%;
+}
+.platform-catalog th,
+.bank-merchant-catalog th {
+  white-space: nowrap;
+}
+.platform-catalog td,
+.bank-merchant-catalog td {
+  vertical-align: middle;
+}
+.platform-catalog tr.platform-selected {
+  background: var(--primary-light);
+}
+.platform-catalog tbody tr:has(.rowbtn) {
+  cursor: pointer;
+}
+.platform-catalog tbody tr:has(.rowbtn):hover {
+  background: var(--primary-light);
+}
+.platform-name-cell small {
+  display: block;
+  margin-top: 3px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.platform-row-arrow {
+  width: 26px;
+  text-align: right;
+  color: var(--text-muted);
+  font-size: 20px;
+}
+.platform-catalog .rowbtn {
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.platform-catalog-grid--full {
+  display: block;
+}
+.platform-catalog-grid:not(.platform-catalog-grid--full) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 340px);
+  align-items: start;
+  gap: 20px;
+}
+.platform-preview {
+  padding: 20px 22px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+}
+.platform-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.platform-preview-head button {
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 24px;
+  cursor: pointer;
+}
+.platform-preview-title {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 24px 0 20px;
+  border-bottom: 1px solid var(--border);
+}
+.platform-preview h3 {
+  margin: 0;
+  font-size: 20px;
+}
+.platform-preview-title p {
+  margin: 5px 0 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.platform-preview h4 {
+  margin: 22px 0 4px;
+  font-size: 14px;
+}
+.platform-preview dl {
+  margin: 0 0 18px;
+  padding: 8px 0 16px;
+  border-bottom: 1px solid var(--border);
+}
+.platform-preview dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  font-size: 13px;
+}
+.platform-preview dt {
+  color: var(--text-muted);
+}
+.platform-preview dd {
+  margin: 0;
+  text-align: right;
+}
+.platform-preview .btn {
+  width: 100%;
+}
+.bank-merchant-workspace {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+.merchant-platform-nav {
+  min-width: 0;
+  padding: 18px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.merchant-platform-nav h2 {
+  padding: 0 8px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.merchant-platform-nav button {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 11px 8px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.merchant-platform-nav button:first-of-type {
+  margin-top: 10px;
+}
+.merchant-platform-nav button:hover,
+.merchant-platform-nav button.active {
+  background: var(--primary-light);
+  color: var(--primary);
+}
+.merchant-platform-nav button strong {
+  font-variant-numeric: tabular-nums;
+}
+.merchant-table-area {
+  min-width: 0;
+}
+.merchant-table-heading {
+  margin: 0 0 14px;
+}
+.merchant-table-heading p {
+  margin: 5px 0 0;
+}
+.merchant-table-area .filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.merchant-table-area .filters input {
+  flex: 1;
+  min-width: 180px;
+  max-width: 320px;
+}
+.merchant-platform-select {
+  display: none;
+}
+.bank-merchant-catalog td strong {
+  font-weight: 600;
+}
+.merchant-code {
+  display: block;
+  margin-top: 3px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+@media (max-width: 1250px) {
+  .platform-catalog-grid:not(.platform-catalog-grid--full) {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 14px;
+  }
+  .platform-summary,
+  .merchant-overview {
+    gap: 16px;
+  }
+  .platform-summary > div,
+  .merchant-overview > div {
+    min-width: 0;
+    flex: 1;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+  .platform-toolbar {
+    flex-wrap: wrap;
+  }
+  .platform-toolbar > div {
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 900px) {
+  .platform-catalog-grid:not(.platform-catalog-grid--full),
+  .bank-merchant-workspace {
+    grid-template-columns: 1fr;
+  }
+  .merchant-platform-nav {
+    display: none;
+  }
+  .merchant-platform-select {
+    display: block;
+  }
+}

@@ -1,4 +1,9 @@
 /**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-07
+ * 기능: 공통 오류 표시에서 기존 데이터 조회를 다시 실행하도록 연결합니다.
+ */
+/**
  * 담당자: 김다윤
  * 날짜: 2026-12-06
  * 기능: 기존 화면의 API 요청에 공통 서버 주소와 인증 쿠키 전달 설정을 적용합니다.
@@ -26,14 +31,14 @@ const PAGE = 20;
 const fullDate = (date) => (date ? date.replaceAll("-", ".") : "-");
 
 export default function PlatformStatements() {
-  const { data, error, loading, refreshedAt } = useLiveData(
+  const { data, error, loading, refreshedAt, reload } = useLiveData(
     "/api/analytics/platform/statements",
     POLL,
   );
   const [selected, setSelected] = useState(null);
   const [showItems, setShowItems] = useState(false);
   useEffect(() => setShowItems(false), [selected]);
-  if (!data) return <LoadState loading={loading} error={error} data={data} />;
+  if (!data) return <LoadState loading={loading} error={error} data={data} onRetry={reload} />;
   const s = data.statements.find((x) => x.date === selected) ?? data.statements[0];
 
   if (!s) {

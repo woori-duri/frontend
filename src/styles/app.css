@@ -35,4 +35,7 @@
 @import "./components/inquiry-desk.css";
 /* 담당자: 최종관 / 날짜: 2026-12-06 / 기능: 로그인 없이 여는 도입 전 체험 화면과 로그인 화면 체험 링크 스타일을 불러옵니다. */
 @import "./pages/public-trial.css";
+/* 담당자: 최윤하 / 날짜: 2026-12-07 / 기능: 역할 공통 UI를 페이지 스타일 뒤에서 적용합니다. */
+@import "./components/console-ui.css";
+@import "./components/tabs.css";
 @import "./responsive.css";

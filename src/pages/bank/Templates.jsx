@@ -14,16 +14,18 @@ import { apiFetch } from "@/utils/api.js";
  * 날짜: 2026-12-05
  * 기능: 승인 담당 판단을 시연 역할 문자열 대신 로그인 역할(isApprover)로 바꿔 전체 권한 계정도 승인할 수 있게 합니다.
  */
+/** 담당자: 최윤하 / 날짜: 2026-12-07 / 기능: 업종 템플릿 상태 전환에 공통 내부 탭을 사용합니다. */
 import { useState } from "react";
 import * as d from "../../utils/safeReactData.js";
 import { isApprover } from "../../utils/bankPermissions.js";
 import { readIndustryDraftDescription } from "../../utils/industryDraftDescription.js";
-import { Chip, B, Input, Head, Panel, Metrics, status } from "../../components/ui/BankControls.jsx";
+import { Chip, B, Input, Head, Metrics, status } from "../../components/ui/BankControls.jsx";
 const { ind } = d;
 import AiDraftDialog from "./components/templates/AiDraftDialog.jsx";
 import TemplateEditor from "./components/templates/TemplateEditor.jsx";
 import AiDraftReview from "./components/templates/AiDraftReview.jsx";
 import IndustryIcon from "../../components/ui/IndustryIcon.jsx";
+import Tabs from "../../components/ui/Tabs.jsx";
 
 export default function Page(state) {
   const [aiOpen, setAiOpen] = useState(false);
@@ -100,6 +102,11 @@ export default function Page(state) {
           q,
         ),
     );
+    const groups = new Map();
+    rows.forEach((template) => {
+      const code = templateIndustry(template)?.industry_code || String(template.industry_id);
+      groups.set(code, [...(groups.get(code) || []), template]);
+    });
     return (
       <>
         <Head
@@ -115,53 +122,68 @@ export default function Page(state) {
         />
         {aiOpen && <AiDraftDialog onDismiss={() => setAiOpen(false)} onCreate={createAiDraft} />}
         <Metrics
+          className="compact-metrics"
           items={[
             [
               "운영 중인 업종",
-              new Set(templates.filter((t) => t.status === "APPROVED").map((t) => t.industry_id))
-                .size,
+              `${new Set(templates.filter((t) => t.status === "APPROVED").map((t) => t.industry_id)).size}개`,
             ],
-            ["승인 검토 대기", templates.filter((t) => t.status === "IN_REVIEW").length],
-            ["등록 템플릿", templates.length],
+            ["승인 검토 대기", `${templates.filter((t) => t.status === "IN_REVIEW").length}건`],
+            ["등록 템플릿", `${templates.length}개`],
           ]}
         />
-        <Panel>
+        <section className="industry-catalog">
           <div className="between">
             <h2>템플릿 목록</h2>
             <span className="count">총 {rows.length}건</span>
           </div>
-          <div className="tabs">
-            {["all", "IN_REVIEW", "APPROVED", "REJECTED"].map((s) => (
-              <button className={filter === s ? "active" : ""} key={s} onClick={() => setFilter(s)}>
-                {status[s] || "전체"}
-              </button>
-            ))}
-          </div>
+          <Tabs
+            items={["all", "IN_REVIEW", "APPROVED", "REJECTED"].map((s) => [
+              s,
+              status[s] || "전체",
+            ])}
+            value={filter}
+            onChange={setFilter}
+            label="템플릿 상태"
+            level="secondary"
+          />
           <div className="filters">
-            <Input value={q} onChange={setQ} placeholder="업종명 또는 버전 검색" />
+            <Input
+              value={q}
+              onChange={setQ}
+              placeholder="업종명 또는 버전 검색"
+              aria-label="업종명 또는 버전 검색"
+            />
           </div>
-          <div className="template-rows">
+          <div className="industry-group-grid">
             {industryListError && <p className="empty">{industryListError}</p>}
             {!industryListError && rows.length === 0 && (
               <p className="empty">등록된 업종 템플릿이 없습니다. AI 초안을 만들어 주세요.</p>
             )}
-            {rows.map((t) => (
-              <button className="template-btn" key={t.template_id} onClick={() => open(t)}>
-                <span className="domainicon">
-                  <IndustryIcon code={templateIndustry(t)?.industry_code} />
-                </span>
-                <span>
-                  <strong>{templateIndustry(t)?.industry_name || "업종 미확인"}</strong>
-                  <span className="code">
-                    {templateIndustry(t)?.industry_code || "CODE 미확인"} · {t.version}
-                  </span>
-                </span>
-                <Chip s={t.status} />
-                <span>›</span>
-              </button>
+            {[...groups.entries()].map(([code, versions]) => (
+              <section className="industry-group" key={code}>
+                <div className="industry-group-heading">
+                  <IndustryIcon code={code} />
+                  <div>
+                    <h3>{templateIndustry(versions[0])?.industry_name || "업종 미확인"}</h3>
+                    <small>템플릿 {versions.length}개 버전</small>
+                  </div>
+                </div>
+                <div className="industry-versions">
+                  {versions.map((t) => (
+                    <button key={t.template_id} type="button" onClick={() => open(t)}>
+                      <span>
+                        <strong>{t.version}</strong>
+                        <small>{templateIndustry(t)?.industry_code || ""}</small>
+                      </span>
+                      <Chip s={t.status} />
+                    </button>
+                  ))}
+                </div>
+              </section>
             ))}
           </div>
-        </Panel>
+        </section>
       </>
     );
   }

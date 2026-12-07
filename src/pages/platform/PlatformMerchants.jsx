@@ -1,4 +1,9 @@
 /**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-07
+ * 기능: 공통 오류 표시에서 기존 데이터 조회를 다시 실행하도록 연결합니다.
+ */
+/**
  * 담당자: 최종관
  * 날짜: 2026-12-06
  * 기능: 플랫폼 운영자의 입점사 관리 화면에서 로그인한 플랫폼 소속 입점사의 계좌 확인 여부, 승인 계약 조건, 정산 현황을 실데이터로 보여 주고 고른 입점사의 상세를 펼칩니다.
@@ -24,12 +29,12 @@ const CONTRACT = {
 };
 
 export default function PlatformMerchants({ navigate }) {
-  const { data, error, loading, refreshedAt } = useLiveData(
+  const { data, error, loading, refreshedAt, reload } = useLiveData(
     "/api/analytics/platform/merchants",
     POLL,
   );
   const [selected, setSelected] = useState(null);
-  if (!data) return <LoadState loading={loading} error={error} data={data} />;
+  if (!data) return <LoadState loading={loading} error={error} data={data} onRetry={reload} />;
   const current = data.merchants.find((m) => m.merchantId === selected) ?? data.merchants[0];
 
   return (

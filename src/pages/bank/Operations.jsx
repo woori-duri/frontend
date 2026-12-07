@@ -1,4 +1,9 @@
 /**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-07
+ * 기능: 건수와 금액 열에 공통 숫자 정렬을 적용합니다.
+ */
+/**
  * 담당자: 김다윤
  * 날짜: 2026-12-06
  * 기능: 기존 화면의 API 요청에 공통 서버 주소와 인증 쿠키 전달 설정을 적용합니다.
@@ -55,19 +60,14 @@ const time = (value) =>
         hour: "2-digit",
         minute: "2-digit",
         hour12: false,
-      }).format(
-        new Date(
-          value.endsWith("Z") || value.includes("+") ? value : `${value}Z`,
-        ),
-      )
+      }).format(new Date(value.endsWith("Z") || value.includes("+") ? value : `${value}Z`))
     : "-";
 
 async function getJson(url) {
   const response = await apiFetch(url, {});
   const result = await response.json().catch(() => ({}));
   if (!response.ok) {
-    if (response.status === 403)
-      throw new Error("정산 담당자만 조회할 수 있습니다.");
+    if (response.status === 403) throw new Error("정산 담당자만 조회할 수 있습니다.");
     throw new Error(result.message || "정산 현황을 불러오지 못했습니다.");
   }
   return result;
@@ -124,9 +124,7 @@ function Operations() {
     setItemsLoading(true);
     setError("");
     try {
-      const result = await getJson(
-        `${API}/${requestId}/items?page=${page}&size=${ITEM_PAGE}`,
-      );
+      const result = await getJson(`${API}/${requestId}/items?page=${page}&size=${ITEM_PAGE}`);
       setItems((prev) => ({
         rows: page === 0 ? result.items : [...prev.rows, ...result.items],
         total: result.total,
@@ -178,18 +176,15 @@ function Operations() {
   const matchesStatus = (status) =>
     statusFilter === "all" ||
     status === statusFilter ||
-    (statusFilter === "IN_PROGRESS" &&
-      (status === "RECEIVED" || status === "PROCESSING"));
+    (statusFilter === "IN_PROGRESS" && (status === "RECEIVED" || status === "PROCESSING"));
   const visible = requests.filter(
     (row) =>
       matchesStatus(row.status) &&
       (!nameFilter.trim() || row.platformName.includes(nameFilter.trim())),
   );
-  const count = (status) =>
-    requests.filter((row) => row.status === status).length;
+  const count = (status) => requests.filter((row) => row.status === status).length;
   // 같은 카드를 다시 누르면 전체로 돌아간다.
-  const pickStatus = (status) =>
-    setStatusFilter(statusFilter === status ? "all" : status);
+  const pickStatus = (status) => setStatusFilter(statusFilter === status ? "all" : status);
   const selected = requests.find((row) => row.requestId === selectedId);
 
   return (
@@ -209,12 +204,9 @@ function Operations() {
       >
         <b className="operations-date">{dayLabel(date)} 정산 현황</b>
         <span className="muted">
-          요청 {requests.length}건 · 완료 {count("COMPLETED")}건 · 보류{" "}
-          {count("HELD")}건
+          요청 {requests.length}건 · 완료 {count("COMPLETED")}건 · 보류 {count("HELD")}건
         </span>
-        <span className="operations-toggle-icon">
-          {open ? "접기 ▴" : "펼치기 ▾"}
-        </span>
+        <span className="operations-toggle-icon">{open ? "접기 ▴" : "펼치기 ▾"}</span>
       </button>
       {open && (
         <div className="filter-bar">
@@ -223,10 +215,7 @@ function Operations() {
             value={nameFilter}
             onChange={(e) => setNameFilter(e.target.value)}
           />
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-          >
+          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
             <option value="all">상태 전체</option>
             <option value="IN_PROGRESS">진행 중(접수·처리 중)</option>
             {Object.entries(REQUEST_STATUS).map(([value, label]) => (
@@ -235,11 +224,7 @@ function Operations() {
               </option>
             ))}
           </select>
-          <Button
-            variant="ghost"
-            onClick={() => refreshAfterStep()}
-            disabled={loading || !date}
-          >
+          <Button variant="ghost" onClick={() => refreshAfterStep()} disabled={loading || !date}>
             새로 고침
           </Button>
         </div>
@@ -291,8 +276,8 @@ function Operations() {
               <div className="notice blue operations-guide">
                 <b>조회 방법</b>
                 <span>
-                  위에서 날짜를 고르면 그날 정산 요청이 플랫폼별로 나옵니다.
-                  행을 선택하면 판매자별 정산·지급 상태가 열립니다.
+                  위에서 날짜를 고르면 그날 정산 요청이 플랫폼별로 나옵니다. 행을 선택하면 판매자별
+                  정산·지급 상태가 열립니다.
                 </span>
               </div>
               <div className="table-wrap operations-table">
@@ -300,12 +285,12 @@ function Operations() {
                   <thead>
                     <tr>
                       <th>플랫폼 / 요청</th>
-                      <th>판매자 항목</th>
-                      <th>승인</th>
-                      <th>보류</th>
-                      <th>지급 완료</th>
-                      <th>정산 기준 금액</th>
-                      <th>판매자 지급액</th>
+                      <th className="num">판매자 항목</th>
+                      <th className="num">승인</th>
+                      <th className="num">보류</th>
+                      <th className="num">지급 완료</th>
+                      <th className="num">정산 기준 금액</th>
+                      <th className="num">판매자 지급액</th>
                       <th>정산 상태</th>
                       <th>보류 사유</th>
                       <th>접수 시각</th>
@@ -315,24 +300,23 @@ function Operations() {
                     {visible.map((row) => (
                       <tr
                         key={row.requestId}
+                        className="table-row-action"
                         onClick={() => openDetail(row.requestId)}
                       >
                         <td>
                           <b>{row.platformName}</b>
                           <small>{row.externalRequestId}</small>
                         </td>
-                        <td>{row.itemCount}건</td>
-                        <td>{row.approvedCount}건</td>
-                        <td>{row.heldCount}건</td>
-                        <td>{row.paidCount}건</td>
-                        <td>{won(row.settlementBaseAmount)}</td>
-                        <td>
+                        <td className="num">{row.itemCount}건</td>
+                        <td className="num">{row.approvedCount}건</td>
+                        <td className="num">{row.heldCount}건</td>
+                        <td className="num">{row.paidCount}건</td>
+                        <td className="num">{won(row.settlementBaseAmount)}</td>
+                        <td className="num">
                           <b>{won(row.sellerPayoutAmount)}</b>
                         </td>
                         <td>
-                          <Status>
-                            {REQUEST_STATUS[row.status] ?? row.status}
-                          </Status>
+                          <Status>{REQUEST_STATUS[row.status] ?? row.status}</Status>
                         </td>
                         <td className="muted">{row.holdReasons ?? "-"}</td>
                         <td>{time(row.receivedAt)}</td>
@@ -368,17 +352,14 @@ function Operations() {
                 </div>
                 <h2>{dayLabel(date)} 정산</h2>
                 <p>
-                  판매자 항목 {selected.itemCount}건 · 승인{" "}
-                  {selected.approvedCount}건 · 보류 {selected.heldCount}건 ·
-                  지급 완료 {selected.paidCount}건
+                  판매자 항목 {selected.itemCount}건 · 승인 {selected.approvedCount}건 · 보류{" "}
+                  {selected.heldCount}건 · 지급 완료 {selected.paidCount}건
                 </p>
               </div>
               <div className="round-total">
                 <span>정산 기준 금액</span>
                 <b>{won(selected.settlementBaseAmount)}</b>
-                <Status>
-                  {REQUEST_STATUS[selected.status] ?? selected.status}
-                </Status>
+                <Status>{REQUEST_STATUS[selected.status] ?? selected.status}</Status>
               </div>
             </div>
             <div className="amount-equation">
@@ -415,9 +396,9 @@ function Operations() {
                 <thead>
                   <tr>
                     <th>판매자 / 주문</th>
-                    <th>정산 기준 금액</th>
-                    <th>수수료</th>
-                    <th>판매자 정산액</th>
+                    <th className="num">정산 기준 금액</th>
+                    <th className="num">수수료</th>
+                    <th className="num">판매자 정산액</th>
                     <th>지급 예정일</th>
                     <th>승인</th>
                     <th>판매자 지급</th>
@@ -429,8 +410,7 @@ function Operations() {
                     <tr
                       key={item.itemId}
                       className={
-                        index > 0 &&
-                        items.rows[index - 1].itemGroup !== item.itemGroup
+                        index > 0 && items.rows[index - 1].itemGroup !== item.itemGroup
                           ? "operations-group-start"
                           : ""
                       }
@@ -439,17 +419,13 @@ function Operations() {
                         <b>{item.merchantName}</b>
                         <small>{item.orderId}</small>
                       </td>
-                      <td>
-                        {item.settlementBaseAmount == null
-                          ? "-"
-                          : won(item.settlementBaseAmount)}
+                      <td className="num">
+                        {item.settlementBaseAmount == null ? "-" : won(item.settlementBaseAmount)}
                       </td>
-                      <td>
-                        {item.sellerSettlementAmount == null
-                          ? "-"
-                          : won(item.platformFeeAmount)}
+                      <td className="num">
+                        {item.sellerSettlementAmount == null ? "-" : won(item.platformFeeAmount)}
                       </td>
-                      <td>
+                      <td className="num">
                         {item.sellerSettlementAmount == null ? (
                           <>
                             <b>{won(item.orderAmount)}</b>
@@ -462,27 +438,19 @@ function Operations() {
                       <td>{item.scheduledPayoutDate ?? "-"}</td>
                       <td>
                         <Status>
-                          {APPROVAL_STATUS[item.approvalStatus] ??
-                            item.approvalStatus}
+                          {APPROVAL_STATUS[item.approvalStatus] ?? item.approvalStatus}
                         </Status>
                       </td>
                       <td>
                         {item.merchantPayoutStatus ? (
                           <Status>
-                            {PAYOUT_STATUS[item.merchantPayoutStatus] ??
-                              item.merchantPayoutStatus}
+                            {PAYOUT_STATUS[item.merchantPayoutStatus] ?? item.merchantPayoutStatus}
                           </Status>
                         ) : (
                           "-"
                         )}
                       </td>
-                      <td
-                        className={
-                          item.itemGroup === "HELD"
-                            ? "operations-held"
-                            : "muted"
-                        }
-                      >
+                      <td className={item.itemGroup === "HELD" ? "operations-held" : "muted"}>
                         {item.reason ?? (item.itemGroup === "DONE" ? "" : "-")}
                       </td>
                     </tr>
@@ -490,9 +458,7 @@ function Operations() {
                   {!items.rows.length && (
                     <tr>
                       <td colSpan={8} className="muted">
-                        {itemsLoading
-                          ? "불러오는 중…"
-                          : "판매자 항목이 없습니다."}
+                        {itemsLoading ? "불러오는 중…" : "판매자 항목이 없습니다."}
                       </td>
                     </tr>
                   )}

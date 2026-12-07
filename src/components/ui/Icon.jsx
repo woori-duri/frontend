@@ -1,3 +1,8 @@
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-07
+ * 기능: 공통 업무 탐색과 계정 동작에 아웃라인 아이콘을 제공합니다.
+ */
 function Icon({ name, size = 18 }) {
   const paths = {
     grid: (
@@ -55,6 +60,18 @@ function Icon({ name, size = 18 }) {
       </>
     ),
     chevron: <path d="m9 6 6 6-6 6" />,
+    "chevron-down": <path d="m6 9 6 6 6-6" />,
+    user: (
+      <>
+        <circle cx="12" cy="8" r="3.5" />
+        <path d="M5 21v-2a7 7 0 0 1 14 0v2" />
+      </>
+    ),
+    building: <path d="M3 21h18M5 21V5l10-2v18m4 0V9l-4-2M9 8h2m-2 4h2m-2 4h2" />,
+    message: (
+      <path d="M20 16a2 2 0 0 1-2 2H8l-4 3V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2zM8 9h8m-8 4h5" />
+    ),
+    logout: <path d="M10 4H5v16h5m4-4 4-4-4-4m-5 4h9" />,
   };
   return (
     <svg

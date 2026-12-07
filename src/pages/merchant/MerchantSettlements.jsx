@@ -1,4 +1,9 @@
 /**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-07
+ * 기능: 공통 오류 표시에서 기존 데이터 조회를 다시 실행하도록 연결합니다.
+ */
+/**
  * 담당자: 최종관
  * 날짜: 2026-12-06
  * 기능: 입점자의 정산 예정·내역 화면에서 로그인한 입점사 주문의 상태별 건수·금액, 주문별 매출·공제·판매대금 계산 내역과 정산 진행 단계를 실데이터로 보여 줍니다.
@@ -29,11 +34,11 @@ export default function MerchantSettlements() {
   const [status, setStatus] = useState("ALL");
   const [page, setPage] = useState(0);
   const [selected, setSelected] = useState(null);
-  const { data, error, loading, refreshedAt } = useLiveData(
+  const { data, error, loading, refreshedAt, reload } = useLiveData(
     `/api/analytics/merchant/settlements?status=${status}&page=${page}&size=${PAGE}`,
     POLL,
   );
-  if (!data) return <LoadState loading={loading} error={error} data={data} />;
+  if (!data) return <LoadState loading={loading} error={error} data={data} onRetry={reload} />;
 
   const counts = Object.fromEntries(data.counts.map((c) => [c.status, c]));
   const stat = (key) => counts[key] ?? { count: 0, amount: "0" };

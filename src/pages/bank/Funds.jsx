@@ -1,4 +1,9 @@
 /**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-07
+ * 기능: 건수와 금액 열에 공통 숫자 정렬을 적용합니다.
+ */
+/**
  * 담당자: 김다윤
  * 날짜: 2026-12-06
  * 기능: 기존 화면의 API 요청에 공통 서버 주소와 인증 쿠키 전달 설정을 적용합니다.
@@ -163,7 +168,7 @@ function Funds() {
   const lastPage = Math.max(0, Math.ceil(accounts.total / PAGE) - 1);
 
   return (
-    <>
+    <div className="bank-funds">
       <div className="notice blue">
         <b>모의 계정계</b>
         <span>
@@ -179,22 +184,21 @@ function Funds() {
       )}
       <div className="account-grid">
         {fundCards(accounts.summary, refunds).map((card) => (
-          <Panel key={card.title}>
-            <div className="account-card">
-              <span>{card.title}</span>
-              <small>{card.note}</small>
-              <b>{won(card.amount)}</b>
-              <div>
-                {card.details.map((detail) => (
-                  <span key={detail}>{detail}</span>
-                ))}
-              </div>
+          <div className="account-card" key={card.title}>
+            <span>{card.title}</span>
+            <small>{card.note}</small>
+            <b>{won(card.amount)}</b>
+            <div>
+              {card.details.map((detail) => (
+                <span key={detail}>{detail}</span>
+              ))}
             </div>
-          </Panel>
+          </div>
         ))}
       </div>
 
       <Panel
+        className="funds-section"
         title="계좌 목록"
         action={
           <select
@@ -220,16 +224,16 @@ function Funds() {
               <tr>
                 <th>예금주 / 계좌</th>
                 <th>종류</th>
-                <th>잔액</th>
-                <th>보류액</th>
-                <th>가용액</th>
+                <th className="num">잔액</th>
+                <th className="num">보류액</th>
+                <th className="num">가용액</th>
                 <th>상태</th>
                 <th>최근 변경</th>
               </tr>
             </thead>
             <tbody>
               {accounts.items.map((a) => (
-                <tr key={a.account_id} onClick={() => setSelected(a)}>
+                <tr key={a.account_id} className="table-row-action" onClick={() => setSelected(a)}>
                   <td>
                     <b>{a.holder_name}</b>
                     <small>
@@ -237,11 +241,11 @@ function Funds() {
                     </small>
                   </td>
                   <td>{TYPES[a.owner_type] ?? a.owner_type}</td>
-                  <td>
+                  <td className="num">
                     <b>{won(a.balance)}</b>
                   </td>
-                  <td>{won(a.held_balance)}</td>
-                  <td>{won(Number(a.balance) - Number(a.held_balance))}</td>
+                  <td className="num">{won(a.held_balance)}</td>
+                  <td className="num">{won(Number(a.balance) - Number(a.held_balance))}</td>
                   <td>
                     <Status>{ACCOUNT_STATUS[a.status] ?? a.status}</Status>
                   </td>
@@ -281,7 +285,10 @@ function Funds() {
         )}
       </Panel>
 
-      <Panel title={selected ? `거래 원장 · ${selected.holder_name}` : "거래 원장"}>
+      <Panel
+        className="funds-section"
+        title={selected ? `거래 원장 · ${selected.holder_name}` : "거래 원장"}
+      >
         {!selected ? (
           <p className="muted">위 계좌 목록에서 계좌를 선택하면 입금·출금 원장이 나옵니다.</p>
         ) : (
@@ -292,9 +299,9 @@ function Funds() {
                   <tr>
                     <th>시각</th>
                     <th>거래 내용</th>
-                    <th>입금</th>
-                    <th>출금</th>
-                    <th>거래 후 잔액</th>
+                    <th className="num">입금</th>
+                    <th className="num">출금</th>
+                    <th className="num">거래 후 잔액</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -308,9 +315,9 @@ function Funds() {
                           <b>{label.title}</b>
                           <small>{label.ref}</small>
                         </td>
-                        <td className="positive">{credit ? won(entry.amount) : "—"}</td>
-                        <td>{credit ? "—" : won(entry.amount)}</td>
-                        <td>
+                        <td className="num positive">{credit ? won(entry.amount) : "—"}</td>
+                        <td className="num">{credit ? "—" : won(entry.amount)}</td>
+                        <td className="num">
                           <b>{won(entry.balance_after)}</b>
                         </td>
                       </tr>
@@ -336,7 +343,7 @@ function Funds() {
           </>
         )}
       </Panel>
-    </>
+    </div>
   );
 }
 
