@@ -7,10 +7,10 @@ import { apiFetch } from "@/utils/api.js";
 /**
  * 담당자: 최종관
  * 날짜: 2026-12-07
- * 기능: 정산 운영 화면에서 날짜를 고르고 PG 마감 → 대외계 수집 → 정산 → 지급(환불 처리 포함) 4단계를 실행 중인 날짜·단계와 함께 순서대로 실행하며 진행 상황과 단계별 결과를 보여 주고, 고른 날짜와 단계 완료를 화면 아래쪽 정산 현황에 알립니다.
+ * 기능: 정산 운영 화면에서 날짜를 고르고 PG 마감 → 대외계 수집 → 정산 → 지급(환불 처리 포함) 4단계를 실행 중인 날짜·단계와 함께 순서대로 실행하며, 5초마다 진행 상태를 확인해 다른 담당자가 실행 중이면 버튼을 잠그고 끝나면 새로고침 없이 다음 단계로 넘어가며 진행 상황과 단계별 결과를 보여 주고, 고른 날짜와 단계 완료를 화면 아래쪽 정산 현황에 알립니다.
  *       이미 끝난 단계는 DB에 남은 입금·정산 기록으로 결과를 다시 보여 줍니다.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Button from "../../../../components/ui/Button.jsx";
 import Panel from "../../../../components/ui/Panel.jsx";
 import { money } from "../../../../utils/format.js";
@@ -132,31 +132,83 @@ export default function DailySettlementSteps({
   const [error, setError] = useState("");
   const [deposits, setDeposits] = useState(null);
   const [day, setDay] = useState(null);
+  const doneCount = useRef(null);
+  const nextDate = useRef(null);
+  const selectedRef = useRef(null);
+  selectedRef.current = selected;
 
   async function load() {
     try {
       const now = await callApi("progress");
       setProgress(now);
       setSelected((current) => current ?? now.nextDate);
+      return now;
     } catch (cause) {
       setError(cause.message);
+      return null;
     }
   }
   useEffect(() => {
     load();
   }, []);
+
+  /**
+   * 담당자: 최종관
+   * 날짜: 2026-12-07
+   * 기능: 5초마다 진행 상태를 확인합니다. 다른 담당자가 단계를 끝내면 고른 날짜의 결과와 아래 현황을 새로고침 없이 다시 불러옵니다.
+   */
+  useEffect(() => {
+    const timer = setInterval(async () => {
+      if (document.hidden) return;
+      const now = await load();
+      const count = now?.completed?.length;
+      if (count === undefined) return;
+      // 보고 있던 날짜가 다른 담당자 처리로 끝났으면 다음 처리 날짜로 옮깁니다.
+      if (
+        nextDate.current &&
+        now.nextDate !== nextDate.current &&
+        selectedRef.current === nextDate.current
+      )
+        setSelected(now.nextDate);
+      nextDate.current = now.nextDate;
+      if (doneCount.current !== null && count !== doneCount.current) {
+        loadDeposits(selectedRef.current);
+        loadDay(selectedRef.current);
+        onStepDone?.();
+      }
+      doneCount.current = count;
+    }, 5000);
+    return () => clearInterval(timer);
+  }, []);
+  useEffect(() => {
+    if (progress) {
+      doneCount.current = progress.completed.length;
+      nextDate.current = progress.nextDate;
+    }
+  }, [progress?.completed?.length, progress?.nextDate]);
+
+  // 내 화면에서 누른 작업이 아니면서 서버가 실행 중이라고 알려 준 작업. 다른 담당자(또는 다른 탭)가 누른 것입니다.
+  const other = running === null ? (progress?.running ?? null) : null;
   useEffect(() => {
     if (selected) onDateChange?.(selected);
   }, [selected]);
   // 단계가 도는 동안 아래 문제 유형별 현황이 실시간으로 숫자를 갱신하고,
   // 실시간 처리 로그가 어느 날짜·단계에서 생긴 기록인지 표시하도록 실행 중인 단계를 알립니다(담당자: 최종관, 2026-12-07).
+  // 다른 담당자가 실행 중인 단계도 알려, 실시간 처리 로그가 그 단계 기록으로 표시하게 합니다(담당자: 최종관, 2026-12-07).
+  const activeKey = running
+    ? `${running}|${running === "START" ? startDate : selected}`
+    : other
+      ? `${other.step}|${other.date}`
+      : null;
   useEffect(() => {
-    onRunningChange?.(
-      running
-        ? { step: running, date: running === "START" ? startDate : selected }
-        : null,
-    );
-  }, [running]);
+    if (running)
+      onRunningChange?.({
+        step: running,
+        date: running === "START" ? startDate : selected,
+      });
+    else if (other) onRunningChange?.({ step: other.step, date: other.date });
+    else onRunningChange?.(null);
+  }, [activeKey]);
   async function loadDeposits(date = selected) {
     if (!date) return;
     try {
@@ -271,10 +323,14 @@ export default function DailySettlementSteps({
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
           />
-          <Button onClick={start} disabled={running !== null || !startDate}>
-            {running === "START" ? "준비 중…" : "시작일 정하기"}
+          <Button
+            onClick={start}
+            disabled={running !== null || other !== null || !startDate}
+          >
+            {running === "START" || other ? "준비 중…" : "시작일 정하기"}
           </Button>
         </div>
+        {other && <OtherRunning other={other} />}
         <p className="notice blue">
           <b>안내</b>
           <span>
@@ -306,6 +362,7 @@ export default function DailySettlementSteps({
         : "waiting";
   const canRun = (step) =>
     running === null &&
+    other === null &&
     selected === progress.nextDate &&
     step.key === progress.nextStep;
 
@@ -361,7 +418,10 @@ export default function DailySettlementSteps({
                 <span className="daily-step-done">완료</span>
               ) : (
                 <Button onClick={() => runStep(step)} disabled={!canRun(step)}>
-                  {running === step.key ? "처리 중…" : "실행"}
+                  {running === step.key ||
+                  (other?.step === step.key && other?.date === selected)
+                    ? "처리 중…"
+                    : "실행"}
                 </Button>
               )}
             </div>
@@ -369,6 +429,7 @@ export default function DailySettlementSteps({
         })}
       </div>
 
+      {other && <OtherRunning other={other} />}
       {selected !== progress.nextDate && dayState(selected) === "waiting" && (
         <p className="notice">
           <b>순서</b>
@@ -385,5 +446,33 @@ export default function DailySettlementSteps({
         </p>
       )}
     </Panel>
+  );
+}
+
+/**
+ * 담당자: 최종관
+ * 날짜: 2026-12-07
+ * 기능: 다른 담당자가 실행 중인 날짜·단계와 시작 시각을 알려 주고, 끝나면 자동으로 다음 단계가 열린다고 안내합니다.
+ */
+function OtherRunning({ other }) {
+  const label =
+    other.step === "START"
+      ? "시작 준비"
+      : (STEPS.find((s) => s.key === other.step)?.label ?? other.step);
+  const since = new Date(other.startedAt).toLocaleTimeString("ko-KR", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  });
+  return (
+    <p className="notice blue">
+      <b>처리 중</b>
+      <span>
+        다른 담당자가 {dayLabel(other.date)} {label}
+        {other.step === "START" ? "를" : "을"} 실행 중입니다({since} 시작).
+        끝나면 이 화면도 자동으로 다음 단계로 넘어갑니다.
+      </span>
+    </p>
   );
 }
