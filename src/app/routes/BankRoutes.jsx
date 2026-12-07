@@ -1,4 +1,9 @@
 /**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-07
+ * 기능: 은행 리포트 본문이 전용 제목과 분석 메뉴를 표시하도록 연결합니다.
+ */
+/**
  * 담당자: 김수아
  * 날짜: 2026-11-29
  * 기능: 은행 화면의 직접 접근 권한을 확인하고 기존 메뉴와 업무 페이지를 연결합니다.
@@ -86,12 +91,7 @@ export default function BankRoutes({ state, legacyState }) {
         </>
       );
     case "reports":
-      return (
-        <>
-          <Head title="리포트" desc="정산 처리 현황을 확인합니다." />
-          <Reports />
-        </>
-      );
+      return <Reports />;
     default:
       return null;
   }

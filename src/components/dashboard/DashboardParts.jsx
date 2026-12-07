@@ -428,13 +428,33 @@ export function Chips({ items, value, onChange }) {
   );
 }
 
-export function LoadState({ loading, error, data }) {
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-07
+ * 기능: 실데이터 조회 중에는 스켈레톤을 표시하고 실패 시 같은 조회를 다시 실행할 수 있게 합니다.
+ */
+export function LoadState({ loading, error, data, onRetry }) {
   if (data) return null;
   if (error)
     return (
-      <div className="error spaced" role="alert">
-        {error}
+      <div className="dash-load-error">
+        <p role="alert">{error}</p>
+        {onRetry && (
+          <button className="button button-secondary" type="button" onClick={onRetry}>
+            다시 시도
+          </button>
+        )}
       </div>
     );
-  return loading ? <div className="dash-loading">불러오는 중…</div> : null;
+  if (!loading) return null;
+  return (
+    <div className="dash-loading" role="status">
+      <span>불러오는 중…</span>
+      <div className="dash-loading-preview" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </div>
+    </div>
+  );
 }

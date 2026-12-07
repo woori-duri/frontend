@@ -3,6 +3,11 @@
  * 날짜: 2026-12-06
  * 기능: 로그인 없이 여는 도입 전 체험 화면(단계 표시·체험 조건·정산 결과·수수료 입금 그래프·역할·은행 보관 잔액·펼쳐 보는 지급 일정과 예시 거래·도입 신청 창)과 기업 로그인 화면의 체험 안내 링크 모양을 정합니다.
  */
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-07
+ * 기능: 도입 전 체험과 로그인 안내에 공통 브랜드 및 표면 토큰을 적용합니다.
+ */
 .app.won-participant-shell.public-trial > .workspace {
   padding-left: 0;
 }
@@ -32,11 +37,11 @@
 
 /* ── 도입 전 체험 본문 ── */
 .trialx {
-  --tx-blue: #0067ac;
-  --tx-blue-soft: #eef6fc;
-  --tx-purple: #7b5cf0;
-  --tx-line: #e5ebf2;
-  --tx-muted: #6b7684;
+  --tx-blue: var(--primary);
+  --tx-blue-soft: var(--primary-light);
+  --tx-purple: var(--purple);
+  --tx-line: var(--border);
+  --tx-muted: var(--text-muted);
   position: relative;
   color: #1b2430;
   font-size: 13px;
@@ -61,9 +66,9 @@
 .trialx-card {
   padding: 16px 18px;
   border: 1px solid var(--tx-line);
-  border-radius: 16px;
+  border-radius: var(--card-radius);
   background: #fff;
-  box-shadow: 0 1px 2px rgba(15, 35, 60, 0.04);
+  box-shadow: none;
 }
 .trialx-card h2 {
   margin: 0;
@@ -643,8 +648,8 @@
   justify-content: space-between;
   gap: 20px;
   padding: 16px 22px;
-  border-radius: 16px;
-  background: linear-gradient(90deg, #0067ac, #1a8ad4);
+  border-radius: var(--card-radius);
+  background: var(--primary);
   color: #fff;
 }
 .trialx-cta b {
@@ -669,8 +674,8 @@
   cursor: pointer;
 }
 .trialx-modal {
-  --tx-blue: #0067ac;
-  --tx-muted: #6b7684;
+  --tx-blue: var(--primary);
+  --tx-muted: var(--text-muted);
   position: fixed;
   inset: 0;
   z-index: 1000;
