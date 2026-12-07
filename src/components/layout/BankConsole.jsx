@@ -3,6 +3,11 @@
  * 날짜: 2026-11-29
  * 기능: 기존 은행 업무 상태와 페이지를 유지하며 목업의 상단 탐색 레이아웃을 조립합니다.
  */
+/**
+ * 담당자: 김수아
+ * 날짜: 2026-12-08
+ * 기능: 공통 탐색을 사용하는 은행 업무 화면에 전용 레이아웃 스타일 범위를 지정합니다.
+ */
 import BankNavigation from "./BankNavigation.jsx";
 import { B } from "../ui/BankControls.jsx";
 import DetailDrawer from "../overlays/DetailDrawer.jsx";
@@ -36,7 +41,9 @@ export default function BankConsole({ state, legacyState }) {
   const content = <BankRoutes state={sessionState} legacyState={legacyState} />;
   return (
     <div className="bank-console">
-      <div className={industryEditor ? "shell industry-template-shell" : "shell"}>
+      <div
+        className={industryEditor ? "shell industry-template-shell" : "shell bank-workspace-shell"}
+      >
         {!industryEditor && <BankNavigation state={sessionState} navigateRole={navigateRole} />}
         <div className="workspace">
           <main>

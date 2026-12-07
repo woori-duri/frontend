@@ -1,7 +1,7 @@
 /**
  * 담당자: 김수아
  * 날짜: 2026-12-08
- * 기능: 은행 로그인 화면의 로고를 본문과 왼쪽 정렬하고 폼과 브랜드 콘텐츠를 반응형으로 배치합니다.
+ * 기능: 은행 로그인 브랜드 영역과 오른쪽 폼의 크기, 글자 위계 및 간격을 반응형으로 배치합니다.
  */
 .bank-console .bank-login {
   display: grid;
@@ -17,39 +17,25 @@
 .bank-login .bank-login-branding {
   position: relative;
   isolation: isolate;
+  overflow: clip;
   display: flex;
   flex-direction: column;
   min-width: 0;
-  overflow: hidden;
   padding: clamp(32px, 6svh, 68px) clamp(32px, 5vw, 88px) clamp(24px, 5svh, 56px);
-  border-radius: 0 clamp(28px, 4vw, 64px) clamp(28px, 4vw, 64px) 0;
-  background: linear-gradient(145deg, #f2f8ff, #e4f1fd);
+  border-radius: 0 28px 28px 0;
+  background:
+    radial-gradient(ellipse at 50% 76%, rgb(255 255 255 / 65%) 0%, transparent 55%),
+    linear-gradient(155deg, #edf5fd 0%, #e3effb 48%, #d4e6fa 100%);
 }
 
-.bank-login .bank-login-branding::before,
-.bank-login .bank-login-branding::after {
+.bank-login .bank-login-brand-curve {
   position: absolute;
   z-index: -1;
-  border-radius: 50%;
-  content: "";
+  inset: auto 0 0;
+  width: 100%;
+  height: 28%;
+  stroke: none;
   pointer-events: none;
-}
-
-.bank-login .bank-login-branding::before {
-  width: 82%;
-  aspect-ratio: 1.6;
-  right: -32%;
-  bottom: -16%;
-  background: #d8ebfc;
-}
-
-.bank-login .bank-login-branding::after {
-  width: 93%;
-  aspect-ratio: 2;
-  left: -32%;
-  bottom: -20%;
-  border: 1px solid #fff;
-  background: #d0e7fa;
 }
 
 .bank-login .won-brand-logo {
@@ -112,34 +98,40 @@
 .bank-login .bank-login-features {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 8px 18px;
   margin: clamp(20px, 4svh, 38px) 0 0;
   padding: 0;
   list-style: none;
 }
 
 .bank-login .bank-login-features li {
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: #dcecfb;
-  color: #175589;
-  font-size: 13px;
-  font-weight: 650;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #34536d;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.bank-login .bank-login-features svg {
+  width: 17px;
+  height: 17px;
+  color: var(--primary);
 }
 
 .bank-login .bank-login-art {
   display: grid;
   place-items: center;
-  margin: auto 0 0;
-  padding-top: clamp(20px, 5svh, 54px);
+  align-self: center;
+  width: min(112%, 735px);
+  margin-block: auto;
+  padding-top: clamp(14px, 2.4svh, 26px);
 }
 
 .bank-login .bank-login-art img {
-  width: min(100%, 650px);
+  width: min(100%, 81svh);
   height: auto;
-  max-height: min(36svh, 325px);
-  object-fit: contain;
-  object-position: center bottom;
 }
 
 .bank-login .bank-login-panel {
@@ -151,33 +143,42 @@
 }
 
 .bank-login .bank-login-content {
-  width: min(100%, 420px);
+  width: min(100%, 490px);
 }
 
 .bank-login .bank-login-eyebrow {
-  font-size: 15px;
+  font-size: 16px;
+  font-weight: 600;
 }
 
 .bank-login .bank-login-heading h1 {
-  margin: 8px 0 6px;
-  font-size: clamp(30px, 2.55vw, 36px);
-  font-weight: 780;
+  margin: 11px 0 9px;
+  font-size: clamp(30px, 2.85vw, 38px);
+  font-weight: 700;
   letter-spacing: -0.055em;
   line-height: 1.2;
   word-break: keep-all;
 }
 
+.bank-login .bank-login-heading .bank-login-description {
+  font-size: 16px;
+  font-weight: 400;
+}
+
 .bank-login .bank-login-form {
   display: grid;
-  gap: 16px;
-  margin-top: 28px;
+  margin-top: 32px;
+}
+
+.bank-login .bank-login-form > .field + .field {
+  margin-top: 24px;
 }
 
 .bank-console .bank-login label.field {
-  gap: 7px;
+  gap: 8px;
   color: #1e293b;
-  font-size: 14px;
-  font-weight: 650;
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .bank-login .bank-login-input {
@@ -202,23 +203,27 @@
   top: 50%;
   left: 15px;
   translate: 0 -50%;
-  color: #64748b;
+  color: #7c8da3;
   pointer-events: none;
 }
 
 .bank-console .bank-login .bank-login-input input {
   width: 100%;
-  height: 50px;
-  padding: 0 15px 0 45px;
+  height: 56px;
+  padding: 0 16px 0 47px;
   border: 1px solid #d5dde7;
   border-radius: 9px;
   background: #fff;
   color: #111827;
   font-size: 15px;
+  font-weight: 500;
 }
 
 .bank-login .bank-login-input input::placeholder {
   color: #64748b;
+  font-size: 15px;
+  font-weight: 400;
+  opacity: 1;
 }
 
 .bank-console .bank-login .bank-login-input input:focus {
@@ -228,7 +233,7 @@
 }
 
 .bank-login .bank-login-error {
-  margin: 0;
+  margin: 12px 0 0;
   color: #a52b2b;
   font-size: 14px;
   overflow-wrap: anywhere;
@@ -237,12 +242,16 @@
 .bank-console .bank-login .bank-login-submit {
   display: block;
   width: 100%;
-  min-height: 52px;
-  margin-top: 6px;
+  min-height: 56px;
+  margin-top: 30px;
   border-radius: 9px;
   box-shadow: none;
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
+}
+
+.bank-console .bank-login .bank-login-error + .bank-login-submit {
+  margin-top: 16px;
 }
 
 .bank-login .bank-login-switch {
@@ -251,8 +260,8 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 6px 12px;
-  margin: 22px 0;
-  font-size: 14px;
+  margin: 24px 0;
+  font-size: 15px;
 }
 
 .bank-login .bank-login-switch p {
@@ -262,7 +271,7 @@
 
 .bank-console .bank-login .bank-login-switch a {
   color: var(--primary);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .bank-login .bank-login-switch a:hover {
@@ -281,8 +290,8 @@
   min-height: 48px;
   padding: 6px 2px;
   color: #334155;
-  font-size: 14px;
-  font-weight: 650;
+  font-size: 15px;
+  font-weight: 600;
   cursor: pointer;
   list-style: none;
 }
@@ -343,7 +352,7 @@
 
   .bank-login
     .bank-login-branding
-    :is(.bank-login-description, .bank-login-features, .bank-login-art) {
+    :is(.bank-login-description, .bank-login-features, .bank-login-art, .bank-login-brand-curve) {
     display: none;
   }
 

@@ -16,8 +16,9 @@
 /**
  * 담당자: 김수아
  * 날짜: 2026-12-08
- * 기능: 은행 로그인과 시연 계정 안내를 제공하고 공통 WOORIDURI 로고를 표시합니다.
+ * 기능: 은행 로그인과 브랜드 콘텐츠를 표시하고 캐릭터 뒤에 장식용 곡면을 배치합니다.
  */
+import { DIcon } from "../../components/dashboard/DashboardParts.jsx";
 import { F, Input } from "../../components/ui/BankControls.jsx";
 import WonBrand from "../../components/layout/WonBrand.jsx";
 
@@ -25,6 +26,14 @@ export default function BankLogin({ login, setLogin, pw, setPw, signIn, err }) {
   return (
     <main className="bank-login">
       <section className="bank-login-branding" aria-labelledby="bank-login-brand-title">
+        <svg
+          aria-hidden="true"
+          className="bank-login-brand-curve"
+          viewBox="0 0 1000 100"
+          preserveAspectRatio="none"
+        >
+          <path d="M0 83C365 80 685 12 1000 2V100H0Z" fill="#b8d9f5" fillOpacity=".5" />
+        </svg>
         <WonBrand />
         <div className="bank-login-intro">
           <p className="bank-login-tagline">은행 중심의 B2B 통합 정산 플랫폼</p>
@@ -37,9 +46,18 @@ export default function BankLogin({ login, setLogin, pw, setPw, signIn, err }) {
             은행을 중심으로 정산 데이터의 새로운 가치를 만듭니다.
           </p>
           <ul className="bank-login-features">
-            <li>산업별 맞춤 정산</li>
-            <li>안전한 대금 지급</li>
-            <li>정산 데이터 분석</li>
+            <li>
+              <DIcon name="layers" size={17} />
+              산업별 맞춤 정산
+            </li>
+            <li>
+              <DIcon name="shield" size={17} />
+              안전한 대금 지급
+            </li>
+            <li>
+              <DIcon name="chart" size={17} />
+              정산 데이터 분석
+            </li>
           </ul>
         </div>
         <div className="bank-login-art">

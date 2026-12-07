@@ -8,6 +8,11 @@
  * 날짜: 2026-12-06
  * 기능: 정산 담당 대시보드에서 업무일 지급·환불 결과, 날짜별 흐름, 쌓여 있는 건(정상 대기·업무 보류·처리 지연), 확인할 건과 처리 이력, 입점자·플랫폼 문의함을 실시간으로 보여 줍니다.
  */
+/**
+ * 담당자: 최종관
+ * 날짜: 2026-12-08
+ * 기능: 정산 상태와 문의를 업무 알림 그룹으로 묶고 날짜별 흐름의 여백을 구분합니다.
+ */
 import { useEffect, useMemo, useState } from "react";
 import useLiveData from "../../../../hooks/useLiveData.js";
 import {
@@ -103,23 +108,25 @@ export default function SettlementDashboard({ navigate }) {
         </span>
       </DashHead>
 
-      {heldTotal + data.delayed > 0 ? (
-        <Notice tone="orange" icon="alert">
-          <b>확인이 필요한 정산 {count(heldTotal + data.delayed)}</b>
-          <span className="sep">|</span>
-          업무 보류 {heldTotal.toLocaleString("ko-KR")} · 처리 지연 {data.delayed} · 송금 확인 중{" "}
-          {data.transferPending}
-          {topHold?.[2]
-            ? ` — ${topHold[1]} ${topHold[2].toLocaleString("ko-KR")}건이 가장 많습니다`
-            : ""}
-        </Notice>
-      ) : (
-        <Notice tone="green" icon="check">
-          확인이 필요한 정산이 없습니다. 모든 건이 규칙대로 진행 중입니다.
-        </Notice>
-      )}
+      <div className="bank-dashboard-notifications">
+        {heldTotal + data.delayed > 0 ? (
+          <Notice tone="orange" icon="alert">
+            <b>확인이 필요한 정산 {count(heldTotal + data.delayed)}</b>
+            <span className="sep">|</span>
+            업무 보류 {heldTotal.toLocaleString("ko-KR")} · 처리 지연 {data.delayed} · 송금 확인 중{" "}
+            {data.transferPending}
+            {topHold?.[2]
+              ? ` — ${topHold[1]} ${topHold[2].toLocaleString("ko-KR")}건이 가장 많습니다`
+              : ""}
+          </Notice>
+        ) : (
+          <Notice tone="green" icon="check">
+            확인이 필요한 정산이 없습니다. 모든 건이 규칙대로 진행 중입니다.
+          </Notice>
+        )}
 
-      <InquiryInbox />
+        <InquiryInbox />
+      </div>
 
       <div className="dash-stats">
         <Stat
@@ -168,10 +175,11 @@ export default function SettlementDashboard({ navigate }) {
       <div className="dash-row r-2-1">
         <Card
           title="날짜별 처리 흐름"
+          className="bank-dashboard-day-flow"
           action={<span className="dash-muted">점 4개 = 마감 · 수집 · 정산 · 지급</span>}
         >
           <DayStrip days={days} label={(d) => dayNote(d)} />
-          <div className="panel-title" style={{ margin: "0 0 4px" }}>
+          <div className="panel-title bank-dashboard-chart-heading">
             <span className="dash-muted">업무일별 판매자 지급 건수</span>
             <span className="dash-legend">
               <span>
