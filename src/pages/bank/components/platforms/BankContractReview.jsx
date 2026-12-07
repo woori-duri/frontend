@@ -11,8 +11,8 @@ import { apiFetch } from "@/utils/api.js";
  */
 /**
  * 담당자: 최종관
- * 날짜: 2026-12-06
- * 기능: 되살린 계약서 원문으로 AI 대조가 동작하도록, 종료(RETIRED) 판본은 대조하지 않고 현재 정책과 같은 기준으로 저장된 결과는 다시 부르지 않고 재사용합니다. 새 플랫폼 안내와 화면 문구도 정리합니다.
+ * 날짜: 2026-12-07
+ * 기능: 되살린 계약서 원문으로 AI 대조가 동작하도록, 종료(RETIRED) 판본은 대조하지 않고 현재 정책과 같은 기준으로 저장된 결과는 다시 부르지 않고 재사용합니다. 대조에서 불합이 나오면 승인된 계약서도 담당자가 바로 고쳐 다시 대조할 수 있고, 모든 계약서가 "통과"해야 승인 요청 단계로 넘어갑니다. 새 플랫폼 안내와 화면 문구도 정리합니다.
  */
 /** 담당자: 최윤하 / 날짜: 2026-12-07 / 기능: 계약 검토 보기 전환에 공통 내부 탭을 사용합니다. */
 import { useEffect, useRef, useState } from "react";
@@ -166,7 +166,19 @@ export default function BankContractReview({
   const merchants = inquiry?.merchants || [];
   const allContracts = [...common, ...merchants.flatMap((merchant) => merchant.contracts || [])];
   const visibleAccounts = inquiry?.settlement_account ?? accounts;
-  const next = () => onNext();
+  // 최종관 2026-12-07: 종료 판본을 뺀 모든 계약서가 지금 정책과 AI 대조를 "통과"해야 다음 단계(승인 요청)로 넘어간다.
+  const [gateError, setGateError] = useState("");
+  const next = () => {
+    const blocked = locked ? [] : reviewTargets.filter((contract) => contractStatus(contract) !== "통과");
+    if (blocked.length) {
+      setGateError(
+        `AI 대조를 통과하지 못한 계약서가 ${blocked.length}건 있습니다. 계약서를 열어 불합 항목을 고친 뒤 다시 대조해 모두 "통과"가 되어야 승인 요청으로 넘어갈 수 있습니다.`,
+      );
+      return;
+    }
+    setGateError("");
+    onNext();
+  };
 
   /**
    * 담당자: 김수아
@@ -245,7 +257,8 @@ export default function BankContractReview({
       setReview(null);
     }
   };
-  const canEdit = !locked && !active?.localDemo && ["DRAFT", "REJECTED"].includes(active?.status);
+  // 최종관 2026-12-07: 승인된 계약서도 담당자가 고칠 수 있다. 종료(RETIRED) 판본만 막는다.
+  const canEdit = !locked && !active?.localDemo && Boolean(active?.status) && active.status !== "RETIRED";
   const priority = { MISMATCH: 0, REVIEW: 1, MATCH: 2 };
   const resultItems = Array.isArray(review?.items)
     ? [...review.items].sort((a, b) => (priority[a.status] ?? 3) - (priority[b.status] ?? 3))
@@ -269,6 +282,12 @@ export default function BankContractReview({
       );
       setActive(updated);
       setEditField(null);
+      // 고치기 전 대조 결과가 목록에 남아 "수정 필요"로 보이지 않게 지운다.
+      setBatchResults((previous) => {
+        const nextResults = { ...previous };
+        delete nextResults[active.contract_id];
+        return nextResults;
+      });
       const result = await readResponse(
         await apiFetch(`/api/v1/platform-registration/contracts/${active.contract_id}/review`, {
           method: "POST",
@@ -277,6 +296,7 @@ export default function BankContractReview({
         }),
       );
       setReview(result);
+      setBatchResults((previous) => ({ ...previous, [active.contract_id]: result }));
       refresh();
     } catch (cause) {
       setActionError(cause.message);
@@ -300,6 +320,11 @@ export default function BankContractReview({
       setTab("result");
       setDraft(null);
       setReview(null);
+      setBatchResults((previous) => {
+        const nextResults = { ...previous };
+        delete nextResults[active.contract_id];
+        return nextResults;
+      });
       refresh();
     } catch (cause) {
       setActionError(cause.message);
@@ -661,10 +686,15 @@ export default function BankContractReview({
               </table>
             </div>
           </section>
+          {!locked && gateError && (
+            <p className="note warn" role="alert">
+              {gateError}
+            </p>
+          )}
           {!locked && (
             <div className="actions">
               <B onClick={onBack}>이전</B>
-              <B primary onClick={next}>
+              <B primary onClick={next} disabled={reviewing}>
                 다음
               </B>
             </div>
