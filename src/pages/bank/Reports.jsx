@@ -1,10 +1,12 @@
 /**
  * 담당자: 최윤하
  * 날짜: 2026-12-07
- * 기능: 은행 리포트 본문을 다섯 상세 분석 탭으로 나누고 정보계 결과를 그래프와 표로 표시합니다.
+ * 기능: 은행 리포트의 조건과 데이터 기준을 안내하고 통계·모델 시각화 및 금융 AI 탭을 제공합니다.
  */
 import { useEffect, useRef, useState } from "react";
 import Button from "../../components/ui/Button.jsx";
+import FinancialChat from "./components/reports/FinancialChat.jsx";
+import ReportTrend from "./components/reports/ReportTrend.jsx";
 import { apiFetch } from "../../utils/api.js";
 
 const endpoint = "/api/reports/analytics";
@@ -14,6 +16,7 @@ const tabs = [
   ["anomalies", "이상징후 탐지"],
   ["merchants", "입점사 분석"],
   ["payments", "결제 패턴 분석"],
+  ["chat", "금융 AI 분석"],
 ];
 const reportPaths = {
   statistics: "statistics",
@@ -113,18 +116,26 @@ function ReportTable({ columns, rows }) {
   );
 }
 
+function ReportMessage({ children, error = false }) {
+  return (
+    <p className="report-message" role={error ? "alert" : "status"}>
+      {children}
+    </p>
+  );
+}
+
 function ReportState({ result, children }) {
-  if (result.error) return <p role="alert">{result.error}</p>;
-  if (!result.data) return <p role="status">정보계 데이터를 조회하고 있습니다.</p>;
+  if (result.error) return <ReportMessage error>{result.error}</ReportMessage>;
+  if (!result.data) return <ReportMessage>정보계 데이터를 조회하고 있습니다.</ReportMessage>;
   return children(result.data);
 }
 
 /**
  * 담당자: 최윤하
- * 날짜: 2026-12-06
- * 기능: API가 반환한 날짜와 값으로 시계열을 그리고 응답이 없는 구간은 연결하지 않습니다.
+ * 날짜: 2026-12-07
+ * 기능: API의 날짜와 값으로 시계열을 그리며 리포트에서 선택한 날짜와 예측선을 구분합니다.
  */
-function TimeChart({ series, format, label }) {
+function TimeChart({ series, format, label, fractional = false, selectedDate }) {
   const points = series.flatMap((line) => line.points);
   if (!points.length) return null;
   const earliest = Math.min(...points.map((point) => Date.parse(point.date)));
@@ -135,20 +146,26 @@ function TimeChart({ series, format, label }) {
     latest === earliest ? 300 : ((Date.parse(date) - earliest) / (latest - earliest)) * 600,
     145 - (value / maximum) * 140,
   ];
+  const selectedX = selectedDate ? coord({ date: selectedDate, value: 0 })[0] : null;
   return (
     <figure style={{ margin: 0 }}>
-      <div className="chart" style={{ height: "auto", paddingLeft: 66 }}>
+      <div className="chart" style={selectedDate ? undefined : { height: "auto", paddingLeft: 66 }}>
         <div className="chart-y">
           {[1, 0.5, 0].map((fraction) => (
-            <span key={fraction}>{format(Math.round(maximum * fraction))}</span>
+            <span key={fraction}>
+              {format(fractional ? maximum * fraction : Math.round(maximum * fraction))}
+            </span>
           ))}
         </div>
         <svg viewBox="0 0 600 150" preserveAspectRatio="none" role="img" aria-label={label}>
           {[5, 75, 145].map((y) => (
             <line key={y} x1="0" y1={y} x2="600" y2={y} stroke="var(--line, #dbe3ea)" />
           ))}
+          {selectedX != null && (
+            <line className="report-chart-cursor" x1={selectedX} x2={selectedX} y1="5" y2="145" />
+          )}
           {series.map((line, index) => {
-            const className = index === 0 ? "line1" : "line2";
+            const className = line.forecast || index > 0 ? "line2" : "line1";
             const segments = [];
             line.points.forEach((point, position) => {
               const previous = line.points[position - 1];
@@ -187,7 +204,7 @@ function TimeChart({ series, format, label }) {
       <figcaption className="chart-legend" style={{ fontSize: ".75rem" }}>
         {series.map((line, index) => (
           <span key={line.name}>
-            <i className={index === 0 ? "blue" : "green"} />
+            <i className={line.forecast || index > 0 ? "green" : "blue"} />
             {line.name}
           </span>
         ))}
@@ -196,21 +213,35 @@ function TimeChart({ series, format, label }) {
   );
 }
 
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-07
+ * 기능: 매출과 지급액을 날짜별 그래프 및 원 단위 상세 금액으로 표시합니다.
+ */
 function Trend({ points }) {
   if (!points.length) return <p>조회 기간에 매출·지급 내역이 없습니다.</p>;
   return (
     <>
-      <TimeChart
+      <ReportTrend
+        Chart={TimeChart}
         label="일별 매출 및 지급액"
         format={won}
         series={[
           {
             name: "매출",
-            points: points.map(({ date, gross_sales }) => ({ date, value: Number(gross_sales) })),
+            points: points.map(({ date, gross_sales }) => ({
+              date,
+              value: Number(gross_sales),
+              displayValue: gross_sales,
+            })),
           },
           {
             name: "지급액",
-            points: points.map(({ date, paid_amount }) => ({ date, value: Number(paid_amount) })),
+            points: points.map(({ date, paid_amount }) => ({
+              date,
+              value: Number(paid_amount),
+              displayValue: paid_amount,
+            })),
           },
         ]}
       />
@@ -262,7 +293,7 @@ function Distribution({ rows, value, format, fractional = false }) {
 
 function Statistics({ summary, trends, settlements }) {
   if (summary.status === "NO_DATA")
-    return <p role="status">조회 조건에 맞는 결제·지급 데이터가 없습니다.</p>;
+    return <ReportMessage>조회 조건에 맞는 결제·지급 데이터가 없습니다.</ReportMessage>;
   const data = summary.data;
   const metrics = [
     ["총 매출", won(data.gross_sales), `이전 기간 대비 ${ratio(data.gross_sales_change_ratio)}`],
@@ -291,7 +322,7 @@ function Statistics({ summary, trends, settlements }) {
           ))}
         </div>
       </AnalysisSection>
-      <div className="report-grid">
+      <div className="report-grid report-comparison">
         <AnalysisSection title="일별 매출과 지급액">
           <Trend points={trends} />
         </AnalysisSection>
@@ -301,7 +332,19 @@ function Statistics({ summary, trends, settlements }) {
               columns={["업종", "지급액", "비중"]}
               rows={settlements.industry_breakdown.map((row) => ({
                 key: row.industry ?? "",
-                cells: [row.industry ?? "미분류", won(row.paid_amount), ratio(row.share)],
+                cells: [
+                  row.industry ?? "미분류",
+                  won(row.paid_amount),
+                  <span className="report-share">
+                    <meter
+                      min={0}
+                      max={1}
+                      value={row.share}
+                      aria-label={`${row.industry ?? "미분류"} 지급 비중`}
+                    />
+                    {ratio(row.share)}
+                  </span>,
+                ],
               }))}
             />
           ) : (
@@ -353,22 +396,22 @@ function Statistics({ summary, trends, settlements }) {
 }
 
 function ModelResult({ output, empty, children }) {
-  if (!output) return <p role="status">이 분석의 응답이 아직 제공되지 않습니다.</p>;
+  if (!output) return <ReportMessage>이 분석의 응답이 아직 제공되지 않습니다.</ReportMessage>;
   if (output.status === "READY") return children(output.data);
-  if (output.status === "NO_DATA") return <p role="status">{empty}</p>;
+  if (output.status === "NO_DATA") return <ReportMessage>{empty}</ReportMessage>;
   const message = {
     MODEL_FILE_MISSING: "저장된 모델 파일이 없습니다.",
     ROW_LIMIT: "모델 입력 한도를 초과했습니다. 기간을 줄이거나 필터를 선택해 주세요.",
     INVALID_TRANSACTION_DATA: "정보계 결제 데이터의 형식을 확인해 주세요.",
     INFERENCE_FAILED: "모델 추론 중 오류가 발생했습니다.",
   }[output.reason];
-  return <p role="alert">{message ?? "현재 모델 결과를 계산할 수 없습니다."}</p>;
+  return <ReportMessage error>{message ?? "현재 모델 결과를 계산할 수 없습니다."}</ReportMessage>;
 }
 
 /**
  * 담당자: 최윤하
- * 날짜: 2026-12-06
- * 기능: 선택한 예측 기간과 계열의 결제금액 및 건수를 그래프와 표에 표시합니다.
+ * 날짜: 2026-12-07
+ * 기능: 선택한 예측 기간과 계열의 추정값을 실제 결제와 구분하고 날짜별 값을 표시합니다.
  */
 function ForecastView({ rows, through, applied, revision }) {
   const [seriesId, setSeriesId] = useState("TOTAL");
@@ -398,6 +441,7 @@ function ForecastView({ rows, through, applied, revision }) {
   const actualPoints = (actual.data?.trends ?? []).map(({ date, gross_sales }) => ({
     date,
     value: Number(gross_sales),
+    displayValue: gross_sales,
   }));
   const label = field === "gross_sales" ? "결제금액" : "거래건수";
   const format = field === "gross_sales" ? won : count;
@@ -407,45 +451,61 @@ function ForecastView({ rows, through, applied, revision }) {
       : []),
     {
       name: `예상 ${label}`,
-      points: points.map((point) => ({ date: point.date, value: Number(point[field]) })),
+      forecast: true,
+      points: points.map((point) => ({
+        date: point.date,
+        value: Number(point[field]),
+        displayValue: point[field],
+      })),
     },
   ];
   return (
-    <>
-      <div className="filter-bar">
-        <select
-          aria-label="예측 계열"
-          value={selected.series_id}
-          onChange={(event) => setSeriesId(event.target.value)}
-        >
-          {series.map((row) => (
-            <option key={row.series_id} value={row.series_id}>
-              {row.level === "total"
-                ? "선택 범위 전체"
-                : row.level === "industry"
-                  ? `업종 · ${row.industry}`
-                  : `플랫폼 · ${row.industry} / ${row.platform_id}`}
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label="예측 그래프 지표"
-          value={field}
-          onChange={(event) => setField(event.target.value)}
-        >
-          <option value="gross_sales">결제금액</option>
-          <option value="transaction_count">거래건수</option>
-        </select>
+    <AnalysisSection title="결제 예측">
+      <div className="filter-bar report-model-controls">
+        <label>
+          <span>예측 계열</span>
+          <select
+            aria-label="예측 계열"
+            value={selected.series_id}
+            onChange={(event) => setSeriesId(event.target.value)}
+          >
+            {series.map((row) => (
+              <option key={row.series_id} value={row.series_id}>
+                {row.level === "total"
+                  ? "선택 범위 전체"
+                  : row.level === "industry"
+                    ? `업종 · ${row.industry}`
+                    : `플랫폼 · ${row.industry} / ${row.platform_id}`}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <span>그래프 지표</span>
+          <select
+            aria-label="예측 그래프 지표"
+            value={field}
+            onChange={(event) => setField(event.target.value)}
+          >
+            <option value="gross_sales">결제금액</option>
+            <option value="transaction_count">거래건수</option>
+          </select>
+        </label>
       </div>
-      <p>
-        {predictionLabel} {firstTarget}~{lastTarget}
+      <p className="report-meta">
+        <strong>{predictionLabel}</strong> {firstTarget} ~ {lastTarget}
       </p>
-      <p>
+      <p className="report-meta">
         기상 관측 {points.some((row) => row.weather_observation_used) ? "반영" : "자료 없음"}
         {" · 기상 예보 "}
         {points.filter((row) => row.weather_forecast_used).length}/{points.length}일 반영
       </p>
-      <TimeChart series={chartSeries} format={format} label={`실제 및 예상 ${label} 추이`} />
+      <ReportTrend
+        Chart={TimeChart}
+        series={chartSeries}
+        format={format}
+        label={`실제 및 예상 ${label} 추이`}
+      />
       {field === "transaction_count" ? (
         <p>일별 실제 거래건수는 현재 통계 API에서 제공되지 않습니다.</p>
       ) : actual.error ? (
@@ -462,7 +522,7 @@ function ForecastView({ rows, through, applied, revision }) {
           cells: [row.date, won(row.gross_sales), count(row.transaction_count)],
         }))}
       />
-    </>
+    </AnalysisSection>
   );
 }
 
@@ -576,6 +636,11 @@ function PaymentClusters({ rows }) {
   );
 }
 
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-07
+ * 기능: 이상징후 평가와 탐지 규모를 표시하고 응답에 포함된 경보 날짜를 확인할 수 있도록 합니다.
+ */
 function AnomalyDetails({ alerts, alert_count, scored_windows }) {
   const daily = new Map();
   alerts.forEach(({ date }) => daily.set(date, (daily.get(date) ?? 0) + 1));
@@ -583,21 +648,29 @@ function AnomalyDetails({ alerts, alert_count, scored_windows }) {
     .sort(([left], [right]) => left.localeCompare(right))
     .map(([date, value]) => ({ date, value }));
   return (
-    <>
-      <p>
-        평가 {count(scored_windows)}건 · 탐지 {count(alert_count)}건
-      </p>
+    <AnalysisSection title="이상징후 탐지 결과">
+      <div className="metrics report-anomaly-metrics">
+        <div>
+          <span>평가 구간</span>
+          <b>{count(scored_windows)}건</b>
+        </div>
+        <div>
+          <span>탐지 경보</span>
+          <b>{count(alert_count)}건</b>
+        </div>
+      </div>
       {alerts.length ? (
         <>
           {alert_count > alerts.length && (
             <p>그래프와 표는 응답에 포함된 최근 {alerts.length}건 기준입니다.</p>
           )}
-          <TimeChart
+          <ReportTrend
+            Chart={TimeChart}
             label="탐지된 경보의 발생일별 건수"
             format={count}
             series={[{ name: "발생일별 경보", points, showGaps: true }]}
           />
-          <AnalysisSection title="탐지 결과">
+          <AnalysisSection title="경보 상세">
             <ReportTable
               columns={["날짜", "업종", "플랫폼", "유형", "점수", "입점사별 변동"]}
               rows={alerts.map((row) => ({
@@ -615,9 +688,9 @@ function AnomalyDetails({ alerts, alert_count, scored_windows }) {
           </AnalysisSection>
         </>
       ) : (
-        <p>평가한 구간에서 탐지된 이상징후가 없습니다.</p>
+        <ReportMessage>평가한 구간에서 탐지된 이상징후가 없습니다.</ReportMessage>
       )}
-    </>
+    </AnalysisSection>
   );
 }
 
@@ -647,7 +720,11 @@ function AnalysisDetail({ tab, data, applied, revision }) {
     case "merchants":
       return (
         <ModelResult output={data} empty="기준일까지 연속 관측 요건을 충족한 입점사가 없습니다.">
-          {(rows) => <MerchantClusters rows={rows} />}
+          {(rows) => (
+            <AnalysisSection title="입점사 군집 분포와 특성">
+              <MerchantClusters rows={rows} />
+            </AnalysisSection>
+          )}
         </ModelResult>
       );
     default:
@@ -770,8 +847,8 @@ function ReportTabs({ tab, onSelect }) {
 
 /**
  * 담당자: 최윤하
- * 날짜: 2026-12-06
- * 기능: 입력한 기간과 정보계 필터를 적용해 통계와 모델 결과를 각각 갱신합니다.
+ * 날짜: 2026-12-07
+ * 기능: 리포트 필터와 금융 AI 탭을 연결하고 선택한 분석 결과를 표시합니다.
  */
 function Reports() {
   const [tab, setTab] = useState("statistics");
@@ -794,8 +871,11 @@ function Reports() {
   }, [defaultEndDate]);
 
   const query = applied ? queryFor(applied) : null;
+  const filtersChanged = Boolean(applied && String(queryFor(draft)) !== String(query));
   const analysis = useReport(
-    query ? `${reportPaths[tab]}?${query}${tab === "forecast" ? `&horizon=${horizon}` : ""}` : null,
+    query && reportPaths[tab]
+      ? `${reportPaths[tab]}?${query}${tab === "forecast" ? `&horizon=${horizon}` : ""}`
+      : null,
     revision,
   );
   const rules = useReport(
@@ -825,119 +905,163 @@ function Reports() {
     setRevision((current) => current + 1);
   };
 
+  if (tab === "chat") {
+    return (
+      <>
+        <ReportTabs tab={tab} onSelect={setTab} />
+        <div
+          id="report-analysis"
+          role="tabpanel"
+          aria-labelledby="report-tab-chat"
+          style={tabPanelStyle}
+        >
+          <FinancialChat view={{ AnalysisSection, ReportTable, TimeChart, Distribution }} />
+        </div>
+      </>
+    );
+  }
+
   return (
     <>
       <ReportTabs tab={tab} onSelect={setTab} />
-      <form
-        style={{ marginTop: 14 }}
-        className="filter-bar"
-        onSubmit={apply}
-        aria-label="리포트 조회 조건"
-      >
-        <label>
-          시작일{" "}
-          <input
-            type="date"
-            name="start_date"
-            value={draft.start_date}
-            onChange={change}
-            required
-          />
-        </label>
-        <label>
-          종료일{" "}
-          <input type="date" name="end_date" value={draft.end_date} onChange={change} required />
-        </label>
-        <select aria-label="업종" name="industry" value={draft.industry} onChange={change}>
-          <option value="">업종 전체</option>
-          {filters?.industries.map((value) => (
-            <option key={value}>{value}</option>
-          ))}
-        </select>
-        <select aria-label="플랫폼" name="platform_id" value={draft.platform_id} onChange={change}>
-          <option value="">플랫폼 전체</option>
-          {filters?.platforms.map((value) => (
-            <option key={value}>{value}</option>
-          ))}
-        </select>
-        <select
-          aria-label="입점사"
-          name="merchant_id"
-          value={draft.merchant_id}
-          onChange={change}
-          disabled={!draft.platform_id}
-        >
-          <option value="">입점사 전체</option>
-          {merchants?.map(({ merchant_id }) => (
-            <option key={merchant_id}>{merchant_id}</option>
-          ))}
-        </select>
-        <Button type="submit" variant="ghost">
-          조건 적용
-        </Button>
-      </form>
-      {validation && <p role="alert">{validation}</p>}
-      {latest && (
-        <p>
-          최신 관측 완료일 {latest}
-          {filters.latest_observation_loaded_at &&
-            ` · 마지막 정보계 적재 ${dateTime.format(new Date(filters.latest_observation_loaded_at))}`}
-        </p>
-      )}
-      {options.error && <p role="status">업종·플랫폼·입점사 필터를 불러오지 못했습니다.</p>}
-      {options.data?.status === "NO_DATA" && (
-        <p role="status">현재 연결된 정보계에서 조회 가능한 결제·정산 데이터가 없습니다.</p>
-      )}
-      <div
-        id="report-analysis"
-        role="tabpanel"
-        aria-labelledby={`report-tab-${tab}`}
-        style={tabPanelStyle}
-      >
-        {applied && tab === "forecast" && (
-          <div className="filter-bar">
-            <select
-              aria-label="예측 기간"
-              value={horizon}
-              onChange={(event) => setHorizon(Number(event.target.value))}
-            >
-              <option value={7}>7일</option>
-              <option value={30}>30일</option>
+      <div className="report-insights">
+        <form className="filter-bar report-filters" onSubmit={apply} aria-label="리포트 조회 조건">
+          <label>
+            <span>시작일</span>
+            <input
+              type="date"
+              name="start_date"
+              value={draft.start_date}
+              onChange={change}
+              required
+            />
+          </label>
+          <label>
+            <span>종료일</span>
+            <input type="date" name="end_date" value={draft.end_date} onChange={change} required />
+          </label>
+          <label>
+            <span>업종</span>
+            <select aria-label="업종" name="industry" value={draft.industry} onChange={change}>
+              <option value="">업종 전체</option>
+              {filters?.industries.map((value) => (
+                <option key={value}>{value}</option>
+              ))}
             </select>
+          </label>
+          <label>
+            <span>플랫폼</span>
+            <select
+              aria-label="플랫폼"
+              name="platform_id"
+              value={draft.platform_id}
+              onChange={change}
+            >
+              <option value="">플랫폼 전체</option>
+              {filters?.platforms.map((value) => (
+                <option key={value}>{value}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            <span>입점사</span>
+            <select
+              aria-label="입점사"
+              name="merchant_id"
+              value={draft.merchant_id}
+              onChange={change}
+              disabled={!draft.platform_id}
+            >
+              <option value="">입점사 전체</option>
+              {merchants?.map(({ merchant_id }) => (
+                <option key={merchant_id}>{merchant_id}</option>
+              ))}
+            </select>
+          </label>
+          <Button type="submit">조건 적용</Button>
+        </form>
+        {validation && <ReportMessage error>{validation}</ReportMessage>}
+        {applied && (
+          <div className="report-context">
+            <p>
+              <strong>적용 기간</strong> {applied.start_date} ~ {applied.end_date}
+            </p>
+            {latest && (
+              <p>
+                <strong>최신 관측 완료일</strong> {latest}
+              </p>
+            )}
+            {filters?.latest_observation_loaded_at && (
+              <p>
+                <strong>마지막 정보계 적재</strong>{" "}
+                {dateTime.format(new Date(filters.latest_observation_loaded_at))}
+              </p>
+            )}
           </div>
         )}
-        {applied ? (
-          tab === "payments" ? (
-            <PaymentAnalysis clustering={analysis} rules={rules} />
-          ) : (
-            <ReportState result={analysis}>
-              {(data) => (
-                <>
-                  {data.metadata?.through && (
-                    <p>
-                      분석 기준일 {data.metadata.through}
-                      {data.metadata.latest_observed_date &&
-                        ` · 선택 범위 최신 관측일 ${data.metadata.latest_observed_date}`}
-                    </p>
-                  )}
-                  <AnalysisDetail
-                    key={tab}
-                    tab={tab}
-                    data={data}
-                    applied={applied}
-                    revision={revision}
-                  />
-                </>
-              )}
-            </ReportState>
-          )
-        ) : (
-          <p role="status">
-            {options.data || options.error
-              ? "조회 기간을 선택해 주세요."
-              : "최신 관측 완료일을 확인하고 있습니다."}
-          </p>
+        {filtersChanged && <ReportMessage>조건을 적용하면 아래 결과가 갱신됩니다.</ReportMessage>}
+        {options.error && (
+          <ReportMessage error>업종·플랫폼·입점사 필터를 불러오지 못했습니다.</ReportMessage>
         )}
+        {options.data?.status === "NO_DATA" && (
+          <ReportMessage>
+            현재 연결된 정보계에서 조회 가능한 결제·정산 데이터가 없습니다.
+          </ReportMessage>
+        )}
+        <div
+          id="report-analysis"
+          role="tabpanel"
+          aria-labelledby={`report-tab-${tab}`}
+          style={{ ...tabPanelStyle, paddingTop: 4 }}
+        >
+          {applied && tab === "forecast" && (
+            <div className="filter-bar report-model-controls">
+              <label>
+                <span>예측 기간</span>
+                <select
+                  aria-label="예측 기간"
+                  value={horizon}
+                  onChange={(event) => setHorizon(Number(event.target.value))}
+                >
+                  <option value={7}>7일</option>
+                  <option value={30}>30일</option>
+                </select>
+              </label>
+            </div>
+          )}
+          {applied ? (
+            tab === "payments" ? (
+              <PaymentAnalysis clustering={analysis} rules={rules} />
+            ) : (
+              <ReportState result={analysis}>
+                {(data) => (
+                  <>
+                    {data.metadata?.through && (
+                      <p className="report-meta">
+                        분석 기준일 {data.metadata.through}
+                        {data.metadata.latest_observed_date &&
+                          ` · 선택 범위 최신 관측일 ${data.metadata.latest_observed_date}`}
+                      </p>
+                    )}
+                    <AnalysisDetail
+                      key={tab}
+                      tab={tab}
+                      data={data}
+                      applied={applied}
+                      revision={revision}
+                    />
+                  </>
+                )}
+              </ReportState>
+            )
+          ) : (
+            <ReportMessage>
+              {options.data || options.error
+                ? "조회 기간을 선택해 주세요."
+                : "최신 관측 완료일을 확인하고 있습니다."}
+            </ReportMessage>
+          )}
+        </div>
       </div>
     </>
   );
