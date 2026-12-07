@@ -7,13 +7,14 @@ import { apiFetch } from "@/utils/api.js";
 /**
  * 담당자: 최종관
  * 날짜: 2026-12-07
- * 기능: 정산 운영 화면에서 날짜를 고르고 PG 마감 → 대외계 수집 → 정산 → 지급(환불 처리 포함) 4단계를 실행 중인 날짜·단계와 함께 순서대로 실행하며, 5초마다 진행 상태를 확인해 다른 담당자가 실행 중이면 버튼을 잠그고 끝나면 새로고침 없이 다음 단계로 넘어가며 진행 상황과 단계별 결과를 보여 주고, 고른 날짜와 단계 완료를 화면 아래쪽 정산 현황에 알립니다.
- *       이미 끝난 단계는 DB에 남은 입금·정산 기록으로 결과를 다시 보여 줍니다.
+ * 기능: 정산 모의 시연 화면에서 기준 날짜를 한 번 정한 뒤(그 전 거래분은 시작 준비로 처리), "12월 2일 정산 실행 (12/1 거래분)"처럼 정산일과 거래분을 밝힌 버튼을 누를 때마다 다음 거래일의 PG 마감 → 대외계 수집 → 정산 → 지급(환불 처리 포함) 4단계를 3초 간격으로 이어서 실행하며 진행 중인 단계에 불·로딩 표시를, 다음 단계에 깜빡임을 보여 주고, 5초마다 진행 상태를 확인해 다른 담당자가 실행 중이면 정산 실행 버튼을 잠그며, 보여 주는 날짜·처리한 날짜 목록과 단계 완료를 화면 아래쪽 정산 현황에 알립니다.
+ *       이미 끝난 단계는 DB에 남은 입금·정산 기록으로 결과를 다시 보여 줍니다. 기준 날짜 기본값은 11/30이고, 시작 준비만 끝난 상태에서는 아래쪽 조회 날짜에 실행한 날짜를 넣지 않습니다.
  */
 import { useEffect, useRef, useState } from "react";
 import Button from "../../../../components/ui/Button.jsx";
 import Panel from "../../../../components/ui/Panel.jsx";
 import { money } from "../../../../utils/format.js";
+import { addDays, dayLabel, prepLabel, runDay, settleLabel, shortDay } from "./settleDay.js";
 
 const STEPS = [
   {
@@ -22,6 +23,8 @@ const STEPS = [
     label: "PG 마감",
     desc: "PG사 결제 마감·입금 배치 생성",
     path: "pg-close",
+    detail:
+      "PG사가 그날 승인된 카드 결제를 마감하고, 플랫폼별로 묶은 입금 명세를 만들어 결제 대금을 은행 정산 재원 계좌로 보냅니다.",
   },
   {
     key: "COLLECT",
@@ -29,6 +32,8 @@ const STEPS = [
     label: "대외계 수집",
     desc: "주문·결제·입금 자료를 은행으로 수집",
     path: "external-collect",
+    detail:
+      "은행 대외계가 플랫폼의 주문·이용 완료 정보와 PG의 결제·입금 명세를 받아, 위변조 여부(서명)를 확인한 뒤 은행에 저장합니다.",
   },
   {
     key: "SETTLE",
@@ -36,6 +41,8 @@ const STEPS = [
     label: "정산",
     desc: "정산 금액 계산과 자동 승인",
     path: "settle",
+    detail:
+      "주문과 결제를 한 건씩 맞춰 보고, 이용 완료·승인 계약·업체 상태를 확인해 지급할 금액을 계산하고 자동 승인합니다. 조건이 맞지 않으면 보류합니다.",
   },
   {
     key: "PAYOUT",
@@ -43,17 +50,11 @@ const STEPS = [
     label: "지급",
     desc: "지급 예정일이 된 건 송금 · 환불 처리",
     path: "payout",
+    detail:
+      "지급 예정일이 된 승인 건을 입점사와 플랫폼 계좌로 송금하고, 고객이 취소한 건은 결제 대금을 고객에게 환불합니다.",
   },
 ];
-const DAYS_SHOWN = 8;
 
-/** "2026-12-01"에 n일을 더한 날짜 문자열을 돌려줍니다(시간대 영향 없이 계산). */
-function addDays(date, n) {
-  const [y, m, d] = date.split("-").map(Number);
-  return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
-}
-const dayLabel = (date) =>
-  `${Number(date.slice(5, 7))}월 ${Number(date.slice(8, 10))}일`;
 const won = (amount) => money(Math.round(Number(amount ?? 0)));
 
 /** 단계 응답을 화면에 보여 줄 한 줄 요약으로 바꿉니다. */
@@ -118,30 +119,55 @@ async function callApi(path, body) {
   return result;
 }
 
+const PAUSE_MS = 3000;
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 export default function DailySettlementSteps({
   onDateChange,
+  onDaysChange,
+  onStartedChange,
   onStepDone,
   onRunningChange,
   requests = [],
 }) {
   const [progress, setProgress] = useState(null);
-  const [selected, setSelected] = useState(null);
-  const [startDate, setStartDate] = useState("2026-12-01");
+  // 화면에 보여 주는 날짜. 하루를 다 끝내면 다음 정산 실행을 누를 때까지 그날 결과를 그대로 보여 줍니다.
+  const [view, setView] = useState(null);
+  const [startDate, setStartDate] = useState("2026-11-30");
   const [running, setRunning] = useState(null);
+  // 단계가 끝나고 다음 단계로 넘어가기 전 3초 동안 깜빡이는 단계.
+  const [blink, setBlink] = useState(null);
+  const [busy, setBusy] = useState(false);
   const [results, setResults] = useState({});
   const [error, setError] = useState("");
   const [deposits, setDeposits] = useState(null);
   const [day, setDay] = useState(null);
   const doneCount = useRef(null);
-  const nextDate = useRef(null);
-  const selectedRef = useRef(null);
-  selectedRef.current = selected;
+  const viewRef = useRef(null);
+  const busyRef = useRef(false);
+  const alive = useRef(true);
+  viewRef.current = view;
+  busyRef.current = busy;
+  // 개발 모드(StrictMode)는 화면을 붙였다 떼었다 다시 붙이므로, 붙을 때마다 다시 켜 둬야 이어서 진행이 멈추지 않습니다.
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+
+  /** 하루가 다 끝났으면 그날을, 아니면 다음에 처리할 날짜를 보여 줄 날짜로 고릅니다. */
+  function viewDate(now) {
+    // 시작 준비는 정산 실행이 아니므로 보여 줄 날짜를 고를 때 빼고 봅니다.
+    const last = now.completed?.filter((c) => c.step !== "START").at(-1);
+    return now.nextStep === "PG_CLOSE" && last ? last.date : now.nextDate;
+  }
 
   async function load() {
     try {
       const now = await callApi("progress");
       setProgress(now);
-      setSelected((current) => current ?? now.nextDate);
+      setView((current) => current ?? (now.startDate ? viewDate(now) : null));
       return now;
     } catch (cause) {
       setError(cause.message);
@@ -155,25 +181,20 @@ export default function DailySettlementSteps({
   /**
    * 담당자: 최종관
    * 날짜: 2026-12-07
-   * 기능: 5초마다 진행 상태를 확인합니다. 다른 담당자가 단계를 끝내면 고른 날짜의 결과와 아래 현황을 새로고침 없이 다시 불러옵니다.
+   * 기능: 5초마다 진행 상태를 확인합니다. 다른 담당자가 단계를 끝내거나 다른 날짜를 처리하기 시작하면 새로고침 없이 그 날짜와 결과를 보여 줍니다.
    */
   useEffect(() => {
     const timer = setInterval(async () => {
-      if (document.hidden) return;
+      if (document.hidden || busyRef.current) return;
       const now = await load();
       const count = now?.completed?.length;
       if (count === undefined) return;
-      // 보고 있던 날짜가 다른 담당자 처리로 끝났으면 다음 처리 날짜로 옮깁니다.
-      if (
-        nextDate.current &&
-        now.nextDate !== nextDate.current &&
-        selectedRef.current === nextDate.current
-      )
-        setSelected(now.nextDate);
-      nextDate.current = now.nextDate;
+      if (now.running && now.running.step !== "START")
+        setView(now.running.date);
       if (doneCount.current !== null && count !== doneCount.current) {
-        loadDeposits(selectedRef.current);
-        loadDay(selectedRef.current);
+        if (!now.running) setView(viewDate(now));
+        loadDeposits(viewRef.current);
+        loadDay(viewRef.current);
         onStepDone?.();
       }
       doneCount.current = count;
@@ -181,22 +202,35 @@ export default function DailySettlementSteps({
     return () => clearInterval(timer);
   }, []);
   useEffect(() => {
-    if (progress) {
-      doneCount.current = progress.completed.length;
-      nextDate.current = progress.nextDate;
-    }
-  }, [progress?.completed?.length, progress?.nextDate]);
+    if (progress) doneCount.current = progress.completed.length;
+  }, [progress?.completed?.length]);
 
-  // 내 화면에서 누른 작업이 아니면서 서버가 실행 중이라고 알려 준 작업. 다른 담당자(또는 다른 탭)가 누른 것입니다.
-  const other = running === null ? (progress?.running ?? null) : null;
+  // 내 화면에서 진행하는 중이 아닌데 서버가 실행 중이라고 알려 준 작업. 다른 담당자(또는 다른 탭)가 누른 것입니다.
+  const other = busy ? null : (progress?.running ?? null);
+  // 아래쪽에서 고를 수 있게 실제로 정산을 실행한(또는 실행 중인) 거래일 목록을 알립니다. 시작 준비는 넣지 않습니다.
+  const dayList = [
+    ...new Set([
+      ...(progress?.completed ?? []).filter((c) => c.step !== "START").map((c) => c.date),
+      ...(busy && view ? [view] : []),
+    ]),
+  ].sort();
   useEffect(() => {
-    if (selected) onDateChange?.(selected);
-  }, [selected]);
-  // 단계가 도는 동안 아래 문제 유형별 현황이 실시간으로 숫자를 갱신하고,
-  // 실시간 처리 로그가 어느 날짜·단계에서 생긴 기록인지 표시하도록 실행 중인 단계를 알립니다(담당자: 최종관, 2026-12-07).
-  // 다른 담당자가 실행 중인 단계도 알려, 실시간 처리 로그가 그 단계 기록으로 표시하게 합니다(담당자: 최종관, 2026-12-07).
+    onDaysChange?.(dayList);
+  }, [dayList.join()]);
+  // 최종관 2026-12-07: 서버 기준으로 시작 준비를 했는지(또는 하는 중인지) 알립니다. 아래 로그가 예전 기록을 지울지 정할 때 씁니다.
+  const started = progress
+    ? Boolean(progress.startDate) || progress.running?.step === "START" || busy
+    : null;
+  useEffect(() => {
+    onStartedChange?.(started);
+  }, [started]);
+  // 아직 실행하지 않은 날짜는 아래쪽에 보내지 않습니다(실행 전 상태로 보입니다).
+  useEffect(() => {
+    onDateChange?.(view && dayList.includes(view) ? view : (dayList.at(-1) ?? null));
+  }, [view, dayList.join()]);
+  // 단계가 도는 동안 아래 문제 유형별 현황과 실시간 처리 로그가 어느 날짜·단계 기록인지 알 수 있게 실행 중인 단계를 알립니다.
   const activeKey = running
-    ? `${running}|${running === "START" ? startDate : selected}`
+    ? `${running}|${running === "START" ? startDate : view}`
     : other
       ? `${other.step}|${other.date}`
       : null;
@@ -204,12 +238,12 @@ export default function DailySettlementSteps({
     if (running)
       onRunningChange?.({
         step: running,
-        date: running === "START" ? startDate : selected,
+        date: running === "START" ? startDate : view,
       });
     else if (other) onRunningChange?.({ step: other.step, date: other.date });
     else onRunningChange?.(null);
   }, [activeKey]);
-  async function loadDeposits(date = selected) {
+  async function loadDeposits(date = view) {
     if (!date) return;
     try {
       setDeposits(await callApi(`deposits?date=${date}`));
@@ -217,8 +251,8 @@ export default function DailySettlementSteps({
       setDeposits(null);
     }
   }
-  /** 고른 날짜의 ④ 지급 구간에 끝난 지급·환불 합계. 아직 지급 전이면 비웁니다. */
-  async function loadDay(date = selected) {
+  /** 보여 주는 날짜의 ④ 지급 구간에 끝난 지급·환불 합계. 아직 지급 전이면 비웁니다. */
+  async function loadDay(date = view) {
     if (!date) return;
     try {
       const window = await callApi(`payout-window?date=${date}`);
@@ -235,17 +269,17 @@ export default function DailySettlementSteps({
   useEffect(() => {
     setDeposits(null);
     setDay(null);
-    loadDeposits(selected);
-    loadDay(selected);
-  }, [selected]);
+    loadDeposits(view);
+    loadDay(view);
+  }, [view]);
 
   const isDone = (date, step) =>
     (progress?.completed ?? []).some((c) => c.date === date && c.step === step);
 
   /**
    * 담당자: 최종관
-   * 날짜: 2026-12-05
-   * 기능: 첫 처리 날짜를 정하고, 그 전날까지의 자료를 서버가 미리 마감·수집하게 합니다.
+   * 날짜: 2026-12-07
+   * 기능: 기준 날짜를 한 번 정하고, 그 전날까지의 자료를 서버가 미리 마감·수집하게 합니다.
    */
   async function start() {
     setError("");
@@ -253,7 +287,7 @@ export default function DailySettlementSteps({
     try {
       const now = await callApi("start", { date: startDate });
       setProgress(now);
-      setSelected(now.nextDate);
+      setView(now.nextDate);
     } catch (cause) {
       setError(cause.message);
     } finally {
@@ -263,38 +297,59 @@ export default function DailySettlementSteps({
 
   /**
    * 담당자: 최종관
-   * 날짜: 2026-12-05
-   * 기능: 고른 날짜의 단계를 실행하고 결과 요약을 남긴 뒤 진행 상황을 다시 불러옵니다.
-   *       수집은 그날 하루치를 다음 날 00:00 기준으로 가져옵니다.
+   * 날짜: 2026-12-07
+   * 기능: 다음 처리 날짜의 남은 단계를 PG 마감 → 대외계 수집 → 정산 → 지급 순서로 이어서 실행합니다.
+   *       한 단계가 끝나면 다음 단계를 3초 동안 깜빡여 넘어가는 것을 보여 주고, 하루 4단계를 마치면 멈춥니다.
+   *       수집은 그날 하루치를 다음 날 00:00 기준으로 가져오며, 실패하면 그 단계에서 멈추고 정산 실행을 다시 눌러 이어 갈 수 있습니다.
    */
-  async function runStep(step) {
+  async function resume() {
+    const date = progress.nextDate;
+    const first = STEPS.findIndex((s) => s.key === progress.nextStep);
     setError("");
-    setRunning(step.key);
+    setView(date);
+    setBusy(true);
     try {
-      const body =
-        step.key === "COLLECT"
-          ? { asOf: `${addDays(selected, 1)}T00:00:00` }
-          : { date: selected };
-      const result = await callApi(step.path, body);
-      setResults((prev) => ({
-        ...prev,
-        [`${selected}|${step.key}`]: summarize(step.key, result),
-      }));
-      await load();
-      loadDeposits();
-      loadDay();
-      onStepDone?.();
-    } catch (cause) {
-      setError(cause.message);
-      await load();
+      for (let i = first; i < STEPS.length; i++) {
+        const step = STEPS[i];
+        if (i > first) {
+          setBlink(step.key);
+          await sleep(PAUSE_MS);
+          setBlink(null);
+          if (!alive.current) return;
+        }
+        setRunning(step.key);
+        try {
+          const body =
+            step.key === "COLLECT"
+              ? { asOf: `${addDays(date, 1)}T00:00:00` }
+              : { date };
+          const result = await callApi(step.path, body);
+          setResults((prev) => ({
+            ...prev,
+            [`${date}|${step.key}`]: summarize(step.key, result),
+          }));
+          await load();
+          loadDeposits(date);
+          loadDay(date);
+          onStepDone?.();
+        } catch (cause) {
+          setError(cause.message);
+          await load();
+          return;
+        } finally {
+          setRunning(null);
+        }
+      }
     } finally {
-      setRunning(null);
+      setBlink(null);
+      setBusy(false);
     }
   }
 
+  const TITLE = "정산 모의 시연";
   if (!progress)
     return (
-      <Panel title="날짜별 정산 처리">
+      <Panel title={TITLE} className="demo-panel">
         {error ? (
           <p className="notice orange">{error}</p>
         ) : (
@@ -305,7 +360,7 @@ export default function DailySettlementSteps({
 
   if (!progress.enabled)
     return (
-      <Panel title="날짜별 정산 처리">
+      <Panel title={TITLE} className="demo-panel">
         <p className="notice orange">
           자동 마감·수집이 켜져 있어 날짜별 정산을 진행할 수 없습니다. 서버
           설정을 확인해 주세요.
@@ -315,9 +370,9 @@ export default function DailySettlementSteps({
 
   if (!progress.startDate)
     return (
-      <Panel title="날짜별 정산 처리">
+      <Panel title={TITLE} className="demo-panel">
         <div className="daily-start">
-          <span>처리 시작일</span>
+          <span>기준 날짜</span>
           <input
             type="date"
             value={startDate}
@@ -327,122 +382,108 @@ export default function DailySettlementSteps({
             onClick={start}
             disabled={running !== null || other !== null || !startDate}
           >
-            {running === "START" || other ? "준비 중…" : "시작일 정하기"}
+            {running === "START" || other
+              ? "준비 중…"
+              : `기준 날짜 정하기 (${prepLabel(startDate || "")})`}
           </Button>
+          {(running === "START" || other) && <span className="demo-spinner" />}
         </div>
         {other && <OtherRunning other={other} />}
         <p className="notice blue">
           <b>안내</b>
           <span>
-            시작일 전날까지의 결제·입금 자료를 먼저 모두 마감하고 수집합니다.
-            시작일은 한 번만 정할 수 있습니다.
+            기준 날짜 이전 거래분({shortDay(startDate)} 이전)의 결제·입금 자료를
+            먼저 모두 마감하고 수집합니다. 기준 날짜는 한 번만 정할 수 있고, 그
+            뒤로는 정산 실행을 누를 때마다 전날 거래분을 하루씩 정산합니다(예:
+            {" "}{settleLabel(startDate)}).
           </span>
         </p>
         {error && <p className="notice orange">{error}</p>}
       </Panel>
     );
 
-  const days = Array.from(
-    {
-      length: Math.max(
-        DAYS_SHOWN,
-        Math.round(
-          (Date.parse(progress.nextDate) - Date.parse(progress.startDate)) /
-            864e5,
-        ) + 1,
-      ),
-    },
-    (_, i) => addDays(progress.startDate, i),
-  );
-  const dayState = (date) =>
-    STEPS.every((s) => isDone(date, s.key))
-      ? "done"
-      : date === progress.nextDate
-        ? "current"
-        : "waiting";
-  const canRun = (step) =>
-    running === null &&
-    other === null &&
-    selected === progress.nextDate &&
-    step.key === progress.nextStep;
+  const shown = view ?? progress.nextDate;
+  const dayDone = STEPS.every((s) => isDone(shown, s.key));
+  const canResume = !busy && other === null;
+  const stepState = (step) => {
+    if (running === step.key) return "active";
+    if (other && other.step === step.key && other.date === shown)
+      return "active";
+    if (blink === step.key) return "blink";
+    if (isDone(shown, step.key)) return "done";
+    return "";
+  };
 
   return (
     <Panel
-      title="날짜별 정산 처리"
+      title={TITLE}
+      className="demo-panel"
       action={
         <span className="muted">
-          다음 처리: {dayLabel(progress.nextDate)}{" "}
-          {STEPS.find((s) => s.key === progress.nextStep)?.label}
+          기준 날짜 {dayLabel(progress.startDate)} ·{" "}
+          {prepLabel(progress.startDate)} 완료
         </span>
       }
     >
-      <div className="daily-dates">
-        {days.map((date) => (
-          <button
-            key={date}
-            type="button"
-            className={`daily-date ${dayState(date)} ${selected === date ? "selected" : ""}`}
-            onClick={() => setSelected(date)}
-          >
-            <b>{dayLabel(date)}</b>
-            <small>
-              {
-                { done: "완료", current: "진행 중", waiting: "대기" }[
-                  dayState(date)
-                ]
-              }
-            </small>
-          </button>
-        ))}
+      <div className="demo-bar">
+        <div>
+          <small>정산 날짜</small>
+          <b>{runDay(shown)}</b>
+          <em className="demo-trade-day">{shortDay(shown)} 거래분</em>
+          <span className={`demo-day-state ${busy || other ? "active" : dayDone ? "done" : ""}`}>
+            {busy || other
+              ? "처리 중"
+              : dayDone
+                ? "완료"
+                : shown === progress.nextDate &&
+                    progress.nextStep !== "PG_CLOSE"
+                  ? `${STEPS.find((s) => s.key === progress.nextStep)?.label}부터 이어서 진행`
+                  : "대기"}
+          </span>
+        </div>
+        <Button onClick={resume} disabled={!canResume}>
+          {busy || other
+            ? "처리 중…"
+            : `${runDay(progress.nextDate)} 정산 실행 (${shortDay(progress.nextDate)} 거래분)`}
+        </Button>
       </div>
 
       <div className="daily-steps">
         {STEPS.map((step) => {
-          const done = isDone(selected, step.key);
+          const state = stepState(step);
           const summary =
-            results[`${selected}|${step.key}`] ??
-            (done ? pastSummary(step.key, deposits, requests, day) : null);
+            results[`${shown}|${step.key}`] ??
+            (isDone(shown, step.key)
+              ? pastSummary(step.key, deposits, requests, day)
+              : null);
           return (
-            <div
-              key={step.key}
-              className={`daily-step ${done ? "done" : canRun(step) ? "current" : ""}`}
-            >
+            <div key={step.key} className={`daily-step ${state}`}>
+              {state === "active" && (
+                <span className="demo-spinner" aria-label="처리 중" />
+              )}
               <div>
                 <b>
                   {step.no} {step.label}
                 </b>
                 <small>{step.desc}</small>
+                <em className="daily-step-detail">{step.detail}</em>
                 {summary && <p>{summary}</p>}
               </div>
-              {done ? (
-                <span className="daily-step-done">완료</span>
-              ) : (
-                <Button onClick={() => runStep(step)} disabled={!canRun(step)}>
-                  {running === step.key ||
-                  (other?.step === step.key && other?.date === selected)
-                    ? "처리 중…"
-                    : "실행"}
-                </Button>
-              )}
+              <span className={`daily-step-state ${state}`}>
+                {{ active: "처리 중", blink: "다음 단계", done: "완료" }[
+                  state
+                ] ?? "대기"}
+              </span>
             </div>
           );
         })}
       </div>
 
       {other && <OtherRunning other={other} />}
-      {selected !== progress.nextDate && dayState(selected) === "waiting" && (
-        <p className="notice">
-          <b>순서</b>
-          <span>
-            {dayLabel(progress.nextDate)}을 먼저 끝내야 {dayLabel(selected)}{" "}
-            단계를 실행할 수 있습니다.
-          </span>
-        </p>
-      )}
       {error && (
         <p className="notice orange">
           <b>확인 필요</b>
-          <span>{error}</span>
+          <span>{error} 정산 실행을 다시 누르면 멈춘 단계부터 이어서 진행합니다.</span>
         </p>
       )}
     </Panel>
@@ -457,8 +498,8 @@ export default function DailySettlementSteps({
 function OtherRunning({ other }) {
   const label =
     other.step === "START"
-      ? "시작 준비"
-      : (STEPS.find((s) => s.key === other.step)?.label ?? other.step);
+      ? prepLabel(other.date)
+      : `${settleLabel(other.date)} ${STEPS.find((s) => s.key === other.step)?.label ?? other.step}`;
   const since = new Date(other.startedAt).toLocaleTimeString("ko-KR", {
     hour: "2-digit",
     minute: "2-digit",
@@ -469,8 +510,7 @@ function OtherRunning({ other }) {
     <p className="notice blue">
       <b>처리 중</b>
       <span>
-        다른 담당자가 {dayLabel(other.date)} {label}
-        {other.step === "START" ? "를" : "을"} 실행 중입니다({since} 시작).
+        다른 담당자가 {label}을 실행 중입니다({since} 시작).
         끝나면 이 화면도 자동으로 다음 단계로 넘어갑니다.
       </span>
     </p>

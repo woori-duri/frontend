@@ -35,6 +35,21 @@ const emptyBankData = {
   merchant: [],
   review_history: [],
 };
+const parseJson = (value) => (typeof value === "string" ? JSON.parse(value) : value);
+/**
+ * 담당자: 최종관
+ * 날짜: 2026-12-07
+ * 기능: 저장된 지급보류 설정(초기 자료는 rate_percent, 화면 저장분은 hold_rate)을 화면 형식으로 맞춥니다.
+ */
+function toEditorHold(policy) {
+  if (!policy) return { enabled: false, hold_rate: 0, reason: "" };
+  return {
+    enabled: Boolean(policy.enabled),
+    hold_rate: Number(policy.hold_rate ?? policy.rate_percent ?? 0),
+    reason: policy.reason || "",
+  };
+}
+
 export default function useBankConsole() {
   const [db, setDb] = useState(() => ({
       ...clone(sourceDatabase),
@@ -46,6 +61,7 @@ export default function useBankConsole() {
     [pw, setPw] = useState(""),
     [page, setPage] = useState(() => bankPageFromLocation(window.location)),
     [view, setView] = useState("list"),
+    [detailReturnPage, setDetailReturnPage] = useState(null),
     [selected, setSelected] = useState(null),
     [edit, setEdit] = useState(null),
     [step, setStep] = useState(1),
@@ -100,7 +116,8 @@ export default function useBankConsole() {
         override_fields: parse(row.override_fields) || {},
         final_fields: editorFields,
         api_draft: originalDraft,
-        hold_policy: parse(row.hold_policy) || { enabled: false, hold_rate: 0, reason: "" },
+        // 최종관 2026-12-07: 초기 자료의 보류율(rate_percent)도 화면 칸(hold_rate)으로 읽습니다.
+        hold_policy: toEditorHold(parse(row.hold_policy)),
         industry_snapshot: editorFields,
         db_managed: true,
         created_by: null,
@@ -354,6 +371,7 @@ export default function useBankConsole() {
     setEdit(null);
     setPage(p);
     setView("list");
+    setDetailReturnPage(null);
     setSelected(null);
     setQ("");
     setFilter("all");
@@ -369,6 +387,7 @@ export default function useBankConsole() {
    */
   function open(t, p = "industry") {
     if (!canAccessBankPage(user, p) || !t) return;
+    if (view !== "edit") setDetailReturnPage(page);
     navigateTo(`/bank/${p}`);
     setPage(p);
     setEdit(clone(t));
@@ -378,6 +397,7 @@ export default function useBankConsole() {
     setStep(p === "platform" ? 3 : 1);
     setDetailTab("policy");
   }
+  const returnFromDetail = () => go(detailReturnPage || page);
   /**
    * 담당자: 김수아
    * 날짜: 2026-11-24
@@ -515,8 +535,8 @@ export default function useBankConsole() {
    */
   /**
    * 담당자: 최종관
-   * 날짜: 2026-12-06
-   * 기능: 은행 DB에 이미 있는 플랫폼은 그 플랫폼의 새 버전 템플릿으로, 없는 이름은 새 플랫폼으로 진행합니다. 심사 중인 템플릿이 있는 플랫폼만 막고, 버전은 기존 버전 다음 번호로 정합니다.
+   * 날짜: 2026-12-07
+   * 기능: 은행 DB에 이미 있는 플랫폼은 그 플랫폼의 새 버전 템플릿으로, 없는 이름은 새 플랫폼으로 진행합니다. 심사 중인 템플릿이 있는 플랫폼만 막고, 버전은 기존 버전 다음 번호로 정하며, 기존 플랫폼은 가장 최근 승인 버전의 지급보류 설정을 이어받습니다.
    */
   async function linkPlatform() {
     if (!writer) return;
@@ -574,7 +594,20 @@ export default function useBankConsole() {
       override_fields: {},
       final_fields: clone(fields),
       api_draft: b.api_draft,
-      hold_policy: { enabled: false, hold_rate: 0, reason: "" },
+      // 기존 플랫폼의 새 버전은 가장 최근 승인 버전의 지급보류 설정을 이어받는다(지급보류는 업종이 아니라 플랫폼 설정).
+      hold_policy: isNew
+        ? { enabled: false, hold_rate: 0, reason: "" }
+        : toEditorHold(
+            parseJson(
+              sameName
+                .filter(
+                  (x) =>
+                    x.status === "APPROVED" && Number(x.platform_id) === Number(platformId),
+                )
+                .sort((x, y) => Number(y.platform_template_id) - Number(x.platform_template_id))[0]
+                ?.hold_policy,
+            ),
+          ),
       rejection_reason: null,
     };
     // 기존 플랫폼은 목록에서 불러온 항목(은행 업종 ID)을 이 항목으로 바꿔 화면 업종이 섞이지 않게 한다.
@@ -724,7 +757,8 @@ export default function useBankConsole() {
   async function savePlatform(submit) {
     const current = resolvePlatform();
     if (!canEditTemplate(user, current)) return;
-    let error = submit ? validate(edit.final_fields) : "";
+    // 최종관 2026-12-07: 플랫폼 템플릿은 공제율까지 필수로 검사한다.
+    let error = submit ? validate(edit.final_fields, { platform: true }) : "";
     const h = edit.hold_policy;
     // 최종관 2026-12-06: 지급보류를 필수로 바꿔, 끈 상태로는 플랫폼 템플릿 승인 요청을 보내지 않는다.
     if (
@@ -961,6 +995,7 @@ export default function useBankConsole() {
     commit,
     go,
     open,
+    returnFromDetail,
     finish,
     saveIndustry,
     decideIndustry,

@@ -6,12 +6,14 @@
 import { apiFetch } from "@/utils/api.js";
 /**
  * 담당자: 최종관
- * 날짜: 2026-12-06
- * 기능: 정산 운영 화면에서 정상 지급·환불 완료·지급일 대기·이용 전·환불 대기·대사 불일치·계좌 오류·응답 단절·일부 지급 실패 등 유형별 실제 건수를 보여 주고, 유형을 누르면 해당 건 목록(환불은 실제 환불 완료 시각 포함)을 보여 줍니다.
+ * 날짜: 2026-12-07
+ * 기능: 정산 운영 화면에서 제목 옆 조회 날짜로 정산일(예: 12월 2일 정산 (12/1 거래분))을 고르게 하고, 정상 지급·환불 완료·지급일 대기·이용 전·환불 대기·대사 불일치·계좌 오류·응답 단절·일부 지급 실패 등 유형별 실제 건수를 보여 주고, 유형을 누르면 해당 건 목록(환불은 실제 환불 완료 시각 포함)을 보여 줍니다.
  *       정상 지급·환불 완료는 고른 날짜의 ④ 지급 실행 구간에 끝난 건만(일별), 나머지 대기·문제는 지금까지 쌓인 미해결 건(누적)으로 나눠 보여 줍니다.
  */
 import { useEffect, useRef, useState } from "react";
 import Button from "../../../../components/ui/Button.jsx";
+import DayPicker from "./DayPicker.jsx";
+import { settleLabel, viewLabel } from "./settleDay.js";
 import Panel from "../../../../components/ui/Panel.jsx";
 import { money } from "../../../../utils/format.js";
 
@@ -124,10 +126,8 @@ function CountUp({ value, format = (n) => n.toLocaleString("ko-KR") }) {
   return format(shown);
 }
 
-const dayLabel = (date) =>
-  date ? `${Number(date.slice(5, 7))}월 ${Number(date.slice(8, 10))}일` : "";
 
-export default function IssueBoard({ refreshKey, date, live = false }) {
+export default function IssueBoard({ refreshKey, date, live = false, days, onDateChange }) {
   const [counts, setCounts] = useState([]);
   /** { window: 그날 지급 구간, processed: 그날 지급·환불 합계 } */
   const [day, setDay] = useState(null);
@@ -251,16 +251,21 @@ export default function IssueBoard({ refreshKey, date, live = false }) {
     ? DAY_TYPES.find((t) => `DAY:${t.type}` === selected)
     : null;
   const current = dayType
-    ? { label: `${dayLabel(date)} ${dayType.label}` }
+    ? { label: `${settleLabel(date)} ${dayType.label}` }
     : counts.find((row) => row.type === selected);
   const listType = dayType ? dayType.type : selected;
 
   return (
-    <Panel title="문제 유형별 현황">
+    <Panel
+      title="문제 유형별 현황"
+      action={<DayPicker value={date} days={days} onChange={onDateChange} />}
+    >
       <p className="issue-row-title">
-        <b>{dayLabel(date)} 처리</b>
+        <b>{viewLabel(date)} 처리</b>
         <span className="muted">
-          {day?.window?.source === "RUNNING"
+          {!date
+            ? "정산 모의 시연에서 정산을 실행하면 여기에 그날 결과가 나옵니다"
+            : day?.window?.source === "RUNNING"
             ? live
               ? "실시간 갱신 중 · 이날 ④ 지급에서 끝난 건"
               : "이날 ④ 지급 전"

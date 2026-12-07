@@ -78,8 +78,16 @@ export function summary(p, i, k) {
  * 날짜: 2026-12-03
  * 기능: 화면에서 입력하는 수취 대상·지급기한·환불 정책 값을 검증합니다.
  */
-export function validate(p) {
+/**
+ * 담당자: 최종관
+ * 날짜: 2026-12-07
+ * 기능: 필수 항목을 비워도 넘어가던 경우(정산 기준 시점·플랫폼 거래완료 기준 미선택, 지급 주기·일수 기준 미선택, 취소·환불 조건 0건, 플랫폼 템플릿의 공제율 빈칸)를 막도록 검사를 보강했습니다.
+ */
+export function validate(p, { platform = false } = {}) {
   const f = p.fee_policy;
+  // 최종관 2026-12-07: 필수 항목이 빈 채로 넘어가지 않게 먼저 확인한다.
+  const missing = requiredMissing(p, platform);
+  if (missing) return missing;
   if (
     p.confirm_rule.trigger_source === "PLATFORM" &&
     p.confirm_rule.event === "CUSTOM" &&
@@ -144,6 +152,38 @@ export function validate(p) {
     )
   )
     return "업종 특화 항목을 확인하세요.";
+  return "";
+}
+
+/**
+ * 담당자: 최종관
+ * 날짜: 2026-12-07
+ * 기능: 필수 항목 중 비어 있는 첫 항목의 안내 문구를 돌려주고, 모두 채워졌으면 빈 문자열을 돌려줍니다.
+ */
+function requiredMissing(p, platform) {
+  const confirm = p.confirm_rule || {};
+  if (confirm.trigger_source !== "PLATFORM" && confirm.trigger_source !== "PG")
+    return "정산 기준 시점을 선택하세요(PG 결제 승인 또는 플랫폼 거래완료).";
+  if (confirm.trigger_source === "PLATFORM" && !String(confirm.event || confirm.platform_event_name || "").trim())
+    return "플랫폼 거래완료 기준을 선택하세요.";
+  const cycle = p.settlement_cycle || {};
+  if (confirm.trigger_source === "PG" && !cycle.frequency) return "정산 주기를 선택하세요.";
+  if (!fixedPayoutLabel(cycle) && cycle.day_basis !== "BUSINESS" && cycle.day_basis !== "CALENDAR")
+    return "지급기한의 일수 기준(영업일 또는 달력일)을 선택하세요.";
+  const refund = p.refund_policy || {};
+  const rows = (refund.review_groups || []).flatMap((group) => group.rows || []);
+  if (!rows.length && !(refund.rules || []).length)
+    return "취소·환불 조건을 한 개 이상 입력하세요.";
+  // 플랫폼 템플릿은 실제 계약 조건이므로 공제율이 필수다. 계약금 환급처럼 공제율이 없는 법령 기준 줄만 빈칸을 허용한다.
+  if (
+    platform &&
+    rows.some(
+      (row) =>
+        (row.rate === null || row.rate === "" || row.rate === undefined) &&
+        !String(row.legal_standard || "").includes("계약금 환급"),
+    )
+  )
+    return "취소·환불 조건마다 공제율을 입력하세요.";
   return "";
 }
 

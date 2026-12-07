@@ -9,6 +9,11 @@ import { apiFetch } from "@/utils/api.js";
  * 날짜: 2026-12-02
  * 기능: AI 초안의 환불 기준 원문을 보존하며 정책을 검토해 저장합니다.
  */
+/**
+ * 담당자: 최종관
+ * 날짜: 2026-12-07
+ * 기능: DB 초기 자료 형식(수취 대상 코드 목록·trigger_source·day_basis·일수별 수수료율 목록)으로 저장된 업종·플랫폼 템플릿도 편집 화면에 상속되도록 변환하고(소비자 환급기한이 없으면 기본값 3영업일), 저장할 때는 정산 계산이 읽는 원래 칸(trigger_source·event 코드·day_basis)을 함께 맞춰 남깁니다.
+ */
 import { useRef, useState } from "react";
 import { Chip } from "../../../../components/ui/BankControls.jsx";
 import Rules from "../../../../components/settlement/PolicyRules.jsx";
@@ -18,7 +23,77 @@ import { refundGroups } from "../../../../utils/accommodationRefund.js";
 import { fixedPayoutLabel } from "../../../../utils/bankPolicy.js";
 import RejectionDialog from "./RejectionDialog.jsx";
 
-export function toEditorPolicy(draft) {
+/** 초기 자료의 거래 확정 행사 코드 → 같은 뜻의 업종 기본 행사 코드. 화면 표시용이며 저장 코드는 바꾸지 않습니다. */
+const STORED_EVENT_ALIASES = { FLIGHT_COMPLETED: "FLIGHT_USED", DELIVERY_COMPLETED: "DELIVERY_ACCEPTED" };
+const STORED_MERCHANT_LABELS = {
+  ACC: "숙박업자",
+  AIR: "항공사",
+  PHM: "의약품 공급사",
+  PRF: "공연 주최사",
+  TRV: "여행사",
+  DLV: "음식점",
+};
+
+/**
+ * 담당자: 최종관
+ * 날짜: 2026-12-07
+ * 기능: 초기 자료 형식으로 저장된 정책을 AI 초안 형식으로 보완합니다. 원래 칸은 지우지 않고 화면이 읽는 칸만 더하며, 이미 AI 형식이면 그대로 돌려줍니다.
+ */
+export function normalizeStoredPolicy(draft) {
+  if (!draft) return draft;
+  const out = { ...draft };
+  const recipients = draft.recipients;
+  if (recipients && !recipients.option_details && Array.isArray(recipients.options)) {
+    out.recipients = {
+      ...recipients,
+      option_details: recipients.options.map((code) => ({
+        code,
+        label:
+          code === "PLATFORM"
+            ? "플랫폼"
+            : code === "MERCHANT"
+              ? STORED_MERCHANT_LABELS[draft.industry?.industry_code] || "공급사"
+              : code,
+        execution_owner_type: code,
+      })),
+    };
+  }
+  const confirm = draft.confirm_rule;
+  if (confirm && confirm.source === undefined && confirm.trigger_source)
+    out.confirm_rule = { ...confirm, source: confirm.trigger_source };
+  const cycle = draft.settlement_cycle;
+  if (cycle && !cycle.day_type && cycle.day_basis) out.settlement_cycle = { ...cycle, day_type: cycle.day_basis };
+  if (Array.isArray(draft.refund_policy)) {
+    // 일수별 수수료율 목록: 이용일까지 남은 일수가 많을수록 수수료가 낮습니다.
+    out.refund_policy = {
+      stored_rates: draft.refund_policy,
+      groups: [
+        {
+          group_key: "stored",
+          group_name: "취소·환불 조건",
+          conditions: [...draft.refund_policy]
+            .sort((a, b) => Number(b.days) - Number(a.days))
+            .map((row, index) => ({
+              rule_id: `stored-${index}`,
+              cancel_timing: `이용일 ${row.days}일 전 취소`,
+              deduction_rate: row.fee_rate_percent ?? null,
+              responsible_party: "CONSUMER",
+              legal_standard: "",
+              basis: { origin: "STORED", reason: "승인된 템플릿에 저장된 값입니다.", law_ids: [] },
+            })),
+        },
+      ],
+      // 인공지능 초안과 같이, 법령 값이 없으면 소비자 환급기한 기본값 3영업일을 넣는다(IndustryDraftDefaults와 같은 값).
+      refund_deadline_days: 3,
+      day_type: "BUSINESS_DAY",
+    };
+  }
+  return out;
+}
+
+export function toEditorPolicy(stored) {
+  // 최종관 2026-12-07: 초기 자료 형식으로 저장된 템플릿도 같은 칸으로 읽습니다.
+  const draft = normalizeStoredPolicy(stored);
   const cultureTravelEvent =
     draft.industry?.industry_code === "PRF" &&
     draft.confirm_rule?.source === "PLATFORM" &&
@@ -70,7 +145,9 @@ export function toEditorPolicy(draft) {
       max: draft.fee_policy?.max ?? "",
     },
     confirm_rule: {
-      ...(draft.confirm_rule?.source === "PLATFORM" && confirmEvent !== defaultEvent?.event_code
+      ...(draft.confirm_rule?.source === "PLATFORM" &&
+      confirmEvent !== defaultEvent?.event_code &&
+      STORED_EVENT_ALIASES[confirmEvent] !== defaultEvent?.event_code
         ? {
             platform_event_name:
               {
@@ -195,7 +272,9 @@ export function toEditorPolicy(draft) {
   };
 }
 
-export function toApiDraft(policy, original) {
+export function toApiDraft(policy, stored) {
+  // 최종관 2026-12-07: 원본이 초기 자료 형식이어도 같은 칸으로 비교·저장합니다.
+  const original = normalizeStoredPolicy(stored);
   const nullableNumber = (value) => (value === "" || value == null ? null : Number(value));
   const revised = (key, next) =>
     JSON.stringify(policy[key]) === JSON.stringify(toEditorPolicy(original)[key])
@@ -298,7 +377,7 @@ export function toApiDraft(policy, original) {
     policy.refund_policy.deadline_business_days ===
       originalPolicy.refund_policy.deadline_business_days &&
     policy.refund_policy.day_type === originalPolicy.refund_policy.day_type;
-  return {
+  const result = {
     recipients: { ...original.recipients, option_details: optionDetails, selected: selectedCodes },
     fee_policy: {
       ...original.fee_policy,
@@ -376,11 +455,18 @@ export function toApiDraft(policy, original) {
     },
     custom_fields: customFields,
   };
+  // 최종관 2026-12-07: 정산 계산은 계약의 trigger_source·event 코드·day_basis를 읽으므로, 원본에 그 칸이 있으면 바뀐 값으로 함께 맞춥니다.
+  if (original.confirm_rule?.trigger_source !== undefined)
+    result.confirm_rule.trigger_source = result.confirm_rule.source;
+  if (original.settlement_cycle?.day_basis !== undefined)
+    result.settlement_cycle.day_basis = result.settlement_cycle.day_type;
+  return result;
 }
 
 export default function AiDraftReview({
   draft,
   onBack,
+  onReturn,
   onSubmitted,
   onDecide,
   canDecide = false,
@@ -584,7 +670,11 @@ export default function AiDraftReview({
   }
   return (
     <div className="industry-editor-page industry-template-editor ai-draft-original">
-      <IndustryTemplateHeader go={onBack} industryName={industry.industry_name}>
+      <IndustryTemplateHeader
+        go={onBack}
+        onBack={onReturn || onBack}
+        industryName={industry.industry_name}
+      >
         <span className="chip inherited">
           {savedDraft.status === "IN_REVIEW"
             ? "승인 검토 대기"

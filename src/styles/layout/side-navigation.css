@@ -29,6 +29,12 @@
 .won-sidebar-brand .won-brand-copy strong {
   font-size: 14px;
 }
+.won-sidebar-brand .won-brand-logo {
+  width: 92px;
+}
+.won-sidebar-brand .won-brand {
+  gap: 6px;
+}
 .won-sidebar-brand .won-brand-copy small {
   display: none;
 }

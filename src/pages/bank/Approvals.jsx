@@ -1,4 +1,4 @@
-/** 담당자: 최윤하 / 날짜: 2026-12-07 / 기능: 심사 대기 업무와 이력을 분리하고 선택한 요청의 검토 진입점을 표시합니다. */
+/** 담당자: 최윤하 / 날짜: 2026-12-07 / 기능: 기존 업종·플랫폼 승인 요청 구분을 복원하고 상세 검토와 이력 탭을 유지합니다. */
 import { useState } from "react";
 import { canDecideTemplate, isApprover } from "../../utils/bankPermissions.js";
 import * as d from "../../utils/safeReactData.js";
@@ -12,31 +12,30 @@ export default function Page(state) {
   const [selectedId, setSelectedId] = useState(null);
   if (page !== "review" || !isApprover(user)) return null;
   const history = db.review_history.slice().reverse();
-  const requests = [
-    ...templates
-      .filter((item) => item.status === "IN_REVIEW")
-      .map((item) => ({
-        id: `industry-${item.template_id}`,
-        type: "업종 템플릿",
-        name:
-          item.api_draft?.industry?.industry_name ||
-          ind(item.industry_id)?.industry_name ||
-          "업종 미확인",
-        item,
-        detail: "정산 기준 · 수수료 정책 · 관련 법령 근거",
-        onOpen: () => open(item),
-      })),
-    ...pts
-      .filter((item) => item.status === "IN_REVIEW")
-      .map((item) => ({
-        id: `platform-${item.platform_template_id}`,
-        type: "플랫폼 템플릿",
-        name: getP(item.platform_id)?.platform_name || "플랫폼 미확인",
-        item,
-        detail: "계약 조건 · 지급 계좌 · 상속 정책",
-        onOpen: () => open(item, "platform"),
-      })),
-  ];
+  const industryRequests = templates
+    .filter((item) => item.status === "IN_REVIEW")
+    .map((item) => ({
+      id: `industry-${item.template_id}`,
+      type: "업종 템플릿",
+      name:
+        item.api_draft?.industry?.industry_name ||
+        ind(item.industry_id)?.industry_name ||
+        "업종 미확인",
+      item,
+      detail: "정산 기준 · 수수료 정책 · 관련 법령 근거",
+      onOpen: () => open(item),
+    }));
+  const platformRequests = pts
+    .filter((item) => item.status === "IN_REVIEW")
+    .map((item) => ({
+      id: `platform-${item.platform_template_id}`,
+      type: "플랫폼 템플릿",
+      name: getP(item.platform_id)?.platform_name || "플랫폼 미확인",
+      item,
+      detail: "계약 조건 · 지급 계좌 · 상속 정책",
+      onOpen: () => open(item, "platform"),
+    }));
+  const requests = [...industryRequests, ...platformRequests];
   const selected = requests.find((item) => item.id === selectedId) ?? requests[0];
   return (
     <div className="review-workspace">
@@ -46,8 +45,7 @@ export default function Page(state) {
           <span>처리해야 할 심사</span>
           <strong>{requests.length}건</strong>
           <small>
-            업종 템플릿 {requests.filter((item) => item.type === "업종 템플릿").length}건 · 플랫폼{" "}
-            {requests.filter((item) => item.type === "플랫폼 템플릿").length}건
+            업종 템플릿 {industryRequests.length}건 · 플랫폼 템플릿 {platformRequests.length}건
           </small>
         </div>
         <p>요청을 선택하면 검토할 항목과 버전을 확인할 수 있습니다.</p>
@@ -62,26 +60,39 @@ export default function Page(state) {
         label="심사 업무 보기"
       />
       {tab === "pending" ? (
-        requests.length ? (
-          <div className="review-columns">
-            <section className="review-list" aria-label="검토 요청 목록">
-              <h2>검토 요청</h2>
-              {requests.map((request) => (
-                <button
-                  key={request.id}
-                  type="button"
-                  className={selected.id === request.id ? "selected" : ""}
-                  onClick={() => setSelectedId(request.id)}
-                >
-                  <span>
-                    <small>{request.type}</small>
-                    <strong>{request.name}</strong>
-                    <span className="review-version">{request.item.version}</span>
-                  </span>
-                  <span aria-hidden="true">›</span>
-                </button>
-              ))}
-            </section>
+        <div className={`review-columns${selected ? "" : " review-columns--empty"}`}>
+          <section className="review-list" aria-label="검토 요청 목록">
+            <h2>검토 요청</h2>
+            {[
+              ["업종 템플릿", industryRequests],
+              ["플랫폼 템플릿", platformRequests],
+            ].map(([label, group]) => (
+              <section className="review-group" key={label} aria-label={`${label} 승인 대기`}>
+                <h3>
+                  {label} 승인 대기 <span>{group.length}건</span>
+                </h3>
+                {group.length ? (
+                  group.map((request) => (
+                    <button
+                      key={request.id}
+                      type="button"
+                      className={selected.id === request.id ? "selected" : ""}
+                      onClick={() => setSelectedId(request.id)}
+                    >
+                      <span>
+                        <strong>{request.name}</strong>
+                        <span className="review-version">{request.item.version}</span>
+                      </span>
+                      <span aria-hidden="true">›</span>
+                    </button>
+                  ))
+                ) : (
+                  <p className="review-group-empty">승인 대기 건이 없습니다.</p>
+                )}
+              </section>
+            ))}
+          </section>
+          {selected && (
             <section className="review-detail" aria-label="선택한 검토 요청">
               <div className="review-detail-top">
                 <span>{selected.type}</span>
@@ -97,10 +108,8 @@ export default function Page(state) {
                 {canDecideTemplate(user, selected.item) ? "상세 검토 시작" : "상세 조회"}
               </B>
             </section>
-          </div>
-        ) : (
-          <p className="review-empty">처리할 심사가 없습니다.</p>
-        )
+          )}
+        </div>
       ) : (
         <section className="review-history">
           <h2>심사 이력</h2>
