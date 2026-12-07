@@ -1,3 +1,4 @@
+/** 담당자: 최윤하 / 날짜: 2026-12-08 / 기능: 업종 탐색을 목록 도구와 함께 배치해 플랫폼 표의 가용 너비를 확보합니다. */
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-07
@@ -101,7 +102,37 @@ export default function Page(state) {
               </strong>
             </div>
           </div>
-          <div className="platform-workspace">
+          <div className="platform-main">
+            <div className="platform-toolbar">
+              <div>
+                <h2>플랫폼 목록</h2>
+                <span>총 {rows.length}건</span>
+              </div>
+              <Input
+                value={q}
+                onChange={setQ}
+                placeholder="플랫폼명 검색"
+                aria-label="플랫폼명 검색"
+              />
+              <Sel
+                className="platform-industry-select"
+                aria-label="업종 필터"
+                value={filter}
+                onChange={setFilter}
+                opts={[["all", "전체 업종"], ...industryOptions]}
+              />
+              <Sel
+                aria-label="승인 상태 필터"
+                value={statusFilter}
+                onChange={setStatusFilter}
+                opts={[
+                  ["all", "전체 상태"],
+                  ["IN_REVIEW", status.IN_REVIEW],
+                  ["APPROVED", status.APPROVED],
+                  ["REJECTED", status.REJECTED],
+                ]}
+              />
+            </div>
             <nav className="platform-industry-nav" aria-label="소속 업종별 플랫폼">
               <h2>소속 업종</h2>
               <button
@@ -128,140 +159,108 @@ export default function Page(state) {
                 </button>
               ))}
             </nav>
-            <div className="platform-main">
-              <div className="platform-toolbar">
-                <div>
-                  <h2>플랫폼 목록</h2>
-                  <span>총 {rows.length}건</span>
-                </div>
-                <Input
-                  value={q}
-                  onChange={setQ}
-                  placeholder="플랫폼명 검색"
-                  aria-label="플랫폼명 검색"
-                />
-                <Sel
-                  className="platform-industry-select"
-                  aria-label="업종 필터"
-                  value={filter}
-                  onChange={setFilter}
-                  opts={[["all", "전체 업종"], ...industryOptions]}
-                />
-                <Sel
-                  aria-label="승인 상태 필터"
-                  value={statusFilter}
-                  onChange={setStatusFilter}
-                  opts={[
-                    ["all", "전체 상태"],
-                    ["IN_REVIEW", status.IN_REVIEW],
-                    ["APPROVED", status.APPROVED],
-                    ["REJECTED", status.REJECTED],
-                  ]}
-                />
-              </div>
-              <div
-                className={
-                  selected
-                    ? "platform-catalog-grid"
-                    : "platform-catalog-grid platform-catalog-grid--full"
-                }
-              >
-                <div className="scroll">
-                  <table>
-                    <thead>
+            <div
+              className={
+                selected
+                  ? "platform-catalog-grid"
+                  : "platform-catalog-grid platform-catalog-grid--full"
+              }
+            >
+              <div className="scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      {["플랫폼", "업종", "입점사", "승인 상태", ""].map((h) => (
+                        <th key={h}>{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {platformListError && (
                       <tr>
-                        {["플랫폼", "업종", "입점사", "승인 상태", ""].map((h) => (
-                          <th key={h}>{h}</th>
-                        ))}
+                        <td colSpan={5} className="empty">
+                          {platformListError}
+                        </td>
                       </tr>
-                    </thead>
-                    <tbody>
-                      {platformListError && (
-                        <tr>
-                          <td colSpan={5} className="empty">
-                            {platformListError}
+                    )}
+                    {!rows.length && !platformListError && (
+                      <tr>
+                        <td colSpan={5} className="empty">
+                          등록된 플랫폼이 없습니다. 플랫폼 등록을 시작해 주세요.
+                        </td>
+                      </tr>
+                    )}
+                    {rows.map((t) => {
+                      return (
+                        <tr
+                          key={t.platform_template_id}
+                          onClick={() => setSelectedId(t.platform_template_id)}
+                          className={
+                            selected?.platform_template_id === t.platform_template_id
+                              ? "platform-selected"
+                              : ""
+                          }
+                        >
+                          <td className="platform-name-cell">
+                            <button
+                              className="rowbtn"
+                              onClick={() => setSelectedId(t.platform_template_id)}
+                            >
+                              {t.platform_name}
+                            </button>
+                            <small>{t.version}</small>
+                          </td>
+                          <td>{t.industry_name}</td>
+                          <td>{t.merchant_count}개사</td>
+                          <td>
+                            <Chip s={t.status} />
+                          </td>
+                          <td className="platform-row-arrow" aria-hidden="true">
+                            ›
                           </td>
                         </tr>
-                      )}
-                      {!rows.length && !platformListError && (
-                        <tr>
-                          <td colSpan={5} className="empty">
-                            등록된 플랫폼이 없습니다. 플랫폼 등록을 시작해 주세요.
-                          </td>
-                        </tr>
-                      )}
-                      {rows.map((t) => {
-                        return (
-                          <tr
-                            key={t.platform_template_id}
-                            onClick={() => setSelectedId(t.platform_template_id)}
-                            className={
-                              selected?.platform_template_id === t.platform_template_id
-                                ? "platform-selected"
-                                : ""
-                            }
-                          >
-                            <td className="platform-name-cell">
-                              <button
-                                className="rowbtn"
-                                onClick={() => setSelectedId(t.platform_template_id)}
-                              >
-                                {t.platform_name}
-                              </button>
-                              <small>{t.version}</small>
-                            </td>
-                            <td>{t.industry_name}</td>
-                            <td>{t.merchant_count}개사</td>
-                            <td>
-                              <Chip s={t.status} />
-                            </td>
-                            <td className="platform-row-arrow" aria-hidden="true">
-                              ›
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-                {selected && (
-                  <aside className="platform-preview" aria-label="선택한 플랫폼 상세">
-                    <div className="platform-preview-head">
-                      <span>플랫폼 상세 정보</span>
-                      <button
-                        type="button"
-                        aria-label="상세 패널 닫기"
-                        onClick={() => setSelectedId(null)}
-                      >
-                        ×
-                      </button>
-                    </div>
-                    <div className="platform-preview-title">
-                      <div>
-                        <h3>{selected.platform_name}</h3>
-                        <p>{selected.industry_name || "업종 미확인"}</p>
-                      </div>
-                      <Chip s={selected.status} />
-                    </div>
-                    <h4>템플릿 및 운영 정보</h4>
-                    <dl>
-                      <div>
-                        <dt>적용 원본 템플릿</dt>
-                        <dd>{selected.industry_version || "—"}</dd>
-                      </div>
-                      <div>
-                        <dt>플랫폼 버전</dt>
-                        <dd>{selected.version || "—"}</dd>
-                      </div>
-                      <div>
-                        <dt>등록 입점사</dt>
-                        <dd>{selected.merchant_count}개사</dd>
-                      </div>
-                    </dl>
-                    <B onClick={() => openDetails(selected)}>플랫폼 상세 관리</B>
-                  </aside>
-                )}
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
+              {selected && (
+                <aside className="platform-preview" aria-label="선택한 플랫폼 상세">
+                  <div className="platform-preview-head">
+                    <span>플랫폼 상세 정보</span>
+                    <button
+                      type="button"
+                      aria-label="상세 패널 닫기"
+                      onClick={() => setSelectedId(null)}
+                    >
+                      ×
+                    </button>
+                  </div>
+                  <div className="platform-preview-title">
+                    <div>
+                      <h3>{selected.platform_name}</h3>
+                      <p>{selected.industry_name || "업종 미확인"}</p>
+                    </div>
+                    <Chip s={selected.status} />
+                  </div>
+                  <h4>템플릿 및 운영 정보</h4>
+                  <dl>
+                    <div>
+                      <dt>적용 원본 템플릿</dt>
+                      <dd>{selected.industry_version || "—"}</dd>
+                    </div>
+                    <div>
+                      <dt>플랫폼 버전</dt>
+                      <dd>{selected.version || "—"}</dd>
+                    </div>
+                    <div>
+                      <dt>등록 입점사</dt>
+                      <dd>{selected.merchant_count}개사</dd>
+                    </div>
+                  </dl>
+                  <B onClick={() => openDetails(selected)}>플랫폼 상세 관리</B>
+                </aside>
+              )}
             </div>
           </div>
         </section>

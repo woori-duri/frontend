@@ -1,3 +1,4 @@
+/** 담당자: 최윤하 / 날짜: 2026-12-08 / 기능: 은행 역할별 대시보드에 공통 작업 영역을 제공합니다. */
 /**
  * 담당자: 최종관
  * 날짜: 2026-12-06
@@ -21,7 +22,7 @@ export default function BankRoleDashboard({ user, navigate }) {
   if (!allowed.length) return null;
   const Current = (allowed.find(([key]) => key === tab) ?? allowed[0])[3];
   return (
-    <>
+    <div className="bank-dashboard">
       {allowed.length > 1 && (
         <Tabs
           items={allowed.map(([key, label]) => [key, label])}
@@ -32,6 +33,6 @@ export default function BankRoleDashboard({ user, navigate }) {
         />
       )}
       <Current key={tab} navigate={navigate} />
-    </>
+    </div>
   );
 }

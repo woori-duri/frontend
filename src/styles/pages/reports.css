@@ -1,3 +1,4 @@
+/** 담당자: 최윤하 / 날짜: 2026-12-08 / 기능: 리포트 요약 지표와 주 차트, 업종별 비중의 정보 위계를 조정합니다. */
 /* 담당자: 최윤하 | 날짜: 2026-12-07 | 기능: 금융 리포트의 탭, 필터, 숫자 카드와 차트에 공통 디자인을 적용합니다. */
 .report-grid {
   display: grid;
@@ -423,43 +424,46 @@
   justify-self: end;
 }
 .bank-report-body .report-overview {
-  grid-template-columns: minmax(0, 1.65fr) minmax(270px, 0.85fr);
-  gap: var(--space-8);
+  grid-template-columns: minmax(0, 1.9fr) minmax(260px, 1fr);
+  gap: var(--space-4);
+  align-items: start;
 }
 .bank-report-body .report-overview > section {
   min-width: 0;
-  padding: var(--space-6) 0 0;
-  border: 0;
-  border-top: 1px solid var(--border);
-  border-radius: 0;
-  background: transparent;
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--card-radius);
+  background: var(--surface);
 }
 .bank-report-body .report-overview > .report-overview-kpis {
   grid-column: 1 / -1;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  gap: var(--space-4);
+  padding-block: var(--space-4);
+}
+.bank-report-body .report-overview-kpis .report-section-title {
+  font-size: 16px;
+  font-weight: 700;
 }
 .bank-report-body .report-kpi-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0;
   margin: 0;
-  border-block: 1px solid var(--border);
 }
 .bank-report-body .report-kpi-grid > div {
-  padding: var(--space-5) var(--space-6);
-  border: 0;
+  padding: var(--space-2) var(--space-4);
   border-right: 1px solid var(--border);
-  border-radius: 0;
-  background: transparent;
 }
 .bank-report-body .report-kpi-grid > div:first-child {
   padding-left: 0;
 }
 .bank-report-body .report-kpi-grid > div:last-child {
   border-right: 0;
+}
+.bank-report-body .report-kpi-grid > div:first-child dd b {
+  color: var(--primary);
+}
+.bank-report-body .report-overview-trend .report-overview-section-heading {
+  margin-bottom: var(--space-3);
 }
 .bank-report-body .report-kpi-grid dt,
 .bank-report-body .report-kpi-grid small {
@@ -528,7 +532,7 @@
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
-@media (max-width: 840px) {
+@media (max-width: 1080px) {
   .bank-report-body .report-overview {
     grid-template-columns: 1fr;
   }
@@ -1265,4 +1269,12 @@
   border-radius: inherit;
   background: var(--primary);
   content: "";
+}
+
+.bank-report-body .report-analysis-content.report-overview > section {
+  padding: var(--space-5);
+}
+.bank-console .bank-report-body .report-filters {
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface);
 }

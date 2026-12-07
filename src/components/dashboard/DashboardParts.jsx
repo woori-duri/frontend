@@ -1,3 +1,4 @@
+/** 담당자: 최윤하 / 날짜: 2026-12-08 / 기능: 대시보드 그래프의 강조색과 보조색에 브랜드 토큰을 적용합니다. */
 /**
  * 담당자: 최종관
  * 날짜: 2026-12-06
@@ -300,7 +301,7 @@ export function BarChart({ bars, unit = "건", dividerAfter }) {
             stroke="#94a3b8"
             strokeDasharray="4 4"
           />
-          <text x={divider + 6} y={20} fontSize="11" fill="#64748b">
+          <text x={divider + 6} y={20} fontSize="11" fill="var(--text-muted)">
             이후 = 지급일 대기(승인 완료)
           </text>
         </>
@@ -309,7 +310,12 @@ export function BarChart({ bars, unit = "건", dividerAfter }) {
         const v = Number(b.value) || 0;
         const tall = broken && v > axisMax;
         const height = tall ? base - top + 8 : h(v);
-        const fill = b.kind === "plan" ? "#bfd8f2" : b.kind === "none" ? "#e2e8f0" : "#0067ac";
+        const fill =
+          b.kind === "plan"
+            ? "var(--brand-slate)"
+            : b.kind === "none"
+              ? "#e2e8f0"
+              : "var(--primary)";
         return (
           <g key={b.key}>
             {v > 0 && (
@@ -332,12 +338,18 @@ export function BarChart({ bars, unit = "건", dividerAfter }) {
                 textAnchor="middle"
                 fontSize="11.5"
                 fontWeight="800"
-                fill={b.kind === "plan" ? "#64748b" : "#0067ac"}
+                fill={b.kind === "plan" ? "var(--text-muted)" : "var(--primary)"}
               >
                 {b.text ?? compact(v)}
               </text>
             )}
-            <text x={x(i)} y={base + 18} textAnchor="middle" fontSize="11.5" fill="#64748b">
+            <text
+              x={x(i)}
+              y={base + 18}
+              textAnchor="middle"
+              fontSize="11.5"
+              fill="var(--text-muted)"
+            >
               {b.label}
             </text>
           </g>

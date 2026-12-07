@@ -5,7 +5,7 @@
  */
 /**
  * 담당자: 최윤하
- * 날짜: 2026-12-07
+ * 날짜: 2026-12-08
  * 기능: 역할별 탐색의 그룹, 선택 상태, 너비와 본문 시작 위치를 통일합니다.
  */
 
@@ -25,6 +25,7 @@
   min-height: var(--header-height);
   padding-inline: var(--space-5);
   border-bottom: 1px solid var(--border);
+  background: var(--surface);
 }
 .won-sidebar-brand .won-brand-copy strong {
   font-size: 14px;
@@ -55,7 +56,7 @@
   display: block;
   padding: 0 var(--space-3) var(--space-2);
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 .won-nav-group {
@@ -89,7 +90,8 @@
 .bank-console .won-bank-menu button[aria-current="page"] {
   color: var(--primary);
   background: var(--primary-light);
-  font-weight: 600;
+  box-shadow: inset 2px 0 var(--primary);
+  font-weight: 700;
 }
 .won-bank-menu svg {
   flex: none;

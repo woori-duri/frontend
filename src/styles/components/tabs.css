@@ -1,6 +1,6 @@
 /**
  * 담당자: 최윤하
- * 날짜: 2026-12-07
+ * 날짜: 2026-12-08
  * 기능: 모든 업무 화면의 내부 탭을 크기가 내용에 맞는 segmented control로 표시합니다.
  */
 .ui-tabs {
@@ -11,7 +11,8 @@
   max-width: 100%;
   gap: 4px;
   padding: 4px;
-  border-radius: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--card-radius);
   background: var(--surface-muted);
 }
 .ui-tabs > button {
@@ -34,15 +35,14 @@
   color: var(--text);
 }
 .ui-tabs > button[aria-selected="true"] {
-  border-color: var(--border);
-  background: var(--surface);
-  color: var(--primary);
-  font-weight: 600;
-  box-shadow: 0 1px 2px rgb(17 24 39 / 6%);
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--surface);
+  font-weight: 700;
 }
 .ui-tabs > button[aria-selected="true"]:hover {
-  color: var(--primary);
-  background: var(--surface);
+  color: var(--surface);
+  background: var(--primary-hover);
 }
 .ui-tabs > button:active:not(:disabled) {
   transform: translateY(1px);
@@ -56,7 +56,7 @@
   cursor: not-allowed;
 }
 .ui-tabs--secondary {
-  background: #f8fafc;
+  background: var(--surface);
 }
 .ui-tabs--secondary > button {
   min-height: 34px;

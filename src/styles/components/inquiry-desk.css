@@ -1,3 +1,4 @@
+/** 담당자: 최윤하 / 날짜: 2026-12-08 / 기능: 화면의 강조색과 보조 표면에 공통 브랜드 토큰을 적용합니다. */
 /**
  * 담당자: 최종관
  * 날짜: 2026-12-06
@@ -18,7 +19,7 @@
 .inq-field > .inq-label small {
   margin-left: 6px;
   font-weight: 500;
-  color: #64748b;
+  color: var(--text-muted);
 }
 .inq-selected {
   display: flex;
@@ -35,21 +36,21 @@
   border-style: dashed;
   border-color: #d5dee9;
   background: #fafcff;
-  color: #64748b;
+  color: var(--text-muted);
 }
 .inq-selected b {
   color: #0b4f8a;
 }
 .inq-selected small {
   display: block;
-  color: #64748b;
+  color: var(--text-muted);
   font-size: 11.5px;
   margin-top: 2px;
 }
 .inq-selected button {
   border: 0;
   background: none;
-  color: #0067ac;
+  color: var(--primary);
   font-weight: 700;
   font-size: 12px;
   cursor: pointer;
@@ -110,7 +111,7 @@
 }
 .inq-row.on {
   background: #eef5ff;
-  box-shadow: inset 3px 0 0 #0067ac;
+  box-shadow: inset 3px 0 0 var(--primary);
 }
 .inq-row b {
   display: block;
@@ -122,7 +123,7 @@
 }
 .inq-row small {
   display: block;
-  color: #64748b;
+  color: var(--text-muted);
   font-size: 11px;
 }
 .inq-row .status {
@@ -163,8 +164,8 @@
   cursor: pointer;
 }
 .inq-types button.on {
-  border-color: #0067ac;
-  background: #0067ac;
+  border-color: var(--primary);
+  background: var(--primary);
   color: #fff;
 }
 .inq-form textarea {
@@ -189,12 +190,12 @@
   gap: 12px;
 }
 .inq-submit small {
-  color: #64748b;
+  color: var(--text-muted);
   font-size: 11.5px;
 }
 .inq-submit .dash-btn.primary {
-  background: #0067ac;
-  border-color: #0067ac;
+  background: var(--primary);
+  border-color: var(--primary);
   color: #fff;
   padding: 9px 20px;
 }
@@ -222,7 +223,7 @@
   border-color: #b9d3f2;
 }
 .inq-card.on {
-  border-color: #0067ac;
+  border-color: var(--primary);
   box-shadow: 0 0 0 3px #e6f0fb;
 }
 .inq-card-head {
@@ -241,7 +242,7 @@
 }
 .inq-card .meta {
   margin-top: 3px;
-  color: #64748b;
+  color: var(--text-muted);
   font-size: 11.5px;
 }
 .inq-card .body {
@@ -269,7 +270,7 @@
   display: block;
   margin-bottom: 2px;
   font-size: 11.5px;
-  color: #0067ac;
+  color: var(--primary);
 }
 .inq-tag {
   display: inline-block;
@@ -325,7 +326,7 @@
 }
 .inbox-strip .who small {
   display: block;
-  color: #64748b;
+  color: var(--text-muted);
   font-size: 11.5px;
 }
 .inbox-strip .who .n {
@@ -345,7 +346,7 @@
   white-space: nowrap;
 }
 .inbox-strip .open {
-  color: #0067ac;
+  color: var(--primary);
   font-weight: 700;
   font-size: 12.5px;
   white-space: nowrap;
@@ -384,8 +385,8 @@
   gap: 6px;
 }
 .inbox-reply .dash-btn.primary {
-  background: #0067ac;
-  border-color: #0067ac;
+  background: var(--primary);
+  border-color: var(--primary);
   color: #fff;
 }
 

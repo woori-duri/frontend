@@ -1,3 +1,4 @@
+/** 담당자: 최윤하 / 날짜: 2026-12-08 / 기능: 정산 대시보드의 지표와 시각화를 문의함 위에 배치합니다. */
 /**
  * 담당자: 최윤하
  * 날짜: 2026-12-07
@@ -119,8 +120,6 @@ export default function SettlementDashboard({ navigate }) {
         </Notice>
       )}
 
-      <InquiryInbox />
-
       <div className="dash-stats">
         <Stat
           label={focus ? `${day(focus.date)} 지급${running ? " (진행 중)" : " 완료"}` : "지급 완료"}
@@ -165,7 +164,7 @@ export default function SettlementDashboard({ navigate }) {
         />
       </div>
 
-      <div className="dash-row r-2-1">
+      <div className="dash-row r-2-1 settlement-visuals">
         <Card
           title="날짜별 처리 흐름"
           action={<span className="dash-muted">점 4개 = 마감 · 수집 · 정산 · 지급</span>}
@@ -175,11 +174,11 @@ export default function SettlementDashboard({ navigate }) {
             <span className="dash-muted">업무일별 판매자 지급 건수</span>
             <span className="dash-legend">
               <span>
-                <i style={{ background: "#0067ac" }} />
+                <i style={{ background: "var(--primary)" }} />
                 지급 완료
               </span>
               <span>
-                <i style={{ background: "#bfd8f2" }} />
+                <i style={{ background: "var(--brand-slate)" }} />
                 지급일 대기(승인 완료)
               </span>
             </span>
@@ -270,6 +269,8 @@ export default function SettlementDashboard({ navigate }) {
           </div>
         </Card>
       </div>
+
+      <InquiryInbox />
 
       <IssueSection
         type={listType}

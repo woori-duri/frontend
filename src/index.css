@@ -2,7 +2,7 @@
 
 /**
  * 담당자: 최윤하
- * 날짜: 2026-12-07
+ * 날짜: 2026-12-08
  * 기능: 전체 서비스의 브랜드, 상태, 타이포그래피, 여백과 공통 크기를 정의합니다.
  */
 
@@ -32,16 +32,21 @@
 }
 
 :root {
-  --primary: #0067ac;
-  --primary-hover: #00568f;
-  --primary-light: #eaf4fc;
-  --background: #f8fafc;
+  --brand-navy: #193d8c;
+  --brand-deep: #142f70;
+  --brand-blue: #0069b6;
+  --brand-slate: #dce6f3;
+  --brand-on-dark: #d5e2fa;
+  --primary: var(--brand-navy);
+  --primary-hover: var(--brand-deep);
+  --primary-light: #eaf1fc;
+  --background: #f7f8fa;
   --surface: #ffffff;
-  --surface-muted: #f3f6fa;
-  --text: #111827;
-  --text-muted: #64748b;
-  --border: #e5e7eb;
-  --border-control: #b9c4d0;
+  --surface-muted: #f4f5f7;
+  --text: #18212e;
+  --text-muted: #596575;
+  --border: #e0e4ea;
+  --border-control: #b9c2ce;
   --success: #059669;
   --warning: #d97706;
   --error: #dc2626;
@@ -58,15 +63,18 @@
   --space-5: 20px;
   --space-6: 24px;
   --space-8: 32px;
-  --page-gutter: var(--space-8);
+  --space-10: 40px;
+  --page-gutter: clamp(24px, 3.2vw, 48px);
   --content-max: 1640px;
-  --sidebar-width: 232px;
+  --sidebar-width: 208px;
   --header-height: 60px;
   --control-height: 40px;
   --control-radius: 8px;
   --card-radius: 8px;
-  --panel-padding: var(--space-5);
-  --title-size: 30px;
+  --panel-padding: var(--space-6);
+  --overlay-radius: 14px;
+  --overlay-shadow: 0 16px 48px rgb(20 47 112 / 16%);
+  --title-size: clamp(25px, 2vw, 32px);
   --section-size: 20px;
   --body-size: 15px;
   --small-size: 13px;
@@ -92,7 +100,7 @@
   color: var(--text);
   font-family: var(--font-ui);
   background: var(--background);
-  font-synthesis: none;
+  font-synthesis: weight;
 }
 * {
   box-sizing: border-box;

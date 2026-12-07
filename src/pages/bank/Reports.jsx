@@ -1,3 +1,4 @@
+/** 담당자: 최윤하 / 날짜: 2026-12-08 / 기능: 종합 현황에서 결제와 지급을 구분하는 요약 차트 형태를 사용합니다. */
 /**
  * 담당자: 최윤하
  * 날짜: 2026-12-07
@@ -216,7 +217,7 @@ function Trend({ points, overview = false, periodLabel = "일별" }) {
   if (overview)
     return (
       <div className="report-trend">
-        <TimeChart series={series} format={won} axisFormat={shortWon} label={label} />
+        <TimeChart series={series} format={won} axisFormat={shortWon} label={label} overview />
       </div>
     );
   return (
