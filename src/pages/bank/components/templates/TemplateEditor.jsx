@@ -1,5 +1,10 @@
 /**
  * 담당자: 김수아
+ * 날짜: 2026-12-08
+ * 기능: 정산 템플릿의 제목, 메타데이터, 정책 및 법령을 하나의 문서 영역에 배치합니다.
+ */
+/**
+ * 담당자: 김수아
  * 날짜: 2026-12-01
  * 기능: 여섯 업종의 템플릿을 시뮬레이션 없이 편집하고 승인 흐름을 연결합니다.
  */
@@ -12,7 +17,10 @@ import {
 import * as d from "../../../../utils/safeReactData.js";
 import { Chip, B, F, status as templateStatus } from "../../../../components/ui/BankControls.jsx";
 import Rules from "../../../../components/settlement/PolicyRules.jsx";
-import IndustryTemplateHeader from "./IndustryTemplateHeader.jsx";
+import IndustryTemplateHeader, {
+  IndustryTemplateBack,
+  IndustryTemplateList,
+} from "./IndustryTemplateHeader.jsx";
 import EvidencePanel from "./EvidencePanel.jsx";
 import RejectionDialog from "./RejectionDialog.jsx";
 const { ind, clone, uid } = d;
@@ -120,57 +128,31 @@ export default function TemplateEditor(state) {
   }
 
   return (
-    <div className="industry-editor-page industry-template-editor">
-      <IndustryTemplateHeader
-        go={go}
-        onBack={state.returnFromDetail}
-        industryName={i.industry_name}
-      >
-        {reviewActions}
-      </IndustryTemplateHeader>
+    <div className="industry-editor-page industry-template-editor industry-template-detail">
+      <IndustryTemplateHeader go={go} industryName={i.industry_name} />
       <div className="industry-template-workspace">
-        <section className="template-flow-bar">
-          <div>
-            <b className="template-flow-status">
-              {templateStatus[edit.status]} · {edit.version}
-            </b>
-            <span className="industry-template-role">
-              {user.name} · {bankRoleLabel(user)}
-            </span>
-            <span className="muted">실제 AI·법령 API 미연결</span>
-          </div>
-          <div>
-            {edit.status === "APPROVED" && (
-              <B primary onClick={() => go("platform")}>
-                플랫폼에서 확인
-              </B>
-            )}
-            {writer && edit.status === "APPROVED" && (
-              <B onClick={createNextVersion}>새 버전 초안</B>
-            )}
-            <B onClick={() => go("platform")}>플랫폼 관리</B>
-            <B onClick={logout}>로그아웃</B>
-          </div>
-        </section>
-        <div className="policy-layout industry-layout">
-          <aside className="law-sidebar">
-            <EvidencePanel ref={evidence} references={edit.law_refs} laws={db.law} industry={i} />
-          </aside>
-          <div className="policy-main">
-            <section className="template-summary industry-template-summary">
-              <div>
-                <div className="industry-template-summary-title">
-                  <span className="industry-code">업종 코드: {industryCode}</span>
-                  <h1>
-                    {i.industry_name} 정산 템플릿 {edit.version}
-                  </h1>
-                  <Chip s={edit.status} />
-                </div>
-                <p>
-                  {i.industry_name} 플랫폼 및 입점 가맹점 간 에스크로 정산 배분·지급기한·환불 공제율
-                  표준 규칙을 정의합니다.
-                </p>
+        <IndustryTemplateBack go={go} onBack={state.returnFromDetail} />
+        <div className="industry-template-document">
+          <section className="template-summary industry-template-summary">
+            <div className="industry-template-intro">
+              <div className="industry-template-summary-title">
+                <span className="industry-code">업종 코드: {industryCode}</span>
+                <h1>
+                  {i.industry_name} 정산 템플릿{" "}
+                  <span className="industry-template-version">{edit.version}</span>
+                </h1>
+                <Chip s={edit.status} />
               </div>
+              <p>
+                {i.industry_name} 플랫폼 및 입점 가맹점 간 에스크로 정산 배분·지급기한·환불 공제율
+                표준 규칙을 정의합니다.
+              </p>
+            </div>
+            <div className="industry-template-header-actions">
+              <IndustryTemplateList go={go} />
+              {reviewActions}
+            </div>
+            <div className="industry-template-context">
               <div className="summary-meta">
                 <div>
                   <span>최종 수정일</span>
@@ -198,25 +180,55 @@ export default function TemplateEditor(state) {
                   <strong>KRW (원단위 절사)</strong>
                 </div>
               </div>
-            </section>
-            {edit.rejection_reason && <p className="note warn">{edit.rejection_reason}</p>}
-            <section className="industry-policy-section">
-              <div className="industry-policy-heading">
-                <h2>기본 정산 · 수수료 규칙</h2>
-                <p>
-                  파란색 테두리 항목은 목업의 시연용 제안값입니다. 실제 AI·공식 법령 검증 결과가
-                  아닙니다.
-                </p>
+              <div className="template-flow-bar">
+                <div>
+                  <b className="template-flow-status">
+                    {templateStatus[edit.status]} · {edit.version}
+                  </b>
+                  <span className="industry-template-role">
+                    {user.name} · {bankRoleLabel(user)}
+                  </span>
+                  <span className="muted">실제 AI·법령 API 미연결</span>
+                </div>
+                <div>
+                  {edit.status === "APPROVED" && (
+                    <B primary onClick={() => go("platform")}>
+                      플랫폼에서 확인
+                    </B>
+                  )}
+                  {writer && edit.status === "APPROVED" && (
+                    <B onClick={createNextVersion}>새 버전 초안</B>
+                  )}
+                  <B onClick={() => go("platform")}>플랫폼 관리</B>
+                  <B onClick={logout}>로그아웃</B>
+                </div>
               </div>
-              <Rules
-                p={edit}
-                i={i}
-                onChange={changePolicy}
-                locked={locked}
-                templateLayout
-                onOpenEvidence={(number) => evidence.current.open(number)}
-              />
-            </section>
+            </div>
+          </section>
+          <div className="policy-layout industry-layout">
+            <div className="policy-main">
+              {edit.rejection_reason && <p className="note warn">{edit.rejection_reason}</p>}
+              <section className="industry-policy-section">
+                <div className="industry-policy-heading">
+                  <h2>기본 정산 · 수수료 규칙</h2>
+                  <p>
+                    파란색 테두리 항목은 목업의 시연용 제안값입니다. 실제 AI·공식 법령 검증 결과가
+                    아닙니다.
+                  </p>
+                </div>
+                <Rules
+                  p={edit}
+                  i={i}
+                  onChange={changePolicy}
+                  locked={locked}
+                  templateLayout
+                  onOpenEvidence={(number) => evidence.current.open(number)}
+                />
+              </section>
+            </div>
+            <aside className="law-sidebar">
+              <EvidencePanel ref={evidence} references={edit.law_refs} laws={db.law} industry={i} />
+            </aside>
           </div>
         </div>
       </div>

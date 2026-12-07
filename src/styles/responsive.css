@@ -470,3 +470,67 @@
     padding-top: var(--space-6);
   }
 }
+
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-08
+ * 기능: 좁은 등록 패널에서 두 영역을 한 열로 배치하고 내부 스크롤 공간을 유지합니다.
+ */
+@container registration (max-width: 640px) {
+  .bank-console .bank-mockup .registration-template-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    --registration-pane-height: 300px;
+  }
+}
+@container registration (max-width: 360px) {
+  .bank-console .bank-mockup .registration-preview-metrics,
+  .bank-console .bank-mockup .registration-preview-details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/**
+ * 담당자: 김수아
+ * 날짜: 2026-12-08
+ * 기능: 좁은 업종 템플릿 문서에서 법령과 정책을 세로로 배치하고 본문 구분선 방향을 전환합니다.
+ */
+@media (max-width: 1023px) {
+  .bank-console .bank-mockup .industry-template-detail .industry-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .bank-console .bank-mockup .industry-template-detail .policy-main {
+    padding-inline-end: 0;
+    border-inline-end: 0;
+  }
+  .bank-console .bank-mockup .industry-template-detail .law-sidebar {
+    grid-column: 1;
+    grid-row: auto;
+    padding-top: 20px;
+    border-top: 1px solid #e7ecf1;
+  }
+  .bank-console .bank-mockup .industry-template-detail .law-sidebar > .panel {
+    max-height: none;
+    overflow: visible;
+  }
+  .bank-console .bank-mockup .industry-template-detail :is(.law-list, .ai-draft-law-list) {
+    overflow: visible;
+  }
+}
+@media (min-width: 1024px) and (max-height: 480px) {
+  .bank-console .bank-mockup .industry-template-detail :is(.law-list, .ai-draft-law-list) {
+    flex-shrink: 0;
+    overflow: visible;
+  }
+}
+@media (max-width: 767px) {
+  .bank-console .bank-mockup .industry-template-detail .policygrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 639px) {
+  .bank-console .bank-mockup .industry-template-detail .custom-add-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
