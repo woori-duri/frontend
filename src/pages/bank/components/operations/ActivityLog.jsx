@@ -1,14 +1,16 @@
 /**
  * 담당자: 최종관
  * 날짜: 2026-12-07
- * 기능: 정산 운영 화면에서 5초마다 PG 마감·대외계 수집·입금·정산·송금·환불 처리 건수와 금액을 조회해, 늘어난 만큼을 실행한 날짜·단계가 붙은 한 줄 로그로 쌓고
- *       위에서 고른 날짜에 생긴 기록만 전체·PG 마감·대외계 수집·정산·지급 탭으로 골라 보며, 새 줄은 아주 연하게 깜빡여 알리고, 기록은 브라우저에 저장해 다른 화면에 다녀와도 남깁니다.
+ * 기능: 정산 운영 화면에서 5초마다 PG 마감·대외계 수집·입금·정산·계좌별 묶음 송금·건별 원장·환불 처리 건수와 금액을 조회해, 늘어난 만큼을 실행한 날짜·단계가 붙은 한 줄 로그로 쌓고
+ *       제목 옆 조회 날짜에서 고른 정산일(예: 12월 2일 정산 (12/1 거래분))에 생긴 기록만 전체·PG 마감·대외계 수집·정산·지급 탭으로 골라 보며, 새 줄은 아주 연하게 깜빡여 알리고, 기록은 브라우저에 저장해 다른 화면에 다녀와도 남깁니다.
  */
 import { useEffect, useRef, useState } from "react";
 import { apiFetch } from "@/utils/api.js";
 import Panel from "../../../../components/ui/Panel.jsx";
 import Button from "../../../../components/ui/Button.jsx";
 import { money } from "../../../../utils/format.js";
+import DayPicker from "./DayPicker.jsx";
+import { prepLabel, runDay, settleLabel, viewLabel } from "./settleDay.js";
 
 const INTERVAL_MS = 5000;
 /** 새 줄이 깜빡이는 시간. 이 시간이 지나면 탭을 바꿔 다시 그려도 깜빡이지 않습니다. */
@@ -43,8 +45,8 @@ const TOTALS = [
   { label: "PG → 은행 송금", prefixes: ["pg-fund:BANK_REMITTANCE"] },
   { label: "은행 재원 계좌 입금", prefixes: ["deposit:"] },
   {
-    label: "입점사·플랫폼 송금",
-    prefixes: ["transfer:MERCHANT", "transfer:PLATFORM"],
+    label: "입점사·플랫폼 계좌별 묶음 송금",
+    prefixes: ["batch:MERCHANT", "batch:PLATFORM"],
   },
   { label: "고객 환불 완료", prefixes: ["refund:COMPLETED"] },
 ];
@@ -58,8 +60,11 @@ const clock = (value) =>
     second: "2-digit",
     hour12: false,
   }).format(new Date(value));
-const dayLabel = (date) =>
-  date ? `${Number(date.slice(5, 7))}월 ${Number(date.slice(8, 10))}일` : "";
+/** 로그 한 줄이 어느 정산 실행의 어느 단계에서 생겼는지. 시작 준비는 기준 날짜 이전 거래분입니다. */
+const stepLabel = (step, date) =>
+  step === "START"
+    ? prepLabel(date)
+    : `${date ? `${runDay(date)} ` : ""}${STEP_LABEL[step] ?? step}`;
 
 /**
  * 담당자: 최종관
@@ -114,7 +119,7 @@ async function fetchActivity() {
   return response.json();
 }
 
-export default function ActivityLog({ activeStep, date }) {
+export default function ActivityLog({ activeStep, date, days, started, onDateChange }) {
   const saved = useRef(loadSaved());
   const previous = useRef(saved.current.previous);
   const active = useRef(activeStep);
@@ -138,7 +143,7 @@ export default function ActivityLog({ activeStep, date }) {
   /**
    * 담당자: 최종관
    * 날짜: 2026-12-07
-   * 기능: 처리 현황을 한 번 조회해 늘어난 항목을 실행 중인 날짜·단계(없으면 항목 종류로 고른 단계) 묶음으로 만듭니다.
+   * 기능: 처리 현황을 한 번 조회해 늘어난 항목을 실행 중인 날짜·단계(없으면 항목 종류로 고른 단계) 묶음으로 만듭니다. 누적 건수가 줄면 데이터가 초기화된 것으로 보고 브라우저에 남은 예전 기록을 지웁니다.
    *       조회는 한 줄로 세워 차례로 돌려, 겹친 조회가 같은 변화를 두 번 기록하지 않게 합니다.
    */
   function poll(tag) {
@@ -152,7 +157,15 @@ export default function ActivityLog({ activeStep, date }) {
             { count: m.count, amount: Number(m.amount ?? 0) },
           ]),
         );
-        if (previous.current) {
+        // 누적 건수가 줄었다면 데이터가 초기화된 것이므로, 브라우저에 남은 예전 기록을 지우고 지금 값부터 다시 셉니다.
+        const wasReset =
+          previous.current &&
+          Object.entries(previous.current).some(
+            ([key, before]) => (current[key]?.count ?? 0) < before.count,
+          );
+        if (wasReset) {
+          setBatches([]);
+        } else if (previous.current) {
           const changed = diff(previous.current, result.metrics);
           if (changed.length) addBatches(changed, at, tag);
         }
@@ -214,13 +227,22 @@ export default function ActivityLog({ activeStep, date }) {
     return () => window.clearInterval(timer);
   }, [paused]);
 
+  // 최종관 2026-12-07: 서버가 아직 시작 준비 전이라고 알려 주면, 브라우저에 남은 기록은 모두 예전 데이터의 것이므로 지웁니다.
+  // 일시정지 중이어도 지웁니다(일시정지 중에는 조회를 하지 않아 초기화를 알아챌 수 없기 때문).
+  useEffect(() => {
+    if (started === false) setBatches((old) => (old.length ? [] : old));
+  }, [started]);
+
   /** 고른 날짜의 기록만 지웁니다. 다른 날짜 기록은 남깁니다. */
   function clear() {
     setBatches((old) => old.filter((batch) => batch.date !== date));
   }
 
   /** 고른 날짜에 생긴 기록만 보여 주고, 탭 숫자와 합계 칸도 그 날짜 기준으로 셉니다. */
-  const ofDate = batches.filter((batch) => batch.date === date);
+  // 아직 실행한 정산이 없으면 시작 준비 기록만 보여 줍니다.
+  const ofDate = batches.filter((batch) =>
+    date ? batch.date === date : started !== false && batch.step === "START",
+  );
   const inTab = (batch, key) => key === "ALL" || batch.step === key;
   const totals = Object.fromEntries(
     TOTALS.map((total) => {
@@ -251,9 +273,10 @@ export default function ActivityLog({ activeStep, date }) {
   return (
     <Panel
       className="activity-panel"
-      title={date ? `${dayLabel(date)} 실시간 처리 로그` : "실시간 처리 로그"}
+      title="실시간 처리 로그"
       action={
         <div className="activity-actions">
+          <DayPicker value={date} days={days} onChange={onDateChange} />
           <span
             className={`activity-live ${paused ? "paused" : activeStep ? "busy" : ""}`}
           >
@@ -261,7 +284,7 @@ export default function ActivityLog({ activeStep, date }) {
             {paused
               ? "일시정지"
               : activeStep
-                ? `${dayLabel(activeStep.date)} ${STEP_LABEL[activeStep.step] ?? ""} 처리 중`
+                ? `${stepLabel(activeStep.step, activeStep.date)} 처리 중`
                 : `5초마다 확인${checkedAt ? ` · 마지막 ${clock(checkedAt)}` : ""}`}
           </span>
           <Button variant="ghost" onClick={() => setPaused(!paused)}>
@@ -297,8 +320,8 @@ export default function ActivityLog({ activeStep, date }) {
               <span>{total.label}</span>
               <b>{won(value.amount)}</b>
               <small>
-                {value.count.toLocaleString("ko-KR")}건 · {dayLabel(date)} 기록
-                합계
+                {value.count.toLocaleString("ko-KR")}건 · {viewLabel(date)}{" "}
+                기록 합계
               </small>
             </div>
           );
@@ -319,8 +342,7 @@ export default function ActivityLog({ activeStep, date }) {
           >
             <time>{clock(row.batch.at)}</time>
             <span className="activity-step">
-              {row.batch.date ? `${dayLabel(row.batch.date)} ` : ""}
-              {STEP_LABEL[row.batch.step] ?? row.batch.step}
+              {stepLabel(row.batch.step, row.batch.date)}
               {row.batch.guessed ? " · 버튼 밖" : ""}
             </span>
             <span className={`activity-group ${GROUP_TONE[row.group] ?? ""}`}>
@@ -340,8 +362,10 @@ export default function ActivityLog({ activeStep, date }) {
             {!checkedAt
               ? "처리 현황을 불러오는 중…"
               : tab === "ALL"
-                ? `${dayLabel(date)}에 생긴 기록이 아직 없습니다. 이 날짜의 단계를 실행하면 들어오고 나가는 내용이 5초마다 여기에 쌓입니다.`
-                : `${dayLabel(date)} ${TABS.find((t) => t.key === tab)?.label} 단계에서 생긴 기록이 아직 없습니다.`}
+                ? !date
+                  ? "아직 실행한 정산이 없습니다. 위 정산 모의 시연에서 정산을 실행하면 들어오고 나가는 내용이 5초마다 여기에 쌓입니다."
+                  : `${settleLabel(date)}에 생긴 기록이 아직 없습니다. 이 날짜의 정산을 실행하면 들어오고 나가는 내용이 5초마다 여기에 쌓입니다.`
+                : `${settleLabel(date)} ${TABS.find((t) => t.key === tab)?.label} 단계에서 생긴 기록이 아직 없습니다.`}
           </li>
         )}
       </ol>

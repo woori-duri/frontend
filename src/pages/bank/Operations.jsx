@@ -7,9 +7,10 @@ import { apiFetch } from "@/utils/api.js";
 /**
  * 담당자: 최종관
  * 날짜: 2026-12-07
- * 기능: 정산 운영 화면에서 날짜별 정산 처리(4단계 버튼)를 실행하고, 그 바로 아래에 5초마다 갱신되는 실시간 처리 로그와 고른 날짜의 정산 현황(눌러서 펼침)을,
+ * 기능: 정산 운영 화면에서 정산 모의 시연(4단계 연속 실행)을 실행하고, 그 바로 아래에 5초마다 갱신되는 실시간 처리 로그와 고른 정산일의 정산 현황(눌러서 펼침)을,
  *       맨 아래에 문제 유형별 현황(고른 날짜 처리 + 미해결 누적, 단계 실행 중 실시간 갱신)을 실제 데이터로 보여 줍니다. 건수 카드를 누르면 그 상태의 요청만 표에 남기고(다시 누르면 전체),
  *       요청마다 보류 사유별 건수를 보여 줍니다. 판매자 상세 위·아래의 돌아가기 버튼으로 플랫폼 목록에 돌아옵니다.
+ *       실시간 처리 로그와 문제 유형별 현황 제목 옆의 조회 날짜로 처리한 정산일을 골라 그날 로그·현황·정산 현황을 다시 봅니다(새 정산을 실행하면 그 날짜로 따라갑니다).
  */
 import { useEffect, useState } from "react";
 import { money } from "../../utils/format.js";
@@ -20,6 +21,7 @@ import Panel from "../../components/ui/Panel.jsx";
 import DailySettlementSteps from "./components/operations/DailySettlementSteps.jsx";
 import IssueBoard from "./components/operations/IssueBoard.jsx";
 import ActivityLog from "./components/operations/ActivityLog.jsx";
+import { settleLabel, viewLabel } from "./components/operations/settleDay.js";
 
 const API = "/api/settlements/operations";
 const REQUEST_STATUS = {
@@ -44,8 +46,6 @@ const PAYOUT_STATUS = {
 const ITEM_PAGE = 50;
 
 const won = (amount) => money(Math.round(Number(amount ?? 0)));
-const dayLabel = (date) =>
-  date ? `${Number(date.slice(5, 7))}월 ${Number(date.slice(8, 10))}일` : "";
 const time = (value) =>
   value
     ? new Intl.DateTimeFormat("ko-KR", {
@@ -92,6 +92,10 @@ async function fetchDailyRequests(date) {
 
 function Operations() {
   const [date, setDate] = useState(null);
+  /** 정산을 실행한 거래일 목록. 조회 날짜에서 고를 수 있습니다. */
+  const [days, setDays] = useState([]);
+  // 최종관 2026-12-07: 서버에서 시작 준비를 했는지. 모르면 null.
+  const [started, setStarted] = useState(null);
   /** 실행 중인 날짜·단계({ step, date }). 실행 중이면 문제 유형별 현황이 실시간으로 갱신되고, 실시간 처리 로그가 그 단계 기록으로 묶습니다. */
   const [activeStep, setActiveStep] = useState(null);
   const live = Boolean(activeStep);
@@ -107,7 +111,8 @@ function Operations() {
   const [open, setOpen] = useState(false);
 
   async function loadRequests(target = date) {
-    if (!target) return;
+    // 아직 실행한 정산이 없으면 비워 둡니다.
+    if (!target) return setRequests([]);
     setLoading(true);
     setError("");
     try {
@@ -196,18 +201,26 @@ function Operations() {
     <>
       <DailySettlementSteps
         onDateChange={setDate}
+        onDaysChange={setDays}
+        onStartedChange={setStarted}
         onStepDone={refreshAfterStep}
         onRunningChange={setActiveStep}
         requests={requests}
       />
-      <ActivityLog activeStep={activeStep} date={date} />
+      <ActivityLog
+        activeStep={activeStep}
+        date={date}
+        days={days}
+        started={started}
+        onDateChange={setDate}
+      />
       <button
         type="button"
         className="operations-toggle"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
       >
-        <b className="operations-date">{dayLabel(date)} 정산 현황</b>
+        <b className="operations-date">{viewLabel(date)} 현황</b>
         <span className="muted">
           요청 {requests.length}건 · 완료 {count("COMPLETED")}건 · 보류{" "}
           {count("HELD")}건
@@ -258,7 +271,7 @@ function Operations() {
               <StatCard
                 label="정산 요청"
                 value={`${requests.length}건`}
-                note={`${dayLabel(date)} 플랫폼별`}
+                note={`${viewLabel(date)} 플랫폼별`}
                 onClick={() => setStatusFilter("all")}
                 active={statusFilter === "all"}
               />
@@ -291,7 +304,7 @@ function Operations() {
               <div className="notice blue operations-guide">
                 <b>조회 방법</b>
                 <span>
-                  위에서 날짜를 고르면 그날 정산 요청이 플랫폼별로 나옵니다.
+                  위의 조회 날짜에서 정산일을 고르면 그날 정산 요청이 플랫폼별로 나옵니다.
                   행을 선택하면 판매자별 정산·지급 상태가 열립니다.
                 </span>
               </div>
@@ -345,7 +358,7 @@ function Operations() {
                             ? "불러오는 중…"
                             : requests.length
                               ? "이 상태의 정산 요청이 없습니다. 같은 카드를 다시 누르거나 정산 요청 카드를 누르면 전체로 돌아갑니다."
-                              : `${dayLabel(date)} 정산 요청이 아직 없습니다. ③ 정산을 실행하면 생깁니다.`}
+                              : `${settleLabel(date)} 정산 요청이 아직 없습니다. 이 날짜의 정산을 실행하면 생깁니다.`}
                         </td>
                       </tr>
                     )}
@@ -366,7 +379,7 @@ function Operations() {
                 <div className="eyebrow">
                   {selected.platformName} · {selected.externalRequestId}
                 </div>
-                <h2>{dayLabel(date)} 정산</h2>
+                <h2>{viewLabel(date)}</h2>
                 <p>
                   판매자 항목 {selected.itemCount}건 · 승인{" "}
                   {selected.approvedCount}건 · 보류 {selected.heldCount}건 ·
@@ -517,7 +530,13 @@ function Operations() {
             </div>
           </Panel>
         ))}
-      <IssueBoard refreshKey={refreshKey} date={date} live={live} />
+      <IssueBoard
+        refreshKey={refreshKey}
+        date={date}
+        live={live}
+        days={days}
+        onDateChange={setDate}
+      />
     </>
   );
 }
