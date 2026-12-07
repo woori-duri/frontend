@@ -1,28 +1,11 @@
-/**
- * 담당자: 김다윤
- * 날짜: 2026-11-26
- * 기능: 전체 역할에 목업의 우리은행 WON 기업정산 브랜드를 표시합니다.
- */
+/** 담당자: 최윤하 / 날짜: 2026-12-07 / 기능: 제공된 우리두리 로고와 서비스명을 공통 탐색 헤더에 표시합니다. */
 export default function WonBrand({ onClick }) {
   const content = (
     <>
-      <span className="won-mark">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="2.2" />
-          <path
-            d="M7.5 10.5L9.8 14.5L12 11L14.2 14.5L16.5 10.5"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </span>
+      <img className="won-brand-logo" src="/branding/wooriduri-logo.png" alt="" />
       <span className="won-brand-copy">
-        <strong>
-          <b>우리은행</b> WON 기업정산
-        </strong>
-        <small>B2B 플랫폼 에스크로 · 정산 규칙 관리 시스템</small>
+        <strong>우리두리정산</strong>
+        <small>기업 결제·정산 플랫폼</small>
       </span>
     </>
   );

@@ -1,4 +1,9 @@
 /**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-07
+ * 기능: 공통 오류 표시에서 기존 데이터 조회를 다시 실행하도록 연결합니다.
+ */
+/**
  * 담당자: 최종관
  * 날짜: 2026-12-06
  * 기능: 플랫폼 운영자 대시보드에서 로그인한 플랫폼 소속 입점사의 거래·지급 완료·지급일 대기·보류와 날짜별 지급, 입점사별 현황을 실시간으로 보여 줍니다.
@@ -33,11 +38,11 @@ const STATUS = {
 const millions = (v) => `${(Number(v ?? 0) / 1000000).toFixed(1)}백만`;
 
 export default function PlatformLiveDashboard({ navigate }) {
-  const { data, error, loading, refreshedAt } = useLiveData(
+  const { data, error, loading, refreshedAt, reload } = useLiveData(
     "/api/analytics/dashboard/platform",
     POLL,
   );
-  if (!data) return <LoadState loading={loading} error={error} data={data} />;
+  if (!data) return <LoadState loading={loading} error={error} data={data} onRetry={reload} />;
   const s = data.summary;
   const days = data.days;
   const lastDone = days.reduce(
@@ -48,9 +53,6 @@ export default function PlatformLiveDashboard({ navigate }) {
 
   return (
     <div className="dash">
-      <Notice tone="blue" icon="shield">
-        <b>{data.platformName} 소속 데이터만 표시됩니다.</b> 다른 플랫폼 정보는 조회할 수 없습니다.
-      </Notice>
       <DashHead
         title="대시보드"
         badge={data.platformName}
@@ -62,6 +64,9 @@ export default function PlatformLiveDashboard({ navigate }) {
           기준 <b>{data.businessDate ? day(data.businessDate) : "-"}</b> 은행 처리 완료분
         </span>
       </DashHead>
+      <Notice tone="blue" icon="shield">
+        <b>{data.platformName} 소속 데이터만 표시됩니다.</b> 다른 플랫폼 정보는 조회할 수 없습니다.
+      </Notice>
 
       <div className="dash-stats">
         <Stat

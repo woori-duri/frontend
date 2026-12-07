@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { apiFetch } from "@/utils/api.js";
 import Panel from "../../../../components/ui/Panel.jsx";
 import Button from "../../../../components/ui/Button.jsx";
+import Tabs from "../../../../components/ui/Tabs.jsx";
 import { money } from "../../../../utils/format.js";
 import DayPicker from "./DayPicker.jsx";
 import { prepLabel, runDay, settleLabel, viewLabel } from "./settleDay.js";
@@ -89,8 +90,7 @@ function diff(previous, metrics) {
         group: metric.group,
         label: metric.label,
         delta: metric.count - before.count,
-        amountDelta:
-          metric.amount == null ? null : Number(metric.amount) - before.amount,
+        amountDelta: metric.amount == null ? null : Number(metric.amount) - before.amount,
       };
     })
     .filter((line) => line.delta > 0 || (line.amountDelta ?? 0) > 0);
@@ -99,9 +99,7 @@ function diff(previous, metrics) {
 /** 브라우저에 저장된 기록을 읽습니다. 형식이 깨졌으면 빈 기록으로 시작합니다. */
 function loadSaved() {
   try {
-    const saved = JSON.parse(
-      window.localStorage.getItem(STORAGE_KEY) ?? "null",
-    );
+    const saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "null");
     if (saved && Array.isArray(saved.batches)) return saved;
   } catch {
     // 저장값이 깨졌으면 새로 시작합니다.
@@ -112,8 +110,7 @@ function loadSaved() {
 async function fetchActivity() {
   const response = await apiFetch("/api/analytics/operations/activity", {});
   if (!response.ok) {
-    if (response.status === 403)
-      throw new Error("정산 담당자만 볼 수 있습니다.");
+    if (response.status === 403) throw new Error("정산 담당자만 볼 수 있습니다.");
     throw new Error("처리 현황을 불러오지 못했습니다.");
   }
   return response.json();
@@ -152,10 +149,7 @@ export default function ActivityLog({ activeStep, date, days, started, onDateCha
         const result = await fetchActivity();
         const at = result.observedAt ?? new Date().toISOString();
         const current = Object.fromEntries(
-          result.metrics.map((m) => [
-            m.key,
-            { count: m.count, amount: Number(m.amount ?? 0) },
-          ]),
+          result.metrics.map((m) => [m.key, { count: m.count, amount: Number(m.amount ?? 0) }]),
         );
         // 누적 건수가 줄었다면 데이터가 초기화된 것이므로, 브라우저에 남은 예전 기록을 지우고 지금 값부터 다시 셉니다.
         const wasReset =
@@ -201,10 +195,7 @@ export default function ActivityLog({ activeStep, date, days, started, onDateCha
     const ids = [...groups.keys()];
     setBlinking((old) => new Set([...old, ...ids]));
     window.setTimeout(
-      () =>
-        setBlinking(
-          (old) => new Set([...old].filter((id) => !ids.includes(id))),
-        ),
+      () => setBlinking((old) => new Set([...old].filter((id) => !ids.includes(id)))),
       BLINK_MS,
     );
   }
@@ -277,9 +268,7 @@ export default function ActivityLog({ activeStep, date, days, started, onDateCha
       action={
         <div className="activity-actions">
           <DayPicker value={date} days={days} onChange={onDateChange} />
-          <span
-            className={`activity-live ${paused ? "paused" : activeStep ? "busy" : ""}`}
-          >
+          <span className={`activity-live ${paused ? "paused" : activeStep ? "busy" : ""}`}>
             <i aria-hidden="true" />
             {paused
               ? "일시정지"
@@ -296,21 +285,19 @@ export default function ActivityLog({ activeStep, date, days, started, onDateCha
         </div>
       }
     >
-      <div className="activity-tabs" role="tablist" aria-label="단계별 로그">
-        {TABS.map((item) => (
-          <button
-            key={item.key}
-            type="button"
-            role="tab"
-            aria-selected={tab === item.key}
-            className={`activity-tab ${tab === item.key ? "active" : ""}`}
-            onClick={() => setTab(item.key)}
-          >
-            {item.label}
-            <span className="activity-tab-count">{lineCount(item.key)}</span>
-          </button>
-        ))}
-      </div>
+      <Tabs
+        items={TABS.map((item) => [item.key, item.label])}
+        value={tab}
+        onChange={setTab}
+        label="단계별 로그"
+        level="secondary"
+        renderLabel={({ value, label }) => (
+          <>
+            {label}
+            <span className="activity-tab-count">{lineCount(value)}</span>
+          </>
+        )}
+      />
 
       <div className="activity-totals">
         {TOTALS.map((total) => {
@@ -320,8 +307,7 @@ export default function ActivityLog({ activeStep, date, days, started, onDateCha
               <span>{total.label}</span>
               <b>{won(value.amount)}</b>
               <small>
-                {value.count.toLocaleString("ko-KR")}건 · {viewLabel(date)}{" "}
-                기록 합계
+                {value.count.toLocaleString("ko-KR")}건 · {viewLabel(date)} 기록 합계
               </small>
             </div>
           );
@@ -336,25 +322,16 @@ export default function ActivityLog({ activeStep, date, days, started, onDateCha
 
       <ol className="activity-log" aria-live="polite">
         {rows.map((row) => (
-          <li
-            key={row.id}
-            className={blinking.has(row.batch.id) ? "blink" : ""}
-          >
+          <li key={row.id} className={blinking.has(row.batch.id) ? "blink" : ""}>
             <time>{clock(row.batch.at)}</time>
             <span className="activity-step">
               {stepLabel(row.batch.step, row.batch.date)}
               {row.batch.guessed ? " · 버튼 밖" : ""}
             </span>
-            <span className={`activity-group ${GROUP_TONE[row.group] ?? ""}`}>
-              {row.group}
-            </span>
+            <span className={`activity-group ${GROUP_TONE[row.group] ?? ""}`}>{row.group}</span>
             <span className="activity-text">{row.label}</span>
-            <span className="activity-count">
-              +{row.delta.toLocaleString("ko-KR")}건
-            </span>
-            <span className="activity-amount">
-              {row.amountDelta ? won(row.amountDelta) : ""}
-            </span>
+            <span className="activity-count">+{row.delta.toLocaleString("ko-KR")}건</span>
+            <span className="activity-amount">{row.amountDelta ? won(row.amountDelta) : ""}</span>
           </li>
         ))}
         {!rows.length && (

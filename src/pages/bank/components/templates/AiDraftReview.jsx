@@ -466,6 +466,7 @@ export function toApiDraft(policy, stored) {
 export default function AiDraftReview({
   draft,
   onBack,
+  onReturn,
   onSubmitted,
   onDecide,
   canDecide = false,
@@ -669,7 +670,11 @@ export default function AiDraftReview({
   }
   return (
     <div className="industry-editor-page industry-template-editor ai-draft-original">
-      <IndustryTemplateHeader go={onBack} industryName={industry.industry_name}>
+      <IndustryTemplateHeader
+        go={onBack}
+        onBack={onReturn || onBack}
+        industryName={industry.industry_name}
+      >
         <span className="chip inherited">
           {savedDraft.status === "IN_REVIEW"
             ? "승인 검토 대기"

@@ -14,7 +14,9 @@ import { apiFetch } from "@/utils/api.js";
  * 날짜: 2026-12-07
  * 기능: 지급보류를 선택 사항으로 바꿔, 사용을 선택했을 때만 보류율과 사유를 반드시 입력하게 합니다.
  */
+/** 담당자: 최윤하 / 날짜: 2026-12-07 / 기능: 플랫폼 정책 상세 전환에 공통 내부 탭을 사용합니다. */
 import { useEffect, useState } from "react";
+import Tabs from "../../../../components/ui/Tabs.jsx";
 import * as d from "../../../../utils/safeReactData.js";
 import { policyKeys as keys, policyLabels as labels } from "../../../../constants/industries.js";
 import { summary, validate } from "../../../../utils/bankPolicy.js";
@@ -37,7 +39,6 @@ import {
   isApprover,
 } from "../../../../utils/bankPermissions.js";
 import RejectionDialog from "../templates/RejectionDialog.jsx";
-import IndustryTemplateHeader from "../templates/IndustryTemplateHeader.jsx";
 import { toApiDraft } from "../templates/AiDraftReview.jsx";
 const { ind, industries } = d;
 export default function PlatformDetails(state) {
@@ -367,9 +368,16 @@ export default function PlatformDetails(state) {
   };
   return (
     <>
+      <button type="button" className="detail-back" onClick={state.returnFromDetail}>
+        ← 이전 화면으로
+      </button>
       <Head
         title={p.platform_name + " 정산 템플릿 " + edit.version}
-        desc={i.industry_name + " · 상속 원본 " + base.version}
+        desc={
+          i.industry_name +
+          " · 상속 원본 " +
+          (base?.version || edit.industry_version || "버전 미확인")
+        }
         action={<B onClick={() => go("platform")}>목록으로</B>}
       />
       <div className="between">
@@ -424,44 +432,29 @@ export default function PlatformDetails(state) {
       {manageNotice && <p className="note">{manageNotice}</p>}
       {edit.rejection_reason && <p className="note warn">{edit.rejection_reason}</p>}
       {contractRoute ? null : locked ? (
-        <div className="tabs">
-          {[
+        <Tabs
+          items={[
             ["policy", "정산 정책"],
             ["verification", "계약서·입점사 확인"],
             ["summary", "최종 정책 요약"],
-          ].map(([k, l]) => (
-            <button
-              key={k}
-              className={detailTab === k ? "active" : ""}
-              onClick={() => setDetailTab(k)}
-            >
-              {l}
-            </button>
-          ))}
-        </div>
+          ]}
+          value={detailTab}
+          onChange={setDetailTab}
+          label="플랫폼 정책 상세"
+          level="secondary"
+        />
       ) : (
         <Steps step={step} />
       )}
       {!contractRoute && (locked ? detailTab === "policy" : step === 3) && (
         <div className="industry-editor-page industry-template-editor platform-template-editor">
-          <IndustryTemplateHeader
-            go={go}
-            backTarget="platform"
-            sectionLabel="플랫폼 정산 템플릿"
-            industryName={i.industry_name}
-          >
-            {edit.status === "DRAFT" ? (
-              <span className="chip">수정 중</span>
-            ) : (
-              <Chip s={edit.status} />
-            )}
-          </IndustryTemplateHeader>
           <div className="industry-template-workspace">
             <div className="platform-policy-intro">
               <div>
                 <h2>정산·지급 정책 설정</h2>
                 <p>
-                  {p.platform_name} · {edit.version} · {i.industry_name} {base.version} 승인본 상속
+                  {p.platform_name} · {edit.version} · {i.industry_name}{" "}
+                  {base?.version || edit.industry_version || "버전 미확인"} 승인본 상속
                 </p>
               </div>
               <div className="platform-policy-progress" aria-label="정책 편집 상태">

@@ -1,4 +1,9 @@
 /**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-07
+ * 기능: 공통 오류 표시에서 기존 데이터 조회를 다시 실행하도록 연결합니다.
+ */
+/**
  * 담당자: 최종관
  * 날짜: 2026-12-06
  * 기능: 입점자 대시보드에서 로그인한 입점사의 다음 지급, 받은 금액, 이용 전·보류 건, 지급 달력, 정산 진행 단계, 정산 내역을 실시간으로 보여 줍니다.
@@ -30,19 +35,16 @@ const STATUS = {
 const WEEK = ["월", "화", "수", "목", "금", "토", "일"];
 
 export default function MerchantLiveDashboard({ navigate }) {
-  const { data, error, loading, refreshedAt } = useLiveData(
+  const { data, error, loading, refreshedAt, reload } = useLiveData(
     "/api/analytics/dashboard/merchant",
     POLL,
   );
-  if (!data) return <LoadState loading={loading} error={error} data={data} />;
+  if (!data) return <LoadState loading={loading} error={error} data={data} onRetry={reload} />;
   const s = data.summary;
   const pending = s.totalItems - s.paidCount - s.dueCount - s.waitingUsage - s.held;
 
   return (
     <div className="dash">
-      <Notice tone="green" icon="users">
-        현재 입점사 <b>{data.merchantName}</b> · 내 정산 정보만 표시됩니다.
-      </Notice>
       <DashHead
         title="내 정산 대시보드"
         badge={data.merchantName}
@@ -54,6 +56,9 @@ export default function MerchantLiveDashboard({ navigate }) {
           기준 <b>{data.businessDate ? day(data.businessDate) : "-"}</b> 은행 처리 완료분
         </span>
       </DashHead>
+      <Notice tone="green" icon="users">
+        현재 입점사 <b>{data.merchantName}</b> · 내 정산 정보만 표시됩니다.
+      </Notice>
 
       <div className="dash-stats">
         <Stat

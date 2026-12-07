@@ -1,4 +1,9 @@
 /**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-07
+ * 기능: 공통 오류 표시에서 기존 데이터 조회를 다시 실행하도록 연결합니다.
+ */
+/**
  * 담당자: 최종관
  * 날짜: 2026-12-06
  * 기능: 입점자의 지급 계좌 화면에서 로그인한 입점사의 등록 계좌(은행·예금주·확인 상태, 번호 제외), 계약 조건, 이 계좌로 받은 금액과 다음 입금을 실데이터로 보여 줍니다.
@@ -17,11 +22,11 @@ const POLL = 15000;
 const ACCOUNT_STATUS = { ACTIVE: "사용 중", SUSPENDED: "정지", CLOSED: "해지" };
 
 export default function MerchantAccount({ navigate }) {
-  const { data, error, loading, refreshedAt } = useLiveData(
+  const { data, error, loading, refreshedAt, reload } = useLiveData(
     "/api/analytics/merchant/account",
     POLL,
   );
-  if (!data) return <LoadState loading={loading} error={error} data={data} />;
+  if (!data) return <LoadState loading={loading} error={error} data={data} onRetry={reload} />;
   const usable = data.accountVerified && data.accountStatus === "ACTIVE";
 
   return (

@@ -1,28 +1,59 @@
 /**
  * 담당자: 최윤하
- * 날짜: 2026-12-06
- * 기능: 은행 리포트 본문을 다섯 상세 분석 탭으로 나누고 정보계 결과를 그래프와 표로 표시합니다.
+ * 날짜: 2026-12-07
+ * 기능: 금융 리포트의 탭 간 조회 조건과 날짜별 분석표를 제공합니다.
  */
 import { useEffect, useRef, useState } from "react";
 import Button from "../../components/ui/Button.jsx";
+import Icon from "../../components/ui/Icon.jsx";
+import Tabs from "../../components/ui/Tabs.jsx";
+import EChart from "../../components/charts/EChart.jsx";
+import { chartBase, chartColors } from "../../components/charts/chartTheme.js";
+import AnomalyReviewPanel from "./components/reports/AnomalyReviewPanel.jsx";
+import DailySalesHeatmap from "./components/reports/DailySalesHeatmap.jsx";
+import FinancialChat from "./components/reports/FinancialChat.jsx";
+import MerchantClusterChart from "./components/reports/MerchantClusterChart.jsx";
+import { ReportFailure, ReportSkeleton } from "./components/reports/ReportFeedback.jsx";
+import ReportTrend from "./components/reports/ReportTrend.jsx";
+import TimeChart from "./components/reports/TimeChart.jsx";
+import { apiFetch } from "../../utils/api.js";
+import { reportLabel } from "../../utils/reportLabels.js";
 
 const endpoint = "/api/reports/analytics";
 const tabs = [
-  ["statistics", "기본 통계"],
+  ["overview", "종합 현황"],
+  ["statistics", "상세 통계"],
   ["forecast", "미래 예측"],
-  ["anomalies", "이상징후 탐지"],
-  ["merchants", "입점사 분석"],
-  ["payments", "결제 패턴 분석"],
+  ["anomalies", "이상징후"],
+  ["patterns", "패턴 분석"],
+  ["chat", "AI 금융 분석"],
 ];
-const reportPaths = {
-  statistics: "statistics",
-  forecast: "forecast",
-  anomalies: "anomalies",
+const sections = {
+  statistics: [
+    ["transactions", "거래 실적"],
+    ["methods", "결제 특성"],
+    ["time-region", "시간·지역"],
+    ["settlements", "정산 실적"],
+  ],
+  forecast: [
+    ["gross_sales", "결제액 예측"],
+    ["transaction_count", "거래량 예측"],
+  ],
+  anomalies: [
+    ["individual", "개별 거래"],
+    ["merchant-alerts", "입점사 이상징후"],
+  ],
+  patterns: [
+    ["merchants", "입점사 유형"],
+    ["payments", "결제 유형"],
+    ["rules", "연관 패턴"],
+  ],
+};
+const patternPaths = {
   merchants: "merchant-clustering",
   payments: "payment-clustering",
+  rules: "association-rules",
 };
-const tabPanelStyle = { display: "grid", gap: 20, padding: "18px 0", minWidth: 0 };
-const headingStyle = { fontSize: "1rem", fontWeight: 700, margin: "0 0 12px" };
 
 function queryFor(filters) {
   return new URLSearchParams(Object.entries(filters).filter(([, value]) => value));
@@ -37,14 +68,24 @@ const dateTime = new Intl.DateTimeFormat("ko-KR", {
 });
 const count = (value) => (value == null ? "—" : number.format(value));
 const won = (value) => (value == null ? "—" : `${number.format(BigInt(value))}원`);
+const shortMoneyFormat = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 1 });
+const shortWon = (value) => {
+  if (value == null) return "—";
+  const amount = Number(value);
+  const magnitude = Math.abs(amount);
+  if (magnitude >= 100_000_000) return `${shortMoneyFormat.format(amount / 100_000_000)}억원`;
+  if (magnitude >= 10_000) return `${shortMoneyFormat.format(amount / 10_000)}만원`;
+  return won(Math.round(amount));
+};
 const ratio = (value) => (value == null ? "—" : percent.format(value));
 const elapsed = (seconds) =>
   seconds == null ? "—" : `${Math.floor(seconds / 60)}분 ${Math.floor(seconds % 60)}초`;
 
-function initialPeriod(endDate = "") {
-  const start = endDate ? new Date(Date.parse(endDate) - 29 * 86400000) : null;
+const REPORT_DEFAULT_START_DATE = "2026-11-01";
+const REPORT_DEFAULT_END_DATE = "2026-11-30";
+function initialPeriod(startDate = REPORT_DEFAULT_START_DATE, endDate = REPORT_DEFAULT_END_DATE) {
   return {
-    start_date: start ? start.toISOString().slice(0, 10) : "",
+    start_date: startDate,
     end_date: endDate,
     industry: "",
     platform_id: "",
@@ -54,17 +95,18 @@ function initialPeriod(endDate = "") {
 
 /**
  * 담당자: 최윤하
- * 날짜: 2026-12-06
- * 기능: 로그인 쿠키로 분석 요청을 보내고 조회 조건 변경 시 이전 요청을 취소합니다.
+ * 날짜: 2026-12-07
+ * 기능: 공통 API 주소와 로그인 쿠키로 분석 요청을 보내고 조회 조건 변경 시 이전 요청을 취소합니다.
  */
 function useReport(path, revision = 0) {
   const [result, setResult] = useState(null);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (!path) return;
     const controller = new AbortController();
     async function load() {
       try {
-        const response = await fetch(`${endpoint}/${path}`, {
+        const response = await apiFetch(`${endpoint}/${path}`, {
           credentials: "include",
           signal: controller.signal,
         });
@@ -74,25 +116,32 @@ function useReport(path, revision = 0) {
           throw new Error(`리포트 조회에 실패했습니다. (HTTP ${response.status})`);
         }
         const data = await response.json();
-        if (!controller.signal.aborted) setResult({ path, revision, data });
+        if (!controller.signal.aborted) setResult({ path, revision, attempt, data });
       } catch (error) {
-        if (!controller.signal.aborted) setResult({ path, revision, error: error.message });
+        if (!controller.signal.aborted)
+          setResult({ path, revision, attempt, error: error.message });
       }
     }
     load();
     return () => controller.abort();
-  }, [path, revision]);
-  return result?.path === path && result.revision === revision ? result : {};
+  }, [path, revision, attempt]);
+  const current =
+    result?.path === path && result.revision === revision && result.attempt === attempt;
+  return { ...(current ? result : {}), retry: () => setAttempt((value) => value + 1) };
 }
 
-function ReportTable({ columns, rows }) {
+function ReportTable({ columns, rows, numericColumns = [] }) {
   return (
     <div style={{ overflowX: "auto", maxHeight: 360 }}>
       <table style={{ width: "100%" }}>
         <thead>
           <tr>
-            {columns.map((label) => (
-              <th key={label} scope="col">
+            {columns.map((label, index) => (
+              <th
+                key={label}
+                scope="col"
+                className={numericColumns.includes(index) ? "num" : undefined}
+              >
                 {label}
               </th>
             ))}
@@ -102,7 +151,12 @@ function ReportTable({ columns, rows }) {
           {rows.map(({ key, cells }) => (
             <tr key={key}>
               {cells.map((cell, index) => (
-                <td key={columns[index]}>{cell}</td>
+                <td
+                  key={columns[index]}
+                  className={numericColumns.includes(index) ? "num" : undefined}
+                >
+                  {reportLabel(cell)}
+                </td>
               ))}
             </tr>
           ))}
@@ -112,111 +166,73 @@ function ReportTable({ columns, rows }) {
   );
 }
 
+function ReportMessage({ children, error = false }) {
+  return (
+    <p className="report-message" role={error ? "alert" : "status"}>
+      {children}
+    </p>
+  );
+}
+
 function ReportState({ result, children }) {
-  if (result.error) return <p role="alert">{result.error}</p>;
-  if (!result.data) return <p role="status">정보계 데이터를 조회하고 있습니다.</p>;
+  if (result.error) return <ReportFailure onRetry={result.retry}>{result.error}</ReportFailure>;
+  if (!result.data) return <ReportSkeleton />;
+  if (result.data.status === "UNAVAILABLE") {
+    if (result.data.reason === "ROW_LIMIT") {
+      return (
+        <ReportMessage>
+          모델 입력 한도를 초과했습니다. 기간을 줄이거나 필터를 선택해 주세요.
+        </ReportMessage>
+      );
+    }
+    return (
+      <ReportFailure onRetry={result.retry}>
+        {modelErrors[result.data.reason] ?? "현재 모델 결과를 계산할 수 없습니다."}
+      </ReportFailure>
+    );
+  }
   return children(result.data);
 }
 
 /**
  * 담당자: 최윤하
- * 날짜: 2026-12-06
- * 기능: API가 반환한 날짜와 값으로 시계열을 그리고 응답이 없는 구간은 연결하지 않습니다.
+ * 날짜: 2026-12-07
+ * 기능: 매출과 지급액을 날짜별 그래프 및 원 단위 상세 금액으로 표시합니다.
  */
-function TimeChart({ series, format, label }) {
-  const points = series.flatMap((line) => line.points);
-  if (!points.length) return null;
-  const earliest = Math.min(...points.map((point) => Date.parse(point.date)));
-  const latest = Math.max(...points.map((point) => Date.parse(point.date)));
-  const maximum = Math.max(1, ...points.map((point) => point.value));
-  const dateLabel = (day) => new Date(day).toISOString().slice(0, 10);
-  const coord = ({ date, value }) => [
-    latest === earliest ? 300 : ((Date.parse(date) - earliest) / (latest - earliest)) * 600,
-    145 - (value / maximum) * 140,
-  ];
-  return (
-    <figure style={{ margin: 0 }}>
-      <div className="chart" style={{ height: "auto", paddingLeft: 66 }}>
-        <div className="chart-y">
-          {[1, 0.5, 0].map((fraction) => (
-            <span key={fraction}>{format(Math.round(maximum * fraction))}</span>
-          ))}
-        </div>
-        <svg viewBox="0 0 600 150" preserveAspectRatio="none" role="img" aria-label={label}>
-          {[5, 75, 145].map((y) => (
-            <line key={y} x1="0" y1={y} x2="600" y2={y} stroke="var(--line, #dbe3ea)" />
-          ))}
-          {series.map((line, index) => {
-            const className = index === 0 ? "line1" : "line2";
-            const segments = [];
-            line.points.forEach((point, position) => {
-              const previous = line.points[position - 1];
-              if (
-                !previous ||
-                (line.showGaps && Date.parse(point.date) - Date.parse(previous.date) > 86400000)
-              ) {
-                segments.push([]);
-              }
-              segments.at(-1).push(coord(point));
-            });
-            return segments.map((segment, segmentIndex) =>
-              segment.length === 1 ? (
-                <circle
-                  key={`${line.name}-${segmentIndex}`}
-                  className={className}
-                  cx={segment[0][0]}
-                  cy={segment[0][1]}
-                  r="4"
-                />
-              ) : (
-                <polyline
-                  key={`${line.name}-${segmentIndex}`}
-                  className={className}
-                  points={segment.map((pair) => pair.join(",")).join(" ")}
-                />
-              ),
-            );
-          })}
-        </svg>
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: ".75rem" }}>
-          <span>{dateLabel(earliest)}</span>
-          {earliest !== latest && <span>{dateLabel(latest)}</span>}
-        </div>
-      </div>
-      <figcaption className="chart-legend" style={{ fontSize: ".75rem" }}>
-        {series.map((line, index) => (
-          <span key={line.name}>
-            <i className={index === 0 ? "blue" : "green"} />
-            {line.name}
-          </span>
-        ))}
-      </figcaption>
-    </figure>
-  );
-}
-
-function Trend({ points }) {
+function Trend({ points, overview = false, periodLabel = "일별" }) {
   if (!points.length) return <p>조회 기간에 매출·지급 내역이 없습니다.</p>;
+  const series = [
+    { name: "결제액", field: "gross_sales" },
+    { name: "실제 지급액", field: "paid_amount" },
+  ].map(({ name, field }) => ({
+    name,
+    points: points.map((point) => ({
+      date: point.date,
+      value: Number(point[field]),
+      displayValue: point[field],
+    })),
+  }));
+  const label = `${periodLabel} 결제 및 지급 추이`;
+  if (overview)
+    return (
+      <div className="report-trend">
+        <TimeChart series={series} format={won} axisFormat={shortWon} label={label} />
+      </div>
+    );
   return (
     <>
-      <TimeChart
-        label="일별 매출 및 지급액"
+      <ReportTrend
+        Chart={TimeChart}
+        label={label}
         format={won}
-        series={[
-          {
-            name: "매출",
-            points: points.map(({ date, gross_sales }) => ({ date, value: Number(gross_sales) })),
-          },
-          {
-            name: "지급액",
-            points: points.map(({ date, paid_amount }) => ({ date, value: Number(paid_amount) })),
-          },
-        ]}
+        axisFormat={shortWon}
+        series={series}
       />
       <details>
-        <summary>일별 금액 보기</summary>
+        <summary>{periodLabel} 금액 보기</summary>
         <ReportTable
-          columns={["날짜", "매출", "지급액"]}
+          columns={[periodLabel === "일별" ? "날짜" : "집계 구간 시작일", "결제액", "지급액"]}
+          numericColumns={[1, 2]}
           rows={points.map((point) => ({
             key: point.date,
             cells: [point.date, won(point.gross_sales), won(point.paid_amount)],
@@ -227,154 +243,506 @@ function Trend({ points }) {
   );
 }
 
-function AnalysisSection({ title, children }) {
+function AnalysisSection({ title, action, children }) {
   return (
     <section>
-      <h3 style={headingStyle}>{title}</h3>
+      {action ? (
+        <div className="report-section-heading">
+          <h3 className="report-section-title">{title}</h3>
+          {action}
+        </div>
+      ) : (
+        <h3 className="report-section-title">{title}</h3>
+      )}
       {children}
     </section>
   );
 }
 
 function Distribution({ rows, value, format, fractional = false }) {
-  const maximum = fractional ? 1 : Math.max(1, ...rows.map(value));
-  return (
-    <ul style={{ display: "grid", gap: 9, listStyle: "none", padding: 0, margin: "0 0 18px" }}>
-      {rows.map((row) => (
-        <li key={row.cluster} style={{ display: "grid", gap: 5 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
-            <span>{row.name}</span>
-            <strong>{format(value(row))}</strong>
-          </div>
-          <meter
-            aria-label={row.name}
-            min={0}
-            max={maximum}
-            value={value(row)}
-            style={{ width: "100%" }}
-          />
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function Statistics({ summary, trends, settlements }) {
-  if (summary.status === "NO_DATA")
-    return <p role="status">조회 조건에 맞는 결제·지급 데이터가 없습니다.</p>;
-  const data = summary.data;
-  const metrics = [
-    ["총 매출", won(data.gross_sales), `이전 기간 대비 ${ratio(data.gross_sales_change_ratio)}`],
-    ["지급액", won(data.paid_amount), "완료된 입점사 지급"],
-    [
-      "거래건수",
-      `${count(data.transaction_count)}건`,
-      `취소 ${count(data.cancel_count)}건 · ${won(data.cancel_amount)}`,
+  if (!rows.length) return <p className="report-meta">표시할 비교 데이터가 없습니다.</p>;
+  const option = {
+    ...chartBase,
+    grid: { ...chartBase.grid, left: 12, right: 68, top: 12, bottom: 20 },
+    tooltip: {
+      ...chartBase.tooltip,
+      trigger: "item",
+      formatter: ({ name, dataIndex }) => {
+        const row = rows[rows.length - 1 - dataIndex];
+        return `${name}: ${format(value(row), row)}`;
+      },
+    },
+    legend: { show: false },
+    xAxis: { type: "value", max: fractional ? 1 : undefined, ...chartBase.valueAxis },
+    yAxis: {
+      type: "category",
+      data: rows.map((row) => row.name).reverse(),
+      ...chartBase.categoryAxis,
+    },
+    series: [
+      {
+        type: "bar",
+        data: rows.map(value).reverse(),
+        barMaxWidth: 20,
+        itemStyle: { color: chartColors[0] },
+        label: {
+          show: true,
+          position: "right",
+          formatter: ({ dataIndex }) => {
+            const row = rows[rows.length - 1 - dataIndex];
+            return format(value(row), row);
+          },
+          color: "#111827",
+          fontSize: 12,
+        },
+      },
     ],
-    [
-      "지급 실패율",
-      ratio(data.failure_rate),
-      `${count(data.failed_payout_count)} / ${count(data.terminal_payout_count)}건`,
-    ],
-  ];
+  };
   return (
-    <>
-      <AnalysisSection title="주요 지표">
-        <div className="metrics">
-          {metrics.map(([label, value, note]) => (
-            <div key={label}>
-              <span>{label}</span>
-              <b>{value}</b>
-              <small>{note}</small>
-            </div>
-          ))}
-        </div>
-      </AnalysisSection>
-      <div className="report-grid">
-        <AnalysisSection title="일별 매출과 지급액">
-          <Trend points={trends} />
-        </AnalysisSection>
-        <AnalysisSection title="업종별 지급 비중">
-          {settlements.industry_breakdown.length ? (
-            <ReportTable
-              columns={["업종", "지급액", "비중"]}
-              rows={settlements.industry_breakdown.map((row) => ({
-                key: row.industry ?? "",
-                cells: [row.industry ?? "미분류", won(row.paid_amount), ratio(row.share)],
-              }))}
-            />
-          ) : (
-            <p>완료된 지급 내역이 없습니다.</p>
-          )}
-        </AnalysisSection>
-      </div>
-      <AnalysisSection title="처리 품질">
-        <div className="metrics">
-          <div>
-            <span>평균 처리시간</span>
-            <b>{elapsed(data.average_processing_seconds)}</b>
-          </div>
-          <div>
-            <span>중앙값</span>
-            <b>{elapsed(data.median_processing_seconds)}</b>
-            <small>표본 {count(data.processing_sample_count)}건</small>
-          </div>
-          <div>
-            <span>마지막 정보계 적재</span>
-            <b>{data.last_loaded_at ? dateTime.format(new Date(data.last_loaded_at)) : "—"}</b>
-          </div>
-          <div>
-            <span>기간 내 미지급 잔액</span>
-            <b>{won(data.outstanding_amount)}</b>
-            <small>{data.outstanding_amount == null && "과거 잔액 이력 없음"}</small>
-          </div>
-        </div>
-      </AnalysisSection>
-      <AnalysisSection title="결제수단별 실적">
-        {data.payment_methods.length ? (
-          <ReportTable
-            columns={["결제수단", "건수", "매출"]}
-            rows={data.payment_methods.map((row) => ({
-              key: row.payment_method ?? "",
-              cells: [
-                row.payment_method ?? "미분류",
-                count(row.transaction_count),
-                won(row.gross_sales),
-              ],
-            }))}
-          />
-        ) : (
-          <p>결제 내역이 없습니다.</p>
-        )}
-      </AnalysisSection>
-    </>
+    <EChart
+      option={option}
+      label="군집별 특성 비교"
+      height={Math.max(280, rows.length * 38 + 70)}
+    />
   );
-}
-
-function ModelResult({ output, empty, children }) {
-  if (!output) return <p role="status">이 분석의 응답이 아직 제공되지 않습니다.</p>;
-  if (output.status === "READY") return children(output.data);
-  if (output.status === "NO_DATA") return <p role="status">{empty}</p>;
-  const message = {
-    MODEL_FILE_MISSING: "저장된 모델 파일이 없습니다.",
-    ROW_LIMIT: "모델 입력 한도를 초과했습니다. 기간을 줄이거나 필터를 선택해 주세요.",
-    INVALID_TRANSACTION_DATA: "정보계 결제 데이터의 형식을 확인해 주세요.",
-    INFERENCE_FAILED: "모델 추론 중 오류가 발생했습니다.",
-  }[output.reason];
-  return <p role="alert">{message ?? "현재 모델 결과를 계산할 수 없습니다."}</p>;
 }
 
 /**
  * 담당자: 최윤하
- * 날짜: 2026-12-06
- * 기능: 선택한 예측 기간과 계열의 결제금액 및 건수를 그래프와 표에 표시합니다.
+ * 날짜: 2026-12-07
+ * 기능: 종합 현황에 핵심 지표와 두 차트를 표시하고 각 차트의 상세 화면을 연결합니다.
  */
-function ForecastView({ rows, through, applied, revision }) {
+function Overview({ summary, trends, settlements, onOpenDetails }) {
+  if (summary.status === "NO_DATA")
+    return <ReportMessage>조회 조건에 맞는 결제·지급 데이터가 없습니다.</ReportMessage>;
+
+  const data = summary.data;
+  const change = data.gross_sales_change_ratio;
+  const industries = [...settlements.industry_breakdown].sort(
+    (left, right) => right.share - left.share,
+  );
+
+  return (
+    <>
+      <section className="report-overview-kpis">
+        <h2 className="report-section-title">주요 거래 현황</h2>
+        <dl className="report-kpi-grid">
+          <div>
+            <dt>총 결제액</dt>
+            <dd>
+              <b title={won(data.gross_sales)}>{shortWon(data.gross_sales)}</b>
+              <small>
+                {change == null ? (
+                  "이전 기간 비교값 없음"
+                ) : (
+                  <>
+                    <strong data-direction={change > 0 ? "up" : change < 0 ? "down" : undefined}>
+                      {change > 0 ? "+" : ""}
+                      {ratio(change)}
+                    </strong>{" "}
+                    직전 동일 기간 대비
+                  </>
+                )}
+              </small>
+            </dd>
+          </div>
+          <div>
+            <dt>총 결제 건수</dt>
+            <dd>
+              <b>{count(data.transaction_count)}건</b>
+              <small>취소 {count(data.cancel_count)}건</small>
+            </dd>
+          </div>
+          <div>
+            <dt>실제 지급액</dt>
+            <dd>
+              <b title={won(data.paid_amount)}>{shortWon(data.paid_amount)}</b>
+              <small>완료된 입점사 지급</small>
+            </dd>
+          </div>
+          <div>
+            <dt>지급 실패율</dt>
+            <dd>
+              <b>{ratio(data.failure_rate)}</b>
+              <small>
+                {count(data.terminal_payout_count)}건 중 {count(data.failed_payout_count)}건 실패
+              </small>
+            </dd>
+          </div>
+        </dl>
+      </section>
+      <section className="report-overview-trend">
+        <div className="report-overview-section-heading">
+          <h2>결제 및 지급 추이</h2>
+          <button type="button" onClick={() => onOpenDetails("transactions")}>
+            거래 실적 보기 <Icon name="chevron" size={14} />
+          </button>
+        </div>
+        <Trend points={trends} overview />
+      </section>
+      <section>
+        <div className="report-overview-section-heading">
+          <h2>업종별 지급 비중</h2>
+          <button type="button" onClick={() => onOpenDetails("settlements")}>
+            정산 실적 보기 <Icon name="chevron" size={14} />
+          </button>
+        </div>
+        {industries.length ? (
+          <EChart
+            option={{
+              ...chartBase,
+              grid: { ...chartBase.grid, left: 8, right: 48, top: 12, bottom: 16 },
+              tooltip: {
+                ...chartBase.tooltip,
+                trigger: "item",
+                formatter: ({ name, value }) => `${name}: ${ratio(value)}`,
+              },
+              legend: { show: false },
+              xAxis: {
+                type: "value",
+                max: 1,
+                ...chartBase.valueAxis,
+                axisLabel: { ...chartBase.valueAxis.axisLabel, formatter: (value) => ratio(value) },
+              },
+              yAxis: {
+                type: "category",
+                data: industries.map(({ industry }) => reportLabel(industry) ?? "미분류").reverse(),
+                ...chartBase.categoryAxis,
+              },
+              series: [
+                {
+                  type: "bar",
+                  data: industries.map(({ share }) => share).reverse(),
+                  barMaxWidth: 20,
+                  itemStyle: { color: chartColors[0] },
+                  label: {
+                    show: true,
+                    position: "right",
+                    formatter: ({ value }) => ratio(value),
+                    fontSize: 12,
+                    color: "#111827",
+                  },
+                },
+              ],
+            }}
+            label="업종별 지급 비중"
+            height={320}
+          />
+        ) : (
+          <p>완료된 지급 내역이 없습니다.</p>
+        )}
+      </section>
+    </>
+  );
+}
+
+const trendPeriods = [
+  ["day", "일별"],
+  ["week", "주별"],
+  ["month", "월별"],
+  ["quarter", "분기별"],
+];
+
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-07
+ * 기능: 한국 날짜 기준 일별 금액을 월요일 시작 주, 월 또는 분기 단위로 합산합니다.
+ */
+function groupTrend(points, period) {
+  if (period === "day") return points;
+  const totals = new Map();
+  for (const point of points) {
+    const day = new Date(point.date);
+    if (period === "week") {
+      day.setUTCDate(day.getUTCDate() - ((day.getUTCDay() + 6) % 7));
+    } else {
+      day.setUTCDate(1);
+      if (period === "quarter") day.setUTCMonth(Math.floor(day.getUTCMonth() / 3) * 3);
+    }
+    const date = day.toISOString().slice(0, 10);
+    const total = totals.get(date) ?? { date, gross_sales: 0n, paid_amount: 0n };
+    total.gross_sales += BigInt(point.gross_sales);
+    total.paid_amount += BigInt(point.paid_amount);
+    totals.set(date, total);
+  }
+  return [...totals.values()].sort((left, right) => left.date.localeCompare(right.date));
+}
+
+function TransactionTrend({ points }) {
+  const [period, setPeriod] = useState("day");
+  return (
+    <AnalysisSection
+      title="결제 및 지급 추이"
+      action={
+        <Tabs
+          items={trendPeriods}
+          value={period}
+          onChange={setPeriod}
+          label="집계 단위"
+          level="secondary"
+        />
+      }
+    >
+      {period !== "day" && <p className="report-meta">조회 기간에 포함된 날짜만 합산합니다.</p>}
+      <Trend
+        points={groupTrend(points, period)}
+        periodLabel={trendPeriods.find(([id]) => id === period)[1]}
+      />
+    </AnalysisSection>
+  );
+}
+
+function WeekdaySales({ points }) {
+  if (!points.length) return <p>조회 기간에 결제 내역이 없습니다.</p>;
+  const days = ["월", "화", "수", "목", "금", "토", "일"];
+  const totals = days.map((name, cluster) => ({ name: `${name}요일`, cluster, amount: 0n }));
+  for (const { date, gross_sales } of points) {
+    totals[(new Date(date).getUTCDay() + 6) % 7].amount += BigInt(gross_sales);
+  }
+  return (
+    <Distribution
+      rows={totals}
+      value={(row) => Number(row.amount)}
+      format={(_, row) => won(row.amount)}
+    />
+  );
+}
+
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-07
+ * 기능: 결제수단별 거래 건수의 비중을 도넛과 상세 표로 표시합니다.
+ */
+function PaymentMethodStatistics({ methods, total }) {
+  if (!methods.length || !total) return <p>결제 내역이 없습니다.</p>;
+  const rows = [...methods].sort((left, right) => right.transaction_count - left.transaction_count);
+  const segments = rows.map((row) => ({ ...row, share: row.transaction_count / total }));
+  return (
+    <>
+      <EChart
+        option={{
+          ...chartBase,
+          tooltip: {
+            ...chartBase.tooltip,
+            trigger: "item",
+            formatter: ({ name, value, percent: share }) =>
+              `${name}: ${count(value)}건 (${share}%)`,
+          },
+          legend: { ...chartBase.legend, bottom: 0 },
+          series: [
+            {
+              type: "pie",
+              radius: ["48%", "72%"],
+              center: ["50%", "44%"],
+              label: { show: false },
+              data: segments.map((row) => ({
+                name: reportLabel(row.payment_method) ?? "미분류",
+                value: row.transaction_count,
+              })),
+            },
+          ],
+        }}
+        label="결제수단별 거래 건수 비중"
+        height={320}
+      />
+      <details>
+        <summary>결제수단별 상세 실적 보기</summary>
+        <ReportTable
+          columns={["결제수단", "거래건수", "비중", "결제액"]}
+          numericColumns={[1, 2, 3]}
+          rows={segments.map((row) => ({
+            key: row.payment_method ?? "",
+            cells: [
+              reportLabel(row.payment_method) ?? "미분류",
+              count(row.transaction_count),
+              ratio(row.share),
+              won(row.gross_sales),
+            ],
+          }))}
+        />
+      </details>
+    </>
+  );
+}
+
+function PayoutOutcomes({ successful, failed }) {
+  const total = successful + failed;
+  if (!total) return <p>조회 기간에 성공·실패 결과가 집계된 지급 건이 없습니다.</p>;
+  const outcomes = [
+    ["성공", successful],
+    ["실패", failed],
+  ];
+  return (
+    <>
+      <div className="report-payout-bar" aria-hidden="true">
+        {outcomes.map(([label, value]) => (
+          <span key={label} style={{ width: `${(value / total) * 100}%` }} />
+        ))}
+      </div>
+      <ul className="report-payout-legend">
+        {outcomes.map(([label, value]) => (
+          <li key={label}>
+            <i aria-hidden="true" />
+            {label}{" "}
+            <strong>
+              {count(value)}건 · {ratio(value / total)}
+            </strong>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+function Statistics({ summary, trends, settlements, section }) {
+  if (summary.status === "NO_DATA")
+    return <ReportMessage>조회 조건에 맞는 결제·지급 데이터가 없습니다.</ReportMessage>;
+  const data = summary.data;
+  const industryBreakdown = (
+    <AnalysisSection title="업종별 지급 비중">
+      {settlements.industry_breakdown.length ? (
+        <ReportTable
+          columns={["업종", "지급액", "비중"]}
+          numericColumns={[1, 2]}
+          rows={settlements.industry_breakdown.map((row) => ({
+            key: row.industry ?? "",
+            cells: [
+              reportLabel(row.industry) ?? "미분류",
+              won(row.paid_amount),
+              <span className="report-share">
+                <span
+                  className="report-share-track"
+                  role="img"
+                  aria-label={`${reportLabel(row.industry) ?? "미분류"} 지급 비중 ${ratio(row.share)}`}
+                  style={{ "--share": `${Math.max(0, Math.min(100, row.share * 100))}%` }}
+                />
+                {ratio(row.share)}
+              </span>,
+            ],
+          }))}
+        />
+      ) : (
+        <p>완료된 지급 내역이 없습니다.</p>
+      )}
+    </AnalysisSection>
+  );
+  if (section === "transactions")
+    return (
+      <>
+        <AnalysisSection title="선택 범위 거래 실적">
+          <div className="metrics">
+            <div>
+              <span>결제금액</span>
+              <b title={won(data.gross_sales)}>{shortWon(data.gross_sales)}</b>
+            </div>
+            <div>
+              <span>거래건수</span>
+              <b>{count(data.transaction_count)}건</b>
+            </div>
+            <div>
+              <span>취소금액</span>
+              <b title={won(data.cancel_amount)}>{shortWon(data.cancel_amount)}</b>
+            </div>
+            <div>
+              <span>취소건수</span>
+              <b>{count(data.cancel_count)}건</b>
+            </div>
+          </div>
+        </AnalysisSection>
+        <TransactionTrend points={trends} />
+      </>
+    );
+  if (section === "time-region")
+    return (
+      <>
+        <AnalysisSection title="주·요일별 결제액">
+          <DailySalesHeatmap points={trends} format={won} />
+          <details>
+            <summary>요일별 합계 보기</summary>
+            <WeekdaySales points={trends} />
+          </details>
+        </AnalysisSection>
+        <ReportMessage>
+          현재 통계 API는 요일별 결제액으로 합산할 수 있는 일별 금액을 제공합니다. 시간대별 거래량과
+          지역별 결제 집계는 아직 제공되지 않습니다.
+        </ReportMessage>
+      </>
+    );
+  if (section === "settlements")
+    return (
+      <>
+        <AnalysisSection title="지급 결과 비중">
+          <PayoutOutcomes
+            successful={data.terminal_payout_count - data.failed_payout_count}
+            failed={data.failed_payout_count}
+          />
+        </AnalysisSection>
+        {industryBreakdown}
+        <AnalysisSection title="처리 품질">
+          <div className="metrics">
+            <div>
+              <span>평균 처리시간</span>
+              <b>{elapsed(data.average_processing_seconds)}</b>
+            </div>
+            <div>
+              <span>중앙값</span>
+              <b>{elapsed(data.median_processing_seconds)}</b>
+              <small>표본 {count(data.processing_sample_count)}건</small>
+            </div>
+            <div>
+              <span>마지막 정보계 적재</span>
+              <b>{data.last_loaded_at ? dateTime.format(new Date(data.last_loaded_at)) : "—"}</b>
+            </div>
+            <div>
+              <span>기간 내 미지급 잔액</span>
+              <b title={won(data.outstanding_amount)}>{shortWon(data.outstanding_amount)}</b>
+              <small>{data.outstanding_amount == null && "과거 잔액 이력 없음"}</small>
+            </div>
+          </div>
+        </AnalysisSection>
+      </>
+    );
+  return (
+    <AnalysisSection title="결제수단별 거래 비중">
+      <PaymentMethodStatistics methods={data.payment_methods} total={data.transaction_count} />
+    </AnalysisSection>
+  );
+}
+
+const modelErrors = {
+  MODEL_FILE_MISSING: "저장된 모델 파일이 없습니다.",
+  INVALID_TRANSACTION_DATA: "정보계 결제 데이터의 형식을 확인해 주세요.",
+  INFERENCE_FAILED: "모델 추론 중 오류가 발생했습니다.",
+};
+
+function ModelResult({ output, empty, children }) {
+  if (!output) return <ReportMessage>이 분석의 응답이 아직 제공되지 않습니다.</ReportMessage>;
+  if (output.status === "READY") return children(output.data);
+  if (output.status === "NO_DATA") return <ReportMessage>{empty}</ReportMessage>;
+  return (
+    <ReportMessage error>
+      {modelErrors[output.reason] ?? "현재 모델 결과를 계산할 수 없습니다."}
+    </ReportMessage>
+  );
+}
+
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-07
+ * 기능: 선택한 예측 기간과 계열의 추정값을 실제 결제와 구분하고 날짜별 값을 표시합니다.
+ */
+function ForecastView({ rows, through, applied, revision, field }) {
   const [seriesId, setSeriesId] = useState("TOTAL");
-  const [field, setField] = useState("gross_sales");
   const series = [...new Map(rows.map((row) => [row.series_id, row])).values()];
   const selected = series.find((row) => row.series_id === seriesId) ?? series[0];
-  const points = rows.filter((row) => row.series_id === selected.series_id);
+  const points = rows
+    .filter((row) => row.series_id === selected.series_id)
+    .sort((left, right) => left.date.localeCompare(right.date));
+  const total = points.reduce((sum, point) => sum + BigInt(point[field]), 0n);
+  const peak = points.reduce((highest, point) =>
+    BigInt(point[field]) > BigInt(highest[field]) ? point : highest,
+  );
+  const weatherDays = points.filter((row) => row.weather_forecast_used).length;
   const firstTarget = points[0].date;
   const lastTarget = points.at(-1).date;
   const today = seoulDay.format(new Date());
@@ -390,110 +758,146 @@ function ForecastView({ rows, through, applied, revision }) {
     ...(selected.level !== "total" ? { industry: selected.industry } : {}),
     ...(selected.level === "platform" ? { platform_id: selected.platform_id } : {}),
   };
+  const hasActualPeriod = Boolean(through && through >= applied.start_date);
   const actual = useReport(
-    field === "gross_sales" ? `statistics?${queryFor(actualFilters)}` : null,
+    field === "gross_sales" && hasActualPeriod ? `statistics?${queryFor(actualFilters)}` : null,
     revision,
   );
   const actualPoints = (actual.data?.trends ?? []).map(({ date, gross_sales }) => ({
     date,
     value: Number(gross_sales),
+    displayValue: gross_sales,
   }));
   const label = field === "gross_sales" ? "결제금액" : "거래건수";
-  const format = field === "gross_sales" ? won : count;
+  const format = field === "gross_sales" ? won : (value) => `${count(value)}건`;
   const chartSeries = [
     ...(actualPoints.length
       ? [{ name: "실제 결제금액", points: actualPoints, showGaps: true }]
       : []),
     {
       name: `예상 ${label}`,
-      points: points.map((point) => ({ date: point.date, value: Number(point[field]) })),
+      forecast: true,
+      points: points.map((point) => ({
+        date: point.date,
+        value: Number(point[field]),
+        displayValue: point[field],
+      })),
     },
   ];
   return (
-    <>
-      <div className="filter-bar">
-        <select
-          aria-label="예측 계열"
-          value={selected.series_id}
-          onChange={(event) => setSeriesId(event.target.value)}
-        >
-          {series.map((row) => (
-            <option key={row.series_id} value={row.series_id}>
-              {row.level === "total"
-                ? "선택 범위 전체"
-                : row.level === "industry"
-                  ? `업종 · ${row.industry}`
-                  : `플랫폼 · ${row.industry} / ${row.platform_id}`}
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label="예측 그래프 지표"
-          value={field}
-          onChange={(event) => setField(event.target.value)}
-        >
-          <option value="gross_sales">결제금액</option>
-          <option value="transaction_count">거래건수</option>
-        </select>
+    <AnalysisSection title={`${label} 예측`}>
+      <div className="filter-bar report-model-controls">
+        <label>
+          <span>예측 계열</span>
+          <select
+            aria-label="예측 계열"
+            value={selected.series_id}
+            onChange={(event) => setSeriesId(event.target.value)}
+          >
+            {series.map((row) => (
+              <option key={row.series_id} value={row.series_id}>
+                {row.level === "total"
+                  ? "선택 범위 전체"
+                  : row.level === "industry"
+                    ? `업종 · ${reportLabel(row.industry)}`
+                    : `플랫폼 · ${reportLabel(row.industry)} / ${row.platform_id}`}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
-      <p>
-        {predictionLabel} {firstTarget}~{lastTarget}
+      <p className="report-meta">
+        <strong>실제 데이터 기준일</strong> {through} · <strong>{predictionLabel} 대상 기간</strong>{" "}
+        {firstTarget} ~ {lastTarget} (KST)
       </p>
-      <p>
-        기상 관측 {points.some((row) => row.weather_observation_used) ? "반영" : "자료 없음"}
-        {" · 기상 예보 "}
-        {points.filter((row) => row.weather_forecast_used).length}/{points.length}일 반영
-      </p>
-      <TimeChart series={chartSeries} format={format} label={`실제 및 예상 ${label} 추이`} />
+      <dl className="report-forecast-summary">
+        <div>
+          <dt>
+            {points.length}일 예상 {label} 합계
+          </dt>
+          <dd>{format(total)}</dd>
+        </div>
+        <div>
+          <dt>예상 {label} 최고일</dt>
+          <dd>
+            <strong>{peak.date}</strong>
+            <small>{format(peak[field])}</small>
+          </dd>
+        </div>
+      </dl>
+      <div className="report-forecast-chart">
+        <ReportTrend
+          Chart={TimeChart}
+          series={chartSeries}
+          format={format}
+          axisFormat={field === "gross_sales" ? shortWon : format}
+          label={actualPoints.length ? `실제 및 예상 ${label} 추이` : `예상 ${label} 추이`}
+          forecastThrough={through}
+        />
+      </div>
       {field === "transaction_count" ? (
         <p>일별 실제 거래건수는 현재 통계 API에서 제공되지 않습니다.</p>
       ) : actual.error ? (
-        <p role="alert">실제 결제 추이 · {actual.error}</p>
+        <ReportFailure onRetry={actual.retry}>실제 결제 추이 · {actual.error}</ReportFailure>
+      ) : !hasActualPeriod ? (
+        <p role="status">조회 시작일부터 예측 기준일까지 비교할 실제 결제 기간이 없습니다.</p>
       ) : !actual.data ? (
-        <p role="status">실제 결제 추이를 조회하고 있습니다.</p>
+        <ReportSkeleton compact label="실제 결제 추이를 조회하고 있습니다." />
       ) : !actualPoints.length ? (
         <p role="status">선택한 계열의 실제 결제 추이가 없습니다.</p>
       ) : null}
-      <ReportTable
-        columns={["날짜", "예상 결제금액", "예상 거래건수"]}
-        rows={points.map((row) => ({
-          key: row.date,
-          cells: [row.date, won(row.gross_sales), count(row.transaction_count)],
-        }))}
-      />
-    </>
+      <div className="report-forecast-inputs">
+        <h4>예측에 활용한 데이터</h4>
+        <ul>
+          <li>내부 거래 이력</li>
+          <li>공휴일 달력</li>
+          <li>
+            기상 관측 {points.some((row) => row.weather_observation_used) ? "반영" : "자료 없음"}
+          </li>
+          <li>
+            기상 예보 {weatherDays}/{points.length}일 반영
+          </li>
+        </ul>
+      </div>
+      <details>
+        <summary>날짜별 예측값 보기</summary>
+        <ReportTable
+          columns={["날짜", "예상 결제금액", "예상 거래건수"]}
+          numericColumns={[1, 2]}
+          rows={points.map((row) => ({
+            key: row.date,
+            cells: [row.date, won(row.gross_sales), count(row.transaction_count)],
+          }))}
+        />
+      </details>
+    </AnalysisSection>
   );
 }
 
-function AlertContributors({ alert }) {
-  if (!alert.contributors?.length) return "—";
-  return (
-    <details>
-      <summary>
-        {alert.family === "cancel" ? "취소금액 변동" : "매출 변동"} 상위 {alert.contributors.length}
-        개
-      </summary>
-      <ReportTable
-        columns={["입점사", "금액 증감", "건수 증감", "절대 금액 변동 비중"]}
-        rows={alert.contributors.map((row) => ({
-          key: row.merchant_id,
-          cells: [row.merchant_id, won(row.amount_delta), count(row.count_delta), ratio(row.share)],
-        }))}
-      />
-    </details>
-  );
-}
+const clusterAmountFormat = new Intl.NumberFormat("ko-KR", {
+  notation: "compact",
+  maximumFractionDigits: 1,
+});
 
+const clusterAmount = (value) =>
+  value == null ? "결제액 미집계" : `건당 ${clusterAmountFormat.format(Number(value))}원`;
+
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-07
+ * 기능: 군집 평균 지표로 입점사 유형 이름을 만들고 산점도와 비교표에 같은 이름을 적용합니다.
+ */
 function MerchantClusters({ rows }) {
+  const profiles = rows.map((row) => ({
+    ...row,
+    name: `${clusterAmount(row.avg_payment_amount)} · ${row.daily_count == null ? "거래 빈도 미집계" : `일 ${count(row.daily_count)}건형`}`,
+  }));
   return (
     <>
-      <p>군집 특성은 입점사별 지표의 평균입니다.</p>
-      <Distribution
-        rows={rows}
-        value={(row) => row.count}
-        format={(value) => `${count(value)}곳`}
-      />
+      <MerchantClusterChart rows={profiles} format={{ won, count, ratio }} />
+      <h4 className="report-cluster-heading">입점사 유형별 주요 특성</h4>
       <ReportTable
+        numericColumns={[1, 2, 3, 4, 5, 6, 7]}
         columns={[
           "군집",
           "입점사 수",
@@ -504,7 +908,7 @@ function MerchantClusters({ rows }) {
           "14일 취소율",
           "간편결제 비중",
         ]}
-        rows={rows.map((row) => ({
+        rows={profiles.map((row) => ({
           key: row.cluster,
           cells: [
             row.name,
@@ -522,11 +926,12 @@ function MerchantClusters({ rows }) {
         <summary>입점사별 군집 분류 보기</summary>
         <ReportTable
           columns={["업종", "플랫폼", "입점사", "군집", "관측일", "거래건수"]}
-          rows={rows.flatMap((row) =>
+          numericColumns={[4, 5]}
+          rows={profiles.flatMap((row) =>
             row.merchants.map((merchant) => ({
               key: JSON.stringify([merchant.industry, merchant.platform_id, merchant.merchant_id]),
               cells: [
-                merchant.industry,
+                reportLabel(merchant.industry),
                 merchant.platform_id,
                 merchant.merchant_id,
                 row.name,
@@ -542,88 +947,159 @@ function MerchantClusters({ rows }) {
 }
 
 function PaymentClusters({ rows }) {
+  const profiles = [...rows]
+    .sort((left, right) => right.share - left.share)
+    .map((row) => ({
+      ...row,
+      name: `${clusterAmount(row.avg_payment_amount)} · 최다 ${row.peak_hour}시형`,
+    }));
   return (
-    <ReportTable
-      columns={[
-        "군집",
-        "거래건수",
-        "거래 비중",
-        "평균 결제액",
-        "결제액 중앙값",
-        "최다 결제 시간",
-        "저녁 비중",
-        "주말 비중",
-        "간편결제 비중",
-        "신용카드 비중",
-      ]}
-      rows={rows.map((row) => ({
-        key: row.cluster,
-        cells: [
-          row.name,
-          count(row.count),
-          ratio(row.share),
-          won(row.avg_payment_amount),
-          won(row.median_payment_amount),
-          `${row.peak_hour}시`,
-          ratio(row.evening_share),
-          ratio(row.weekend_share),
-          ratio(row.easy_pay_share),
-          ratio(row.credit_card_share),
-        ],
-      }))}
-    />
+    <>
+      <p className="report-meta">
+        결제금액, 결제수단, 시간대 등의 특성으로 분류합니다. 동일 고객의 여러 결제도 건별로
+        집계합니다.
+      </p>
+      <Distribution
+        rows={profiles}
+        value={(row) => row.share}
+        format={(value, row) => `${count(row.count)}건 · ${ratio(value)}`}
+        fractional
+      />
+      <h4 className="report-cluster-heading">결제 유형별 주요 특성</h4>
+      <ReportTable
+        numericColumns={[1, 2, 3, 4, 5, 6, 7, 8, 9]}
+        columns={[
+          "군집",
+          "거래건수",
+          "거래 비중",
+          "평균 결제액",
+          "결제액 중앙값",
+          "최다 결제 시간",
+          "저녁 비중",
+          "주말 비중",
+          "간편결제 비중",
+          "신용카드 비중",
+        ]}
+        rows={profiles.map((row) => ({
+          key: row.cluster,
+          cells: [
+            row.name,
+            count(row.count),
+            ratio(row.share),
+            won(row.avg_payment_amount),
+            won(row.median_payment_amount),
+            `${row.peak_hour}시`,
+            ratio(row.evening_share),
+            ratio(row.weekend_share),
+            ratio(row.easy_pay_share),
+            ratio(row.credit_card_share),
+          ],
+        }))}
+      />
+    </>
   );
 }
 
+const anomalyTitles = {
+  payment: "결제 패턴 변화",
+  cancel: "취소 패턴 변화",
+};
+
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-07
+ * 기능: 플랫폼 단위 탐지 현황을 요약하고 선택한 경보의 검토 근거를 우측 패널로 연결합니다.
+ */
 function AnomalyDetails({ alerts, alert_count, scored_windows }) {
+  const [selected, setSelected] = useState(null);
   const daily = new Map();
   alerts.forEach(({ date }) => daily.set(date, (daily.get(date) ?? 0) + 1));
   const points = [...daily]
     .sort(([left], [right]) => left.localeCompare(right))
     .map(([date, value]) => ({ date, value }));
+
   return (
     <>
-      <p>
-        평가 {count(scored_windows)}건 · 탐지 {count(alert_count)}건
-      </p>
+      <AnalysisSection title="이상징후 모니터링">
+        <p className="report-meta">
+          평소와 다른 결제·취소 패턴을 플랫폼 단위로 탐지해 검토할 항목을 표시합니다.
+        </p>
+        <div className="metrics">
+          <div>
+            <span>전체 탐지</span>
+            <b>{count(alert_count)}건</b>
+          </div>
+          <div>
+            <span>평가 구간</span>
+            <b>{count(scored_windows)}건</b>
+          </div>
+          <div>
+            <span>평가 대비 탐지 비율</span>
+            <b>{ratio(scored_windows ? alert_count / scored_windows : null)}</b>
+          </div>
+        </div>
+      </AnalysisSection>
       {alerts.length ? (
         <>
-          {alert_count > alerts.length && (
-            <p>그래프와 표는 응답에 포함된 최근 {alerts.length}건 기준입니다.</p>
-          )}
-          <TimeChart
-            label="탐지된 경보의 발생일별 건수"
-            format={count}
-            series={[{ name: "발생일별 경보", points, showGaps: true }]}
-          />
-          <AnalysisSection title="탐지 결과">
-            <ReportTable
-              columns={["날짜", "업종", "플랫폼", "유형", "점수", "입점사별 변동"]}
-              rows={alerts.map((row) => ({
-                key: JSON.stringify([row.date, row.industry, row.platform_id, row.family]),
-                cells: [
-                  row.date,
-                  row.industry,
-                  row.platform_id,
-                  row.family === "cancel" ? "취소율" : "결제 패턴",
-                  row.score.toFixed(3),
-                  <AlertContributors alert={row} />,
-                ],
-              }))}
-            />
+          <AnalysisSection title="날짜별 이상 패턴 탐지 건수">
+            {alert_count > alerts.length && (
+              <p className="report-meta">
+                차트와 목록에 최근 {count(alerts.length)}건을 표시합니다. 전체 탐지 건수는{" "}
+                {count(alert_count)}건입니다.
+              </p>
+            )}
+            <div className="report-anomaly-chart">
+              <ReportTrend
+                Chart={TimeChart}
+                label="응답에 포함된 이상 패턴의 기준일별 탐지 건수"
+                format={(value) => `${count(value)}건`}
+                series={[{ name: "탐지 건수", points, showGaps: true, markDetected: true }]}
+              />
+            </div>
+          </AnalysisSection>
+          <AnalysisSection title="검토 필요 항목">
+            <ul className="report-anomaly-list">
+              {alerts.map((row) => (
+                <li key={JSON.stringify([row.date, row.industry, row.platform_id, row.family])}>
+                  <button type="button" aria-haspopup="dialog" onClick={() => setSelected(row)}>
+                    <span className="report-anomaly-indicator">
+                      <Icon name="bell" size={17} />
+                    </span>
+                    <span>
+                      <strong>{anomalyTitles[row.family]}</strong>
+                      <small>
+                        {row.date} · {reportLabel(row.industry)} · {row.platform_id}
+                      </small>
+                    </span>
+                    <Icon name="chevron" />
+                  </button>
+                </li>
+              ))}
+            </ul>
           </AnalysisSection>
         </>
       ) : (
-        <p>평가한 구간에서 탐지된 이상징후가 없습니다.</p>
+        <ReportMessage>평가한 구간에서 탐지된 이상 패턴이 없습니다.</ReportMessage>
+      )}
+      {selected && (
+        <AnomalyReviewPanel
+          alert={selected}
+          title={anomalyTitles[selected.family]}
+          Table={ReportTable}
+          format={{ count, won, ratio }}
+          onClose={() => setSelected(null)}
+        />
       )}
     </>
   );
 }
 
-function AnalysisDetail({ tab, data, applied, revision }) {
+function AnalysisDetail({ tab, section, data, applied, revision, onOpenDetails }) {
   switch (tab) {
+    case "overview":
+      return <Overview {...data} onOpenDetails={onOpenDetails} />;
     case "statistics":
-      return <Statistics {...data} />;
+      return <Statistics {...data} section={section} />;
     case "forecast":
       return (
         <ModelResult output={data} empty="예측 기준일까지 연속 7일 이상의 관측 이력이 필요합니다.">
@@ -633,6 +1109,7 @@ function AnalysisDetail({ tab, data, applied, revision }) {
               through={data.metadata.through}
               applied={applied}
               revision={revision}
+              field={section}
             />
           )}
         </ModelResult>
@@ -643,10 +1120,15 @@ function AnalysisDetail({ tab, data, applied, revision }) {
           {(details) => <AnomalyDetails {...details} />}
         </ModelResult>
       );
-    case "merchants":
+    case "patterns":
+      if (section !== "merchants") return <PaymentAnalysis section={section} data={data} />;
       return (
         <ModelResult output={data} empty="기준일까지 연속 관측 요건을 충족한 입점사가 없습니다.">
-          {(rows) => <MerchantClusters rows={rows} />}
+          {(rows) => (
+            <AnalysisSection title="입점사 군집 분포와 특성">
+              <MerchantClusters rows={rows} />
+            </AnalysisSection>
+          )}
         </ModelResult>
       );
     default:
@@ -654,156 +1136,197 @@ function AnalysisDetail({ tab, data, applied, revision }) {
   }
 }
 
-function PaymentAnalysis({ clustering, rules }) {
+function PaymentAnalysis({ section, data }) {
+  if (section === "payments")
+    return (
+      <AnalysisSection title="개별 결제 유형별 분포">
+        <ModelResult output={data} empty="조회 기간에 분석 가능한 결제가 없습니다.">
+          {(rows) => <PaymentClusters rows={rows} />}
+        </ModelResult>
+      </AnalysisSection>
+    );
   return (
-    <>
-      <AnalysisSection title="결제 군집 분포와 특성">
-        <ReportState result={clustering}>
-          {(data) => (
-            <ModelResult output={data} empty="조회 기간에 분석 가능한 결제가 없습니다.">
-              {(rows) => (
-                <>
-                  <Distribution rows={rows} value={(row) => row.share} format={ratio} fractional />
-                  <PaymentClusters rows={rows} />
-                </>
-              )}
-            </ModelResult>
-          )}
-        </ReportState>
-      </AnalysisSection>
-      <AnalysisSection title="결제 연관규칙">
-        <ReportState result={rules}>
-          {(data) => (
-            <ModelResult
-              output={data}
-              empty="선택한 조건에서 탐색 기준을 충족한 연관규칙이 없습니다."
-            >
-              {({ rules, rule_count, sample_count }) => (
-                <>
-                  <p>
-                    분석 표본 {count(sample_count)}건 · 규칙 {count(rule_count)}개
-                    {rule_count > rules.length && ` · ${rules.length}개 표시`}
-                  </p>
-                  <ReportTable
-                    columns={["조건", "결과", "지지도", "신뢰도", "향상도", "비교 기준"]}
-                    rows={rules.map((rule) => ({
-                      key: JSON.stringify([rule.antecedent, rule.consequent]),
-                      cells: [
-                        rule.antecedent,
-                        rule.consequent,
-                        ratio(rule.support),
-                        ratio(rule.confidence),
-                        `${rule.lift.toFixed(2)}배`,
-                        rule.comparison_scope,
-                      ],
-                    }))}
-                  />
-                </>
-              )}
-            </ModelResult>
-          )}
-        </ReportState>
-      </AnalysisSection>
-    </>
+    <AnalysisSection title="결제 연관규칙">
+      <ModelResult output={data} empty="선택한 조건에서 탐색 기준을 충족한 연관규칙이 없습니다.">
+        {({ rules, rule_count, sample_count }) => (
+          <>
+            <p>
+              분석 표본 {count(sample_count)}건 · 규칙 {count(rule_count)}개
+              {rule_count > rules.length && ` · ${rules.length}개 표시`}
+            </p>
+            {rules.length > 0 && (
+              <details className="report-rule-distribution">
+                <summary>지지도·신뢰도·향상도 비교 보기</summary>
+                <EChart
+                  option={{
+                    ...chartBase,
+                    tooltip: {
+                      ...chartBase.tooltip,
+                      trigger: "item",
+                      formatter: ({ data }) =>
+                        `${data.name}\n지지도 ${ratio(data.value[0])}\n신뢰도 ${ratio(data.value[1])}\n향상도 ${data.value[2].toFixed(2)}배`,
+                    },
+                    legend: { show: false },
+                    xAxis: {
+                      type: "value",
+                      name: "지지도",
+                      ...chartBase.valueAxis,
+                      axisLabel: { ...chartBase.valueAxis.axisLabel, formatter: ratio },
+                    },
+                    yAxis: {
+                      type: "value",
+                      name: "신뢰도",
+                      ...chartBase.valueAxis,
+                      axisLabel: { ...chartBase.valueAxis.axisLabel, formatter: ratio },
+                    },
+                    series: [
+                      {
+                        type: "scatter",
+                        data: rules.map((rule) => ({
+                          name: `${rule.antecedent} → ${rule.consequent}`,
+                          value: [rule.support, rule.confidence, rule.lift],
+                        })),
+                        symbolSize: (value) => Math.min(36, 10 + Math.max(0, value[2]) * 6),
+                        itemStyle: { color: chartColors[0], opacity: 0.8 },
+                      },
+                    ],
+                  }}
+                  label="결제 연관규칙 지지도·신뢰도·향상도 버블 차트"
+                  height={370}
+                />
+              </details>
+            )}
+            <ReportTable
+              columns={["조건", "결과", "지지도", "신뢰도", "향상도", "비교 기준"]}
+              numericColumns={[2, 3, 4]}
+              rows={rules.map((rule) => ({
+                key: JSON.stringify([rule.antecedent, rule.consequent]),
+                cells: [
+                  rule.antecedent,
+                  rule.consequent,
+                  ratio(rule.support),
+                  ratio(rule.confidence),
+                  `${rule.lift.toFixed(2)}배`,
+                  rule.comparison_scope,
+                ],
+              }))}
+            />
+          </>
+        )}
+      </ModelResult>
+    </AnalysisSection>
   );
 }
 
-/**
- * 담당자: 최윤하
- * 날짜: 2026-12-06
- * 기능: 탭을 선택하거나 방향키를 눌러 현재 분석 화면으로 이동합니다.
- */
-function ReportTabs({ tab, onSelect }) {
-  function move(event, index) {
-    const targets = {
-      ArrowRight: (index + 1) % tabs.length,
-      ArrowLeft: (index + tabs.length - 1) % tabs.length,
-      Home: 0,
-      End: tabs.length - 1,
-    };
-    const next = targets[event.key];
-    if (typeof next !== "number") return;
-    event.preventDefault();
-    const selected = tabs[next][0];
-    onSelect(selected);
-    event.currentTarget.parentElement.querySelectorAll("button")[next]?.focus();
-  }
+const reportMenuPaths = {
+  forecast: "m3 17 6-6 4 4 8-8m-5 0h5v5",
+  anomalies: "M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6zM12 8v4m0 3v.1",
+  patterns:
+    "M12 8v4m-6 4v-4h12v4M14 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM8 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0zm12 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0z",
+  chat: "M10 3c0 4-3 7-7 7 4 0 7 3 7 7 0-4 3-7 7-7-4 0-7-3-7-7zm8 11v6m-3-3h6",
+};
+
+function ReportMenuIcon({ tab }) {
+  if (tab === "overview") return <Icon name="grid" size={17} />;
+  if (tab === "statistics") return <Icon name="chart" size={17} />;
   return (
-    <div
-      role="tablist"
-      aria-label="분석 기능"
-      style={{
-        display: "flex",
-        overflowX: "auto",
-        borderBottom: "1px solid var(--line, #dbe3ea)",
-        gap: 16,
-      }}
+    <svg
+      width="17"
+      height="17"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
     >
-      {tabs.map(([id, title], index) => (
-        <button
-          key={id}
-          id={`report-tab-${id}`}
-          type="button"
-          role="tab"
-          aria-selected={id === tab}
-          aria-controls="report-analysis"
-          tabIndex={id === tab ? 0 : -1}
-          onClick={() => onSelect(id)}
-          onKeyDown={(event) => move(event, index)}
-          style={{
-            background: "transparent",
-            border: 0,
-            whiteSpace: "nowrap",
-            padding: "12px 8px",
-            borderBottom: id === tab ? "3px solid var(--blue, #2563eb)" : "3px solid transparent",
-            color: id === tab ? "var(--blue, #2563eb)" : "inherit",
-            fontWeight: id === tab ? 700 : 500,
-          }}
-        >
-          {title}
-        </button>
-      ))}
-    </div>
+      <path d={reportMenuPaths[tab]} />
+    </svg>
   );
 }
 
 /**
  * 담당자: 최윤하
- * 날짜: 2026-12-06
- * 기능: 입력한 기간과 정보계 필터를 적용해 통계와 모델 결과를 각각 갱신합니다.
+ * 날짜: 2026-12-07
+ * 기능: 주 메뉴와 하위 메뉴를 클릭 또는 방향키로 전환합니다.
+ */
+function ReportTabs({ items, selected, onSelect, group, label, panelId, statisticsTab }) {
+  return (
+    <Tabs
+      items={items}
+      value={selected}
+      onChange={onSelect}
+      label={label}
+      level={group === "main" ? "primary" : "secondary"}
+      className={`report-internal-tabs report-internal-tabs--${group}`}
+      idPrefix={`report-${group}`}
+      panelId={panelId}
+      getTabRef={(id, element) => {
+        if (id === "statistics" && statisticsTab) statisticsTab.current = element;
+      }}
+      renderLabel={({ value, label: title }) => (
+        <>
+          {group === "main" && <ReportMenuIcon tab={value} />}
+          {title}
+        </>
+      )}
+    />
+  );
+}
+
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-07
+ * 기능: 활성 메뉴와 조회 조건으로 현재 필요한 분석 API 주소만 결정합니다.
+ */
+function reportRequest(tab, section, query, horizon) {
+  if (!query) return null;
+  const path = {
+    overview: "statistics",
+    statistics: "statistics",
+    forecast: "forecast",
+    anomalies: section === "merchant-alerts" ? "anomalies" : null,
+    patterns: patternPaths[section],
+  }[tab];
+  if (!path) return null;
+  return `${path}?${query}${tab === "forecast" ? `&horizon=${horizon}` : ""}`;
+}
+
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-07
+ * 기능: 리포트 필터와 금융 AI 탭을 연결하고 선택한 분석 결과를 표시합니다.
  */
 function Reports() {
-  const [tab, setTab] = useState("statistics");
+  const [tab, setTab] = useState("overview");
+  const [selectedSections, setSelectedSections] = useState({});
+  const openDetails = (id) => {
+    setSelectedSections((current) => ({ ...current, statistics: id }));
+    setTab("statistics");
+    statisticsTab.current?.focus();
+    statisticsTab.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  };
+  const statisticsTab = useRef(null);
+  const items = sections[tab];
+  const section =
+    selectedSections[tab] ?? (tab === "anomalies" ? "merchant-alerts" : items?.[0][0]);
   const [draft, setDraft] = useState(initialPeriod);
-  const [applied, setApplied] = useState(null);
-  const periodInitialized = useRef(false);
+  const [applied, setApplied] = useState(initialPeriod);
   const [validation, setValidation] = useState("");
   const [revision, setRevision] = useState(0);
   const [horizon, setHorizon] = useState(7);
-  const options = useReport("filters", revision);
+  const options = useReport("filters");
   const filters = options.data?.data;
   const latest = filters?.latest_observed_date;
-  const defaultEndDate = filters?.default_end_date ?? latest;
-  useEffect(() => {
-    if (!defaultEndDate || periodInitialized.current) return;
-    periodInitialized.current = true;
-    const defaults = initialPeriod(defaultEndDate);
-    setDraft(defaults);
-    setApplied(defaults);
-  }, [defaultEndDate]);
+  const defaultStartDate = REPORT_DEFAULT_START_DATE;
+  const defaultEndDate = REPORT_DEFAULT_END_DATE;
 
   const query = applied ? queryFor(applied) : null;
-  const analysis = useReport(
-    query ? `${reportPaths[tab]}?${query}${tab === "forecast" ? `&horizon=${horizon}` : ""}` : null,
-    revision,
-  );
-  const rules = useReport(
-    query && tab === "payments" ? `association-rules?${query}` : null,
-    revision,
-  );
+  const filtersChanged = Boolean(applied && String(queryFor(draft)) !== String(query));
+  const analysis = useReport(reportRequest(tab, section, query, horizon), revision);
   const merchants = filters?.merchants.filter((entry) => entry.platform_id === draft.platform_id);
   const change = (event) => {
-    periodInitialized.current = true;
     const { name, value } = event.target;
     setDraft((current) => ({
       ...current,
@@ -818,127 +1341,211 @@ function Reports() {
       setValidation("조회 기간을 1일에서 366일 사이로 선택해 주세요.");
       return;
     }
-    periodInitialized.current = true;
     setValidation("");
+    event.currentTarget.querySelector(".report-period").open = false;
     setApplied(draft);
     setRevision((current) => current + 1);
   };
 
   return (
-    <>
-      <ReportTabs tab={tab} onSelect={setTab} />
-      <form
-        style={{ marginTop: 14 }}
-        className="filter-bar"
-        onSubmit={apply}
-        aria-label="리포트 조회 조건"
-      >
-        <label>
-          시작일{" "}
-          <input
-            type="date"
-            name="start_date"
-            value={draft.start_date}
-            onChange={change}
-            required
-          />
-        </label>
-        <label>
-          종료일{" "}
-          <input type="date" name="end_date" value={draft.end_date} onChange={change} required />
-        </label>
-        <select aria-label="업종" name="industry" value={draft.industry} onChange={change}>
-          <option value="">업종 전체</option>
-          {filters?.industries.map((value) => (
-            <option key={value}>{value}</option>
-          ))}
-        </select>
-        <select aria-label="플랫폼" name="platform_id" value={draft.platform_id} onChange={change}>
-          <option value="">플랫폼 전체</option>
-          {filters?.platforms.map((value) => (
-            <option key={value}>{value}</option>
-          ))}
-        </select>
-        <select
-          aria-label="입점사"
-          name="merchant_id"
-          value={draft.merchant_id}
-          onChange={change}
-          disabled={!draft.platform_id}
-        >
-          <option value="">입점사 전체</option>
-          {merchants?.map(({ merchant_id }) => (
-            <option key={merchant_id}>{merchant_id}</option>
-          ))}
-        </select>
-        <Button type="submit" variant="ghost">
-          조건 적용
-        </Button>
-      </form>
-      {validation && <p role="alert">{validation}</p>}
-      {latest && (
-        <p>
-          최신 관측 완료일 {latest}
-          {filters.latest_observation_loaded_at &&
-            ` · 마지막 정보계 적재 ${dateTime.format(new Date(filters.latest_observation_loaded_at))}`}
-        </p>
-      )}
-      {options.error && <p role="status">업종·플랫폼·입점사 필터를 불러오지 못했습니다.</p>}
-      {options.data?.status === "NO_DATA" && (
-        <p role="status">현재 연결된 정보계에서 조회 가능한 결제·정산 데이터가 없습니다.</p>
-      )}
-      <div
-        id="report-analysis"
-        role="tabpanel"
-        aria-labelledby={`report-tab-${tab}`}
-        style={tabPanelStyle}
-      >
-        {applied && tab === "forecast" && (
-          <div className="filter-bar">
-            <select
-              aria-label="예측 기간"
-              value={horizon}
-              onChange={(event) => setHorizon(Number(event.target.value))}
+    <div className="bank-report-body">
+      <header className="bank-report-heading">
+        <h1>금융 리포트</h1>
+        <p>결제·정산 현황과 금융 데이터를 분석합니다.</p>
+      </header>
+      <ReportTabs
+        items={tabs}
+        selected={tab}
+        onSelect={setTab}
+        group="main"
+        label="금융 리포트 메뉴"
+        panelId="report-main-panel"
+        statisticsTab={statisticsTab}
+      />
+      <div id="report-main-panel" role="tabpanel" aria-labelledby={`report-main-${tab}`}>
+        {tab === "chat" ? (
+          <div className="report-insights report-chat-content">
+            <FinancialChat
+              defaultStartDate={defaultStartDate}
+              defaultEndDate={defaultEndDate}
+              view={{ AnalysisSection, ReportTable, TimeChart, Distribution }}
+            />
+          </div>
+        ) : (
+          <div className="report-insights">
+            <form
+              className="filter-bar report-filters"
+              onSubmit={apply}
+              aria-label="리포트 조회 조건"
             >
-              <option value={7}>7일</option>
-              <option value={30}>30일</option>
-            </select>
+              <details className="report-period">
+                <summary aria-label="조회 기간 선택">
+                  {draft.start_date || draft.end_date
+                    ? `${draft.start_date || "시작일"} ~ ${draft.end_date || "종료일"}`
+                    : "조회 기간 선택"}
+                </summary>
+                <div className="report-period-fields">
+                  <label>
+                    <span>시작일</span>
+                    <input
+                      type="date"
+                      name="start_date"
+                      value={draft.start_date}
+                      onChange={change}
+                    />
+                  </label>
+                  <label>
+                    <span>종료일</span>
+                    <input type="date" name="end_date" value={draft.end_date} onChange={change} />
+                  </label>
+                  <Button
+                    type="button"
+                    onClick={(event) => {
+                      const details = event.currentTarget.closest("details");
+                      details.open = false;
+                      details.querySelector("summary").focus();
+                    }}
+                  >
+                    기간 선택 완료
+                  </Button>
+                </div>
+              </details>
+              <label>
+                <select aria-label="업종" name="industry" value={draft.industry} onChange={change}>
+                  <option value="">전체 업종</option>
+                  {filters?.industries.map((value) => (
+                    <option key={value} value={value}>
+                      {reportLabel(value)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                <select
+                  aria-label="플랫폼"
+                  name="platform_id"
+                  value={draft.platform_id}
+                  onChange={change}
+                >
+                  <option value="">전체 플랫폼</option>
+                  {filters?.platforms.map((value) => (
+                    <option key={value}>{value}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                <select
+                  aria-label="입점사"
+                  name="merchant_id"
+                  value={draft.merchant_id}
+                  onChange={change}
+                  disabled={!draft.platform_id}
+                >
+                  <option value="">전체 입점사</option>
+                  {merchants?.map(({ merchant_id }) => (
+                    <option key={merchant_id}>{merchant_id}</option>
+                  ))}
+                </select>
+              </label>
+              <Button type="submit">조건 적용</Button>
+            </form>
+            {validation && <ReportMessage error>{validation}</ReportMessage>}
+            {filtersChanged && (
+              <ReportMessage>조건을 적용하면 아래 결과가 갱신됩니다.</ReportMessage>
+            )}
+            {options.error && (
+              <ReportFailure onRetry={options.retry}>
+                업종·플랫폼·입점사 필터를 불러오지 못했습니다.
+              </ReportFailure>
+            )}
+            {items && (
+              <ReportTabs
+                items={items}
+                selected={section}
+                onSelect={(id) => setSelectedSections((current) => ({ ...current, [tab]: id }))}
+                group="sub"
+                label={`${tabs.find(([id]) => id === tab)[1]} 하위 메뉴`}
+                panelId="report-analysis"
+              />
+            )}
+            <div
+              id="report-analysis"
+              role={items ? "tabpanel" : undefined}
+              aria-labelledby={items ? `report-sub-${section}` : undefined}
+              className={`report-analysis-content${tab === "overview" ? " report-overview" : ""}`}
+            >
+              {applied && tab === "forecast" && (
+                <Tabs
+                  items={[
+                    [7, "7일 예측"],
+                    [30, "30일 예측"],
+                  ]}
+                  value={horizon}
+                  onChange={setHorizon}
+                  label="예측 기간"
+                  level="secondary"
+                />
+              )}
+              {tab === "anomalies" && section === "individual" ? (
+                <ReportMessage>
+                  현재 이상징후 API는 플랫폼 단위 경보를 제공합니다. 개별 거래 탐지 내역은 아직
+                  제공되지 않습니다.
+                </ReportMessage>
+              ) : applied ? (
+                <ReportState result={analysis}>
+                  {(data) => (
+                    <>
+                      {data.metadata?.through && tab !== "forecast" && (
+                        <p className="report-meta">
+                          분석 기준일 {data.metadata.through}
+                          {data.metadata.latest_observed_date &&
+                            ` · 선택 범위 최신 관측일 ${data.metadata.latest_observed_date}`}
+                        </p>
+                      )}
+                      <AnalysisDetail
+                        key={tab}
+                        tab={tab}
+                        section={section}
+                        data={data}
+                        applied={applied}
+                        revision={revision}
+                        onOpenDetails={openDetails}
+                      />
+                    </>
+                  )}
+                </ReportState>
+              ) : options.data?.status === "NO_DATA" ? (
+                <ReportMessage>
+                  현재 연결된 정보계에서 조회 가능한 결제·정산 데이터가 없습니다.
+                </ReportMessage>
+              ) : options.data || options.error ? (
+                <ReportMessage>조회 기간을 선택해 주세요.</ReportMessage>
+              ) : (
+                <ReportSkeleton label="최신 관측 완료일을 확인하고 있습니다." />
+              )}
+            </div>
+            {applied && (
+              <div className="report-context">
+                <p>
+                  <strong>적용 기간</strong> {applied.start_date} ~ {applied.end_date}
+                </p>
+                {latest && (
+                  <p>
+                    <strong>최신 관측 완료일</strong> {latest}
+                  </p>
+                )}
+                {filters?.latest_observation_loaded_at && (
+                  <p>
+                    <strong>마지막 정보계 적재</strong>{" "}
+                    {dateTime.format(new Date(filters.latest_observation_loaded_at))}
+                  </p>
+                )}
+              </div>
+            )}
           </div>
         )}
-        {applied ? (
-          tab === "payments" ? (
-            <PaymentAnalysis clustering={analysis} rules={rules} />
-          ) : (
-            <ReportState result={analysis}>
-              {(data) => (
-                <>
-                  {data.metadata?.through && (
-                    <p>
-                      분석 기준일 {data.metadata.through}
-                      {data.metadata.latest_observed_date &&
-                        ` · 선택 범위 최신 관측일 ${data.metadata.latest_observed_date}`}
-                    </p>
-                  )}
-                  <AnalysisDetail
-                    key={tab}
-                    tab={tab}
-                    data={data}
-                    applied={applied}
-                    revision={revision}
-                  />
-                </>
-              )}
-            </ReportState>
-          )
-        ) : (
-          <p role="status">
-            {options.data || options.error
-              ? "조회 기간을 선택해 주세요."
-              : "최신 관측 완료일을 확인하고 있습니다."}
-          </p>
-        )}
       </div>
-    </>
+    </div>
   );
 }
 

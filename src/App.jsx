@@ -1,7 +1,7 @@
 /**
  * 담당자: 김다윤
- * 날짜: 2026-11-26
- * 기능: 기존 역할별 업무 상태를 유지하며 목업의 공통 상단 탐색 레이아웃을 조립합니다.
+ * 날짜: 2026-12-07
+ * 기능: 기존 역할별 화면과 인증 상태를 유지하며 일반 URL 경로로 로그인·체험 화면을 선택합니다.
  */
 /**
  * 담당자: 최종관
@@ -11,11 +11,12 @@
  *       API가 401이면 로그인 화면으로 보내고(은행은 다시 로그인하면 같은 화면으로 복귀), 403이면 권한 없음 알림을 띄웁니다.
  *       #/trial은 로그인 없이 도입 전 체험 화면을 보여 줍니다.
  */
+/** 담당자: 최윤하 / 날짜: 2026-12-07 / 기능: 역할별 공통 머리글에 제목과 화면 안내를 표시합니다. */
 import BankConsole from "./components/layout/BankConsole.jsx";
 import BusinessLogin from "./pages/login/BusinessLogin.jsx";
 import PublicTrial from "./pages/login/PublicTrial.jsx";
 import useParticipantSession, { participantRoleName } from "./hooks/useParticipantSession.js";
-import useLocationHash from "./hooks/useLocationHash.js";
+import useLocationPath from "./hooks/useLocationPath.js";
 import { isBankRoute } from "./utils/bankPermissions.js";
 import { useEffect } from "react";
 import {
@@ -45,7 +46,7 @@ function App() {
   const participant = useParticipantSession({
     onSignedIn: (account) => state.navigateRole(participantRoleName(account)),
   });
-  const hash = useLocationHash();
+  const path = useLocationPath();
   const signedIn = Boolean(participant.user || bankState.user);
   useEffect(() => {
     if (!signedIn) return undefined;
@@ -83,7 +84,7 @@ function App() {
   } = state;
 
   // 도입 전 체험은 아직 계정이 없는 예비 플랫폼용이라 로그인 여부와 관계없이 연다.
-  if (hash === "#/trial") return <PublicTrial />;
+  if (path === "/trial") return <PublicTrial />;
   const bankUser = bankState.user;
   const superAdmin = bankUser?.role === "SUPER_ADMIN";
   if (!participant.user && !bankUser) {
@@ -120,11 +121,13 @@ function App() {
       <div className="workspace">
         <main>
           {/* 담당자: 최종관 / 날짜: 2026-12-06 / 기능: 실데이터 대시보드는 자체 머리글을 쓰므로 공통 머리글과 가짜 샘플 시나리오 칸을 숨깁니다. */}
-          {!LIVE_DASHBOARDS.includes(page) && <PageHeader role={role} page={page} setDrawer={setDrawer} />}
+          {!LIVE_DASHBOARDS.includes(page) && <PageHeader page={page} setDrawer={setDrawer} />}
           {/* 담당자: 최종관 / 날짜: 2026-12-06 / 기능: 실데이터로 바꾼 플랫폼 거래·정산·입점사 관리·정산 명세·문의·보완 요청과 입점자 정산 예정·내역·정산 명세서·지급 계좌·문의·이의제기에서도 가짜 샘플 시나리오 칸을 숨깁니다. */}
-          {!LIVE_DASHBOARDS.includes(page) && !(role === "플랫폼 운영자" && LIVE_PLATFORM_PAGES.includes(page)) && !(role === "입점자" && LIVE_MERCHANT_PAGES.includes(page)) && (
-            <ScenarioBar data={data} applyScenario={applyScenario} reset={reset} />
-          )}
+          {!LIVE_DASHBOARDS.includes(page) &&
+            !(role === "플랫폼 운영자" && LIVE_PLATFORM_PAGES.includes(page)) &&
+            !(role === "입점자" && LIVE_MERCHANT_PAGES.includes(page)) && (
+              <ScenarioBar data={data} applyScenario={applyScenario} reset={reset} />
+            )}
           <AppRoutes {...state} />
         </main>
       </div>

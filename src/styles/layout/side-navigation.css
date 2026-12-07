@@ -1,58 +1,130 @@
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-03
- * 기능: 기존 UI 테마를 유지하며 역할별 업무 메뉴를 데스크톱 화면의 왼쪽에 배치합니다.
+ * 기능: 역할별 업무 메뉴를 데스크톱 화면의 왼쪽에 배치합니다.
  */
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-07
+ * 기능: 역할별 탐색의 그룹, 선택 상태, 너비와 본문 시작 위치를 통일합니다.
+ */
+
+.won-sidebar {
+  position: fixed;
+  z-index: 41;
+  inset: 0 auto 0 0;
+  display: flex;
+  flex-direction: column;
+  width: var(--sidebar-width);
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+}
+.won-sidebar-brand {
+  display: flex;
+  align-items: center;
+  min-height: var(--header-height);
+  padding-inline: var(--space-5);
+  border-bottom: 1px solid var(--border);
+}
+.won-sidebar-brand .won-brand-copy strong {
+  font-size: 14px;
+}
+.won-sidebar-brand .won-brand-logo {
+  width: 92px;
+}
+.won-sidebar-brand .won-brand {
+  gap: 6px;
+}
+.won-sidebar-brand .won-brand-copy small {
+  display: none;
+}
+.won-bank-menu,
+.won-nav-group {
+  display: flex;
+  gap: var(--space-1);
+}
+.won-bank-menu {
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-5) var(--space-3);
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.won-nav-label {
+  display: block;
+  padding: 0 var(--space-3) var(--space-2);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+.won-nav-group {
+  flex-direction: column;
+}
+.won-bank-menu button {
+  min-height: 40px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--control-radius);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+}
+.bank-console .won-bank-menu button {
+  color: var(--text-muted);
+}
+.won-bank-menu button:hover,
+.bank-console .won-bank-menu button:hover {
+  color: var(--text);
+  background: var(--surface-muted);
+}
+.won-bank-menu button[aria-current="page"],
+.bank-console .won-bank-menu button[aria-current="page"] {
+  color: var(--primary);
+  background: var(--primary-light);
+  font-weight: 600;
+}
+.won-bank-menu svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.8;
+}
+
 @media (min-width: 791px) {
-  .bank-console .won-header-inner,
-  .app .won-header-inner {
-    max-width: none;
-    padding-left: 16px;
-  }
-
-  .bank-console .won-header-actions,
-  .app .won-header-actions {
-    margin-left: auto;
-  }
-
-  .bank-console .won-bank-menu,
-  .app .won-bank-menu {
-    position: fixed;
-    z-index: 30;
-    top: 72px;
-    bottom: 0;
-    left: 0;
-    width: 248px;
-    max-width: none;
-    margin: 0;
-    padding: 18px 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    overflow-x: hidden;
-    overflow-y: auto;
-    border-right: 1px solid var(--line);
-    background: white;
-  }
-
-  .bank-console .won-bank-menu button,
-  .app .won-bank-menu button {
-    width: 100%;
-    min-height: 44px;
-    padding: 10px 14px;
-    border: 0;
-    border-radius: 7px;
-    text-align: left;
-    white-space: normal;
-  }
-
-  .bank-console .won-bank-menu button.active,
-  .app .won-bank-menu button.active {
-    background: var(--blue-50);
-  }
-
   .bank-console .shell:not(.industry-template-shell) .workspace,
-  .app.won-participant-shell > .workspace {
-    padding-left: 248px;
+  .app.won-participant-shell:not(.public-trial) > .workspace {
+    padding-left: var(--sidebar-width);
+  }
+}
+@media (max-width: 790px) {
+  .won-sidebar {
+    position: static;
+    width: 100%;
+    border-right: 0;
+  }
+  .won-sidebar-brand {
+    min-height: 52px;
+  }
+  .won-bank-menu {
+    flex-direction: row;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-4);
+  }
+  .won-nav-group {
+    flex-direction: row;
+  }
+  .won-nav-label {
+    display: none;
+  }
+  .won-bank-menu button {
+    width: auto;
   }
 }

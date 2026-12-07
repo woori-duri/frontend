@@ -1,3 +1,4 @@
+/* 담당자: 최윤하 | 날짜: 2026-12-07 | 기능: 금융 리포트의 탭, 필터, 숫자 카드와 차트에 공통 디자인을 적용합니다. */
 .report-grid {
   display: grid;
   grid-template-columns: 1.5fr 0.8fr;
@@ -142,4 +143,1126 @@
 .metrics small {
   color: #8597a9;
   font-size: 8px;
+}
+
+.report-insights {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+  min-width: 0;
+}
+.report-insights .report-filters label,
+.report-insights .report-model-controls label,
+.report-insights .report-trend-values label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.report-insights .report-filters input,
+.report-insights .report-filters select,
+.report-insights .report-model-controls select,
+.report-insights .report-trend-values select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--control-height);
+  color: var(--ink, #1e293b);
+}
+.report-insights .report-filters button {
+  min-height: var(--control-height);
+}
+.report-insights .report-filters select:disabled {
+  opacity: 0.7;
+}
+.report-insights .report-context {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.report-insights .report-context p,
+.report-insights .report-meta {
+  margin: 0;
+}
+.report-insights .report-context strong,
+.report-insights .report-meta strong {
+  color: var(--ink, #1e293b);
+  margin-right: 4px;
+}
+.report-insights .report-meta {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.report-insights .report-message {
+  padding: 12px 14px;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--blue) 4%, white);
+  color: var(--ink, #1e293b);
+  font-size: 0.875rem;
+}
+.report-insights .report-message[role="alert"] {
+  border-color: #f0c7c7;
+  background: #fff5f5;
+  color: var(--error-text);
+}
+.bank-report-body .report-analysis-content > section,
+.bank-report-body .report-chat-content > section {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+  padding: var(--panel-padding);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+}
+.bank-report-body :is(.report-analysis-content, .report-chat-content) .metrics {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+  gap: 8px;
+  margin: 0;
+}
+.bank-report-body :is(.report-analysis-content, .report-chat-content) .metrics > div {
+  min-width: 0;
+  padding: 12px 16px;
+  border-left: 1px solid var(--line);
+}
+.bank-report-body :is(.report-analysis-content, .report-chat-content) .metrics > div:first-child {
+  border-left: 0;
+}
+
+.bank-report-body :is(.report-analysis-content, .report-chat-content) .metrics span,
+.bank-report-body :is(.report-analysis-content, .report-chat-content) .metrics small {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.bank-report-body :is(.report-analysis-content, .report-chat-content) .metrics b {
+  color: var(--ink, #1e293b);
+  font-size: clamp(1.125rem, 2vw, 1.75rem);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.report-insights .report-model-controls {
+  flex-wrap: wrap;
+  align-items: end;
+  margin: 0;
+  overflow: visible;
+}
+.report-insights .report-model-controls label {
+  flex: 1 1 155px;
+}
+.report-insights .report-trend {
+  min-width: 0;
+}
+.report-insights .report-chart-cursor {
+  stroke: var(--muted);
+  stroke-dasharray: 3 4;
+  vector-effect: non-scaling-stroke;
+}
+.report-insights .report-trend-values {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--report-background, white);
+}
+.report-insights .report-trend-values dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0;
+}
+.report-insights .report-trend-values dt {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.report-insights .report-trend-values dd {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.report-insights .report-share {
+  display: grid;
+  grid-template-columns: minmax(44px, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.report-insights meter {
+  width: 100%;
+  accent-color: var(--blue);
+}
+.report-insights table {
+  font-variant-numeric: tabular-nums;
+}
+.report-insights th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface-muted);
+  white-space: nowrap;
+}
+.report-insights tbody tr:hover {
+  background: var(--surface-muted);
+}
+.report-insights details > summary {
+  width: fit-content;
+  cursor: pointer;
+  padding-block: 4px;
+  color: var(--blue);
+  font-weight: 600;
+}
+
+.bank-report-body {
+  --report-background: var(--background);
+  --report-surface: var(--surface);
+  min-width: 0;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.bank-report-body .report-analysis-content {
+  display: grid;
+  gap: var(--space-6);
+  min-width: 0;
+}
+.bank-report-body
+  :is(.report-section-title, .report-overview-section-heading h2, .report-ai-header h2) {
+  font-size: clamp(20px, 1.55vw, 22px);
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+.bank-report-body .report-overview-section-heading h2 {
+  margin: 0;
+}
+.bank-report-body .report-chat-content {
+  min-width: 0;
+}
+.bank-report-body .button-primary {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: var(--report-surface);
+}
+.bank-report-body .button-primary:disabled {
+  opacity: 0.5;
+}
+.bank-report-body .report-cluster-heading,
+.bank-report-body .report-forecast-inputs h4 {
+  font-size: 16px;
+  font-weight: 600;
+}
+.bank-report-body .report-period summary:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+}
+.bank-report-body .report-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+.bank-report-body .report-filters select {
+  min-width: 108px;
+  max-width: 200px;
+}
+.bank-report-body .report-period {
+  position: relative;
+}
+.bank-report-body .report-period summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-height);
+  gap: 8px;
+  padding: 0 11px;
+  border: 1px solid var(--border-control);
+  border-radius: 8px;
+  background: var(--surface);
+  cursor: pointer;
+  font-size: 14px;
+}
+.bank-report-body .report-period summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-bottom: 1px solid currentColor;
+  border-right: 1px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+.bank-report-body .report-period-fields {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: min(300px, calc(100vw - 48px));
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: white;
+  box-shadow: 0 6px 20px #1a35531a;
+}
+.bank-report-body .report-period-fields button {
+  grid-column: 1 / -1;
+  justify-self: end;
+}
+.bank-report-body .report-overview {
+  grid-template-columns: minmax(0, 1.65fr) minmax(270px, 0.85fr);
+  gap: var(--space-8);
+}
+.bank-report-body .report-overview > section {
+  min-width: 0;
+  padding: var(--space-6) 0 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+}
+.bank-report-body .report-overview > .report-overview-kpis {
+  grid-column: 1 / -1;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  gap: var(--space-4);
+}
+.bank-report-body .report-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  margin: 0;
+  border-block: 1px solid var(--border);
+}
+.bank-report-body .report-kpi-grid > div {
+  padding: var(--space-5) var(--space-6);
+  border: 0;
+  border-right: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+}
+.bank-report-body .report-kpi-grid > div:first-child {
+  padding-left: 0;
+}
+.bank-report-body .report-kpi-grid > div:last-child {
+  border-right: 0;
+}
+.bank-report-body .report-kpi-grid dt,
+.bank-report-body .report-kpi-grid small {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.bank-report-body .report-kpi-grid dd {
+  display: grid;
+  gap: 2px;
+  margin: 4px 0 0;
+}
+.bank-report-body .report-kpi-grid dd b {
+  font-size: clamp(24px, 2vw, 32px);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.bank-report-body .report-kpi-grid [data-direction="up"] {
+  color: var(--success-text);
+}
+.bank-report-body .report-kpi-grid [data-direction="down"] {
+  color: var(--ink);
+}
+.bank-report-body .report-overview-section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.bank-report-body .report-overview-section-heading h2 {
+  font-size: var(--section-size);
+  font-weight: 600;
+}
+.bank-report-body .report-overview-section-heading button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 0;
+  color: var(--blue);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.bank-report-body .report-overview-section-heading button:hover {
+  text-decoration: underline;
+}
+.bank-report-body .report-overview-shares {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bank-report-body .report-overview-shares li {
+  display: grid;
+  grid-template-columns: minmax(4rem, min(22%, 9rem)) minmax(0, 1fr) 4.25rem;
+  gap: 10px;
+  align-items: center;
+  font-size: 0.875rem;
+}
+.bank-report-body .report-overview-shares meter {
+  width: 100%;
+}
+.bank-report-body .report-overview-shares strong {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 840px) {
+  .bank-report-body .report-overview {
+    grid-template-columns: 1fr;
+  }
+  .bank-report-body .report-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bank-report-body .report-kpi-grid > div:nth-child(2) {
+    border-right: 0;
+  }
+  .bank-report-body .report-kpi-grid > div:nth-child(-n + 2) {
+    border-bottom: 1px solid var(--border);
+  }
+  .bank-report-body .report-kpi-grid > div:nth-child(3) {
+    padding-left: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .bank-report-body .report-analysis-content .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.bank-report-body .report-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.bank-report-body .report-section-heading .report-section-title {
+  margin: 0;
+}
+.bank-report-body .report-method-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+.bank-report-body .report-method-donut {
+  display: grid;
+  place-items: center;
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+}
+.bank-report-body .report-method-donut > span {
+  display: grid;
+  place-content: center;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: white;
+  text-align: center;
+}
+.bank-report-body .report-method-legend,
+.bank-report-body .report-payout-legend {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bank-report-body .report-method-legend {
+  flex: 1 1 180px;
+  max-width: 360px;
+}
+.bank-report-body .report-method-legend li {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+.bank-report-body :is(.report-method-legend, .report-payout-legend) i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+.bank-report-body .report-payout-bar {
+  display: flex;
+  height: 16px;
+  overflow: hidden;
+  border-radius: 5px;
+}
+.bank-report-body :is(.report-payout-bar span, .report-payout-legend i) {
+  background: var(--blue);
+}
+.bank-report-body .report-payout-bar span:last-child,
+.bank-report-body .report-payout-legend li:last-child i {
+  background: #b54c4c;
+}
+.bank-report-body .report-payout-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.bank-report-body .report-payout-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bank-report-body .report-forecast-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: 10px;
+  margin: 0;
+}
+.bank-report-body .report-forecast-summary > div,
+.bank-report-body .report-forecast-inputs {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.bank-report-body .report-forecast-summary dt {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.bank-report-body .report-forecast-summary dd {
+  display: grid;
+  margin: 4px 0 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.bank-report-body .report-forecast-summary dd small {
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+.bank-report-body .report-forecast-band {
+  fill: color-mix(in srgb, var(--blue) 9%, white);
+  background: color-mix(in srgb, var(--blue) 9%, white);
+}
+.bank-report-body .report-forecast-cutoff,
+.bank-report-body .report-forecast-line {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.bank-report-body .report-forecast-cutoff {
+  stroke: var(--muted);
+  stroke-dasharray: 4 4;
+}
+.bank-report-body .report-forecast-line {
+  stroke: var(--blue);
+  stroke-width: 3;
+  stroke-dasharray: 6 5;
+}
+.bank-report-body .report-time-legend i.report-forecast-key {
+  width: 16px;
+  height: 0;
+  border-top: 2px dashed var(--blue);
+  border-radius: 0;
+}
+.bank-report-body .report-time-legend i.report-forecast-band {
+  border: 1px solid var(--line);
+}
+.bank-report-body .report-forecast-inputs h4 {
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.bank-report-body .report-forecast-inputs ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.bank-report-body .report-forecast-inputs li {
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 0.8125rem;
+}
+.bank-report-body .report-forecast-chart .report-time-legend i.blue {
+  width: 16px;
+  height: 2px;
+  border-radius: 0;
+}
+
+.bank-report-body .report-anomaly-point {
+  fill: #b83939;
+  stroke: white;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.bank-report-body .report-anomaly-chart .report-time-legend i {
+  border-radius: 50%;
+  background: #b83939;
+}
+.bank-report-body .report-anomaly-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bank-report-body .report-anomaly-list li + li {
+  border-top: 1px solid var(--line);
+}
+.bank-report-body .report-anomaly-list button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 6px;
+  border-radius: 6px;
+  text-align: left;
+  cursor: pointer;
+}
+.bank-report-body .report-anomaly-list button:hover {
+  background: color-mix(in srgb, var(--blue) 5%, white);
+}
+.bank-report-body .report-anomaly-list button small {
+  display: block;
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+}
+.bank-report-body .report-anomaly-indicator {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  color: var(--error-text);
+  background: #fff2f2;
+}
+.bank-report-body dialog.report-anomaly-panel {
+  inset: 0 0 0 auto;
+  width: min(560px, 100%);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+}
+.bank-report-body .report-anomaly-panel::backdrop {
+  background: rgb(9 25 43 / 35%);
+}
+.bank-report-body .report-anomaly-panel .drawer-head button {
+  font-size: 0.875rem;
+}
+.bank-report-body .report-anomaly-panel-body {
+  display: grid;
+  gap: 16px;
+}
+.bank-report-body .report-anomaly-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.bank-report-body .report-anomaly-facts dt,
+.bank-report-body .report-anomaly-panel-body section p {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.bank-report-body .report-anomaly-facts dd {
+  margin: 2px 0 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.bank-report-body .report-anomaly-panel-body section h3 {
+  margin-bottom: 6px;
+}
+.bank-report-body .report-anomaly-panel-body section p {
+  margin-bottom: 10px;
+}
+
+.bank-report-body .report-merchant-clusters {
+  margin: 0;
+}
+.bank-report-body .report-cluster-plot {
+  overflow-x: auto;
+}
+.bank-report-body .report-cluster-plot svg {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  margin-inline: auto;
+}
+.bank-report-body .report-cluster-plot line {
+  stroke: var(--line);
+}
+.bank-report-body .report-cluster-plot text {
+  fill: var(--muted);
+  font-size: 12px;
+}
+.bank-report-body .report-cluster-plot circle {
+  stroke: white;
+  stroke-width: 1.5px;
+  fill-opacity: 0.85;
+}
+.bank-report-body .report-cluster-plot circle:focus-visible {
+  stroke: var(--ink);
+  stroke-width: 2px;
+}
+.bank-report-body .report-cluster-legend {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.bank-report-body .report-cluster-legend li {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+}
+.bank-report-body .report-cluster-legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.bank-report-body .report-cluster-heading {
+  margin: 8px 0 0;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.bank-report-body .report-ai {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.bank-report-body .report-ai-header {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.bank-report-body .report-ai-header p,
+.bank-report-body .report-ai-sources,
+.bank-report-body .report-ai-composer small {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.bank-report-body
+  :is(.report-ai-current, .report-ai-result, .report-ai-history, .report-ai-suggestions) {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.bank-report-body .report-ai-question {
+  justify-self: end;
+  max-width: min(90%, 56rem);
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--blue) 6%, white);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.bank-report-body .report-ai-result h3,
+.bank-report-body .report-ai-suggestions h3 {
+  font-size: 16px;
+  font-weight: 600;
+}
+.bank-report-body .report-ai-result p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.bank-report-body .report-ai-result > section,
+.bank-report-body .report-ai-composer,
+.bank-report-body .report-ai-table-detail {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.bank-report-body .report-ai-kpis dt {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.bank-report-body .report-ai-kpis dd {
+  margin: 0;
+}
+.bank-report-body .report-ai-insights {
+  margin: 0;
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+.bank-report-body .report-ai-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+.bank-report-body .report-ai-suggestions {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.bank-report-body .report-ai-suggestions > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr));
+  gap: 8px;
+}
+.bank-report-body .report-ai-suggestions button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  text-align: left;
+  cursor: pointer;
+}
+.bank-report-body .report-ai-suggestions button:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+.bank-report-body .report-ai-composer {
+  display: grid;
+  gap: 8px;
+}
+.bank-report-body .report-ai-composer label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.bank-report-body .report-ai-composer textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  resize: vertical;
+}
+.bank-report-body .report-ai-composer > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bank-report-body .report-skeleton {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--report-surface);
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.bank-report-body :is(.report-skeleton-line, .report-skeleton-chart) {
+  border-radius: 6px;
+  background: var(--report-background);
+  animation: report-skeleton-pulse 1.6s ease-in-out infinite alternate;
+}
+.bank-report-body .report-skeleton-line {
+  width: min(100%, 260px);
+  height: 12px;
+}
+.bank-report-body .report-skeleton-chart {
+  height: clamp(105px, 20vw, 220px);
+}
+@keyframes report-skeleton-pulse {
+  to {
+    opacity: 0.5;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bank-report-body :is(.report-skeleton-line, .report-skeleton-chart) {
+    animation: none;
+  }
+}
+.bank-report-body .report-failure {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid #f0c7c7;
+  border-radius: 10px;
+  background: var(--error-light);
+  color: var(--error-text);
+  font-size: 0.875rem;
+}
+.bank-report-body .report-failure button {
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--report-surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+.bank-report-body .report-chart-tooltip {
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  display: grid;
+  gap: 3px;
+  min-width: 125px;
+  max-width: 80%;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--report-surface);
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.bank-report-body .report-chart-tooltip[data-side="left"] {
+  left: 12px;
+}
+.bank-report-body .report-chart-tooltip[data-side="right"] {
+  right: 12px;
+}
+
+.bank-report-body .report-time-chart {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+.bank-report-body .report-time-layout {
+  position: relative;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+.bank-report-body .report-time-layout > svg.report-time-svg {
+  display: block;
+  grid-area: 1 / 2;
+  width: 100%;
+  min-width: 0;
+  height: var(--report-chart-height, clamp(180px, 24vw, 280px));
+  overflow: visible;
+  fill: none;
+  stroke: none;
+}
+.bank-report-body :is(.report-overview-trend, .report-forecast-chart) {
+  --report-chart-height: clamp(185px, 28vw, 360px);
+}
+.bank-report-body .report-time-axis-y {
+  position: relative;
+  display: grid;
+  grid-area: 1 / 1;
+  padding: 0 2px;
+  text-align: right;
+}
+.bank-report-body .report-time-axis-y span {
+  position: relative;
+  align-self: start;
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+.bank-report-body .report-time-axis-x {
+  grid-area: 2 / 2;
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 6px;
+}
+.bank-report-body .report-time-axis-x[data-single="true"] {
+  justify-content: center;
+}
+.bank-report-body :is(.report-time-axis-y, .report-time-axis-x, .report-time-legend) {
+  font-size: 12px;
+  color: var(--muted);
+}
+.bank-report-body .report-time-gridline {
+  stroke: var(--line);
+  vector-effect: non-scaling-stroke;
+}
+.bank-report-body :is(.report-time-primary, .report-time-secondary) {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 2.5px;
+  vector-effect: non-scaling-stroke;
+}
+.bank-report-body .report-time-secondary {
+  stroke: var(--muted);
+}
+.bank-report-body .report-time-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 16px;
+  margin-top: 8px;
+}
+.bank-report-body .report-time-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.bank-report-body .report-time-legend i {
+  width: 12px;
+  height: 2px;
+  background: var(--blue);
+}
+.bank-report-body .report-time-legend i.green {
+  background: var(--muted);
+}
+.bank-report-body .report-time-legend i.report-forecast-band {
+  height: 9px;
+  background: color-mix(in srgb, var(--blue) 9%, white);
+}
+.bank-report-body .report-time-legend i.report-forecast-key {
+  background: transparent;
+}
+
+@media (min-width: 1024px) {
+  .bank-report-body :is(.report-overview-trend, .report-forecast-chart) {
+    --report-chart-height: clamp(300px, 28vw, 360px);
+  }
+}
+
+.bank-report-body .report-distribution {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  margin: 8px 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.bank-report-body .report-distribution li {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.bank-report-body .report-distribution li > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.bank-report-body .report-distribution li span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.bank-report-body .report-distribution meter {
+  width: 100%;
+  height: 12px;
+}
+.bank-report-body .report-heatmap {
+  margin: 0;
+  min-width: 0;
+}
+.bank-report-body .report-heatmap-scroll {
+  max-height: 360px;
+  overflow: auto;
+}
+.bank-report-body .report-heatmap-scroll table {
+  width: 100%;
+  table-layout: fixed;
+}
+.bank-report-body .report-heatmap-scroll th,
+.bank-report-body .report-heatmap-scroll td {
+  padding: 3px;
+  text-align: center;
+  font-size: 12px;
+}
+.bank-report-body .report-heatmap-scroll th:first-child {
+  width: 64px;
+}
+.bank-report-body .report-heatmap-cell {
+  display: grid;
+  place-content: center;
+  min-height: 30px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: #111827;
+  background: var(--report-surface);
+  font-variant-numeric: tabular-nums;
+}
+.bank-report-body .report-heatmap-cell[data-strong="true"] {
+  color: white;
+}
+.bank-report-body .report-heatmap-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.bank-report-body .report-heatmap-key i {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+/* 담당자: 최윤하 | 날짜: 2026-12-07 | 기능: 분석 결과의 정보 구조를 유지하며 공통 금융 업무 화면의 밀도와 정렬을 적용합니다. */
+.bank-report-body .report-analysis-content > section,
+.bank-report-body .report-chat-content > section {
+  border-radius: var(--card-radius);
+  padding: var(--panel-padding);
+}
+.bank-report-body .report-filters {
+  padding-block: var(--space-1);
+}
+.bank-report-body .report-period summary {
+  min-height: var(--control-height);
+  border-radius: var(--control-radius);
+}
+.bank-report-body :is(.report-time-axis-y, .report-time-axis-x, .report-time-legend) {
+  font-size: 12px;
+}
+.bank-report-body .report-chart-tooltip {
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgb(25 31 40 / 8%);
+}
+.bank-report-body .report-insights table :is(th, td) {
+  padding-block: var(--space-2);
+}
+.bank-report-body .report-insights tbody td {
+  height: 46px;
+}
+.bank-report-body .report-share-track {
+  position: relative;
+  display: inline-block;
+  width: 96px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--surface-muted);
+}
+.bank-report-body .report-share-track::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--share);
+  border-radius: inherit;
+  background: var(--primary);
+  content: "";
 }

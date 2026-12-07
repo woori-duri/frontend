@@ -10,12 +10,15 @@ import { apiFetch } from "@/utils/api.js";
  * 기능: 승인된 플랫폼 템플릿에 연결된 입점사만 조회해 검색·필터링합니다.
  */
 import { useEffect, useMemo, useState } from "react";
-import { Chip, Input, Sel, Head, Panel, Metrics } from "../../components/ui/BankControls.jsx";
+/** 담당자: 최윤하 / 날짜: 2026-12-07 / 기능: 입점사를 소속 플랫폼과 계좌 확인 상태로 탐색합니다. */
+import { Chip, Input, Sel, Head } from "../../components/ui/BankControls.jsx";
 
 export default function Page({ page, q, setQ, filter, setFilter }) {
   const [merchants, setMerchants] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [accountFilter, setAccountFilter] = useState("all");
+  const [platformIndustries, setPlatformIndustries] = useState(new Map());
 
   useEffect(() => {
     const controller = new AbortController();
@@ -41,6 +44,16 @@ export default function Page({ page, q, setQ, filter, setFilter }) {
             .filter((template) => template.status === "APPROVED")
             .map((template) => String(template.platform_id)),
         );
+        setPlatformIndustries(
+          new Map(
+            (Array.isArray(templateRows) ? templateRows : [])
+              .filter((template) => template.status === "APPROVED")
+              .map((template) => [
+                String(template.platform_id),
+                template.industry_name || "업종 미확인",
+              ]),
+          ),
+        );
         setMerchants(
           (Array.isArray(merchantRows) ? merchantRows : []).filter((merchant) =>
             approvedPlatformIds.has(String(merchant.platform_id)),
@@ -59,11 +72,21 @@ export default function Page({ page, q, setQ, filter, setFilter }) {
   const platforms = useMemo(() => {
     const byId = new Map();
     merchants.forEach((merchant) => byId.set(String(merchant.platform_id), merchant.platform_name));
-    return [...byId.entries()].map(([id, name]) => [id, name]);
-  }, [merchants]);
+    return [...byId.entries()]
+      .map(([id, name]) => [
+        id,
+        name,
+        merchants.filter((merchant) => String(merchant.platform_id) === id).length,
+        platformIndustries.get(id) || "업종 미확인",
+      ])
+      .sort((a, b) => a[3].localeCompare(b[3], "ko") || a[1].localeCompare(b[1], "ko"));
+  }, [merchants, platformIndustries]);
+  const platformGroups = [...new Set(platforms.map((platform) => platform[3]))];
   const rows = merchants.filter(
     (merchant) =>
       (filter === "all" || String(merchant.platform_id) === filter) &&
+      (accountFilter === "all" ||
+        Boolean(merchant.account_is_verified) === (accountFilter === "verified")) &&
       `${merchant.merchant_name} ${merchant.merchant_code} ${merchant.external_merchant_id}`
         .toLocaleLowerCase()
         .includes(q.trim().toLocaleLowerCase()),
@@ -73,72 +96,148 @@ export default function Page({ page, q, setQ, filter, setFilter }) {
   return (
     <>
       <Head title="입점사 관리" desc="승인된 플랫폼 템플릿에 등록된 입점사와 계좌를 조회합니다." />
-      <Metrics
-        items={[
-          ["승인 플랫폼 입점사", merchants.length],
-          ["계좌 확인 완료", merchants.filter((merchant) => merchant.account_is_verified).length],
-          ["조회 결과", rows.length],
-        ]}
-      />
-      <Panel>
+      <section className="bank-merchant-catalog">
+        <div className="merchant-overview" aria-label="입점사 현황">
+          <div>
+            <span>전체 입점사</span>
+            <strong>
+              {merchants.length}
+              <small>개사</small>
+            </strong>
+          </div>
+          <div>
+            <span>계좌 확인 완료</span>
+            <strong>
+              {merchants.filter((merchant) => merchant.account_is_verified).length}
+              <small>개사</small>
+            </strong>
+          </div>
+          <div>
+            <span>계좌 확인 필요</span>
+            <strong>
+              {merchants.filter((merchant) => !merchant.account_is_verified).length}
+              <small>개사</small>
+            </strong>
+          </div>
+        </div>
         {loading ? (
           <p role="status">입점사 정보를 불러오는 중입니다.</p>
         ) : error ? (
           <p role="alert">{error}</p>
         ) : (
-          <>
-            <div className="filters">
-              <Sel
-                value={filter}
-                onChange={setFilter}
-                opts={[["all", "전체 플랫폼"], ...platforms]}
-              />
-              <Input value={q} onChange={setQ} placeholder="입점사명·코드 검색" />
+          <div className="bank-merchant-workspace">
+            <nav className="merchant-platform-nav" aria-label="소속 플랫폼별 입점사">
+              <h2>소속 플랫폼</h2>
+              <button
+                type="button"
+                className={filter === "all" ? "active" : ""}
+                onClick={() => setFilter("all")}
+                aria-current={filter === "all" ? "true" : undefined}
+              >
+                <span>전체 플랫폼</span>
+                <strong>{merchants.length}</strong>
+              </button>
+              {platformGroups.map((industry) => (
+                <div className="merchant-industry-group" key={industry}>
+                  <h3>{industry}</h3>
+                  {platforms
+                    .filter((platform) => platform[3] === industry)
+                    .map(([id, name, count]) => (
+                      <button
+                        type="button"
+                        key={id}
+                        className={filter === id ? "active" : ""}
+                        onClick={() => setFilter(id)}
+                        aria-current={filter === id ? "true" : undefined}
+                      >
+                        <span>{name}</span>
+                        <strong>{count}</strong>
+                      </button>
+                    ))}
+                </div>
+              ))}
+            </nav>
+            <div className="merchant-table-area">
+              <div className="merchant-table-heading">
+                <div>
+                  <h2>입점사 목록</h2>
+                  <p>
+                    {filter === "all"
+                      ? "전체 플랫폼"
+                      : platforms.find(([id]) => id === filter)?.[1] || "선택한 플랫폼"}{" "}
+                    · {rows.length}개사
+                  </p>
+                </div>
+              </div>
+              <div className="filters">
+                <Sel
+                  className="merchant-platform-select"
+                  aria-label="소속 플랫폼 필터"
+                  value={filter}
+                  onChange={setFilter}
+                  opts={[["all", "전체 플랫폼"], ...platforms.map(([id, name]) => [id, name])]}
+                />
+                <Sel
+                  aria-label="계좌 확인 상태 필터"
+                  value={accountFilter}
+                  onChange={setAccountFilter}
+                  opts={[
+                    ["all", "전체 계좌 상태"],
+                    ["verified", "계좌 확인 완료"],
+                    ["unverified", "계좌 확인 필요"],
+                  ]}
+                />
+                <Input
+                  value={q}
+                  onChange={setQ}
+                  placeholder="입점사명·코드 검색"
+                  aria-label="입점사명 또는 코드 검색"
+                />
+              </div>
+              <div className="scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      {["입점사명", "소속 플랫폼", "정산 계좌", "계좌 확인", "상태"].map(
+                        (heading) => (
+                          <th key={heading}>{heading}</th>
+                        ),
+                      )}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map((merchant) => (
+                      <tr key={merchant.merchant_id}>
+                        <td>
+                          <strong>{merchant.merchant_name}</strong>
+                          <small className="merchant-code">
+                            {merchant.merchant_code} · {merchant.external_merchant_id}
+                          </small>
+                        </td>
+                        <td>{merchant.platform_name}</td>
+                        <td>{merchant.settlement_account_id ? "등록됨" : "미등록"}</td>
+                        <td>
+                          <Chip s={merchant.account_is_verified ? "확인 완료" : "미확인"} />
+                        </td>
+                        <td>
+                          <Chip s={merchant.status} />
+                        </td>
+                      </tr>
+                    ))}
+                    {!rows.length && (
+                      <tr>
+                        <td colSpan="5">
+                          {merchants.length ? "검색 결과가 없습니다." : "등록된 입점사가 없습니다."}
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
-            <table>
-              <thead>
-                <tr>
-                  {[
-                    "입점사명",
-                    "소속 플랫폼",
-                    "입점사 코드",
-                    "외부 ID",
-                    "정산 계좌",
-                    "계좌 확인",
-                    "상태",
-                  ].map((heading) => (
-                    <th key={heading}>{heading}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((merchant) => (
-                  <tr key={merchant.merchant_id}>
-                    <td>{merchant.merchant_name}</td>
-                    <td>{merchant.platform_name}</td>
-                    <td>{merchant.merchant_code}</td>
-                    <td>{merchant.external_merchant_id}</td>
-                    <td>{merchant.settlement_account_id ? "등록됨" : "미등록"}</td>
-                    <td>
-                      <Chip s={merchant.account_is_verified ? "확인 완료" : "미확인"} />
-                    </td>
-                    <td>
-                      <Chip s={merchant.status} />
-                    </td>
-                  </tr>
-                ))}
-                {!rows.length && (
-                  <tr>
-                    <td colSpan="7">
-                      {merchants.length ? "검색 결과가 없습니다." : "등록된 입점사가 없습니다."}
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </>
+          </div>
         )}
-      </Panel>
+      </section>
     </>
   );
 }
