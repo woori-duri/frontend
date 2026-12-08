@@ -1,4 +1,9 @@
 /**
+ * 담당자: 김수아
+ * 날짜: 2026-12-08
+ * 기능: 정산 템플릿의 제목, 메타데이터, 정책 및 법령을 하나의 문서 영역에 배치합니다.
+ */
+/**
  * 담당자: 김다윤
  * 날짜: 2026-12-06
  * 기능: 기존 화면의 API 요청에 공통 서버 주소와 인증 쿠키 전달 설정을 적용합니다.
@@ -17,14 +22,20 @@ import { apiFetch } from "@/utils/api.js";
 import { useRef, useState } from "react";
 import { Chip } from "../../../../components/ui/BankControls.jsx";
 import Rules from "../../../../components/settlement/PolicyRules.jsx";
-import IndustryTemplateHeader from "./IndustryTemplateHeader.jsx";
+import IndustryTemplateHeader, {
+  IndustryTemplateBack,
+  IndustryTemplateList,
+} from "./IndustryTemplateHeader.jsx";
 import { industries } from "../../../../constants/industries.js";
 import { refundGroups } from "../../../../utils/accommodationRefund.js";
 import { fixedPayoutLabel } from "../../../../utils/bankPolicy.js";
 import RejectionDialog from "./RejectionDialog.jsx";
 
 /** 초기 자료의 거래 확정 행사 코드 → 같은 뜻의 업종 기본 행사 코드. 화면 표시용이며 저장 코드는 바꾸지 않습니다. */
-const STORED_EVENT_ALIASES = { FLIGHT_COMPLETED: "FLIGHT_USED", DELIVERY_COMPLETED: "DELIVERY_ACCEPTED" };
+const STORED_EVENT_ALIASES = {
+  FLIGHT_COMPLETED: "FLIGHT_USED",
+  DELIVERY_COMPLETED: "DELIVERY_ACCEPTED",
+};
 const STORED_MERCHANT_LABELS = {
   ACC: "숙박업자",
   AIR: "항공사",
@@ -62,7 +73,8 @@ export function normalizeStoredPolicy(draft) {
   if (confirm && confirm.source === undefined && confirm.trigger_source)
     out.confirm_rule = { ...confirm, source: confirm.trigger_source };
   const cycle = draft.settlement_cycle;
-  if (cycle && !cycle.day_type && cycle.day_basis) out.settlement_cycle = { ...cycle, day_type: cycle.day_basis };
+  if (cycle && !cycle.day_type && cycle.day_basis)
+    out.settlement_cycle = { ...cycle, day_type: cycle.day_basis };
   if (Array.isArray(draft.refund_policy)) {
     // 일수별 수수료율 목록: 이용일까지 남은 일수가 많을수록 수수료가 낮습니다.
     out.refund_policy = {
@@ -669,170 +681,102 @@ export default function AiDraftReview({
     }
   }
   return (
-    <div className="industry-editor-page industry-template-editor ai-draft-original">
-      <IndustryTemplateHeader
-        go={onBack}
-        onBack={onReturn || onBack}
-        industryName={industry.industry_name}
-      >
-        <span className="chip inherited">
-          {savedDraft.status === "IN_REVIEW"
-            ? "승인 검토 대기"
-            : savedDraft.status === "APPROVED"
-              ? "승인"
-              : savedDraft.status === "REJECTED"
-                ? "반려"
-                : "AI 초안 · 담당자 검토"}
-        </span>
-        {canDecide && (
-          <>
-            <button type="button" className="btn" onClick={() => setRejectOpen(true)}>
-              반려
-            </button>
-            <button type="button" className="btn primary" onClick={() => onDecide(true)}>
-              승인
-            </button>
-          </>
-        )}
-        {canManage && (
-          <>
-            {editingRegistered ? (
-              <>
-                <button
-                  type="button"
-                  className="btn"
-                  disabled={saving}
-                  onClick={() => {
-                    setPolicy(toEditorPolicy(savedDraft));
-                    setEditingRegistered(false);
-                  }}
-                >
-                  수정 취소
-                </button>
-                <button
-                  type="button"
-                  className="btn primary"
-                  disabled={saving}
-                  onClick={saveRegistered}
-                >
-                  수정 저장
-                </button>
-              </>
-            ) : (
-              <button
-                type="button"
-                className="btn"
-                disabled={saving}
-                onClick={() => setEditingRegistered(true)}
-              >
-                수정하기
-              </button>
-            )}
-            <button type="button" className="btn" disabled={saving} onClick={deleteRegistered}>
-              삭제
-            </button>
-          </>
-        )}
-        {["DRAFT", "REJECTED"].includes(savedDraft.status) && onSubmitted && (
-          <>
-            <button
-              type="button"
-              className="btn primary"
-              disabled={saving}
-              onClick={() => saveDraft(true)}
-            >
-              {savedDraft.status === "REJECTED" ? "재승인 요청" : "승인 요청"}
-            </button>
-          </>
-        )}
-        <button type="button" className="btn" onClick={onBack}>
-          목록으로
-        </button>
-      </IndustryTemplateHeader>
+    <div className="industry-editor-page industry-template-editor industry-template-detail ai-draft-original">
+      <IndustryTemplateHeader go={onBack} industryName={industry.industry_name} />
       <div className="industry-template-workspace">
-        <section className="template-flow-bar">
-          <div>
-            <b className="template-flow-status">
-              {savedDraft.status === "DRAFT" ? "AI 초안" : "업종 템플릿"} · 버전 {draft.version}
-            </b>
-            <span className="industry-template-role">
-              {saving
-                ? "처리 중…"
-                : savedDraft.status === "IN_REVIEW"
-                  ? "승인 검토 대기"
-                  : "담당자 검토 필요"}
-            </span>
-          </div>
-          <button type="button" className="btn" onClick={onBack}>
-            템플릿 목록
-          </button>
-        </section>
-        <div className="policy-layout industry-layout">
-          <aside className="law-sidebar">
-            <section className="panel ai-draft-law-panel">
-              <div className="evidence-heading">
-                <h2>법령 및 근거 자료</h2>
-                <span className="chip inherited">준법감시 {laws.length}건</span>
+        <IndustryTemplateBack go={onBack} onBack={onReturn || onBack} />
+        <div className="industry-template-document">
+          <section className="template-summary industry-template-summary">
+            <div className="industry-template-intro">
+              <div className="industry-template-summary-title">
+                <span className="industry-code">
+                  업종 코드: {draft.industry?.industry_code || industry.industry_code}
+                </span>
+                <h1>
+                  {industry.industry_name} 정산 템플릿{" "}
+                  <span className="industry-template-version">
+                    {savedDraft.status === "DRAFT" ? "AI 초안" : draft.version}
+                  </span>
+                </h1>
+                <Chip s={savedDraft.status || "DRAFT"} />
               </div>
-              <div className="law-ai-note">
-                <b>AI가 연결한 참고 근거 · 담당자 확인 필요</b>
-                <p>
-                  아래 자료가 연결된 항목을 확인하고, 적용 조건과 예외는 원문 및 계약에서 검토해
-                  주세요.
-                </p>
-              </div>
-              <div className="ai-draft-law-list">
-                {laws.map((law, index) => (
+              <p>
+                플랫폼 및 제휴 공급자 간 정산 기준을 검토합니다. 미확정 값은 계약 확인 후 입력해
+                주세요.
+              </p>
+            </div>
+            <div className="industry-template-header-actions">
+              {canDecide && (
+                <>
+                  <button type="button" className="btn" onClick={() => setRejectOpen(true)}>
+                    반려
+                  </button>
+                  <button type="button" className="btn primary" onClick={() => onDecide(true)}>
+                    승인
+                  </button>
+                </>
+              )}
+              {canManage && (
+                <>
+                  {editingRegistered ? (
+                    <>
+                      <button
+                        type="button"
+                        className="btn"
+                        disabled={saving}
+                        onClick={() => {
+                          setPolicy(toEditorPolicy(savedDraft));
+                          setEditingRegistered(false);
+                        }}
+                      >
+                        수정 취소
+                      </button>
+                      <button
+                        type="button"
+                        className="btn primary"
+                        disabled={saving}
+                        onClick={saveRegistered}
+                      >
+                        수정 저장
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      className="btn"
+                      disabled={saving}
+                      onClick={() => setEditingRegistered(true)}
+                    >
+                      수정하기
+                    </button>
+                  )}
                   <button
                     type="button"
-                    className="evidence-button"
-                    key={law.law_id}
-                    onClick={() => openEvidence(law)}
+                    className="btn"
+                    disabled={saving}
+                    onClick={deleteRegistered}
                   >
-                    <span className="law-number">{index + 1}</span>
-                    <span className="ai-law-copy">
-                      <span className="ai-law-meta">
-                        <i>{evidenceKind(law)}</i>
-                        <span>{law.version_label || "판본 확인 필요"}</span>
-                      </span>
-                      <b>{law.law_name}</b>
-                      <small>{law.provision || law.summary || "연결된 조문 정보 없음"}</small>
-                      <span className="ai-law-locations">
-                        {(
-                          (savedDraft.law_refs || []).find((ref) => ref.law_id === law.law_id)
-                            ?.field_paths || []
-                        )
-                          .map((path) => locationNames[path.split(".")[0]])
-                          .filter((name, i, all) => name && all.indexOf(name) === i)
-                          .map((name) => (
-                            <i key={name}>{name}</i>
-                          ))}
-                      </span>
-                    </span>
-                    <span>›</span>
+                    삭제
                   </button>
-                ))}
-              </div>
-            </section>
-          </aside>
-          <div className="policy-main">
-            <section className="template-summary industry-template-summary">
-              <div>
-                <div className="industry-template-summary-title">
-                  <span className="industry-code">
-                    업종 코드: {draft.industry?.industry_code || industry.industry_code}
-                  </span>
-                  <h1>
-                    {industry.industry_name} 정산 템플릿{" "}
-                    {savedDraft.status === "DRAFT" ? "AI 초안" : draft.version}
-                  </h1>
-                  <Chip s={savedDraft.status || "DRAFT"} />
-                </div>
-                <p>
-                  플랫폼 및 제휴 공급자 간 정산 기준을 검토합니다. 미확정 값은 계약 확인 후 입력해
-                  주세요.
-                </p>
-              </div>
+                </>
+              )}
+              {["DRAFT", "REJECTED"].includes(savedDraft.status) && onSubmitted && (
+                <>
+                  <button
+                    type="button"
+                    className="btn primary"
+                    disabled={saving}
+                    onClick={() => saveDraft(true)}
+                  >
+                    {savedDraft.status === "REJECTED" ? "재승인 요청" : "승인 요청"}
+                  </button>
+                </>
+              )}
+              <button type="button" className="btn" onClick={onBack}>
+                목록으로
+              </button>
+            </div>
+            <div className="industry-template-context">
               <div className="summary-meta">
                 <div>
                   <span>템플릿 ID</span>
@@ -844,47 +788,128 @@ export default function AiDraftReview({
                   <strong>KRW (원단위 절사)</strong>
                 </div>
               </div>
-            </section>
-            {error && (
-              <p className="note warn" role="alert">
-                {error}
-              </p>
-            )}
-            {savedDraft.status === "REJECTED" && savedDraft.rejection_reason && (
-              <p className="note warn">반려 사유: {savedDraft.rejection_reason}</p>
-            )}
-            {notice && (
-              <p className="note" role="status">
-                {notice}
-              </p>
-            )}
-            <section className="industry-policy-section">
-              <div className="industry-policy-heading">
-                <h2>기본 정산 · 수수료 규칙</h2>
-                <p>
-                  AI 생성값과 법령 근거를 검토해 주세요. 수수료·지급기한의 제안값은 계약 확정값이
-                  아닙니다.
-                </p>
+              <div className="template-flow-bar">
+                <div>
+                  <b className="template-flow-status">
+                    {savedDraft.status === "DRAFT" ? "AI 초안" : "업종 템플릿"} · 버전{" "}
+                    {draft.version}
+                  </b>
+                  <span className="chip inherited">
+                    {savedDraft.status === "IN_REVIEW"
+                      ? "승인 검토 대기"
+                      : savedDraft.status === "APPROVED"
+                        ? "승인"
+                        : savedDraft.status === "REJECTED"
+                          ? "반려"
+                          : "AI 초안 · 담당자 검토"}
+                  </span>
+                  <span className="industry-template-role">
+                    {saving
+                      ? "처리 중…"
+                      : savedDraft.status === "IN_REVIEW"
+                        ? "승인 검토 대기"
+                        : "담당자 검토 필요"}
+                  </span>
+                </div>
+                <div>
+                  <IndustryTemplateList go={onBack} />
+                  <button type="button" className="btn" onClick={onBack}>
+                    템플릿 목록
+                  </button>
+                </div>
               </div>
-              <Rules
-                p={policy}
-                i={industry}
-                onChange={changePolicy}
-                locked={
-                  !editingRegistered &&
-                  (!onSubmitted || !["DRAFT", "REJECTED"].includes(savedDraft.status))
-                }
-                templateLayout
-                aiGenerated
-                feeBasis={savedDraft.fee_policy?.basis}
-                feeEdited={
-                  JSON.stringify(policy.fee_policy) !==
-                  JSON.stringify(toEditorPolicy(savedDraft).fee_policy)
-                }
-                evidenceFor={evidenceFor}
-                onOpenLaw={openEvidence}
-              />
-            </section>
+            </div>
+          </section>
+          <div className="policy-layout industry-layout">
+            <div className="policy-main">
+              {error && (
+                <p className="note warn" role="alert">
+                  {error}
+                </p>
+              )}
+              {savedDraft.status === "REJECTED" && savedDraft.rejection_reason && (
+                <p className="note warn">반려 사유: {savedDraft.rejection_reason}</p>
+              )}
+              {notice && (
+                <p className="note" role="status">
+                  {notice}
+                </p>
+              )}
+              <section className="industry-policy-section">
+                <div className="industry-policy-heading">
+                  <h2>기본 정산 · 수수료 규칙</h2>
+                  <p>
+                    AI 생성값과 법령 근거를 검토해 주세요. 수수료·지급기한의 제안값은 계약 확정값이
+                    아닙니다.
+                  </p>
+                </div>
+                <Rules
+                  p={policy}
+                  i={industry}
+                  onChange={changePolicy}
+                  locked={
+                    !editingRegistered &&
+                    (!onSubmitted || !["DRAFT", "REJECTED"].includes(savedDraft.status))
+                  }
+                  templateLayout
+                  aiGenerated
+                  feeBasis={savedDraft.fee_policy?.basis}
+                  feeEdited={
+                    JSON.stringify(policy.fee_policy) !==
+                    JSON.stringify(toEditorPolicy(savedDraft).fee_policy)
+                  }
+                  evidenceFor={evidenceFor}
+                  onOpenLaw={openEvidence}
+                />
+              </section>
+            </div>
+            <aside className="law-sidebar">
+              <section className="panel ai-draft-law-panel">
+                <div className="evidence-heading">
+                  <h2>법령 및 근거 자료</h2>
+                  <span className="chip inherited">준법감시 {laws.length}건</span>
+                </div>
+                <div className="law-ai-note">
+                  <b>AI가 연결한 참고 근거 · 담당자 확인 필요</b>
+                  <p>
+                    아래 자료가 연결된 항목을 확인하고, 적용 조건과 예외는 원문 및 계약에서 검토해
+                    주세요.
+                  </p>
+                </div>
+                <div className="ai-draft-law-list">
+                  {laws.map((law, index) => (
+                    <button
+                      type="button"
+                      className="evidence-button"
+                      key={law.law_id}
+                      onClick={() => openEvidence(law)}
+                    >
+                      <span className="law-number">{index + 1}</span>
+                      <span className="ai-law-copy">
+                        <b>{law.law_name}</b>
+                        <span className="ai-law-meta">
+                          <i>{evidenceKind(law)}</i>
+                          <span>{law.version_label || "판본 확인 필요"}</span>
+                        </span>
+                        <small>{law.provision || law.summary || "연결된 조문 정보 없음"}</small>
+                        <span className="ai-law-locations">
+                          {(
+                            (savedDraft.law_refs || []).find((ref) => ref.law_id === law.law_id)
+                              ?.field_paths || []
+                          )
+                            .map((path) => locationNames[path.split(".")[0]])
+                            .filter((name, i, all) => name && all.indexOf(name) === i)
+                            .map((name) => (
+                              <i key={name}>{name}</i>
+                            ))}
+                        </span>
+                      </span>
+                      <span aria-hidden="true">›</span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            </aside>
           </div>
         </div>
       </div>

@@ -38,4 +38,8 @@
 /* 담당자: 최윤하 / 날짜: 2026-12-07 / 기능: 역할 공통 UI를 페이지 스타일 뒤에서 적용합니다. */
 @import "./components/console-ui.css";
 @import "./components/tabs.css";
+/* 담당자: 김수아 / 날짜: 2026-12-08 / 기능: 업종 템플릿 상세 화면의 전용 스타일을 불러옵니다. */
+@import "./pages/industry-template-detail.css";
+/* 담당자: 김수아 / 날짜: 2026-12-08 / 기능: 은행 담당자 로그인 화면의 전용 스타일을 불러옵니다. */
+@import "./pages/bank-login.css";
 @import "./responsive.css";

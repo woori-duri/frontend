@@ -3,6 +3,11 @@
  * 날짜: 2026-12-06
  * 기능: 로그인한 은행 담당자의 역할에 맞는 대시보드(정산·등록·승인)를 고르고, 전체 권한 계정은 세 대시보드를 탭으로 바꿔 봅니다.
  */
+/**
+ * 담당자: 최종관
+ * 날짜: 2026-12-08
+ * 기능: 담당자 선택 탭과 활성 대시보드를 하나의 화면 배치 영역에 표시합니다.
+ */
 import { useState } from "react";
 import Tabs from "../../../../components/ui/Tabs.jsx";
 import { isApprover, isOperator, isWriter } from "../../../../utils/bankPermissions.js";
@@ -21,7 +26,7 @@ export default function BankRoleDashboard({ user, navigate }) {
   if (!allowed.length) return null;
   const Current = (allowed.find(([key]) => key === tab) ?? allowed[0])[3];
   return (
-    <>
+    <div className="bank-role-dashboard">
       {allowed.length > 1 && (
         <Tabs
           items={allowed.map(([key, label]) => [key, label])}
@@ -32,6 +37,6 @@ export default function BankRoleDashboard({ user, navigate }) {
         />
       )}
       <Current key={tab} navigate={navigate} />
-    </>
+    </div>
   );
 }
