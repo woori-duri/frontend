@@ -3,6 +3,11 @@
  * 날짜: 2026-12-08
  * 기능: 은행 로그인 브랜드 영역과 오른쪽 폼의 크기, 글자 위계 및 간격을 반응형으로 배치합니다.
  */
+/**
+ * 담당자: 최종관
+ * 날짜: 2026-12-08
+ * 기능: 기업 정산 로그인에 좌우 반전 배치와 공개 체험 링크 스타일을 적용합니다.
+ */
 .bank-console .bank-login {
   display: grid;
   grid-template-columns: minmax(0, 52fr) minmax(0, 48fr);
@@ -360,4 +365,48 @@
     align-items: start;
     padding: 28px 24px 36px;
   }
+}
+
+@media (min-width: 901px) {
+  .bank-console .business-login {
+    grid-template-columns: minmax(0, 48fr) minmax(0, 52fr);
+  }
+
+  .business-login .bank-login-branding {
+    grid-area: 1 / 2;
+    border-radius: 28px 0 0 28px;
+  }
+
+  .business-login .bank-login-panel {
+    grid-area: 1 / 1;
+  }
+}
+
+.business-login .business-login-trial {
+  display: grid;
+  gap: 4px;
+  margin-top: 20px;
+  font-size: 14px;
+  word-break: keep-all;
+}
+
+.business-login .business-login-trial p {
+  margin: 0;
+  color: #64748b;
+}
+
+.bank-console .business-login .business-login-trial a {
+  justify-self: start;
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.business-login .business-login-trial a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.business-login .business-login-trial a:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
 }

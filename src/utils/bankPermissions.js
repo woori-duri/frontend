@@ -14,6 +14,11 @@
  * 기능: 백엔드 로그인 역할(BANK_REGISTRAR·BANK_APPROVER·BANK_OPERATOR·SUPER_ADMIN)로 메뉴별 화면 권한과 역할별 첫 화면을 정합니다.
  *       메뉴별 역할은 백엔드 권한 규칙(AccessPolicy)과 같게 맞춥니다. DB 템플릿은 작성자 정보가 없어, 작성자가 없으면 소유권 검사를 하지 않습니다.
  */
+/**
+ * 담당자: 최종관
+ * 날짜: 2026-12-08
+ * 기능: 승인 담당자의 기본 로그인 경로를 기존 역할별 대시보드로 연결합니다.
+ */
 import { bankConsoleMenus } from "../constants/bankNavigation.js";
 
 const BANK_ROLES = ["BANK_REGISTRAR", "BANK_APPROVER", "BANK_OPERATOR"];
@@ -60,13 +65,13 @@ export function bankPageOwners(page) {
 
 /**
  * 담당자: 최종관
- * 날짜: 2026-12-05
- * 기능: 로그인한 역할의 주 업무 화면을 첫 화면으로 정합니다(정산→정산 운영, 승인→심사·승인, 등록→업종 템플릿, 전체 권한→대시보드).
+ * 날짜: 2026-12-08
+ * 기능: 정산 담당자는 정산 운영, 등록 담당자는 업종 템플릿, 승인 담당자와 전체 권한 계정은 대시보드를 첫 화면으로 엽니다.
  */
 export function bankHomePage(user) {
   if (user?.role === "SUPER_ADMIN") return "dashboard";
   if (isOperator(user)) return "settlement";
-  if (isApprover(user)) return "review";
+  if (isApprover(user)) return "dashboard";
   if (isWriter(user)) return "industry";
   return "dashboard";
 }
