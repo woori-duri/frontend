@@ -1,4 +1,4 @@
-/* 담당자: 최윤하 | 날짜: 2026-12-07 | 기능: 금융 리포트의 탭, 필터, 숫자 카드와 차트에 공통 디자인을 적용합니다. */
+/* 담당자: 최윤하 | 날짜: 2026-12-08 | 기능: 금융 리포트의 공통 디자인과 금융 AI의 환영 화면·대화·시각화 레이아웃을 정의합니다. */
 .report-grid {
   display: grid;
   grid-template-columns: 1.5fr 0.8fr;
@@ -858,110 +858,272 @@
   font-weight: 700;
 }
 
-.bank-report-body .report-ai {
+.bank-report-body .report-chat-content > .report-ai {
+  --ai-tint: color-mix(in srgb, var(--blue) 7%, white);
   display: grid;
-  gap: 18px;
-  min-width: 0;
+  gap: 24px;
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding: clamp(16px, 2.7vw, 32px);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.bank-report-body .report-ai :is(h3, h4, p) {
+  margin: 0;
 }
 .bank-report-body .report-ai-header {
-  padding-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 16px;
   border-bottom: 1px solid var(--line);
 }
+.bank-report-body .report-ai-header h2 {
+  margin: 0;
+}
 .bank-report-body .report-ai-header p,
-.bank-report-body .report-ai-sources,
+.bank-report-body .report-ai-note,
 .bank-report-body .report-ai-composer small {
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: 13px;
 }
-.bank-report-body
-  :is(.report-ai-current, .report-ai-result, .report-ai-history, .report-ai-suggestions) {
+.bank-report-body .report-ai-welcome {
   display: grid;
-  gap: 12px;
-  min-width: 0;
+  justify-items: center;
+  gap: 6px;
+  padding-block: 8px;
+  text-align: center;
 }
-.bank-report-body .report-ai-question {
-  justify-self: end;
-  max-width: min(90%, 56rem);
-  margin: 0;
-  padding: 10px 14px;
+.bank-report-body .report-ai-welcome h3 {
+  font-size: clamp(22px, 2.5vw, 26px);
+  font-weight: 700;
+  line-height: 1.35;
+}
+.bank-report-body .report-ai-welcome p {
+  color: var(--muted);
+}
+.bank-report-body .report-ai-symbol {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--ai-tint);
+  color: var(--blue);
+}
+.bank-report-body .report-ai-welcome .report-ai-symbol {
+  width: 46px;
+  height: 46px;
   border-radius: 12px;
-  background: color-mix(in srgb, var(--blue) 6%, white);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+  margin-bottom: 5px;
 }
-.bank-report-body .report-ai-result h3,
-.bank-report-body .report-ai-suggestions h3 {
+.bank-report-body .report-ai-suggestions {
+  display: grid;
+  gap: 10px;
+}
+.bank-report-body .report-ai :is(.report-ai-suggestions h3, .report-ai-answer h3, h4) {
   font-size: 16px;
   font-weight: 600;
 }
-.bank-report-body .report-ai-result p {
-  margin: 0;
-  overflow-wrap: anywhere;
+.bank-report-body .report-ai-suggestions > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(295px, calc(50% - 6px))), 1fr));
+  gap: 12px;
 }
-.bank-report-body .report-ai-result > section,
-.bank-report-body .report-ai-composer,
-.bank-report-body .report-ai-table-detail {
-  min-width: 0;
-  padding: 12px;
+.bank-report-body .report-ai-suggestions button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px;
+  padding: 14px;
   border: 1px solid var(--line);
   border-radius: 10px;
+  background: white;
+  text-align: left;
+  cursor: pointer;
 }
-.bank-report-body .report-ai-kpis dt {
+.bank-report-body .report-ai-suggestions button:is(:hover, :focus-visible) {
+  border-color: var(--blue);
+  background: color-mix(in srgb, var(--blue) 3%, white);
+}
+.bank-report-body .report-ai-suggestions button > svg {
+  margin-top: 3px;
   color: var(--muted);
-  font-size: 0.8125rem;
+}
+.bank-report-body .report-ai-suggestion-text {
+  display: grid;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+.bank-report-body .report-ai-suggestion-text strong {
+  font-weight: 600;
+}
+.bank-report-body .report-ai-suggestion-text > span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.bank-report-body .report-ai-turn,
+.bank-report-body .report-ai-answer,
+.bank-report-body .report-ai-result {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+}
+.bank-report-body .report-ai-turn {
+  gap: 24px;
+  scroll-margin-top: 24px;
+}
+.bank-report-body .report-ai-turn + .report-ai-turn {
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.bank-report-body .report-ai .report-ai-question {
+  justify-self: end;
+  max-width: min(85%, 54rem);
+  padding: 12px 16px;
+  border-radius: 14px 14px 4px 14px;
+  background: var(--ai-tint);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.bank-report-body .report-ai-answer h3,
+.bank-report-body .report-ai-pending {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.bank-report-body .report-ai-pending > span {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--line);
+  border-top-color: var(--blue);
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bank-report-body .report-ai-pending > span {
+    animation: report-ai-spin 0.9s linear infinite;
+  }
+}
+@keyframes report-ai-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.bank-report-body .report-ai-summary {
+  display: grid;
+  gap: 8px;
+  max-width: 80ch;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.bank-report-body .report-ai-status {
+  justify-self: start;
+  color: var(--blue);
+  font-weight: 600;
+}
+.bank-report-body .report-ai-periods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  color: var(--muted);
+  font-size: 13px;
+  list-style: none;
+}
+.bank-report-body .report-ai-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 10px;
+  margin: 0;
+}
+.bank-report-body .report-ai-kpis > div {
+  min-width: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.bank-report-body .report-ai-kpis dt,
+.bank-report-body .report-ai-kpis small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
 }
 .bank-report-body .report-ai-kpis dd {
   margin: 0;
 }
+.bank-report-body .report-ai-kpis b {
+  font-size: 24px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.bank-report-body .report-ai-chart {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.bank-report-body .report-ai-chart h4 {
+  overflow-wrap: anywhere;
+}
+.bank-report-body .report-ai-bar {
+  max-height: 420px;
+  overflow: auto;
+}
 .bank-report-body .report-ai-insights {
-  margin: 0;
+  margin: 6px 0 0;
   padding-left: 1.25rem;
   list-style: disc;
+  overflow-wrap: anywhere;
 }
-.bank-report-body .report-ai-sources {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 16px;
-}
-.bank-report-body .report-ai-suggestions {
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-}
-.bank-report-body .report-ai-suggestions > div {
+.bank-report-body .report-ai-tables {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr));
   gap: 8px;
+  min-width: 0;
 }
-.bank-report-body .report-ai-suggestions button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 10px 12px;
+.bank-report-body .report-ai-table-detail {
+  padding: 8px 12px;
   border: 1px solid var(--line);
-  border-radius: 8px;
-  text-align: left;
-  cursor: pointer;
+  border-radius: 10px;
 }
-.bank-report-body .report-ai-suggestions button:hover {
-  border-color: var(--blue);
-  color: var(--blue);
+.bank-report-body .report-ai-table-detail[open] > summary {
+  margin-bottom: 8px;
+}
+.bank-report-body .report-ai-table-detail table {
+  min-width: max-content;
 }
 .bank-report-body .report-ai-composer {
   display: grid;
-  gap: 8px;
+  gap: 6px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+}
+.bank-report-body .report-ai-composer:focus-within {
+  border-color: var(--blue);
 }
 .bank-report-body .report-ai-composer label {
-  font-size: 0.875rem;
   font-weight: 600;
 }
 .bank-report-body .report-ai-composer textarea {
   box-sizing: border-box;
   width: 100%;
-  padding: 8px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  resize: vertical;
+  min-height: 90px;
+  max-height: min(190px, 30vh);
+  padding: 6px 0;
+  border: 0;
+  outline: 0;
+  field-sizing: content;
+  resize: none;
+  overflow-y: auto;
 }
 .bank-report-body .report-ai-composer > div {
   display: flex;
@@ -969,6 +1131,19 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+.bank-report-body .report-ai-composer button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+@media (min-width: 800px) and (min-height: 700px) {
+  .bank-report-body .report-ai-turn ~ .report-ai-composer {
+    position: sticky;
+    z-index: 2;
+    bottom: 12px;
+  }
 }
 
 .bank-report-body .report-skeleton {
@@ -1265,4 +1440,103 @@
   border-radius: inherit;
   background: var(--primary);
   content: "";
+}
+
+.bank-report-body .report-ai-welcome {
+  justify-items: start;
+  gap: 10px;
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid #d7e6f3;
+  border-radius: 14px;
+  background: linear-gradient(110deg, var(--ai-tint), #f8fbfe);
+  text-align: left;
+}
+.bank-report-body .report-ai-welcome p {
+  max-width: 66ch;
+}
+.bank-report-body .report-ai-suggestions > p {
+  color: var(--muted);
+}
+.bank-report-body .report-ai-suggestions button {
+  padding: 17px;
+  align-items: center;
+}
+.bank-report-body .report-ai-question strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--blue);
+  font-size: 12px;
+}
+.bank-report-body .report-ai-answer {
+  padding: clamp(14px, 2.4vw, 26px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+}
+.bank-report-body .report-ai-result {
+  gap: 24px;
+}
+.bank-report-body .report-ai-summary {
+  max-width: none;
+  gap: 10px;
+  padding: 18px;
+  border-left: 3px solid var(--blue);
+  border-radius: 4px 10px 10px 4px;
+  background: #f4f8fc;
+  line-height: 1.7;
+}
+.bank-report-body .report-ai-summary h4 {
+  color: #16436a;
+  font-size: 19px;
+  font-weight: 700;
+}
+.bank-report-body .report-ai-periods li {
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: #e6eff8;
+  color: #35526b;
+}
+.bank-report-body .report-ai-section {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+}
+.bank-report-body .report-ai-chart h5 {
+  margin: 0 0 5px;
+  font-size: 15px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.bank-report-body .report-ai-kpis > div {
+  background: #f8fafc;
+}
+.bank-report-body .report-ai-kpis b {
+  color: #16436a;
+}
+.bank-report-body .report-ai-insights {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+.bank-report-body .report-ai-table-detail > summary {
+  padding-block: 4px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.bank-report-body .report-ai-table-detail small {
+  color: var(--muted);
+  font-weight: 400;
+}
+.bank-report-body .report-ai-followups button {
+  justify-self: start;
+  padding: 7px 12px;
+  border: 1px solid #c7dcec;
+  border-radius: 18px;
+  color: #16436a;
+  background: #f4f8fc;
+  cursor: pointer;
+}
+.bank-report-body .report-ai-followups button:is(:hover, :focus-visible) {
+  border-color: var(--blue);
+  background: var(--ai-tint);
 }

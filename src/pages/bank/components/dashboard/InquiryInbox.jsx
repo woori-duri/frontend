@@ -1,4 +1,9 @@
 /**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 은행 문의함의 필터별 결과를 페이지별로 조회하며 현재 페이지를 갱신합니다.
+ */
+/**
  * 담당자: 김다윤
  * 날짜: 2026-12-06
  * 기능: 기존 화면의 API 요청에 공통 서버 주소와 인증 쿠키 전달 설정을 적용합니다.
@@ -10,6 +15,8 @@ import { apiFetch } from "@/utils/api.js";
  * 기능: 정산 담당 대시보드에 받은 문의(답변 대기 건수·최근 문의) 띠를 보여 주고, 누르면 문의함 패널에서 입점자·플랫폼 문의를 걸러 보고 확인 중·답변·종료로 처리합니다.
  */
 import { useState } from "react";
+import Pagination, { PageSizeSelect } from "../../../../components/ui/Pagination.jsx";
+import { useLiveServerPagination } from "../../../../hooks/useServerPagination.js";
 import useLiveData from "../../../../hooks/useLiveData.js";
 import { Chips, DIcon, Empty, kstTime } from "../../../../components/dashboard/DashboardParts.jsx";
 import { INQUIRY_STATUS, INQUIRY_TYPES } from "../../../../components/settlement/InquiryDesk.jsx";
@@ -90,8 +97,8 @@ function InboxDrawer({ onClose, onChanged }) {
   const [status, setStatus] = useState("OPEN");
   const [requester, setRequester] = useState("");
   const [selected, setSelected] = useState(null);
-  const query = `${API}?status=${status}&page=0&size=50${requester ? `&requester=${requester}` : ""}`;
-  const list = useLiveData(query, POLL);
+  const query = `${API}?status=${status}${requester ? `&requester=${requester}` : ""}`;
+  const list = useLiveServerPagination(query, POLL);
   const counts = Object.fromEntries((list.data?.counts ?? []).map((c) => [c.status, c.count]));
   const countOf = (key) =>
     key === "OPEN"
@@ -143,6 +150,13 @@ function InboxDrawer({ onClose, onChanged }) {
               ))}
             </div>
           </div>
+          <div className="list-page-tools">
+            <PageSizeSelect
+              value={list.pageSize}
+              onChange={list.setPageSize}
+              disabled={list.loading}
+            />
+          </div>
           {list.error && !list.data && <div className="dash-hint">{list.error}</div>}
           {list.data && items.length === 0 ? (
             <Empty tone="green" title="해당하는 문의가 없습니다" />
@@ -159,6 +173,15 @@ function InboxDrawer({ onClose, onChanged }) {
               ))}
             </ul>
           )}
+          <Pagination
+            {...list}
+            onChange={(page) => {
+              if (page !== list.page) setSelected(null);
+              list.setPage(page);
+            }}
+            itemCount={items.length}
+            disabled={list.loading}
+          />
         </div>
       </aside>
     </>

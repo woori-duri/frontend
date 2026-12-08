@@ -43,6 +43,9 @@ export function createFinancialChatSession(fetchChat) {
           summary: "이전 대화 문맥을 이어갈 수 없습니다. 조회할 대상과 기간을 다시 입력해 주세요.",
         };
       }
+      if ([502, 503, 504].includes(response.status)) {
+        throw new Error("지금은 금융 분석을 이용하기 어렵습니다. 잠시 후 다시 시도해 주세요.");
+      }
       if (typeof body?.summary !== "string") {
         throw new Error("분석 서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.");
       }

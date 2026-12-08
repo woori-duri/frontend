@@ -1,3 +1,13 @@
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 플랫폼과 입점사 목록의 탐색, 검색, 표 및 페이지네이션을 배치합니다.
+ */
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 플랫폼 목록과 입점사 관리의 탐색, 요약 및 조회 패널을 배치합니다.
+ */
 .platform-form-nav {
   justify-content: flex-start;
 }
@@ -76,38 +86,40 @@
 }
 
 /* 담당자: 최윤하 / 날짜: 2026-12-07 / 기능: 플랫폼 목록과 선택 상세 패널, 입점사 탐색 화면을 정돈합니다. */
-.platform-catalog,
-.bank-merchant-catalog {
+.platform-catalog {
   min-width: 0;
 }
-.platform-summary,
-.merchant-overview {
-  display: flex;
-  gap: 32px;
-  padding: 16px 0 20px;
-  margin-bottom: 24px;
-  border-bottom: 1px solid var(--border);
+.platform-summary {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  padding: var(--space-5) 0;
+  margin-bottom: var(--space-6);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
 }
-.platform-summary > div,
-.merchant-overview > div {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  min-width: 160px;
+.platform-summary > div {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  padding-inline: var(--space-5);
 }
-.platform-summary span,
-.merchant-overview span {
+.platform-summary > div + div {
+  border-inline-start: 1px solid var(--border);
+}
+.platform-summary span {
   color: var(--text-muted);
   font-size: 13px;
 }
-.platform-summary strong,
-.merchant-overview strong {
-  font-size: 24px;
+.platform-summary strong {
+  color: var(--text);
+  font-size: 28px;
   font-weight: 700;
+  line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
-.platform-summary strong small,
-.merchant-overview strong small {
+.platform-summary strong small {
   margin-left: 2px;
   font-size: 13px;
   font-weight: 500;
@@ -125,39 +137,32 @@
   margin-right: auto;
   white-space: nowrap;
 }
-.platform-toolbar h2,
-.merchant-table-heading h2,
-.merchant-platform-nav h2 {
+.platform-toolbar h2 {
   margin: 0;
   font-size: 18px;
   font-weight: 600;
 }
-.platform-toolbar > div span,
-.merchant-table-heading p {
+.platform-toolbar > div span {
   color: var(--text-muted);
   font-size: 13px;
 }
 .platform-toolbar input {
-  width: 220px;
+  width: min(100%, 280px);
 }
 .platform-toolbar select {
   max-width: 160px;
 }
-.platform-catalog .scroll,
-.merchant-table-area .scroll {
+.platform-catalog .scroll {
   overflow-x: auto;
   border-top: 1px solid var(--border);
 }
-.platform-catalog table,
-.bank-merchant-catalog table {
+.platform-catalog table {
   width: 100%;
 }
-.platform-catalog th,
-.bank-merchant-catalog th {
+.platform-catalog th {
   white-space: nowrap;
 }
-.platform-catalog td,
-.bank-merchant-catalog td {
+.platform-catalog td {
   vertical-align: middle;
 }
 .platform-catalog tr.platform-selected {
@@ -258,7 +263,6 @@
 .platform-preview .btn {
   width: 100%;
 }
-.bank-merchant-workspace,
 .platform-workspace {
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr);
@@ -268,19 +272,16 @@
 .platform-main {
   min-width: 0;
 }
-.merchant-platform-nav,
 .platform-industry-nav {
   min-width: 0;
   padding: 18px 12px;
   border: 1px solid var(--border);
   border-radius: 6px;
 }
-.merchant-platform-nav h2,
 .platform-industry-nav h2 {
   padding: 0 8px 14px;
   border-bottom: 1px solid var(--border);
 }
-.merchant-platform-nav button,
 .platform-industry-nav button {
   display: flex;
   justify-content: space-between;
@@ -295,80 +296,24 @@
   text-align: left;
   cursor: pointer;
 }
-.merchant-platform-nav button:first-of-type,
 .platform-industry-nav button:first-of-type {
   margin-top: 10px;
 }
-.merchant-platform-nav button:hover,
-.merchant-platform-nav button.active,
 .platform-industry-nav button:hover,
 .platform-industry-nav button.active {
   background: var(--primary-light);
   color: var(--primary);
 }
-.merchant-platform-nav button strong,
 .platform-industry-nav button strong {
   font-variant-numeric: tabular-nums;
 }
-.merchant-industry-group {
-  margin-top: 12px;
-  padding-top: 10px;
-  border-top: 1px solid var(--border);
-}
-.merchant-industry-group h3 {
-  margin: 0 8px 4px;
-  color: var(--text-muted);
-  font-size: 12px;
-  font-weight: 600;
-}
-.merchant-table-area {
-  min-width: 0;
-}
-.merchant-table-heading {
-  margin: 0 0 14px;
-}
-.merchant-table-heading p {
-  margin: 5px 0 0;
-}
-.merchant-table-area .filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 14px;
-}
-.merchant-table-area .filters input {
-  flex: 1;
-  min-width: 180px;
-  max-width: 320px;
-}
-.merchant-platform-select,
 .platform-industry-select {
   display: none;
-}
-.bank-merchant-catalog td strong {
-  font-weight: 600;
-}
-.merchant-code {
-  display: block;
-  margin-top: 3px;
-  color: var(--text-muted);
-  font-size: 12px;
 }
 @media (max-width: 1250px) {
   .platform-catalog-grid:not(.platform-catalog-grid--full) {
     grid-template-columns: minmax(0, 1fr) 300px;
     gap: 14px;
-  }
-  .platform-summary,
-  .merchant-overview {
-    gap: 16px;
-  }
-  .platform-summary > div,
-  .merchant-overview > div {
-    min-width: 0;
-    flex: 1;
-    flex-wrap: wrap;
-    gap: 4px 8px;
   }
   .platform-toolbar {
     flex-wrap: wrap;
@@ -379,16 +324,336 @@
 }
 @media (max-width: 900px) {
   .platform-catalog-grid:not(.platform-catalog-grid--full),
-  .bank-merchant-workspace,
   .platform-workspace {
     grid-template-columns: 1fr;
   }
-  .merchant-platform-nav,
   .platform-industry-nav {
     display: none;
   }
-  .merchant-platform-select,
   .platform-industry-select {
     display: block;
+  }
+}
+
+.bank-console .head:has(+ .bank-merchant-catalog) {
+  margin-bottom: var(--space-6);
+}
+.bank-merchant-catalog {
+  min-width: 0;
+}
+.bank-merchant-catalog .merchant-overview,
+.bank-merchant-catalog .merchant-platform-nav,
+.bank-merchant-catalog .merchant-table-area {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.bank-merchant-catalog .merchant-overview {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: var(--space-5) 0;
+  margin-bottom: var(--space-6);
+}
+.merchant-overview > div {
+  display: grid;
+  gap: var(--space-1);
+  padding-inline: var(--space-5);
+}
+.merchant-overview > div + div {
+  border-inline-start: 1px solid var(--border);
+}
+.merchant-overview span {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+.merchant-overview strong {
+  color: var(--text);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.merchant-overview .merchant-warning-count {
+  color: var(--warning-text);
+}
+.merchant-overview strong small {
+  margin-inline-start: 4px;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+.bank-merchant-workspace {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-6);
+}
+.merchant-platform-nav {
+  padding: var(--space-4);
+}
+.merchant-platform-nav h2 {
+  margin: 0 0 var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 700;
+}
+.merchant-platform-nav h3 {
+  margin: 0;
+}
+.merchant-platform-nav button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 42px;
+  padding: 6px var(--space-2);
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+}
+.merchant-platform-nav button > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.merchant-platform-nav button :is(svg, strong) {
+  flex-shrink: 0;
+}
+.merchant-platform-nav button strong {
+  color: var(--text-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.merchant-platform-nav button:hover {
+  background: var(--surface-muted);
+}
+.merchant-platform-nav button.active {
+  background: var(--primary-light);
+}
+.merchant-platform-nav button.active,
+.merchant-platform-nav button.active strong,
+.merchant-platform-nav button.contains-selection {
+  color: var(--primary);
+}
+.merchant-industry-group {
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+}
+.merchant-platform-list {
+  margin: 4px 0 0;
+  padding-inline-start: 18px;
+  list-style: none;
+}
+.merchant-platform-list button {
+  min-height: 38px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.merchant-platform-list button.active {
+  font-weight: 600;
+}
+.merchant-table-area {
+  padding: var(--space-5);
+}
+.merchant-table-heading {
+  margin-bottom: var(--space-4);
+}
+.merchant-table-heading h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+}
+.merchant-table-heading p {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.merchant-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+.bank-console .merchant-filters select {
+  width: min(100%, 176px);
+}
+.merchant-platform-select {
+  display: none;
+}
+.merchant-search {
+  position: relative;
+  flex: 0 1 312px;
+  min-width: min(100%, 220px);
+}
+.merchant-search svg {
+  position: absolute;
+  top: 50%;
+  inset-inline-start: var(--space-3);
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+.bank-console .merchant-filters .merchant-search input {
+  width: 100%;
+  padding-inline-start: 38px;
+}
+.bank-console .merchant-filters :is(input, select) {
+  min-height: 40px;
+  font-size: 14px;
+}
+.merchant-table-area .scroll {
+  min-width: 0;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.bank-console .merchant-table-area table {
+  width: 100%;
+  min-width: 600px;
+  table-layout: fixed;
+}
+.bank-console .merchant-table-area :is(th, td) {
+  padding: 12px 16px;
+  font-size: 13px;
+  vertical-align: middle;
+}
+.bank-console .merchant-table-area th {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.bank-console .merchant-table-area th:nth-child(2) {
+  width: 30%;
+}
+.bank-console .merchant-table-area th:nth-child(3) {
+  width: 86px;
+}
+.bank-console .merchant-table-area th:nth-child(4) {
+  width: 96px;
+}
+.bank-console .merchant-table-area th:nth-child(5) {
+  width: 80px;
+}
+.bank-console .merchant-table-area tbody tr {
+  height: 64px;
+}
+.bank-console .bank-merchant-catalog .merchant-table-area td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.merchant-table-area td strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.bank-console .merchant-table-area .merchant-code {
+  display: block;
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-size: 12px;
+  white-space: normal;
+}
+@media (max-width: 900px) {
+  .bank-merchant-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .merchant-platform-nav {
+    display: none;
+  }
+  .merchant-platform-select {
+    display: block;
+  }
+}
+@media (max-width: 500px) {
+  .merchant-overview > div {
+    padding-inline: var(--space-2);
+  }
+  .merchant-overview strong {
+    font-size: 24px;
+  }
+}
+
+.platform-catalog .platform-preview {
+  background: var(--surface);
+}
+.platform-toolbar {
+  gap: var(--space-3);
+}
+@media (max-width: 500px) {
+  .platform-summary > div {
+    padding-inline: var(--space-2);
+  }
+}
+
+.platform-catalog .platform-workspace {
+  grid-template-columns: 232px minmax(0, 1fr);
+}
+.platform-catalog .platform-industry-nav {
+  padding: var(--space-4);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.platform-catalog .platform-industry-nav h2 {
+  padding: 0 0 var(--space-3);
+}
+.platform-catalog .platform-main {
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.platform-catalog .platform-toolbar {
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+.platform-catalog .platform-toolbar > div {
+  flex: 0 0 100%;
+  align-items: baseline;
+  margin: 0;
+}
+.platform-catalog .platform-toolbar h2 {
+  font-size: 19px;
+  font-weight: 700;
+}
+.bank-console .platform-catalog .platform-toolbar .merchant-search input {
+  width: 100%;
+  padding-inline-start: 38px;
+}
+.platform-catalog .platform-table-list {
+  min-width: 0;
+}
+.platform-catalog .platform-table-list .scroll {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.bank-console .platform-catalog .platform-table-list table {
+  min-width: 440px;
+}
+.bank-console :is(.merchant-table-area, .platform-table-list) tbody tr {
+  height: 58px;
+}
+.bank-console .platform-catalog .platform-table-list td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.bank-console .platform-catalog .platform-name-cell small {
+  margin-top: 4px;
+  font-size: 12px;
+}
+.bank-console .merchant-filters .pagination-size select {
+  width: auto;
+}
+@media (max-width: 900px) {
+  .platform-catalog .platform-workspace {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

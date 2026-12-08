@@ -1,5 +1,15 @@
 /**
  * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 업무 목록의 숫자 열과 금액 값, 공통 조회 도구의 정렬을 적용합니다.
+ */
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 역할별 업무 화면에서 공통 안내, 표, 페이지네이션과 컨트롤의 간격을 정리합니다.
+ */
+/**
+ * 담당자: 최윤하
  * 날짜: 2026-12-07
  * 기능: 모든 역할에서 제목, 카드, 버튼, 필터, 표와 상태의 공통 디자인을 적용합니다.
  */
@@ -239,8 +249,11 @@
   color: var(--text-muted);
   font-size: 12px;
 }
-:is(.bank-console, .app) :is(th, td):is(.num, .numeric) {
+:is(.bank-console, .app) :is(th, td):is(.num, .numeric),
+.trialx-table :is(th, td).num,
+.amount-value {
   text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 :is(.bank-console, .app) tbody tr {
   cursor: inherit;
@@ -250,9 +263,23 @@
   max-width: 100%;
   overflow-x: auto;
 }
-:is(.bank-console, .app) .panel > .table-wrap {
+:is(.bank-console, .app) .panel > .table-wrap:not(:last-child) {
+  margin: 0;
+}
+:is(.bank-console, .app) .panel > .table-wrap:last-child {
   margin: 0 calc(-1 * var(--panel-padding)) calc(-1 * var(--panel-padding));
   max-width: none;
+}
+:is(.bank-console, .app) :is(.dash-hint, .dash-notice) + .dash-table-wrap {
+  margin-block-start: var(--space-4);
+}
+:is(.bank-console, .app) :is(.table-wrap, .dash-table-wrap) + .dash-more {
+  padding-block-start: var(--space-4);
+}
+:is(.bank-console, .app) .dash-more {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }
 
 :is(.bank-console, .app) :is(span.status, span.chip) {
@@ -507,4 +534,207 @@
   .industry-template-return span {
     display: none;
   }
+}
+
+.bank-console .metrics.compact-metrics {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.bank-console .compact-metrics .metric {
+  min-height: 0;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.bank-console .compact-metrics .metric + .metric {
+  border-inline-start: 1px solid var(--border);
+}
+.bank-console .head .platform-detail-actions {
+  justify-content: flex-end;
+  flex: 0 0 auto;
+  max-width: 100%;
+  gap: var(--space-2);
+}
+.bank-console .head:has(.platform-detail-actions) {
+  flex-wrap: wrap;
+}
+@media (max-width: 700px) {
+  .bank-console .metrics.compact-metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bank-console .compact-metrics .metric + .metric {
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--border);
+  }
+}
+
+.bank-console .compact-metrics .metric b {
+  color: var(--text);
+  font-size: 28px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 목록 하단에서 표시 범위와 페이지 이동을 함께 제공합니다. */
+.bank-console .list-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  font-size: var(--small-size);
+}
+.bank-console .pagination-range {
+  margin: 0;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.bank-console .list-pagination nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  margin-inline-start: auto;
+}
+.bank-console .list-pagination nav > span {
+  padding-inline: var(--space-1);
+}
+.bank-console .list-pagination button {
+  display: inline-grid;
+  place-items: center;
+  min-width: 34px;
+  height: 34px;
+  padding-inline: 6px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+  font: 600 13px / 1 var(--font-ui);
+}
+.bank-console .list-pagination button:hover:not(:disabled) {
+  background: var(--primary-light);
+}
+.bank-console .list-pagination button[aria-current="page"] {
+  background: var(--primary);
+  color: var(--surface);
+}
+.bank-console .list-pagination button[aria-current="page"]:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+.bank-console .pagination-reverse svg {
+  transform: rotate(180deg);
+}
+.bank-console .pagination-size {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+  color: var(--text-muted);
+  font-size: var(--small-size);
+  white-space: nowrap;
+}
+.bank-console .pagination-size select {
+  width: auto;
+  min-width: 76px;
+}
+
+.bank-console .list-page-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-3);
+}
+.bank-console .list-page-tools > :is(h2, h3) {
+  margin-bottom: 0;
+}
+
+/* 은행 업무 상태 강조는 실제 상태를 넘겨준 행과 카드에만 적용합니다. */
+.bank-console [data-work-attention="error"] {
+  --work-attention-bg: #fff2f2;
+  --work-attention-text: #b42332;
+}
+.bank-console [data-work-attention="warning"] {
+  --work-attention-bg: #fffbf0;
+  --work-attention-text: #925a13;
+}
+.bank-console [data-work-attention="history-error"] {
+  --work-attention-bg: #fff8f8;
+  --work-attention-text: #b42332;
+}
+.bank-console
+  :is(
+    .review-group > button,
+    .industry-versions > button,
+    .stat-card,
+    .issue-type,
+    .merchant-overview > div,
+    .contract-info-status,
+    .dash-group,
+    .platform-preview,
+    .report-anomaly-list button
+  )[data-work-attention] {
+  background: var(--work-attention-bg);
+}
+.bank-console tbody tr[data-work-attention] > td {
+  background: var(--work-attention-bg);
+}
+.bank-console tbody tr.table-row-action[data-work-attention]:hover > td,
+.bank-console tbody tr.clickable[data-work-attention]:hover > td,
+.bank-console .platform-catalog tbody tr[data-work-attention]:hover > td {
+  background: color-mix(in srgb, var(--work-attention-bg), var(--work-attention-text) 6%);
+}
+.bank-console
+  tbody
+  tr:is(.platform-selected, .funds-account-selected, .sel)[data-work-attention]
+  > td:first-child {
+  box-shadow: inset 3px 0 var(--primary);
+}
+.bank-console
+  :is(
+    .review-group > button,
+    .industry-versions > button,
+    .stat-card,
+    .issue-type,
+    .report-anomaly-list button
+  )[data-work-attention]:hover {
+  background: color-mix(in srgb, var(--work-attention-bg), var(--work-attention-text) 6%);
+}
+.bank-console
+  :is(.review-group > button, .stat-card, .issue-type):is(.selected, .active)[data-work-attention] {
+  box-shadow: inset 3px 0 var(--primary);
+}
+.bank-console :is(.platform-detail-meta, .industry-template-meta) .chip:is(.wait, .no) {
+  color: var(--work-attention-text, var(--text-muted));
+}
+.bank-console
+  :is(.platform-detail-meta[data-work-attention], [data-work-attention] .industry-template-meta) {
+  width: fit-content;
+  max-width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border-radius: 6px;
+  background: var(--work-attention-bg);
+}
+.bank-console
+  :is(.issue-type, .stat-card, .merchant-overview > div)[data-work-attention]
+  :is(b, strong),
+.bank-console .dash-group[data-work-attention] h4 small {
+  color: var(--work-attention-text);
+}
+.bank-console span.chip[data-work-badge="warning"] {
+  background: var(--warning-light);
+  color: var(--warning-text);
+}
+.bank-console span.chip[data-work-badge="success"] {
+  background: var(--success-light);
+  color: var(--success-text);
+}
+.bank-console span.status.status-neutral {
+  background: var(--surface-muted);
+  color: var(--text-muted);
 }

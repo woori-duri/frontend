@@ -1,4 +1,9 @@
 /**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 공개 체험 표의 기존 여백을 유지하며 금액 정렬은 공통 숫자 열 스타일로 적용합니다.
+ */
+/**
  * 담당자: 최종관
  * 날짜: 2026-12-06
  * 기능: 로그인 없이 여는 도입 전 체험 화면(단계 표시·체험 조건·정산 결과·수수료 입금 그래프·역할·은행 보관 잔액·펼쳐 보는 지급 일정과 예시 거래·도입 신청 창)과 기업 로그인 화면의 체험 안내 링크 모양을 정합니다.
@@ -609,12 +614,6 @@
 .trialx-table td {
   padding: 9px 12px;
   border-bottom: 1px solid #eef1f5;
-}
-.trialx-table.split th:last-child,
-.trialx-table.split td:last-child,
-.trialx-table.rows th:nth-child(4),
-.trialx-table.rows td:nth-child(4) {
-  text-align: right;
 }
 .trialx-table.rows {
   margin-top: 14px;

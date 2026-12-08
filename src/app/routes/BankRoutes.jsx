@@ -1,6 +1,11 @@
 /**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
+ * 기능: 정산 운영이 시뮬레이션 안내를 포함한 자체 공통 제목을 표시하도록 연결합니다.
+ */
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
  * 기능: 은행 리포트 본문과 로그인 사용자별 금융 분석 화면을 연결합니다.
  */
 /**
@@ -79,7 +84,6 @@ export default function BankRoutes({ state, legacyState }) {
     case "settlement":
       return (
         <>
-          <Head title="정산 운영" desc="회차별 처리 상태와 지급 결과를 확인합니다." />
           <Operations {...props} />
         </>
       );

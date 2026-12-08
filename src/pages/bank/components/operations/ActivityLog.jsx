@@ -1,4 +1,15 @@
 /**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 실시간 처리 로그 제목과 갱신 제어를 업무 도구 영역으로 표시합니다.
+ */
+import Icon from "../../../../components/ui/Icon.jsx";
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 실시간 처리 로그의 실제 갱신 성공 여부와 제어 상태를 표시합니다.
+ */
+/**
  * 담당자: 최종관
  * 날짜: 2026-12-07
  * 기능: 정산 운영 화면에서 5초마다 PG 마감·대외계 수집·입금·정산·계좌별 묶음 송금·건별 원장·환불 처리 건수와 금액을 조회해, 늘어난 만큼을 실행한 날짜·단계가 붙은 한 줄 로그로 쌓고
@@ -264,17 +275,24 @@ export default function ActivityLog({ activeStep, date, days, started, onDateCha
   return (
     <Panel
       className="activity-panel"
-      title="실시간 처리 로그"
+      title={
+        <span className="operations-section-heading">
+          <Icon name="activity" size={20} /> 실시간 처리 로그
+        </span>
+      }
       action={
         <div className="activity-actions">
           <DayPicker value={date} days={days} onChange={onDateChange} />
-          <span className={`activity-live ${paused ? "paused" : activeStep ? "busy" : ""}`}>
+          <span
+            className={`activity-live ${paused ? "paused" : error ? "failed" : activeStep ? "busy" : ""}`}
+          >
             <i aria-hidden="true" />
             {paused
               ? "일시정지"
               : activeStep
                 ? `${stepLabel(activeStep.step, activeStep.date)} 처리 중`
                 : `5초마다 확인${checkedAt ? ` · 마지막 ${clock(checkedAt)}` : ""}`}
+            {!paused && error && " · 조회 실패"}
           </span>
           <Button variant="ghost" onClick={() => setPaused(!paused)}>
             {paused ? "다시 보기" : "일시정지"}
@@ -340,7 +358,7 @@ export default function ActivityLog({ activeStep, date, days, started, onDateCha
               ? "처리 현황을 불러오는 중…"
               : tab === "ALL"
                 ? !date
-                  ? "아직 실행한 정산이 없습니다. 위 정산 모의 시연에서 정산을 실행하면 들어오고 나가는 내용이 5초마다 여기에 쌓입니다."
+                  ? "아직 실행한 정산이 없습니다. 위 정산 프로세스 실행에서 정산을 실행하면 들어오고 나가는 내용이 5초마다 여기에 쌓입니다."
                   : `${settleLabel(date)}에 생긴 기록이 아직 없습니다. 이 날짜의 정산을 실행하면 들어오고 나가는 내용이 5초마다 여기에 쌓입니다.`
                 : `${settleLabel(date)} ${TABS.find((t) => t.key === tab)?.label} 단계에서 생긴 기록이 아직 없습니다.`}
           </li>

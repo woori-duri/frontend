@@ -1,4 +1,9 @@
 /**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 심사에서 연 업종 상세의 공통 메뉴에 심사·승인 업무 맥락을 표시합니다.
+ */
+/**
  * 담당자: 김수아
  * 날짜: 2026-12-03
  * 기능: 은행 업무 메뉴 이동 시 새 화면을 맨 위에서 표시하고 계정·역할 탐색을 연결합니다.
@@ -27,12 +32,14 @@ const groups = [
 ];
 
 export default function BankNavigation({ state, navigateRole }) {
-  const { page, user, go, logout } = state;
+  const { page, user, go, logout, view, detailReturnPage } = state;
+  const activePage =
+    page === "industry" && view === "edit" && detailReturnPage === "review" ? "review" : page;
   return (
     <ConsoleNavigation
       groups={groups}
       label="은행 업무 메뉴"
-      page={page}
+      page={activePage}
       navigate={go}
       name={user.name}
       role={bankRoleLabel(user)}

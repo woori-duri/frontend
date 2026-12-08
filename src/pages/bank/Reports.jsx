@@ -1,5 +1,17 @@
 /**
  * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 업무 검토가 필요한 이상징후 목록을 차트와 구분해 표시합니다.
+ */
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 행 수가 많은 리포트 분석표의 표시 범위를 페이지별로 나눕니다.
+ */
+import Pagination, { PageSizeSelect } from "../../components/ui/Pagination.jsx";
+import useListPagination from "../../hooks/useListPagination.js";
+/**
+ * 담당자: 최윤하
  * 날짜: 2026-12-07
  * 기능: 금융 리포트의 탭 간 조회 조건과 날짜별 분석표를 제공합니다.
  */
@@ -131,38 +143,55 @@ function useReport(path, revision = 0) {
 }
 
 function ReportTable({ columns, rows, numericColumns = [] }) {
+  const pagination = useListPagination(rows.length, JSON.stringify(rows.map((row) => row.key)));
+  const paged = rows.length > 10;
   return (
-    <div style={{ overflowX: "auto", maxHeight: 360 }}>
-      <table style={{ width: "100%" }}>
-        <thead>
-          <tr>
-            {columns.map((label, index) => (
-              <th
-                key={label}
-                scope="col"
-                className={numericColumns.includes(index) ? "num" : undefined}
-              >
-                {label}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map(({ key, cells }) => (
-            <tr key={key}>
-              {cells.map((cell, index) => (
-                <td
-                  key={columns[index]}
+    <>
+      {paged && (
+        <div className="list-page-tools">
+          <PageSizeSelect value={pagination.pageSize} onChange={pagination.setPageSize} />
+        </div>
+      )}
+      <div style={{ overflowX: "auto", maxHeight: 360 }}>
+        <table style={{ width: "100%" }}>
+          <thead>
+            <tr>
+              {columns.map((label, index) => (
+                <th
+                  key={label}
+                  scope="col"
                   className={numericColumns.includes(index) ? "num" : undefined}
                 >
-                  {reportLabel(cell)}
-                </td>
+                  {label}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody>
+            {rows.slice(pagination.start, pagination.end).map(({ key, cells }) => (
+              <tr key={key}>
+                {cells.map((cell, index) => (
+                  <td
+                    key={columns[index]}
+                    className={numericColumns.includes(index) ? "num" : undefined}
+                  >
+                    {reportLabel(cell)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {paged && (
+        <Pagination
+          total={rows.length}
+          page={pagination.page}
+          pageSize={pagination.pageSize}
+          onChange={pagination.setPage}
+        />
+      )}
+    </>
   );
 }
 
@@ -1061,7 +1090,12 @@ function AnomalyDetails({ alerts, alert_count, scored_windows }) {
             <ul className="report-anomaly-list">
               {alerts.map((row) => (
                 <li key={JSON.stringify([row.date, row.industry, row.platform_id, row.family])}>
-                  <button type="button" aria-haspopup="dialog" onClick={() => setSelected(row)}>
+                  <button
+                    type="button"
+                    data-work-attention="warning"
+                    aria-haspopup="dialog"
+                    onClick={() => setSelected(row)}
+                  >
                     <span className="report-anomaly-indicator">
                       <Icon name="bell" size={17} />
                     </span>
@@ -1368,7 +1402,8 @@ function Reports() {
             <FinancialChat
               defaultStartDate={defaultStartDate}
               defaultEndDate={defaultEndDate}
-              view={{ AnalysisSection, ReportTable, TimeChart, Distribution }}
+              dataAsOf={latest}
+              ReportTable={ReportTable}
             />
           </div>
         ) : (

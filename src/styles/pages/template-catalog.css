@@ -1,3 +1,8 @@
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 업종 목록의 요약 지표와 업종별 템플릿을 중립적인 행과 패널로 구분합니다.
+ */
 .template-cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -88,7 +93,7 @@
 }
 .industry-group-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 360px));
   gap: 16px;
   margin-top: 20px;
 }
@@ -103,11 +108,10 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 16px 20px;
-  margin: -20px -20px 8px;
+  padding: 0 0 var(--space-3);
+  margin: 0 0 var(--space-1);
   border-bottom: 1px solid var(--border);
-  border-radius: 8px 8px 0 0;
-  background: var(--primary-light);
+  background: transparent;
 }
 .industry-group-heading > svg {
   width: 28px;
@@ -116,8 +120,8 @@
 }
 .industry-group-heading h3 {
   margin: 0;
-  color: var(--primary);
-  font-size: 19px;
+  color: var(--text);
+  font-size: 17px;
   font-weight: 700;
 }
 .industry-group-heading small {
@@ -161,4 +165,8 @@
 .industry-versions button small {
   color: var(--text-muted);
   font-size: 12px;
+}
+
+.industry-catalog .filters input {
+  width: min(100%, 320px);
 }

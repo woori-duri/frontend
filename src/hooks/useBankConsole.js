@@ -1,4 +1,9 @@
 /**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 은행 업무 화면의 기존 상세 복귀 경로를 탐색과 함께 제공합니다.
+ */
+/**
  * 담당자: 김다윤
  * 날짜: 2026-12-07
  * 기능: 공통 API·쿠키 설정을 유지하며 은행 메뉴를 일반 URL 및 브라우저 탐색 기록과 동기화합니다.
@@ -601,8 +606,7 @@ export default function useBankConsole() {
             parseJson(
               sameName
                 .filter(
-                  (x) =>
-                    x.status === "APPROVED" && Number(x.platform_id) === Number(platformId),
+                  (x) => x.status === "APPROVED" && Number(x.platform_id) === Number(platformId),
                 )
                 .sort((x, y) => Number(y.platform_template_id) - Number(x.platform_template_id))[0]
                 ?.hold_policy,
@@ -996,6 +1000,7 @@ export default function useBankConsole() {
     go,
     open,
     returnFromDetail,
+    detailReturnPage,
     finish,
     saveIndustry,
     decideIndustry,

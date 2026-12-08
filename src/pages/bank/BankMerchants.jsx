@@ -1,4 +1,19 @@
 /**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 입점사 요약에서 미확인 계좌가 있을 때 건수만 강조합니다.
+ */
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 입점사 검색과 플랫폼·계좌 필터 결과를 페이지별로 표시합니다.
+ */
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 승인 플랫폼의 입점사를 업종별로 탐색하고 기존 검색 및 계좌 필터로 조회합니다.
+ */
+/**
  * 담당자: 김다윤
  * 날짜: 2026-12-06
  * 기능: 기존 화면의 API 요청에 공통 서버 주소와 인증 쿠키 전달 설정을 적용합니다.
@@ -9,7 +24,10 @@ import { apiFetch } from "@/utils/api.js";
  * 날짜: 2026-12-02
  * 기능: 승인된 플랫폼 템플릿에 연결된 입점사만 조회해 검색·필터링합니다.
  */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
+import Icon from "../../components/ui/Icon.jsx";
+import Pagination, { PageSizeSelect } from "../../components/ui/Pagination.jsx";
+import useListPagination from "../../hooks/useListPagination.js";
 /** 담당자: 최윤하 / 날짜: 2026-12-07 / 기능: 입점사를 소속 플랫폼과 계좌 확인 상태로 탐색합니다. */
 import { Chip, Input, Sel, Head } from "../../components/ui/BankControls.jsx";
 
@@ -19,6 +37,8 @@ export default function Page({ page, q, setQ, filter, setFilter }) {
   const [error, setError] = useState("");
   const [accountFilter, setAccountFilter] = useState("all");
   const [platformIndustries, setPlatformIndustries] = useState(new Map());
+  const [industryExpansion, setIndustryExpansion] = useState({});
+  const industryListId = useId();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -82,6 +102,7 @@ export default function Page({ page, q, setQ, filter, setFilter }) {
       .sort((a, b) => a[3].localeCompare(b[3], "ko") || a[1].localeCompare(b[1], "ko"));
   }, [merchants, platformIndustries]);
   const platformGroups = [...new Set(platforms.map((platform) => platform[3]))];
+  const unverifiedCount = merchants.filter((merchant) => !merchant.account_is_verified).length;
   const rows = merchants.filter(
     (merchant) =>
       (filter === "all" || String(merchant.platform_id) === filter) &&
@@ -92,6 +113,7 @@ export default function Page({ page, q, setQ, filter, setFilter }) {
         .includes(q.trim().toLocaleLowerCase()),
   );
 
+  const pagination = useListPagination(rows.length, JSON.stringify([filter, accountFilter, q]));
   if (page !== "merchant") return null;
   return (
     <>
@@ -114,8 +136,8 @@ export default function Page({ page, q, setQ, filter, setFilter }) {
           </div>
           <div>
             <span>계좌 확인 필요</span>
-            <strong>
-              {merchants.filter((merchant) => !merchant.account_is_verified).length}
+            <strong className={unverifiedCount > 0 ? "merchant-warning-count" : undefined}>
+              {unverifiedCount}
               <small>개사</small>
             </strong>
           </div>
@@ -137,30 +159,53 @@ export default function Page({ page, q, setQ, filter, setFilter }) {
                 <span>전체 플랫폼</span>
                 <strong>{merchants.length}</strong>
               </button>
-              {platformGroups.map((industry) => (
-                <div className="merchant-industry-group" key={industry}>
-                  <h3>{industry}</h3>
-                  {platforms
-                    .filter((platform) => platform[3] === industry)
-                    .map(([id, name, count]) => (
+              {platformGroups.map((industry) => {
+                const group = platforms.filter((platform) => platform[3] === industry);
+                const containsSelection = group.some(([id]) => id === filter);
+                const expanded = Object.hasOwn(industryExpansion, industry)
+                  ? industryExpansion[industry]
+                  : containsSelection;
+                const groupId = `${industryListId}-${encodeURIComponent(industry)}`;
+                return (
+                  <div className="merchant-industry-group" key={industry}>
+                    <h3>
                       <button
                         type="button"
-                        key={id}
-                        className={filter === id ? "active" : ""}
-                        onClick={() => setFilter(id)}
-                        aria-current={filter === id ? "true" : undefined}
+                        className={containsSelection && !expanded ? "contains-selection" : ""}
+                        aria-expanded={expanded}
+                        aria-controls={groupId}
+                        onClick={() =>
+                          setIndustryExpansion((current) => ({ ...current, [industry]: !expanded }))
+                        }
                       >
-                        <span>{name}</span>
-                        <strong>{count}</strong>
+                        <Icon name={expanded ? "chevron-down" : "chevron"} size={16} />
+                        <span>{industry}</span>
+                        <strong>{group.reduce((total, [, , count]) => total + count, 0)}</strong>
                       </button>
-                    ))}
-                </div>
-              ))}
+                    </h3>
+                    <ul id={groupId} className="merchant-platform-list" hidden={!expanded}>
+                      {group.map(([id, name, count]) => (
+                        <li key={id}>
+                          <button
+                            type="button"
+                            className={filter === id ? "active" : ""}
+                            onClick={() => setFilter(id)}
+                            aria-current={filter === id ? "true" : undefined}
+                          >
+                            <span>{name}</span>
+                            <strong>{count}</strong>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })}
             </nav>
-            <div className="merchant-table-area">
+            <section className="merchant-table-area" aria-labelledby="merchant-table-title">
               <div className="merchant-table-heading">
                 <div>
-                  <h2>입점사 목록</h2>
+                  <h2 id="merchant-table-title">입점사 목록</h2>
                   <p>
                     {filter === "all"
                       ? "전체 플랫폼"
@@ -169,7 +214,7 @@ export default function Page({ page, q, setQ, filter, setFilter }) {
                   </p>
                 </div>
               </div>
-              <div className="filters">
+              <div className="merchant-filters">
                 <Sel
                   className="merchant-platform-select"
                   aria-label="소속 플랫폼 필터"
@@ -187,12 +232,16 @@ export default function Page({ page, q, setQ, filter, setFilter }) {
                     ["unverified", "계좌 확인 필요"],
                   ]}
                 />
-                <Input
-                  value={q}
-                  onChange={setQ}
-                  placeholder="입점사명·코드 검색"
-                  aria-label="입점사명 또는 코드 검색"
-                />
+                <label className="merchant-search">
+                  <Icon name="search" />
+                  <Input
+                    value={q}
+                    onChange={setQ}
+                    placeholder="입점사명·코드 검색"
+                    aria-label="입점사명 또는 코드 검색"
+                  />
+                </label>
+                <PageSizeSelect value={pagination.pageSize} onChange={pagination.setPageSize} />
               </div>
               <div className="scroll">
                 <table>
@@ -206,8 +255,15 @@ export default function Page({ page, q, setQ, filter, setFilter }) {
                     </tr>
                   </thead>
                   <tbody>
-                    {rows.map((merchant) => (
-                      <tr key={merchant.merchant_id}>
+                    {rows.slice(pagination.start, pagination.end).map((merchant) => (
+                      <tr
+                        key={merchant.merchant_id}
+                        data-work-attention={
+                          !merchant.account_is_verified || merchant.status === "SUSPENDED"
+                            ? "warning"
+                            : undefined
+                        }
+                      >
                         <td>
                           <strong>{merchant.merchant_name}</strong>
                           <small className="merchant-code">
@@ -217,7 +273,10 @@ export default function Page({ page, q, setQ, filter, setFilter }) {
                         <td>{merchant.platform_name}</td>
                         <td>{merchant.settlement_account_id ? "등록됨" : "미등록"}</td>
                         <td>
-                          <Chip s={merchant.account_is_verified ? "확인 완료" : "미확인"} />
+                          <Chip
+                            s={merchant.account_is_verified ? "확인 완료" : "미확인"}
+                            tone={merchant.account_is_verified ? "success" : "warning"}
+                          />
                         </td>
                         <td>
                           <Chip s={merchant.status} />
@@ -234,7 +293,13 @@ export default function Page({ page, q, setQ, filter, setFilter }) {
                   </tbody>
                 </table>
               </div>
-            </div>
+              <Pagination
+                total={rows.length}
+                page={pagination.page}
+                pageSize={pagination.pageSize}
+                onChange={pagination.setPage}
+              />
+            </section>
           </div>
         )}
       </section>

@@ -1,5 +1,10 @@
 /**
  * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 자금관리 계좌 및 원장 도구와 금액 정렬을 표시합니다.
+ */
+/**
+ * 담당자: 최윤하
  * 날짜: 2026-12-07
  * 기능: 모의 자금관리의 잔액 요약과 계좌 원장을 흰색 중심의 업무 화면으로 표시합니다.
  */
@@ -89,9 +94,6 @@
 .bank-funds .funds-section table {
   width: 100%;
 }
-.bank-funds .funds-section .operations-more {
-  margin-top: var(--space-4);
-}
 @media (max-width: 1180px) {
   .bank-funds .account-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -125,4 +127,20 @@
   .bank-funds .account-card:last-child {
     border-bottom: 0;
   }
+}
+
+.bank-funds .funds-list-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.bank-funds .funds-list-tools > select {
+  width: min(100%, 176px);
+}
+.bank-funds .funds-section td.num {
+  font-variant-numeric: tabular-nums;
+}
+.bank-funds .funds-account-selected td {
+  background: var(--primary-light);
 }
