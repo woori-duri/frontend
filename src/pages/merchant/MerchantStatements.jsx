@@ -1,5 +1,10 @@
 /**
  * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 입점사 명세 목록의 판매대금을 오른쪽에 고정폭 숫자로 표시합니다.
+ */
+/**
+ * 담당자: 최윤하
  * 날짜: 2026-12-07
  * 기능: 공통 오류 표시에서 기존 데이터 조회를 다시 실행하도록 연결합니다.
  */
@@ -103,7 +108,7 @@ export default function MerchantStatements() {
                   <b>{day(x.date)} 지급</b>
                   <small>{x.count.toLocaleString("ko-KR")}건</small>
                 </div>
-                <div className="right">
+                <div className="right amount-value">
                   <b>{won(x.sellerAmount)}</b>
                   <small>판매대금</small>
                 </div>

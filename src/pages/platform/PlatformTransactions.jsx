@@ -1,5 +1,10 @@
 /**
  * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 플랫폼 거래 상세 목록의 주문 금액과 수수료에 숫자 정렬을 적용합니다.
+ */
+/**
+ * 담당자: 최윤하
  * 날짜: 2026-12-07
  * 기능: 공통 오류 표시에서 기존 데이터 조회를 다시 실행하도록 연결합니다.
  */
@@ -214,9 +219,9 @@ export default function PlatformTransactions({ navigate }) {
                 <dt>입점사</dt>
                 <dd>{current.merchantName}</dd>
                 <dt>{current.amountIsOrder ? "주문 금액" : "입점사 판매대금"}</dt>
-                <dd>{won(current.amount)}</dd>
+                <dd className="amount-value">{won(current.amount)}</dd>
                 <dt>플랫폼 수수료</dt>
-                <dd>
+                <dd className="amount-value">
                   {current.platformFee == null
                     ? "정산 계산 후 확정"
                     : `${won(current.platformFee)} (${current.status === "PAID" ? "플랫폼 계좌 입금 완료" : "받을 예정"})`}

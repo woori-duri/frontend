@@ -1,4 +1,16 @@
 /**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 기존 계약 대조 결과에 맞춰 수정·확인 필요 행과 실패 행을 강조합니다.
+ */
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 플랫폼 상세 계약과 정산계좌 목록에 독립적인 페이지 이동을 제공합니다.
+ */
+import Pagination, { PageSizeSelect } from "../../../../components/ui/Pagination.jsx";
+import useListPagination from "../../../../hooks/useListPagination.js";
+/**
  * 담당자: 김다윤
  * 날짜: 2026-12-06
  * 기능: 기존 화면의 API 요청에 공통 서버 주소와 인증 쿠키 전달 설정을 적용합니다.
@@ -169,7 +181,9 @@ export default function BankContractReview({
   // 최종관 2026-12-07: 종료 판본을 뺀 모든 계약서가 지금 정책과 AI 대조를 "통과"해야 다음 단계(승인 요청)로 넘어간다.
   const [gateError, setGateError] = useState("");
   const next = () => {
-    const blocked = locked ? [] : reviewTargets.filter((contract) => contractStatus(contract) !== "통과");
+    const blocked = locked
+      ? []
+      : reviewTargets.filter((contract) => contractStatus(contract) !== "통과");
     if (blocked.length) {
       setGateError(
         `AI 대조를 통과하지 못한 계약서가 ${blocked.length}건 있습니다. 계약서를 열어 불합 항목을 고친 뒤 다시 대조해 모두 "통과"가 되어야 승인 요청으로 넘어갈 수 있습니다.`,
@@ -258,7 +272,8 @@ export default function BankContractReview({
     }
   };
   // 최종관 2026-12-07: 승인된 계약서도 담당자가 고칠 수 있다. 종료(RETIRED) 판본만 막는다.
-  const canEdit = !locked && !active?.localDemo && Boolean(active?.status) && active.status !== "RETIRED";
+  const canEdit =
+    !locked && !active?.localDemo && Boolean(active?.status) && active.status !== "RETIRED";
   const priority = { MISMATCH: 0, REVIEW: 1, MATCH: 2 };
   const resultItems = Array.isArray(review?.items)
     ? [...review.items].sort((a, b) => (priority[a.status] ?? 3) - (priority[b.status] ?? 3))
@@ -342,6 +357,9 @@ export default function BankContractReview({
       })),
     ),
   ];
+  const scope = JSON.stringify([inquiry?.platform_id, stateQ, stateFilter]);
+  const contractPage = useListPagination(contractRows.length, scope);
+  const accountPage = useListPagination(visibleAccounts.length, scope);
   const contractStatus = (contract) => {
     if (contract.status === "RETIRED") return "이전 판본";
     const result = batchResults[contract.contract_id] || savedReview(contract);
@@ -597,61 +615,90 @@ export default function BankContractReview({
               </p>
             </div>
             {inquiry && (
-              <div className="scroll">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>입점사 / 구분</th>
-                      <th>입점사 코드</th>
-                      <th>계약서</th>
-                      <th>AI 대조</th>
-                      <th>상세</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {contractRows.map(({ contract, owner, code }) => (
-                      <tr key={contract.contract_id}>
-                        <td>
-                          <b>{owner}</b>
-                        </td>
-                        <td>{code}</td>
-                        <td>
-                          <b>{owner === "플랫폼 공통" ? "공통 계약서" : "개별 계약서"}</b>
-                          <small>
-                            {contract.contract_version} · {contract.status}
-                          </small>
-                        </td>
-                        <td>
-                          <span
-                            className={`contract-info-status ${contractStatus(contract) === "통과" ? "ok" : contractStatus(contract) === "수정 필요" || contractStatus(contract) === "대조 실패" ? "error" : "pending"}`}
-                          >
-                            {contractStatus(contract)}
-                          </span>
-                          {batchErrors[contract.contract_id] && (
-                            <small className="contract-info-error">
-                              {batchErrors[contract.contract_id]}
-                            </small>
-                          )}
-                        </td>
-                        <td>
-                          <B onClick={() => select(contract, owner)}>계약서 보기 →</B>
-                        </td>
-                      </tr>
-                    ))}
-                    {!contractRows.length && (
+              <>
+                <div className="list-page-tools">
+                  <PageSizeSelect
+                    value={contractPage.pageSize}
+                    onChange={contractPage.setPageSize}
+                  />
+                </div>
+                <div className="scroll">
+                  <table>
+                    <thead>
                       <tr>
-                        <td colSpan={5}>등록된 계약서가 없습니다.</td>
+                        <th>입점사 / 구분</th>
+                        <th>입점사 코드</th>
+                        <th>계약서</th>
+                        <th>AI 대조</th>
+                        <th>상세</th>
                       </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody>
+                      {contractRows
+                        .slice(contractPage.start, contractPage.end)
+                        .map(({ contract, owner, code }) => (
+                          <tr
+                            key={contract.contract_id}
+                            data-work-attention={
+                              {
+                                "대조 실패": "error",
+                                "수정 필요": "warning",
+                                "확인 필요": "warning",
+                                "다시 대조 필요": "warning",
+                              }[contractStatus(contract)]
+                            }
+                          >
+                            <td>
+                              <b>{owner}</b>
+                            </td>
+                            <td>{code}</td>
+                            <td>
+                              <b>{owner === "플랫폼 공통" ? "공통 계약서" : "개별 계약서"}</b>
+                              <small>
+                                {contract.contract_version} · {contract.status}
+                              </small>
+                            </td>
+                            <td>
+                              <span
+                                className={`contract-info-status ${contractStatus(contract) === "통과" ? "ok" : contractStatus(contract) === "수정 필요" || contractStatus(contract) === "대조 실패" ? "error" : "pending"}`}
+                              >
+                                {contractStatus(contract)}
+                              </span>
+                              {batchErrors[contract.contract_id] && (
+                                <small className="contract-info-error">
+                                  {batchErrors[contract.contract_id]}
+                                </small>
+                              )}
+                            </td>
+                            <td>
+                              <B onClick={() => select(contract, owner)}>계약서 보기 →</B>
+                            </td>
+                          </tr>
+                        ))}
+                      {!contractRows.length && (
+                        <tr>
+                          <td colSpan={5}>등록된 계약서가 없습니다.</td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+                <Pagination
+                  total={contractRows.length}
+                  page={contractPage.page}
+                  pageSize={contractPage.pageSize}
+                  onChange={contractPage.setPage}
+                />
+              </>
             )}
           </section>
           <section className="panel contract-info-section contract-info-accounts">
             <div className="contract-info-heading">
               <h2>정산계좌</h2>
               <p className="muted">수취 주체별 등록된 정산계좌를 이 화면에서 바로 확인합니다.</p>
+            </div>
+            <div className="list-page-tools">
+              <PageSizeSelect value={accountPage.pageSize} onChange={accountPage.setPageSize} />
             </div>
             <div className="scroll">
               <table>
@@ -667,7 +714,7 @@ export default function BankContractReview({
                       <td colSpan={2}>연결된 정산계좌가 없습니다.</td>
                     </tr>
                   )}
-                  {visibleAccounts.map((account) => (
+                  {visibleAccounts.slice(accountPage.start, accountPage.end).map((account) => (
                     <tr
                       key={
                         account.account_id ??
@@ -685,6 +732,12 @@ export default function BankContractReview({
                 </tbody>
               </table>
             </div>
+            <Pagination
+              total={visibleAccounts.length}
+              page={accountPage.page}
+              pageSize={accountPage.pageSize}
+              onChange={accountPage.setPage}
+            />
           </section>
           {!locked && gateError && (
             <p className="note warn" role="alert">

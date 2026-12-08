@@ -1,4 +1,9 @@
 /**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 도입 신청 목록의 상태 필터와 갱신을 유지하며 서버 페이지를 조회합니다.
+ */
+/**
  * 담당자: 김다윤
  * 날짜: 2026-12-06
  * 기능: 기존 화면의 API 요청에 공통 서버 주소와 인증 쿠키 전달 설정을 적용합니다.
@@ -10,7 +15,8 @@ import { apiFetch } from "@/utils/api.js";
  * 기능: 등록 담당 대시보드에서 도입 전 체험 화면으로 들어온 예비 플랫폼의 도입 신청(회사·담당자 연락처·체험 규칙·체험 요약)을 상태별로 보여 주고 연락함·종료로 처리합니다.
  */
 import { useState } from "react";
-import useLiveData from "../../../../hooks/useLiveData.js";
+import Pagination, { PageSizeSelect } from "../../../../components/ui/Pagination.jsx";
+import { useLiveServerPagination } from "../../../../hooks/useServerPagination.js";
 import {
   Card,
   Chips,
@@ -47,7 +53,7 @@ function trialText(json) {
 export default function OnboardingRequestsCard() {
   const [status, setStatus] = useState("OPEN");
   const [error, setError] = useState("");
-  const list = useLiveData(`${API}?status=${status}&page=0&size=20`, POLL);
+  const list = useLiveServerPagination(`${API}?status=${status}`, POLL);
   const counts = Object.fromEntries((list.data?.counts ?? []).map((c) => [c.status, c.count]));
   const countOf = (key) =>
     key === "OPEN"
@@ -89,6 +95,9 @@ export default function OnboardingRequestsCard() {
         value={status}
         onChange={setStatus}
       />
+      <div className="list-page-tools">
+        <PageSizeSelect value={list.pageSize} onChange={list.setPageSize} disabled={list.loading} />
+      </div>
       {(error || (list.error && !list.data)) && (
         <div className="dash-hint">{error || list.error}</div>
       )}
@@ -144,6 +153,12 @@ export default function OnboardingRequestsCard() {
           ))}
         </ul>
       )}
+      <Pagination
+        {...list}
+        onChange={list.setPage}
+        itemCount={items.length}
+        disabled={list.loading}
+      />
     </Card>
   );
 }

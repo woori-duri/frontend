@@ -1,5 +1,16 @@
 /**
  * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 선택한 정산 건의 상세 금액을 고정폭 숫자로 표시합니다.
+ */
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 대시보드의 실제 보류·지연 집계와 문제 목록을 강조합니다.
+ */
+import { issueAttention } from "../../../../utils/bankAttention.js";
+/**
+ * 담당자: 최윤하
  * 날짜: 2026-12-07
  * 기능: 공통 오류 표시에서 기존 데이터 조회를 다시 실행하도록 연결합니다.
  */
@@ -233,7 +244,7 @@ export default function SettlementDashboard({ navigate }) {
               />
             ))}
           </div>
-          <div className="dash-group">
+          <div className="dash-group" data-work-attention={heldTotal > 0 ? "warning" : undefined}>
             <h4>
               <span>
                 <span className="status status-red">업무 보류</span> 담당자 조치 필요
@@ -252,7 +263,11 @@ export default function SettlementDashboard({ navigate }) {
               />
             ))}
           </div>
-          <div className="dash-group" style={{ margin: 0 }}>
+          <div
+            className="dash-group"
+            data-work-attention={data.delayed + data.transferPending > 0 ? "warning" : undefined}
+            style={{ margin: 0 }}
+          >
             <h4>
               <span>
                 <span className="status status-purple">처리 지연</span> 시스템 확인 필요
@@ -353,6 +368,7 @@ function IssueSection({ type, setType, counts, openOperations }) {
                 {rows.map((r) => (
                   <tr
                     key={r.reference}
+                    data-work-attention={issueAttention(type)}
                     className={`clickable${current?.reference === r.reference ? " sel" : ""}`}
                     onClick={() => setSelected(r.reference)}
                   >
@@ -398,7 +414,7 @@ function IssueSection({ type, setType, counts, openOperations }) {
               <dt>주문</dt>
               <dd>{current.orderId ?? "-"}</dd>
               <dt>금액</dt>
-              <dd>{won(current.amount)}</dd>
+              <dd className="amount-value">{won(current.amount)}</dd>
               <dt>지급 예정일</dt>
               <dd>{current.scheduledPayoutDate ? day(current.scheduledPayoutDate) : "-"}</dd>
             </dl>

@@ -1,4 +1,24 @@
 /**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 시뮬레이션 실행 날짜와 단계별 처리 결과의 시각적 우선순위를 표시합니다.
+ */
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 정산 시연의 핵심 기능, 단계별 아이콘과 실제 실행 상태를 표시합니다.
+ */
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 단계 번호와 진행 표시를 하나의 행에 배치해 정산 시연 흐름을 표시합니다.
+ */
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 정산 모의 시연의 날짜, 실행 버튼과 순서가 있는 단계 카드를 표시합니다.
+ */
+/**
  * 담당자: 김다윤
  * 날짜: 2026-12-06
  * 기능: 기존 화면의 API 요청에 공통 서버 주소와 인증 쿠키 전달 설정을 적용합니다.
@@ -12,6 +32,7 @@ import { apiFetch } from "@/utils/api.js";
  */
 import { useEffect, useRef, useState } from "react";
 import Button from "../../../../components/ui/Button.jsx";
+import Icon from "../../../../components/ui/Icon.jsx";
 import Panel from "../../../../components/ui/Panel.jsx";
 import { money } from "../../../../utils/format.js";
 import { addDays, dayLabel, prepLabel, runDay, settleLabel, shortDay } from "./settleDay.js";
@@ -19,7 +40,8 @@ import { addDays, dayLabel, prepLabel, runDay, settleLabel, shortDay } from "./s
 const STEPS = [
   {
     key: "PG_CLOSE",
-    no: "①",
+    no: "01",
+    icon: "credit-card",
     label: "PG 마감",
     desc: "PG사 결제 마감·입금 배치 생성",
     path: "pg-close",
@@ -28,7 +50,8 @@ const STEPS = [
   },
   {
     key: "COLLECT",
-    no: "②",
+    no: "02",
+    icon: "database",
     label: "대외계 수집",
     desc: "주문·결제·입금 자료를 은행으로 수집",
     path: "external-collect",
@@ -37,7 +60,8 @@ const STEPS = [
   },
   {
     key: "SETTLE",
-    no: "③",
+    no: "03",
+    icon: "calculator",
     label: "정산",
     desc: "정산 금액 계산과 자동 승인",
     path: "settle",
@@ -46,7 +70,8 @@ const STEPS = [
   },
   {
     key: "PAYOUT",
-    no: "④",
+    no: "04",
+    icon: "wallet",
     label: "지급",
     desc: "지급 예정일이 된 건 송금 · 환불 처리",
     path: "payout",
@@ -87,8 +112,7 @@ function summarize(step, r) {
  * 기능: ④ 지급 요약은 정산 요청 합계(과거 밀린 건 포함) 대신 그날 지급 실행 구간에 실제로 끝난 지급·환불만 보여 줍니다.
  */
 function pastSummary(step, deposits, requests, day) {
-  const sum = (key) =>
-    requests.reduce((total, row) => total + Number(row[key] ?? 0), 0);
+  const sum = (key) => requests.reduce((total, row) => total + Number(row[key] ?? 0), 0);
   if ((step === "PG_CLOSE" || step === "COLLECT") && deposits?.deposits)
     return step === "PG_CLOSE"
       ? `PG 입금 배치 ${deposits.deposits}건 · ${won(deposits.amount)}`
@@ -103,18 +127,13 @@ function pastSummary(step, deposits, requests, day) {
 async function callApi(path, body) {
   const response = await apiFetch(`/api/demo/${path}`, {
     method: body === undefined ? "GET" : "POST",
-    headers:
-      body === undefined ? undefined : { "Content-Type": "application/json" },
+    headers: body === undefined ? undefined : { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const result = await response.json().catch(() => ({}));
   if (!response.ok) {
-    if (response.status === 403)
-      throw new Error("정산 담당자만 실행할 수 있습니다.");
-    throw new Error(
-      result.message ||
-        "처리 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.",
-    );
+    if (response.status === 403) throw new Error("정산 담당자만 실행할 수 있습니다.");
+    throw new Error(result.message || "처리 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.");
   }
   return result;
 }
@@ -140,6 +159,7 @@ export default function DailySettlementSteps({
   const [busy, setBusy] = useState(false);
   const [results, setResults] = useState({});
   const [error, setError] = useState("");
+  const [failedStep, setFailedStep] = useState(null);
   const [deposits, setDeposits] = useState(null);
   const [day, setDay] = useState(null);
   const doneCount = useRef(null);
@@ -189,8 +209,7 @@ export default function DailySettlementSteps({
       const now = await load();
       const count = now?.completed?.length;
       if (count === undefined) return;
-      if (now.running && now.running.step !== "START")
-        setView(now.running.date);
+      if (now.running && now.running.step !== "START") setView(now.running.date);
       if (doneCount.current !== null && count !== doneCount.current) {
         if (!now.running) setView(viewDate(now));
         loadDeposits(viewRef.current);
@@ -302,9 +321,15 @@ export default function DailySettlementSteps({
    *       한 단계가 끝나면 다음 단계를 3초 동안 깜빡여 넘어가는 것을 보여 주고, 하루 4단계를 마치면 멈춥니다.
    *       수집은 그날 하루치를 다음 날 00:00 기준으로 가져오며, 실패하면 그 단계에서 멈추고 정산 실행을 다시 눌러 이어 갈 수 있습니다.
    */
+  /**
+   * 담당자: 최윤하
+   * 날짜: 2026-12-08
+   * 기능: 기존 순차 실행에서 오류가 발생한 날짜와 단계를 화면 상태로 표시합니다.
+   */
   async function resume() {
     const date = progress.nextDate;
     const first = STEPS.findIndex((s) => s.key === progress.nextStep);
+    setFailedStep(null);
     setError("");
     setView(date);
     setBusy(true);
@@ -319,11 +344,11 @@ export default function DailySettlementSteps({
         }
         setRunning(step.key);
         try {
-          const body =
-            step.key === "COLLECT"
-              ? { asOf: `${addDays(date, 1)}T00:00:00` }
-              : { date };
+          const body = step.key === "COLLECT" ? { asOf: `${addDays(date, 1)}T00:00:00` } : { date };
           const result = await callApi(step.path, body);
+          if (step.key === "COLLECT" && result.steps?.some((item) => item.status !== "OK")) {
+            setFailedStep({ date, key: step.key });
+          }
           setResults((prev) => ({
             ...prev,
             [`${date}|${step.key}`]: summarize(step.key, result),
@@ -333,6 +358,7 @@ export default function DailySettlementSteps({
           loadDay(date);
           onStepDone?.();
         } catch (cause) {
+          setFailedStep((current) => current ?? { date, key: step.key });
           setError(cause.message);
           await load();
           return;
@@ -346,15 +372,23 @@ export default function DailySettlementSteps({
     }
   }
 
-  const TITLE = "정산 모의 시연";
+  const TITLE = (
+    <>
+      <span className="demo-workflow-icon">
+        <Icon name="workflow" size={24} />
+      </span>
+      <span className="demo-heading-copy">
+        <span>정산 프로세스 실행</span>
+        <span className="demo-description">
+          날짜별 정산 흐름을 4단계로 실행하고 처리 결과를 확인합니다.
+        </span>
+      </span>
+    </>
+  );
   if (!progress)
     return (
       <Panel title={TITLE} className="demo-panel">
-        {error ? (
-          <p className="notice orange">{error}</p>
-        ) : (
-          <p className="muted">불러오는 중…</p>
-        )}
+        {error ? <p className="notice orange">{error}</p> : <p className="muted">불러오는 중…</p>}
       </Panel>
     );
 
@@ -362,8 +396,7 @@ export default function DailySettlementSteps({
     return (
       <Panel title={TITLE} className="demo-panel">
         <p className="notice orange">
-          자동 마감·수집이 켜져 있어 날짜별 정산을 진행할 수 없습니다. 서버
-          설정을 확인해 주세요.
+          자동 마감·수집이 켜져 있어 날짜별 정산을 진행할 수 없습니다. 서버 설정을 확인해 주세요.
         </p>
       </Panel>
     );
@@ -373,15 +406,8 @@ export default function DailySettlementSteps({
       <Panel title={TITLE} className="demo-panel">
         <div className="daily-start">
           <span>기준 날짜</span>
-          <input
-            type="date"
-            value={startDate}
-            onChange={(e) => setStartDate(e.target.value)}
-          />
-          <Button
-            onClick={start}
-            disabled={running !== null || other !== null || !startDate}
-          >
+          <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+          <Button onClick={start} disabled={running !== null || other !== null || !startDate}>
             {running === "START" || other
               ? "준비 중…"
               : `기준 날짜 정하기 (${prepLabel(startDate || "")})`}
@@ -392,10 +418,9 @@ export default function DailySettlementSteps({
         <p className="notice blue">
           <b>안내</b>
           <span>
-            기준 날짜 이전 거래분({shortDay(startDate)} 이전)의 결제·입금 자료를
-            먼저 모두 마감하고 수집합니다. 기준 날짜는 한 번만 정할 수 있고, 그
-            뒤로는 정산 실행을 누를 때마다 전날 거래분을 하루씩 정산합니다(예:
-            {" "}{settleLabel(startDate)}).
+            기준 날짜 이전 거래분({shortDay(startDate)} 이전)의 결제·입금 자료를 먼저 모두 마감하고
+            수집합니다. 기준 날짜는 한 번만 정할 수 있고, 그 뒤로는 정산 실행을 누를 때마다 전날
+            거래분을 하루씩 정산합니다(예: {settleLabel(startDate)}).
           </span>
         </p>
         {error && <p className="notice orange">{error}</p>}
@@ -407,10 +432,10 @@ export default function DailySettlementSteps({
   const canResume = !busy && other === null;
   const stepState = (step) => {
     if (running === step.key) return "active";
-    if (other && other.step === step.key && other.date === shown)
-      return "active";
+    if (other && other.step === step.key && other.date === shown) return "active";
     if (blink === step.key) return "blink";
     if (isDone(shown, step.key)) return "done";
+    if (failedStep?.date === shown && failedStep.key === step.key) return "failed";
     return "";
   };
 
@@ -420,14 +445,15 @@ export default function DailySettlementSteps({
       className="demo-panel"
       action={
         <span className="muted">
-          기준 날짜 {dayLabel(progress.startDate)} ·{" "}
-          {prepLabel(progress.startDate)} 완료
+          기준 날짜 {dayLabel(progress.startDate)} · {prepLabel(progress.startDate)} 완료
         </span>
       }
     >
       <div className="demo-bar">
         <div>
-          <small>정산 날짜</small>
+          <small>
+            {dayDone && shown !== progress.nextDate ? "최근 실행 정산일" : "현재 정산일"}
+          </small>
           <b>{runDay(shown)}</b>
           <em className="demo-trade-day">{shortDay(shown)} 거래분</em>
           <span className={`demo-day-state ${busy || other ? "active" : dayDone ? "done" : ""}`}>
@@ -435,49 +461,52 @@ export default function DailySettlementSteps({
               ? "처리 중"
               : dayDone
                 ? "완료"
-                : shown === progress.nextDate &&
-                    progress.nextStep !== "PG_CLOSE"
+                : shown === progress.nextDate && progress.nextStep !== "PG_CLOSE"
                   ? `${STEPS.find((s) => s.key === progress.nextStep)?.label}부터 이어서 진행`
                   : "대기"}
           </span>
         </div>
         <Button onClick={resume} disabled={!canResume}>
+          <Icon name="play" size={16} />
           {busy || other
             ? "처리 중…"
             : `${runDay(progress.nextDate)} 정산 실행 (${shortDay(progress.nextDate)} 거래분)`}
         </Button>
       </div>
 
-      <div className="daily-steps">
+      <ol className="daily-steps">
         {STEPS.map((step) => {
           const state = stepState(step);
           const summary =
             results[`${shown}|${step.key}`] ??
-            (isDone(shown, step.key)
-              ? pastSummary(step.key, deposits, requests, day)
-              : null);
+            (isDone(shown, step.key) ? pastSummary(step.key, deposits, requests, day) : null);
           return (
-            <div key={step.key} className={`daily-step ${state}`}>
-              {state === "active" && (
-                <span className="demo-spinner" aria-label="처리 중" />
-              )}
+            <li key={step.key} className={`daily-step ${state}`}>
+              <div className="demo-step-marker">
+                <span className="demo-step-icon">
+                  <Icon name={step.icon} size={24} />
+                </span>
+                {state === "active" && <span className="demo-spinner" aria-label="처리 중" />}
+              </div>
               <div>
-                <b>
-                  {step.no} {step.label}
-                </b>
+                <span className="demo-step-number">STEP {step.no}</span>
+                <b>{step.label}</b>
+              </div>
+              <div className="demo-step-description">
                 <small>{step.desc}</small>
                 <em className="daily-step-detail">{step.detail}</em>
-                {summary && <p>{summary}</p>}
               </div>
+              <div className="demo-step-result">{summary}</div>
               <span className={`daily-step-state ${state}`}>
-                {{ active: "처리 중", blink: "다음 단계", done: "완료" }[
-                  state
-                ] ?? "대기"}
+                {state === "done" && <Icon name="check" size={14} />}
+                {state === "failed" && <Icon name="alert" size={14} />}
+                {{ active: "처리 중", blink: "다음 단계", done: "완료", failed: "실패" }[state] ??
+                  "대기"}
               </span>
-            </div>
+            </li>
           );
         })}
-      </div>
+      </ol>
 
       {other && <OtherRunning other={other} />}
       {error && (
@@ -510,8 +539,8 @@ function OtherRunning({ other }) {
     <p className="notice blue">
       <b>처리 중</b>
       <span>
-        다른 담당자가 {label}을 실행 중입니다({since} 시작).
-        끝나면 이 화면도 자동으로 다음 단계로 넘어갑니다.
+        다른 담당자가 {label}을 실행 중입니다({since} 시작). 끝나면 이 화면도 자동으로 다음 단계로
+        넘어갑니다.
       </span>
     </p>
   );

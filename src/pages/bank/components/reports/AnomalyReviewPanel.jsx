@@ -1,5 +1,10 @@
 /**
  * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 이상징후 상세의 금액 차이 열에 공통 숫자 정렬을 적용합니다.
+ */
+/**
+ * 담당자: 최윤하
  * 날짜: 2026-12-07
  * 기능: 선택한 플랫폼 경보의 탐지 점수와 입점사별 기준 대비 변동을 우측 검토 패널에 표시합니다.
  */
@@ -68,6 +73,7 @@ export default function AnomalyReviewPanel({ alert, title, Table, format, onClos
                 입점사를 표시합니다.
               </p>
               <Table
+                numericColumns={[1]}
                 columns={["입점사", `${amountLabel} 차이`, "건수 차이", "절대 금액 변동 비중"]}
                 rows={alert.contributors.map((row) => ({
                   key: row.merchant_id,

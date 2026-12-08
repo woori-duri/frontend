@@ -1,3 +1,8 @@
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 상세 드로어의 거래 금액과 수수료를 숫자 기준선에 맞춰 표시합니다.
+ */
 import { money } from "../../utils/format.js";
 import Icon from "../ui/Icon.jsx";
 import Status from "../ui/Status.jsx";
@@ -51,7 +56,7 @@ function DetailDrawer({ title, data, onClose }) {
               <div className="detail-list">
                 <p>
                   <span>거래 금액</span>
-                  <b>
+                  <b className="amount-value">
                     {money(
                       payment?.recipient === "한강분식"
                         ? 111111
@@ -63,7 +68,7 @@ function DetailDrawer({ title, data, onClose }) {
                 </p>
                 <p>
                   <span>플랫폼 수수료</span>
-                  <b>
+                  <b className="amount-value">
                     −{" "}
                     {money(
                       payment?.recipient === "한강분식"

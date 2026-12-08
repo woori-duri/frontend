@@ -1,4 +1,9 @@
 /**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 은행 업무 화면과 플랫폼 정책 상세 카드의 승인본 안내, 입력 및 설명을 배치합니다.
+ */
+/**
  * 담당자: 김다윤
  * 날짜: 2026-12-08
  * 기능: 플랫폼 등록 1단계의 검색 결과와 정책 미리보기 공간을 유지하며 카드와 입력창 크기를 조정합니다.
@@ -1486,6 +1491,22 @@
 .bank-console .industry-template-editor .industry-template-workspace {
   padding-block: 24px 24px;
 }
+.bank-console .platform-detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-block-end: var(--space-4);
+}
+.bank-console .platform-detail-meta .field {
+  margin: 0;
+}
+.bank-console .platform-detail-tabs {
+  margin-block-end: var(--space-6);
+}
+.bank-console .platform-detail-tabs + .platform-template-editor {
+  margin-block-start: 0;
+}
 .bank-console .platform-template-editor {
   margin: 20px 0 0;
   padding: 0;
@@ -1502,10 +1523,11 @@
 }
 .bank-console .platform-template-editor .platform-policy-intro {
   display: flex;
-  align-items: end;
+  align-items: center;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 20px;
-  margin: 8px 0 20px;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-4);
   padding: 0 4px;
 }
 .bank-console .platform-template-editor .platform-policy-intro h2 {
@@ -1544,11 +1566,77 @@
 .bank-console .platform-template-editor .platform-template-main {
   min-width: 0;
 }
-.bank-console .platform-template-editor .policygrid .pcard {
+.bank-console .platform-template-editor .policygrid {
+  align-items: start;
+  gap: var(--space-4);
+}
+.bank-console .platform-template-editor .policygrid > .pcard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-height: 0;
+  padding: var(--space-5);
   border: 1px solid var(--border);
   border-radius: 8px;
   background: #fff;
   box-shadow: none;
+}
+.bank-console
+  .platform-template-editor
+  .policygrid
+  > .pcard
+  > :is(.pcard-head, .original, fieldset) {
+  margin: 0;
+}
+.bank-console .platform-template-editor .policygrid > .pcard > fieldset {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: var(--space-3);
+}
+.bank-console
+  .platform-template-editor
+  .pcard
+  :is(.industry-template-fee-content, .industry-template-policy-content) {
+  flex: none;
+  justify-content: flex-start;
+  gap: var(--space-3);
+}
+.bank-console
+  .platform-template-editor
+  .policygrid
+  > .pcard
+  > fieldset
+  > :is(.confirm-options, .field) {
+  margin-block: 0;
+}
+.bank-console .platform-template-editor .pcard .policy-card-footer {
+  margin: 0;
+  padding-block-start: var(--space-1);
+}
+.bank-console .platform-template-editor .pcard .industry-template-fee-controls {
+  gap: var(--space-3);
+  margin: 0;
+}
+.bank-console .platform-template-editor .pcard .industry-template-fee-control {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.bank-console
+  .platform-template-editor
+  .pcard
+  fieldset:disabled
+  :is(.recipient-pill, .confirm-card) {
+  opacity: 1;
+}
+.bank-console .platform-template-editor .pcard fieldset:disabled :is(input, select, textarea) {
+  color: var(--text);
+  -webkit-text-fill-color: currentColor;
+  opacity: 1;
 }
 .bank-console .platform-template-editor .policygrid .pcard:focus-within {
   border-color: #8bbbe9;
@@ -1751,9 +1839,6 @@
   font-size: 12px;
   font-weight: 600;
   line-height: 1.4;
-}
-.bank-console .platform-template-editor .original + .refund-review {
-  margin-top: 18px;
 }
 .bank-console .platform-template-editor .industry-template-header-actions .chip {
   white-space: nowrap;

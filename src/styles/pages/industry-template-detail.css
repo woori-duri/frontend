@@ -1,4 +1,9 @@
 /**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 은행 공통 본문 안에 업종 정책 카드와 법령 근거를 나란히 배치합니다.
+ */
+/**
  * 담당자: 김수아
  * 날짜: 2026-12-08
  * 기능: 업종 템플릿의 문서 폭과 타이포그래피를 정리하고 정책 카드의 불필요한 여백을 줄입니다.
@@ -223,7 +228,7 @@
 }
 .bank-console .bank-mockup .industry-template-detail .policygrid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: stretch;
+  align-items: start;
   gap: 16px;
 }
 .bank-console .bank-mockup .industry-template-detail .policygrid > .pcard {
@@ -234,9 +239,7 @@
   background: var(--surface);
   box-shadow: none;
 }
-.bank-console .bank-mockup .industry-template-detail .policygrid > .pcard.ai-pending {
-  border-inline-start: 2px solid var(--primary);
-}
+
 .bank-console .bank-mockup .industry-template-detail .pcard-head {
   flex-wrap: wrap;
   gap: 8px 12px;
@@ -287,7 +290,7 @@
   .industry-template-detail
   .pcard
   :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
-  min-height: 42px;
+  min-height: var(--control-height);
   border-color: var(--border-control);
   border-radius: 8px;
   color: var(--text);
@@ -501,4 +504,116 @@
 .bank-console .bank-mockup .industry-template-detail .custom-add-form {
   max-width: 100%;
   margin-top: 8px;
+}
+
+.bank-console .bank-mockup .industry-detail-in-workspace {
+  --text: inherit;
+  --text-muted: inherit;
+  --industry-title-color: var(--text);
+  --industry-evidence-offset: calc(var(--header-height) + var(--space-4));
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+}
+.bank-console .bank-mockup .industry-detail-in-workspace .industry-template-workspace,
+.bank-console .bank-mockup .industry-detail-in-workspace .industry-template-document {
+  --text: inherit;
+  --text-muted: inherit;
+  --industry-title-color: var(--text);
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.bank-console .bank-mockup .industry-detail-in-workspace .industry-template-summary {
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+.bank-console .bank-mockup .industry-detail-in-workspace .industry-template-summary-title h1 {
+  margin: 0;
+  font: 700 var(--title-size) / 1.25 var(--font-ui);
+  letter-spacing: -0.035em;
+  word-break: keep-all;
+}
+.bank-console .bank-mockup .industry-detail-in-workspace .industry-template-intro > p {
+  margin: var(--space-2) 0 0;
+  color: var(--text-muted);
+  font-size: var(--body-size);
+}
+.bank-console .bank-mockup .industry-detail-in-workspace .industry-template-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  max-width: 100%;
+  margin-inline-start: auto;
+}
+.bank-console .bank-mockup .industry-detail-in-workspace .industry-template-context {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  padding: 0 0 var(--space-4);
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+}
+.industry-detail-in-workspace .industry-template-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--small-size);
+}
+.industry-detail-in-workspace .industry-template-meta > span:not(.chip) {
+  font-size: var(--small-size);
+}
+.bank-console .bank-mockup .industry-detail-in-workspace .industry-layout {
+  grid-template-columns: minmax(0, 7fr) minmax(250px, 3fr);
+  gap: var(--space-6);
+}
+.bank-console .bank-mockup .industry-detail-in-workspace .policy-main {
+  padding: 0;
+  border: 0;
+}
+.bank-console .bank-mockup .industry-detail-in-workspace .policygrid > .pcard {
+  min-width: 0;
+  padding: var(--space-5);
+  border-color: var(--border);
+  border-radius: 8px;
+}
+.bank-console .bank-mockup .industry-detail-in-workspace .policygrid > .pcard > fieldset {
+  min-width: 0;
+}
+.bank-console .bank-mockup .industry-detail-in-workspace .policy-card-footer {
+  margin-top: var(--space-3);
+  padding-top: 0;
+}
+.bank-console .bank-mockup .industry-detail-in-workspace .industry-template-fee-control {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.bank-console
+  .bank-mockup
+  .industry-detail-in-workspace
+  fieldset:disabled
+  :is(.confirm-card, .recipient-pill) {
+  opacity: 1;
+}
+.bank-console .bank-mockup .industry-detail-in-workspace .law-sidebar > .panel {
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+@media (max-width: 1023px) {
+  .bank-console .bank-mockup .industry-detail-in-workspace .industry-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bank-console .bank-mockup .industry-detail-in-workspace .law-sidebar {
+    padding: 0;
+    border: 0;
+  }
 }

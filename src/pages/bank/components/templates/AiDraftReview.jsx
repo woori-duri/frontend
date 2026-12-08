@@ -1,4 +1,15 @@
 /**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 상세 정책의 기존 반려 또는 검토 상태를 안내 영역에서 강조합니다.
+ */
+import { templateAttention } from "../../../../utils/bankAttention.js";
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 등록된 업종 상세 검토에서 공통 본문 제목, 정책과 법령 영역을 표시합니다.
+ */
+/**
  * 담당자: 김수아
  * 날짜: 2026-12-08
  * 기능: 정산 템플릿의 제목, 메타데이터, 정책 및 법령을 하나의 문서 영역에 배치합니다.
@@ -479,6 +490,8 @@ export default function AiDraftReview({
   draft,
   onBack,
   onReturn,
+  inWorkspace = false,
+  showReturn = false,
   onSubmitted,
   onDecide,
   canDecide = false,
@@ -681,24 +694,35 @@ export default function AiDraftReview({
     }
   }
   return (
-    <div className="industry-editor-page industry-template-editor industry-template-detail ai-draft-original">
-      <IndustryTemplateHeader go={onBack} industryName={industry.industry_name} />
+    <div
+      className={`industry-editor-page industry-template-editor industry-template-detail ai-draft-original${inWorkspace ? " industry-detail-in-workspace" : ""}`}
+    >
+      {!inWorkspace && <IndustryTemplateHeader go={onBack} industryName={industry.industry_name} />}
       <div className="industry-template-workspace">
-        <IndustryTemplateBack go={onBack} onBack={onReturn || onBack} />
+        {(!inWorkspace || showReturn) && (
+          <IndustryTemplateBack go={onBack} onBack={onReturn || onBack} />
+        )}
         <div className="industry-template-document">
           <section className="template-summary industry-template-summary">
             <div className="industry-template-intro">
               <div className="industry-template-summary-title">
-                <span className="industry-code">
-                  업종 코드: {draft.industry?.industry_code || industry.industry_code}
-                </span>
-                <h1>
-                  {industry.industry_name} 정산 템플릿{" "}
-                  <span className="industry-template-version">
-                    {savedDraft.status === "DRAFT" ? "AI 초안" : draft.version}
+                {!inWorkspace && (
+                  <span className="industry-code">
+                    업종 코드: {draft.industry?.industry_code || industry.industry_code}
                   </span>
+                )}
+                <h1>
+                  {industry.industry_name} 정산 템플릿
+                  {!inWorkspace && (
+                    <>
+                      {" "}
+                      <span className="industry-template-version">
+                        {savedDraft.status === "DRAFT" ? "AI 초안" : draft.version}
+                      </span>
+                    </>
+                  )}
                 </h1>
-                <Chip s={savedDraft.status || "DRAFT"} />
+                {!inWorkspace && <Chip s={savedDraft.status || "DRAFT"} />}
               </div>
               <p>
                 플랫폼 및 제휴 공급자 간 정산 기준을 검토합니다. 미확정 값은 계약 확인 후 입력해
@@ -776,7 +800,17 @@ export default function AiDraftReview({
                 목록으로
               </button>
             </div>
-            <div className="industry-template-context">
+            <div
+              className="industry-template-context"
+              data-work-attention={templateAttention(savedDraft.status)}
+            >
+              {inWorkspace && (
+                <div className="industry-template-meta">
+                  <span>업종 코드: {draft.industry?.industry_code || industry.industry_code}</span>
+                  <span>{savedDraft.status === "DRAFT" ? "AI 초안" : draft.version}</span>
+                  <Chip s={savedDraft.status || "DRAFT"} />
+                </div>
+              )}
               <div className="summary-meta">
                 <div>
                   <span>템플릿 ID</span>
@@ -811,12 +845,14 @@ export default function AiDraftReview({
                         : "담당자 검토 필요"}
                   </span>
                 </div>
-                <div>
-                  <IndustryTemplateList go={onBack} />
-                  <button type="button" className="btn" onClick={onBack}>
-                    템플릿 목록
-                  </button>
-                </div>
+                {!inWorkspace && (
+                  <div>
+                    <IndustryTemplateList go={onBack} />
+                    <button type="button" className="btn" onClick={onBack}>
+                      템플릿 목록
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           </section>

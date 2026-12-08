@@ -1,3 +1,8 @@
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 공통 정산 내역 표의 거래금액, 수수료와 입점사 지급액을 오른쪽으로 정렬합니다.
+ */
 import { money } from "../../utils/format.js";
 import Status from "../ui/Status.jsx";
 
@@ -9,9 +14,9 @@ function SettlementTable({ data, setDrawer }) {
           <tr>
             <th>플랫폼 / 회차</th>
             <th>업종</th>
-            <th>거래금액</th>
-            <th>수수료</th>
-            <th>입점사 지급</th>
+            <th className="num">거래금액</th>
+            <th className="num">수수료</th>
+            <th className="num">입점사 지급</th>
             <th>상태</th>
             <th>최근 갱신</th>
           </tr>
@@ -23,9 +28,9 @@ function SettlementTable({ data, setDrawer }) {
               <small>2025년 6월 2차</small>
             </td>
             <td>배달</td>
-            <td>{money(200000)}</td>
-            <td>{money(20000)}</td>
-            <td>{money(180000)}</td>
+            <td className="num">{money(200000)}</td>
+            <td className="num">{money(20000)}</td>
+            <td className="num">{money(180000)}</td>
             <td>
               <Status>{data.roundState}</Status>
             </td>
@@ -37,9 +42,9 @@ function SettlementTable({ data, setDrawer }) {
               <small>2025년 6월 1차</small>
             </td>
             <td>여행/항공</td>
-            <td>{money(4840000)}</td>
-            <td>{money(242000)}</td>
-            <td>{money(4598000)}</td>
+            <td className="num">{money(4840000)}</td>
+            <td className="num">{money(242000)}</td>
+            <td className="num">{money(4598000)}</td>
             <td>
               <Status tone="green">완료</Status>
             </td>
@@ -51,9 +56,9 @@ function SettlementTable({ data, setDrawer }) {
               <small>2025년 5월 월간</small>
             </td>
             <td>의약품</td>
-            <td>{money(12340000)}</td>
-            <td>{money(370200)}</td>
-            <td>{money(11969800)}</td>
+            <td className="num">{money(12340000)}</td>
+            <td className="num">{money(370200)}</td>
+            <td className="num">{money(11969800)}</td>
             <td>
               <Status>검토 중</Status>
             </td>

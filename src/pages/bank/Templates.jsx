@@ -1,4 +1,22 @@
 /**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 업종 템플릿 목록에서 승인 검토와 반려 항목을 구분합니다.
+ */
+import { templateAttention } from "../../utils/bankAttention.js";
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 업종별 그룹 순서를 유지하며 템플릿 목록의 표시 범위를 제한합니다.
+ */
+import Pagination, { PageSizeSelect } from "../../components/ui/Pagination.jsx";
+import useListPagination from "../../hooks/useListPagination.js";
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 등록된 API 업종 템플릿 상세를 공통 은행 업무 본문에 연결합니다.
+ */
+/**
  * 담당자: 김다윤
  * 날짜: 2026-12-06
  * 기능: 기존 화면의 API 요청에 공통 서버 주소와 인증 쿠키 전달 설정을 적용합니다.
@@ -80,6 +98,22 @@ export default function Page(state) {
       return "백엔드 연결을 확인해 주세요.";
     }
   }
+  const templateIndustry = (template) => template.api_draft?.industry || ind(template.industry_id);
+  const rows = templates.filter(
+    (t) =>
+      (filter === "all" || t.status === filter) &&
+      `${templateIndustry(t)?.industry_name || ""} ${templateIndustry(t)?.industry_code || ""} ${t.version}`.includes(
+        q,
+      ),
+  );
+  const groups = new Map();
+  rows.forEach((template) => {
+    const code = templateIndustry(template)?.industry_code || String(template.industry_id);
+    groups.set(code, [...(groups.get(code) || []), template]);
+  });
+  const ordered = [...groups.values()].flat();
+  const pagination = useListPagination(ordered.length, JSON.stringify([q, filter, view]));
+  const pageRows = new Set(ordered.slice(pagination.start, pagination.end));
   if (page === "industry" && apiDraft) {
     return (
       <AiDraftReview
@@ -93,20 +127,6 @@ export default function Page(state) {
     );
   }
   if (page === "industry" && view !== "edit") {
-    const templateIndustry = (template) =>
-      template.api_draft?.industry || ind(template.industry_id);
-    let rows = templates.filter(
-      (t) =>
-        (filter === "all" || t.status === filter) &&
-        `${templateIndustry(t)?.industry_name || ""} ${templateIndustry(t)?.industry_code || ""} ${t.version}`.includes(
-          q,
-        ),
-    );
-    const groups = new Map();
-    rows.forEach((template) => {
-      const code = templateIndustry(template)?.industry_code || String(template.industry_id);
-      groups.set(code, [...(groups.get(code) || []), template]);
-    });
     return (
       <>
         <Head
@@ -154,35 +174,51 @@ export default function Page(state) {
               placeholder="업종명 또는 버전 검색"
               aria-label="업종명 또는 버전 검색"
             />
+            <PageSizeSelect value={pagination.pageSize} onChange={pagination.setPageSize} />
           </div>
           <div className="industry-group-grid">
             {industryListError && <p className="empty">{industryListError}</p>}
             {!industryListError && rows.length === 0 && (
               <p className="empty">등록된 업종 템플릿이 없습니다. AI 초안을 만들어 주세요.</p>
             )}
-            {[...groups.entries()].map(([code, versions]) => (
-              <section className="industry-group" key={code}>
-                <div className="industry-group-heading">
-                  <IndustryIcon code={code} />
-                  <div>
-                    <h3>{templateIndustry(versions[0])?.industry_name || "업종 미확인"}</h3>
-                    <small>템플릿 {versions.length}개 버전</small>
+            {[...groups.entries()]
+              .filter(([, versions]) => versions.some((row) => pageRows.has(row)))
+              .map(([code, versions]) => (
+                <section className="industry-group" key={code}>
+                  <div className="industry-group-heading">
+                    <IndustryIcon code={code} />
+                    <div>
+                      <h3>{templateIndustry(versions[0])?.industry_name || "업종 미확인"}</h3>
+                      <small>템플릿 {versions.length}개 버전</small>
+                    </div>
                   </div>
-                </div>
-                <div className="industry-versions">
-                  {versions.map((t) => (
-                    <button key={t.template_id} type="button" onClick={() => open(t)}>
-                      <span>
-                        <strong>{t.version}</strong>
-                        <small>{templateIndustry(t)?.industry_code || ""}</small>
-                      </span>
-                      <Chip s={t.status} />
-                    </button>
-                  ))}
-                </div>
-              </section>
-            ))}
+                  <div className="industry-versions">
+                    {versions
+                      .filter((row) => pageRows.has(row))
+                      .map((t) => (
+                        <button
+                          key={t.template_id}
+                          type="button"
+                          data-work-attention={templateAttention(t.status)}
+                          onClick={() => open(t)}
+                        >
+                          <span>
+                            <strong>{t.version}</strong>
+                            <small>{templateIndustry(t)?.industry_code || ""}</small>
+                          </span>
+                          <Chip s={t.status} />
+                        </button>
+                      ))}
+                  </div>
+                </section>
+              ))}
           </div>
+          <Pagination
+            total={rows.length}
+            page={pagination.page}
+            pageSize={pagination.pageSize}
+            onChange={pagination.setPage}
+          />
         </section>
       </>
     );
@@ -192,6 +228,8 @@ export default function Page(state) {
       return (
         <AiDraftReview
           key={state.edit.backend_template_id}
+          inWorkspace
+          showReturn={state.detailReturnPage === "review"}
           draft={state.edit.api_draft}
           onSubmitted={
             state.writer && state.edit.status === "REJECTED"

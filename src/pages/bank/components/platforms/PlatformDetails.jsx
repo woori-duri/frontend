@@ -1,4 +1,20 @@
 /**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 플랫폼 상세에서 기존 검토 또는 반려 템플릿 상태를 구분합니다.
+ */
+import { templateAttention } from "../../../../utils/bankAttention.js";
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 플랫폼 상세 상단에 목록 이동과 승인본 관리 버튼을 하나의 그룹으로 표시합니다.
+ */
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 플랫폼 정산 정책 상세의 제목과 관리 버튼을 묶고 상태 및 버전을 표시합니다.
+ */
+/**
  * 담당자: 김다윤
  * 날짜: 2026-12-06
  * 기능: 기존 화면의 API 요청에 공통 서버 주소와 인증 쿠키 전달 설정을 적용합니다.
@@ -378,9 +394,37 @@ export default function PlatformDetails(state) {
           " · 상속 원본 " +
           (base?.version || edit.industry_version || "버전 미확인")
         }
-        action={<B onClick={() => go("platform")}>목록으로</B>}
+        action={
+          <div className="actions platform-detail-actions">
+            <B onClick={() => go("platform")}>목록으로</B>
+            {canManageApproved && (
+              <>
+                {editingApproved ? (
+                  <>
+                    <B disabled={manageBusy} onClick={() => setEditingApproved(false)}>
+                      수정 취소
+                    </B>
+                    <B primary disabled={manageBusy} onClick={saveApprovedPlatform}>
+                      {manageBusy ? "저장 중…" : "수정 저장"}
+                    </B>
+                  </>
+                ) : (
+                  <B onClick={() => setEditingApproved(true)}>수정하기</B>
+                )}
+                <button
+                  type="button"
+                  className="btn danger"
+                  disabled={manageBusy || editingApproved}
+                  onClick={deleteApprovedPlatform}
+                >
+                  삭제
+                </button>
+              </>
+            )}
+          </div>
+        }
       />
-      <div className="between">
+      <div className="platform-detail-meta" data-work-attention={templateAttention(edit.status)}>
         <Chip s={edit.status} />
         <span className="muted">플랫폼 상태: {status[p.status]}</span>
         {versions.length > 1 && (
@@ -404,25 +448,6 @@ export default function PlatformDetails(state) {
             </select>
           </F>
         )}
-        {canManageApproved && (
-          <div className="actions">
-            {editingApproved ? (
-              <>
-                <B disabled={manageBusy} onClick={() => setEditingApproved(false)}>
-                  수정 취소
-                </B>
-                <B primary disabled={manageBusy} onClick={saveApprovedPlatform}>
-                  {manageBusy ? "저장 중…" : "수정 저장"}
-                </B>
-              </>
-            ) : (
-              <B onClick={() => setEditingApproved(true)}>수정하기</B>
-            )}
-            <B disabled={manageBusy || editingApproved} onClick={deleteApprovedPlatform}>
-              삭제
-            </B>
-          </div>
-        )}
       </div>
       {manageError && (
         <p className="note warn" role="alert">
@@ -440,6 +465,7 @@ export default function PlatformDetails(state) {
           ]}
           value={detailTab}
           onChange={setDetailTab}
+          className="platform-detail-tabs"
           label="플랫폼 정책 상세"
           level="secondary"
         />
@@ -486,7 +512,8 @@ export default function PlatformDetails(state) {
                   지급보류 정책 <span className="optional-badge">선택</span>
                 </h3>
                 <p className="platform-hold-description">
-                  필요할 때만 사용합니다. 사용을 선택하면 정산 회차마다 보류할 비율과 사유를 반드시 입력해야 합니다.
+                  필요할 때만 사용합니다. 사용을 선택하면 정산 회차마다 보류할 비율과 사유를 반드시
+                  입력해야 합니다.
                 </p>
                 <fieldset disabled={locked}>
                   <div className="section platform-hold-toggle-row">
