@@ -1402,7 +1402,8 @@ function Reports() {
             <FinancialChat
               defaultStartDate={defaultStartDate}
               defaultEndDate={defaultEndDate}
-              view={{ AnalysisSection, ReportTable, TimeChart, Distribution }}
+              dataAsOf={latest}
+              ReportTable={ReportTable}
             />
           </div>
         ) : (

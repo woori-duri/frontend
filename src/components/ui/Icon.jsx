@@ -84,6 +84,14 @@ function Icon({ name, size = 18 }) {
     activity: <path d="M3 12h4l3-7 4 14 3-7h4" />,
     alert: <path d="M12 8v5m0 3h.01M12 3 2 21h20z" />,
     chevron: <path d="m9 6 6 6-6 6" />,
+    sparkles: (
+      <path d="M10 3l2.2 6.8L19 12l-6.8 2.2L10 21l-2.2-6.8L1 12l6.8-2.2L10 3ZM19 3v6m-3-3h6m-3 10v4m-2-2h4" />
+    ),
+    trend: <path d="m3 17 6-6 4 4 8-8m-5 0h5v5" />,
+    shield: <path d="M12 22s7-3 7-10V5l-7-3-7 3v7c0 7 7 10 7 10Zm0-14v4m0 4h.01" />,
+    network: <path d="M3 3h5v5H3zM16 3h5v5h-5zM9 16h6v5H9zM8 6h8m-4 0v10" />,
+    "arrow-up-right": <path d="M7 17 17 7M7 7h10v10" />,
+    "arrow-up": <path d="M12 19V5m-6 6 6-6 6 6" />,
     "chevron-down": <path d="m6 9 6 6 6-6" />,
     user: (
       <>
