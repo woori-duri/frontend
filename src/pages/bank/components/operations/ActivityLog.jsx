@@ -1,6 +1,6 @@
 /**
  * 담당자: 최종관
- * 날짜: 2026-12-07
+ * 날짜: 2026-12-08
  * 기능: 정산 운영 화면에서 5초마다 PG 마감·대외계 수집·입금·정산·계좌별 묶음 송금·건별 원장·환불 처리 건수와 금액을 조회해, 늘어난 만큼을 실행한 날짜·단계가 붙은 한 줄 로그로 쌓고
  *       제목 옆 조회 날짜에서 고른 정산일(예: 12월 2일 정산 (12/1 거래분))에 생긴 기록만 전체·PG 마감·대외계 수집·정산·지급 탭으로 골라 보며, 새 줄은 아주 연하게 깜빡여 알리고, 기록은 브라우저에 저장해 다른 화면에 다녀와도 남깁니다.
  */
@@ -116,9 +116,11 @@ async function fetchActivity() {
   return response.json();
 }
 
-export default function ActivityLog({ activeStep, date, days, started, onDateChange }) {
+export default function ActivityLog({ activeStep, date, days, started, doneCount, onDateChange }) {
   const saved = useRef(loadSaved());
   const previous = useRef(saved.current.previous);
+  // 서버에서 끝난 단계 수. 한 번의 시연 안에서는 줄지 않으므로, 줄었다면 데이터가 초기화된 것입니다.
+  const seenDone = useRef(saved.current.doneCount ?? null);
   const active = useRef(activeStep);
   const selectedDate = useRef(date);
   selectedDate.current = date;
@@ -133,14 +135,14 @@ export default function ActivityLog({ activeStep, date, days, started, onDateCha
   useEffect(() => {
     window.localStorage.setItem(
       STORAGE_KEY,
-      JSON.stringify({ batches, previous: previous.current }),
+      JSON.stringify({ batches, previous: previous.current, doneCount: seenDone.current }),
     );
   }, [batches, checkedAt]);
 
   /**
    * 담당자: 최종관
    * 날짜: 2026-12-07
-   * 기능: 처리 현황을 한 번 조회해 늘어난 항목을 실행 중인 날짜·단계(없으면 항목 종류로 고른 단계) 묶음으로 만듭니다. 누적 건수가 줄면 데이터가 초기화된 것으로 보고 브라우저에 남은 예전 기록을 지웁니다.
+   * 기능: 처리 현황을 한 번 조회해 늘어난 항목을 실행 중인 날짜·단계(없으면 항목 종류로 고른 단계) 묶음으로 만듭니다.
    *       조회는 한 줄로 세워 차례로 돌려, 겹친 조회가 같은 변화를 두 번 기록하지 않게 합니다.
    */
   function poll(tag) {
@@ -151,15 +153,8 @@ export default function ActivityLog({ activeStep, date, days, started, onDateCha
         const current = Object.fromEntries(
           result.metrics.map((m) => [m.key, { count: m.count, amount: Number(m.amount ?? 0) }]),
         );
-        // 누적 건수가 줄었다면 데이터가 초기화된 것이므로, 브라우저에 남은 예전 기록을 지우고 지금 값부터 다시 셉니다.
-        const wasReset =
-          previous.current &&
-          Object.entries(previous.current).some(
-            ([key, before]) => (current[key]?.count ?? 0) < before.count,
-          );
-        if (wasReset) {
-          setBatches([]);
-        } else if (previous.current) {
+        // 환불 상태별 건수처럼 줄어드는 항목도 있으므로, 건수가 줄었다고 기록을 지우지 않습니다(늘어난 것만 기록).
+        if (previous.current) {
           const changed = diff(previous.current, result.metrics);
           if (changed.length) addBatches(changed, at, tag);
         }
@@ -223,6 +218,14 @@ export default function ActivityLog({ activeStep, date, days, started, onDateCha
   useEffect(() => {
     if (started === false) setBatches((old) => (old.length ? [] : old));
   }, [started]);
+
+  // 최종관 2026-12-08: 끝난 단계 수가 전에 본 것보다 줄었으면 데이터가 초기화된 뒤 다시 시작한 것이므로 예전 기록을 지웁니다.
+  // (건수가 줄어드는 것으로 판단하면 환불 상태가 바뀔 때도 기록이 지워져서 이 방식으로 바꿨습니다.)
+  useEffect(() => {
+    if (doneCount == null) return;
+    if (seenDone.current != null && doneCount < seenDone.current) setBatches([]);
+    seenDone.current = doneCount;
+  }, [doneCount]);
 
   /** 고른 날짜의 기록만 지웁니다. 다른 날짜 기록은 남깁니다. */
   function clear() {
