@@ -1,4 +1,4 @@
-/** 담당자: 최윤하 / 날짜: 2026-12-07 / 기능: 실제·예측 시계열을 공통 ECharts 복합 차트로 표시합니다. */
+/** 담당자: 최윤하 / 날짜: 2026-12-08 / 기능: 실제·예측 시계열과 금융 AI의 복수 예측 계열을 공통 차트로 표시합니다. */
 import EChart from "../../../../components/charts/EChart.jsx";
 import { chartBase, chartColors } from "../../../../components/charts/chartTheme.js";
 
@@ -9,6 +9,7 @@ export default function TimeChart({
   label,
   selectedDate,
   forecastThrough,
+  compact = false,
 }) {
   const dates = [...new Set(series.flatMap(({ points }) => points.map(({ date }) => date)))].sort();
   if (!dates.length) return <p className="report-message">표시할 시계열 데이터가 없습니다.</p>;
@@ -17,7 +18,7 @@ export default function TimeChart({
     series.some(({ name }) => name === "실제 지급액");
   const option = {
     ...chartBase,
-    grid: { ...chartBase.grid, bottom: series.length > 1 ? 48 : 30 },
+    grid: { ...chartBase.grid, bottom: compact ? 57 : series.length > 1 ? 48 : 30 },
     tooltip: {
       ...chartBase.tooltip,
       formatter: (items) =>
@@ -28,12 +29,20 @@ export default function TimeChart({
             .map((item) => `${item.seriesName}: ${format(item.value)}`),
         ].join("\n"),
     },
-    legend: { ...chartBase.legend, show: series.length > 1 },
+    legend: {
+      ...chartBase.legend,
+      show: series.length > 1,
+      ...(compact && { type: "scroll", left: 16, right: 16 }),
+    },
     xAxis: {
       type: "category",
       data: dates,
       ...chartBase.categoryAxis,
-      axisLabel: { ...chartBase.categoryAxis.axisLabel, formatter: (value) => value.slice(5) },
+      axisLabel: {
+        ...chartBase.categoryAxis.axisLabel,
+        formatter: (value) =>
+          /^\d{4}-\d{2}-\d{2}$/.test(value) || !compact ? value.slice(5) : value,
+      },
     },
     yAxis: {
       type: "value",
@@ -45,19 +54,27 @@ export default function TimeChart({
       type: combined && index === 0 ? "bar" : "line",
       data: dates.map((date) => {
         const point = line.points.find((entry) => entry.date === date);
-        return point && Number.isFinite(Number(point.value)) ? Number(point.value) : null;
+        return point && (!compact || point.value != null) && Number.isFinite(Number(point.value))
+          ? Number(point.value)
+          : null;
       }),
       itemStyle: {
         color: line.markDetected
           ? chartColors[6]
-          : line.forecast
+          : line.forecast && !compact
             ? chartColors[2]
             : chartColors[index % chartColors.length],
       },
-      lineStyle: { type: line.forecast ? "dashed" : "solid", width: 2 },
+      lineStyle: {
+        type: line.forecast ? "dashed" : "solid",
+        width: compact && line.markDetected ? 0 : compact ? 2.5 : 2,
+      },
       symbol: line.markDetected ? "diamond" : "circle",
       symbolSize: line.markDetected ? 9 : 5,
-      showSymbol: Boolean(line.markDetected),
+      showSymbol: Boolean(
+        line.markDetected ||
+        (compact && line.points.filter(({ value }) => value != null).length === 1),
+      ),
       barMaxWidth: 22,
       connectNulls: false,
       markArea:
@@ -84,7 +101,7 @@ export default function TimeChart({
   };
   return (
     <figure className="report-time-chart">
-      <EChart option={option} label={label} height={370} />
+      <EChart option={option} label={label} height={compact ? 306 : 370} />
     </figure>
   );
 }

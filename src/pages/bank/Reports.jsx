@@ -1,7 +1,7 @@
 /**
  * 담당자: 최윤하
- * 날짜: 2026-12-07
- * 기능: 금융 리포트의 탭 간 조회 조건과 날짜별 분석표를 제공합니다.
+ * 날짜: 2026-12-08
+ * 기능: 금융 리포트의 조회 조건과 분석 화면을 연결하고 금융 AI에 정보계 기준일을 전달합니다.
  */
 import { useEffect, useRef, useState } from "react";
 import Button from "../../components/ui/Button.jsx";
@@ -1368,7 +1368,8 @@ function Reports() {
             <FinancialChat
               defaultStartDate={defaultStartDate}
               defaultEndDate={defaultEndDate}
-              view={{ AnalysisSection, ReportTable, TimeChart, Distribution }}
+              dataAsOf={latest}
+              ReportTable={ReportTable}
             />
           </div>
         ) : (
