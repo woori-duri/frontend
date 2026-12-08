@@ -1,3 +1,15 @@
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 승인 대기 목록은 선택 상태를 강조하고 심사 이력은 반려 상태를 표시합니다.
+ */
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 검토 요청과 심사 이력을 각각 페이지별로 탐색합니다.
+ */
+import Pagination, { PageSizeSelect } from "../../components/ui/Pagination.jsx";
+import useListPagination from "../../hooks/useListPagination.js";
 /** 담당자: 최윤하 / 날짜: 2026-12-07 / 기능: 기존 업종·플랫폼 승인 요청 구분을 복원하고 상세 검토와 이력 탭을 유지합니다. */
 import { useState } from "react";
 import { canDecideTemplate, isApprover } from "../../utils/bankPermissions.js";
@@ -10,7 +22,6 @@ export default function Page(state) {
   const { page, user, open, templates, pts, getP, db } = state;
   const [tab, setTab] = useState("pending");
   const [selectedId, setSelectedId] = useState(null);
-  if (page !== "review" || !isApprover(user)) return null;
   const history = db.review_history.slice().reverse();
   const industryRequests = templates
     .filter((item) => item.status === "IN_REVIEW")
@@ -36,7 +47,11 @@ export default function Page(state) {
       onOpen: () => open(item, "platform"),
     }));
   const requests = [...industryRequests, ...platformRequests];
-  const selected = requests.find((item) => item.id === selectedId) ?? requests[0];
+  const pending = useListPagination(requests.length, tab);
+  const historyPage = useListPagination(history.length, tab);
+  if (page !== "review" || !isApprover(user)) return null;
+  const visibleRequests = requests.slice(pending.start, pending.end);
+  const selected = visibleRequests.find((item) => item.id === selectedId) ?? visibleRequests[0];
   return (
     <div className="review-workspace">
       <Head title="심사·승인" desc="처리할 요청을 확인하고 근거와 변경 내용을 검토합니다." />
@@ -62,35 +77,48 @@ export default function Page(state) {
       {tab === "pending" ? (
         <div className={`review-columns${selected ? "" : " review-columns--empty"}`}>
           <section className="review-list" aria-label="검토 요청 목록">
-            <h2>검토 요청</h2>
+            <div className="list-page-tools">
+              <h2>검토 요청</h2>
+              <PageSizeSelect value={pending.pageSize} onChange={pending.setPageSize} />
+            </div>
             {[
               ["업종 템플릿", industryRequests],
               ["플랫폼 템플릿", platformRequests],
-            ].map(([label, group]) => (
-              <section className="review-group" key={label} aria-label={`${label} 승인 대기`}>
-                <h3>
-                  {label} 승인 대기 <span>{group.length}건</span>
-                </h3>
-                {group.length ? (
-                  group.map((request) => (
-                    <button
-                      key={request.id}
-                      type="button"
-                      className={selected.id === request.id ? "selected" : ""}
-                      onClick={() => setSelectedId(request.id)}
-                    >
-                      <span>
-                        <strong>{request.name}</strong>
-                        <span className="review-version">{request.item.version}</span>
-                      </span>
-                      <span aria-hidden="true">›</span>
-                    </button>
-                  ))
-                ) : (
-                  <p className="review-group-empty">승인 대기 건이 없습니다.</p>
-                )}
-              </section>
-            ))}
+            ].map(([label, group]) => {
+              const visibleGroup = visibleRequests.filter((request) => request.type === label);
+              if (group.length && !visibleGroup.length) return null;
+              return (
+                <section className="review-group" key={label} aria-label={`${label} 승인 대기`}>
+                  <h3>
+                    {label} 승인 대기 <span>{group.length}건</span>
+                  </h3>
+                  {group.length ? (
+                    visibleGroup.map((request) => (
+                      <button
+                        key={request.id}
+                        type="button"
+                        className={selected.id === request.id ? "selected" : ""}
+                        onClick={() => setSelectedId(request.id)}
+                      >
+                        <span>
+                          <strong>{request.name}</strong>
+                          <span className="review-version">{request.item.version}</span>
+                        </span>
+                        <span aria-hidden="true">›</span>
+                      </button>
+                    ))
+                  ) : (
+                    <p className="review-group-empty">승인 대기 건이 없습니다.</p>
+                  )}
+                </section>
+              );
+            })}
+            <Pagination
+              total={requests.length}
+              page={pending.page}
+              pageSize={pending.pageSize}
+              onChange={pending.setPage}
+            />
           </section>
           {selected && (
             <section className="review-detail" aria-label="선택한 검토 요청">
@@ -112,7 +140,10 @@ export default function Page(state) {
         </div>
       ) : (
         <section className="review-history">
-          <h2>심사 이력</h2>
+          <div className="list-page-tools">
+            <h2>심사 이력</h2>
+            <PageSizeSelect value={historyPage.pageSize} onChange={historyPage.setPageSize} />
+          </div>
           {history.length ? (
             <div className="scroll">
               <table>
@@ -126,8 +157,13 @@ export default function Page(state) {
                   </tr>
                 </thead>
                 <tbody>
-                  {history.map((entry) => (
-                    <tr key={entry.event_id}>
+                  {history.slice(historyPage.start, historyPage.end).map((entry) => (
+                    <tr
+                      key={entry.event_id}
+                      data-work-attention={
+                        entry.action === "REJECTED" ? "history-error" : undefined
+                      }
+                    >
                       <td>
                         {entry.subject} <small className="review-version">{entry.version}</small>
                       </td>
@@ -147,6 +183,12 @@ export default function Page(state) {
           ) : (
             <p className="review-empty">기록된 심사 이력이 없습니다.</p>
           )}
+          <Pagination
+            total={history.length}
+            page={historyPage.page}
+            pageSize={historyPage.pageSize}
+            onChange={historyPage.setPage}
+          />
         </section>
       )}
     </div>

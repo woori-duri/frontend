@@ -1,4 +1,9 @@
 /**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 정산 건 선택 목록의 주문 금액과 판매대금을 공통 금액 기준선에 맞춥니다.
+ */
+/**
  * 담당자: 김다윤
  * 날짜: 2026-12-06
  * 기능: 기존 화면의 API 요청에 공통 서버 주소와 인증 쿠키 전달 설정을 적용합니다.
@@ -115,7 +120,7 @@ export default function SettlementPicker({ url, value, onChange, showMerchant = 
                 <span className={`status status-${SETTLEMENT_STATUS[o.status][1]}`}>
                   {SETTLEMENT_STATUS[o.status][0]}
                 </span>
-                <span className="amt">
+                <span className="amt amount-value">
                   {won(amount.value)}
                   <small>{amount.order ? "주문 금액" : "판매대금"}</small>
                 </span>

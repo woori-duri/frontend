@@ -1,3 +1,8 @@
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 명세 항목의 금액을 오른쪽에 일관되게 정렬합니다.
+ */
 import { money } from "../../utils/format.js";
 import Status from "../ui/Status.jsx";
 import Button from "../ui/Button.jsx";
@@ -27,19 +32,19 @@ function Statement({ data, merchant, setDrawer }) {
       <div className="statement-lines">
         <p>
           <span>{merchant ? "한강분식 주문 매출" : "총 주문 매출"}</span>
-          <b>{money(merchant ? 111111 : 200000)}</b>
+          <b className="amount-value">{money(merchant ? 111111 : 200000)}</b>
         </p>
         <p>
           <span>PG 수수료</span>
-          <b>{money(0)}</b>
+          <b className="amount-value">{money(0)}</b>
         </p>
         <p>
           <span>플랫폼 수수료 10%</span>
-          <b>− {money(merchant ? 11111 : 20000)}</b>
+          <b className="amount-value">− {money(merchant ? 11111 : 20000)}</b>
         </p>
         <p className="total">
           <span>{merchant ? "최종 지급액" : "입점사 판매대금"}</span>
-          <b>{money(merchant ? 100000 : 180000)}</b>
+          <b className="amount-value">{money(merchant ? 100000 : 180000)}</b>
         </p>
       </div>
       <div className="notice blue">

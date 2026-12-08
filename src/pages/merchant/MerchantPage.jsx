@@ -1,3 +1,8 @@
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 입점사 정산 내역 표에서 매출, 취소, 수수료와 지급액을 오른쪽으로 정렬합니다.
+ */
 import { money } from "../../utils/format.js";
 import Icon from "../../components/ui/Icon.jsx";
 import Status from "../../components/ui/Status.jsx";
@@ -91,10 +96,10 @@ function MerchantPage({ page, data, setData, setDrawer, setToast, inquiryText, s
               <thead>
                 <tr>
                   <th>회차</th>
-                  <th>매출</th>
-                  <th>취소</th>
-                  <th>수수료</th>
-                  <th>최종 지급액</th>
+                  <th className="num">매출</th>
+                  <th className="num">취소</th>
+                  <th className="num">수수료</th>
+                  <th className="num">최종 지급액</th>
                   <th>예정일</th>
                   <th>상태</th>
                 </tr>
@@ -105,10 +110,10 @@ function MerchantPage({ page, data, setData, setDrawer, setToast, inquiryText, s
                     <b>2025년 6월 2차</b>
                     <small>주문 ORD-618-01</small>
                   </td>
-                  <td>{money(111111)}</td>
-                  <td>{money(0)}</td>
-                  <td>{money(11111)}</td>
-                  <td>
+                  <td className="num">{money(111111)}</td>
+                  <td className="num">{money(0)}</td>
+                  <td className="num">{money(11111)}</td>
+                  <td className="num">
                     <b>{money(100000)}</b>
                   </td>
                   <td>2025. 06. 20</td>

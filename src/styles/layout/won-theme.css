@@ -1,4 +1,9 @@
 /**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 로그인 이후 업무 화면에 중립 배경과 공통 브랜드 색상을 적용합니다.
+ */
+/**
  * 담당자: 김다윤
  * 날짜: 2026-11-26
  * 기능: 기존 업무 동작을 유지하며 모든 역할에 목업의 브랜드·탐색·카드·표·입력 디자인을 적용합니다.
@@ -9,6 +14,22 @@
  * 기능: 우리은행 브랜드와 역할 공통 헤더, 계정 메뉴의 스타일을 정의합니다.
  */
 @import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css");
+
+.app.won-participant-shell,
+.bank-console:has(.workspace) {
+  --background: #f7f8fa;
+  --surface-muted: #f2f4f7;
+  --primary-light: #edf5fc;
+  --text-muted: #536176;
+  --border: #e5e8eb;
+  --panel-radius: 10px;
+  --success-text: #067647;
+  --warning-text: #b54708;
+  --error-text: #b42318;
+  --success-light: #ecfdf3;
+  --warning-light: #fffaeb;
+  --error-light: #fef3f2;
+}
 
 .app,
 .bank-console {

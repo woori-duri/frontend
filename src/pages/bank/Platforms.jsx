@@ -1,4 +1,15 @@
 /**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 플랫폼 목록과 선택 상세에서 기존 승인 검토 또는 반려 상태를 강조합니다.
+ */
+import { templateAttention } from "../../utils/bankAttention.js";
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 필터링한 플랫폼 목록에 페이지 이동과 표시 개수 선택을 제공합니다.
+ */
+/**
  * 담당자: 김다윤
  * 날짜: 2026-12-07
  * 기능: 해시 대신 일반 URL 경로로 화면을 이동하고 기존 로그인·메뉴 동작을 유지합니다.
@@ -10,6 +21,9 @@
  */
 /** 담당자: 최윤하 / 날짜: 2026-12-07 / 기능: 플랫폼 목록에서 선택한 플랫폼의 요약을 확인하고 기존 상세 관리 화면으로 이동합니다. */
 import { useState } from "react";
+import Icon from "../../components/ui/Icon.jsx";
+import Pagination, { PageSizeSelect } from "../../components/ui/Pagination.jsx";
+import useListPagination from "../../hooks/useListPagination.js";
 import { navigateTo } from "../../utils/navigation.js";
 import { Chip, B, Input, Sel, Head, status } from "../../components/ui/BankControls.jsx";
 import PlatformRegistration from "./components/platforms/PlatformRegistration.jsx";
@@ -37,18 +51,23 @@ export default function Page(state) {
     dbPlatformTemplates,
     platformListError,
   } = state;
+  const visibleTemplates = dbPlatformTemplates.filter((t) => t.status !== "DRAFT");
+  const industryOptions = [
+    ...new Map(visibleTemplates.map((t) => [String(t.industry_id), t.industry_name])).entries(),
+  ].sort((a, b) => a[1].localeCompare(b[1], "ko"));
+  const rows = visibleTemplates.filter(
+    (t) =>
+      (filter === "all" || String(t.industry_id) === filter) &&
+      (statusFilter === "all" || t.status === statusFilter) &&
+      t.platform_name.toLocaleLowerCase().includes(q.trim().toLocaleLowerCase()),
+  );
+  const pagination = useListPagination(
+    rows.length,
+    JSON.stringify([view, filter, q, statusFilter]),
+  );
+  const pageRows = rows.slice(pagination.start, pagination.end);
   if (page === "platform" && view === "list") {
-    const visibleTemplates = dbPlatformTemplates.filter((t) => t.status !== "DRAFT");
-    const industryOptions = [
-      ...new Map(visibleTemplates.map((t) => [String(t.industry_id), t.industry_name])).entries(),
-    ].sort((a, b) => a[1].localeCompare(b[1], "ko"));
-    const rows = visibleTemplates.filter(
-      (t) =>
-        (filter === "all" || String(t.industry_id) === filter) &&
-        (statusFilter === "all" || t.status === statusFilter) &&
-        t.platform_name.toLocaleLowerCase().includes(q.trim().toLocaleLowerCase()),
-    );
-    const selected = rows.find((row) => row.platform_template_id === selectedId);
+    const selected = pageRows.find((row) => row.platform_template_id === selectedId);
     const openDetails = (template) => {
       const editor = db.platform_template.find(
         (item) => item.platform_template_id === template.platform_template_id && item.db_managed,
@@ -128,18 +147,21 @@ export default function Page(state) {
                 </button>
               ))}
             </nav>
-            <div className="platform-main">
+            <section className="platform-main">
               <div className="platform-toolbar">
                 <div>
                   <h2>플랫폼 목록</h2>
                   <span>총 {rows.length}건</span>
                 </div>
-                <Input
-                  value={q}
-                  onChange={setQ}
-                  placeholder="플랫폼명 검색"
-                  aria-label="플랫폼명 검색"
-                />
+                <label className="merchant-search">
+                  <Icon name="search" />
+                  <Input
+                    value={q}
+                    onChange={setQ}
+                    placeholder="플랫폼명 검색"
+                    aria-label="플랫폼명 검색"
+                  />
+                </label>
                 <Sel
                   className="platform-industry-select"
                   aria-label="업종 필터"
@@ -158,6 +180,13 @@ export default function Page(state) {
                     ["REJECTED", status.REJECTED],
                   ]}
                 />
+                <PageSizeSelect
+                  value={pagination.pageSize}
+                  onChange={(size) => {
+                    setSelectedId(null);
+                    pagination.setPageSize(size);
+                  }}
+                />
               </div>
               <div
                 className={
@@ -166,66 +195,82 @@ export default function Page(state) {
                     : "platform-catalog-grid platform-catalog-grid--full"
                 }
               >
-                <div className="scroll">
-                  <table>
-                    <thead>
-                      <tr>
-                        {["플랫폼", "업종", "입점사", "승인 상태", ""].map((h) => (
-                          <th key={h}>{h}</th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {platformListError && (
+                <div className="platform-table-list">
+                  <div className="scroll">
+                    <table>
+                      <thead>
                         <tr>
-                          <td colSpan={5} className="empty">
-                            {platformListError}
-                          </td>
+                          {["플랫폼", "업종", "입점사", "승인 상태", ""].map((h) => (
+                            <th key={h}>{h}</th>
+                          ))}
                         </tr>
-                      )}
-                      {!rows.length && !platformListError && (
-                        <tr>
-                          <td colSpan={5} className="empty">
-                            등록된 플랫폼이 없습니다. 플랫폼 등록을 시작해 주세요.
-                          </td>
-                        </tr>
-                      )}
-                      {rows.map((t) => {
-                        return (
-                          <tr
-                            key={t.platform_template_id}
-                            onClick={() => setSelectedId(t.platform_template_id)}
-                            className={
-                              selected?.platform_template_id === t.platform_template_id
-                                ? "platform-selected"
-                                : ""
-                            }
-                          >
-                            <td className="platform-name-cell">
-                              <button
-                                className="rowbtn"
-                                onClick={() => setSelectedId(t.platform_template_id)}
-                              >
-                                {t.platform_name}
-                              </button>
-                              <small>{t.version}</small>
-                            </td>
-                            <td>{t.industry_name}</td>
-                            <td>{t.merchant_count}개사</td>
-                            <td>
-                              <Chip s={t.status} />
-                            </td>
-                            <td className="platform-row-arrow" aria-hidden="true">
-                              ›
+                      </thead>
+                      <tbody>
+                        {platformListError && (
+                          <tr>
+                            <td colSpan={5} className="empty">
+                              {platformListError}
                             </td>
                           </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
+                        )}
+                        {!rows.length && !platformListError && (
+                          <tr>
+                            <td colSpan={5} className="empty">
+                              등록된 플랫폼이 없습니다. 플랫폼 등록을 시작해 주세요.
+                            </td>
+                          </tr>
+                        )}
+                        {pageRows.map((t) => {
+                          return (
+                            <tr
+                              key={t.platform_template_id}
+                              data-work-attention={templateAttention(t.status)}
+                              onClick={() => setSelectedId(t.platform_template_id)}
+                              className={
+                                selected?.platform_template_id === t.platform_template_id
+                                  ? "platform-selected"
+                                  : ""
+                              }
+                            >
+                              <td className="platform-name-cell">
+                                <button
+                                  className="rowbtn"
+                                  onClick={() => setSelectedId(t.platform_template_id)}
+                                >
+                                  {t.platform_name}
+                                </button>
+                                <small>{t.version}</small>
+                              </td>
+                              <td>{t.industry_name}</td>
+                              <td>{t.merchant_count}개사</td>
+                              <td>
+                                <Chip s={t.status} />
+                              </td>
+                              <td className="platform-row-arrow" aria-hidden="true">
+                                ›
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                  <Pagination
+                    total={rows.length}
+                    page={pagination.page}
+                    pageSize={pagination.pageSize}
+                    onChange={(next) => {
+                      if (next !== pagination.page) setSelectedId(null);
+                      pagination.setPage(next);
+                    }}
+                  />
                 </div>
                 {selected && (
-                  <aside className="platform-preview" aria-label="선택한 플랫폼 상세">
+                  <aside
+                    className="platform-preview"
+                    data-work-attention={templateAttention(selected.status)}
+                    aria-label="선택한 플랫폼 상세"
+                  >
                     <div className="platform-preview-head">
                       <span>플랫폼 상세 정보</span>
                       <button
@@ -262,7 +307,7 @@ export default function Page(state) {
                   </aside>
                 )}
               </div>
-            </div>
+            </section>
           </div>
         </section>
       </>

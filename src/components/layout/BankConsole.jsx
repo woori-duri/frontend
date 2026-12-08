@@ -1,4 +1,9 @@
 /**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 등록된 업종 템플릿 상세와 은행 업무 화면에서 공통 탐색 셸을 사용합니다.
+ */
+/**
  * 담당자: 김수아
  * 날짜: 2026-11-29
  * 기능: 기존 은행 업무 상태와 페이지를 유지하며 목업의 상단 탐색 레이아웃을 조립합니다.
@@ -29,7 +34,7 @@ export default function BankConsole({ state, legacyState }) {
         <BankLogin {...state} />
       </div>
     );
-  const industryEditor = state.page === "industry" && state.view === "edit";
+  const standaloneDraft = state.page === "industry" && state.view === "edit" && !state.edit;
   const sessionState = {
     ...state,
     logout: () => {
@@ -42,9 +47,9 @@ export default function BankConsole({ state, legacyState }) {
   return (
     <div className="bank-console">
       <div
-        className={industryEditor ? "shell industry-template-shell" : "shell bank-workspace-shell"}
+        className={standaloneDraft ? "shell industry-template-shell" : "shell bank-workspace-shell"}
       >
-        {!industryEditor && <BankNavigation state={sessionState} navigateRole={navigateRole} />}
+        {!standaloneDraft && <BankNavigation state={sessionState} navigateRole={navigateRole} />}
         <div className="workspace">
           <main>
             {msg && (

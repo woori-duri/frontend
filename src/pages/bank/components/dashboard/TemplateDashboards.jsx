@@ -1,5 +1,17 @@
 /**
  * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 등록 및 심사 대시보드의 반려와 검토 대기 행을 강조합니다.
+ */
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 등록 담당 대시보드에서 등록 중인 전체 플랫폼을 페이지별로 표시합니다.
+ */
+import Pagination, { PageSizeSelect } from "../../../../components/ui/Pagination.jsx";
+import useListPagination from "../../../../hooks/useListPagination.js";
+/**
+ * 담당자: 최윤하
  * 날짜: 2026-12-07
  * 기능: 공통 오류 표시에서 기존 데이터 조회를 다시 실행하도록 연결합니다.
  */
@@ -38,6 +50,7 @@ function useTemplates() {
 
 export function RegisterDashboard({ navigate }) {
   const { data, error, loading, refreshedAt, reload } = useTemplates();
+  const registering = useListPagination(data?.registering?.length ?? 0, "registering");
   if (!data) return <LoadState loading={loading} error={error} data={data} onRetry={reload} />;
   const { industry: ind, platform: plt } = data;
   const sum = (key) => ind[key] + plt[key];
@@ -161,25 +174,37 @@ export function RegisterDashboard({ navigate }) {
           {data.registering.length === 0 ? (
             <Empty title="등록 중인 플랫폼이 없습니다" />
           ) : (
-            <div className="dash-grid-2" style={{ marginTop: 12 }}>
-              {data.registering.map((p) => (
-                <div key={p.platformId} className="dash-li">
-                  <div>
-                    <b>{p.name}</b> <small style={{ display: "inline" }}>· {p.industryName}</small>
-                    <small>
-                      {p.industryTemplateReady
-                        ? "승인된 업종 템플릿 있음"
-                        : "이 업종은 승인된 업종 템플릿이 아직 없음"}
-                    </small>
+            <>
+              <div className="list-page-tools">
+                <PageSizeSelect value={registering.pageSize} onChange={registering.setPageSize} />
+              </div>
+              <div className="dash-grid-2" style={{ marginTop: 12 }}>
+                {data.registering.slice(registering.start, registering.end).map((p) => (
+                  <div key={p.platformId} className="dash-li">
+                    <div>
+                      <b>{p.name}</b>{" "}
+                      <small style={{ display: "inline" }}>· {p.industryName}</small>
+                      <small>
+                        {p.industryTemplateReady
+                          ? "승인된 업종 템플릿 있음"
+                          : "이 업종은 승인된 업종 템플릿이 아직 없음"}
+                      </small>
+                    </div>
+                    <div className="right">
+                      <span className="status status-orange">등록 초안</span>
+                      <br />
+                      <LinkText onClick={() => navigate("플랫폼 관리")}>이어서 하기</LinkText>
+                    </div>
                   </div>
-                  <div className="right">
-                    <span className="status status-orange">등록 초안</span>
-                    <br />
-                    <LinkText onClick={() => navigate("플랫폼 관리")}>이어서 하기</LinkText>
-                  </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+              <Pagination
+                total={data.registering.length}
+                page={registering.page}
+                pageSize={registering.pageSize}
+                onChange={registering.setPage}
+              />
+            </>
           )}
         </Card>
         <IndustryTable industries={data.industries} navigate={navigate} />
@@ -203,7 +228,7 @@ export function RegisterDashboard({ navigate }) {
               </thead>
               <tbody>
                 {data.rejected.map((r) => (
-                  <tr key={`${r.kind}-${r.templateId}`}>
+                  <tr key={`${r.kind}-${r.templateId}`} data-work-attention="error">
                     <td>{KIND[r.kind]}</td>
                     <td>
                       <b>{r.target}</b>
@@ -406,7 +431,7 @@ export function ApproverDashboard({ navigate }) {
               </thead>
               <tbody>
                 {data.inReview.map((r) => (
-                  <tr key={`${r.kind}-${r.templateId}`}>
+                  <tr key={`${r.kind}-${r.templateId}`} data-work-attention="warning">
                     <td>{KIND[r.kind]}</td>
                     <td>
                       <b>{r.target}</b>

@@ -1,4 +1,9 @@
 /**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 기존 상태 문구에 호출자가 지정한 업무 상태 배지 색상을 적용합니다.
+ */
+/**
  * 담당자: 김다윤
  * 날짜: 2026-11-24
  * 기능: 은행 콘솔의 버튼·입력·상태·표시용 공통 UI를 제공합니다.
@@ -16,8 +21,9 @@ export const status = {
   ACTIVE: "사용 중",
   SUSPENDED: "중지",
 };
-const Chip = ({ s }) => (
+const Chip = ({ s, tone }) => (
   <span
+    data-work-badge={tone}
     className={
       "chip " +
       (["ACTIVE", "APPROVED"].includes(s)

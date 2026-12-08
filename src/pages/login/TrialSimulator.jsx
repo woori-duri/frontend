@@ -1,4 +1,9 @@
 /**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 공개 체험의 금액 표에 공통 숫자 열 정렬을 적용합니다.
+ */
+/**
  * 담당자: 김다윤
  * 날짜: 2026-12-06
  * 기능: 기존 화면의 API 요청에 공통 서버 주소와 인증 쿠키 전달 설정을 적용합니다.
@@ -621,23 +626,23 @@ function Result({ result, look }) {
                     <thead>
                       <tr>
                         <th>받는 곳</th>
-                        <th>금액</th>
+                        <th className="num">금액</th>
                       </tr>
                     </thead>
                     <tbody>
                       <tr>
                         <td>입점사 판매대금</td>
-                        <td>
+                        <td className="num">
                           <b>{num(example.sellerAmount)}원</b>
                         </td>
                       </tr>
                       <tr>
                         <td>플랫폼 수수료 ({rule.feeRate}%)</td>
-                        <td>{num(example.platformFee)}원</td>
+                        <td className="num">{num(example.platformFee)}원</td>
                       </tr>
                       <tr>
                         <td>PG 수수료</td>
-                        <td>{num(example.pgFee)}원</td>
+                        <td className="num">{num(example.pgFee)}원</td>
                       </tr>
                     </tbody>
                   </table>
@@ -669,7 +674,7 @@ function Result({ result, look }) {
                   <th>주문</th>
                   <th>이용일</th>
                   <th>지급일</th>
-                  <th>입점사 지급</th>
+                  <th className="num">입점사 지급</th>
                   <th>상태</th>
                 </tr>
               </thead>
@@ -683,7 +688,7 @@ function Result({ result, look }) {
                       <td>{r.orderId}</td>
                       <td>{md(r.completedDate)}</td>
                       <td>{md(r.payoutDate)}</td>
-                      <td>
+                      <td className="num">
                         {r.payoutDate ? num(r.sellerAmount) : r.status === "REFUNDED" ? "0" : "—"}
                       </td>
                       <td>

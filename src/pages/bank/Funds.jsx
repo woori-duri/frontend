@@ -1,5 +1,20 @@
 /**
  * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 계좌 목록에서 기존 동결 상태를 확인 필요 색으로 표시합니다.
+ */
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 서버 페이지네이션으로 계좌 목록과 선택한 계좌의 거래 원장을 표시합니다.
+ */
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 서버 페이지네이션으로 계좌 목록을 조회하고 선택한 계좌의 거래 원장을 표시합니다.
+ */
+/**
+ * 담당자: 최윤하
  * 날짜: 2026-12-07
  * 기능: 건수와 금액 열에 공통 숫자 정렬을 적용합니다.
  */
@@ -14,11 +29,13 @@ import { apiFetch } from "@/utils/api.js";
  * 날짜: 2026-12-06
  * 기능: 모의 자금관리 화면에서 PG 누적 입금·보관 중 재원·지급 완료·환불 완료 카드와 계좌 목록, 계좌별 거래 원장을 보여 줍니다.
  */
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { money } from "../../utils/format.js";
 import Status from "../../components/ui/Status.jsx";
-import Button from "../../components/ui/Button.jsx";
 import Panel from "../../components/ui/Panel.jsx";
+import useServerPagination from "../../hooks/useServerPagination.js";
+import Pagination, { PageSizeSelect } from "../../components/ui/Pagination.jsx";
+import { DEFAULT_PAGE_SIZE, lastPageIndex } from "../../utils/pagination.js";
 
 const TYPES = {
   FUND: "재원 계좌",
@@ -28,8 +45,6 @@ const TYPES = {
   PG_RETURN: "PG 반환 계좌",
 };
 const ACCOUNT_STATUS = { ACTIVE: "정상", FROZEN: "동결", CLOSED: "해지" };
-const PAGE = 20;
-const LEDGER_PAGE = 50;
 
 const won = (amount) => money(Math.round(Number(amount ?? 0)));
 const time = (value) =>
@@ -95,8 +110,8 @@ function fundCards(summary, refunds) {
   ];
 }
 
-async function getJson(url) {
-  const response = await apiFetch(url, {});
+async function getJson(url, signal) {
+  const response = await apiFetch(url, { signal });
   const result = await response.json().catch(() => ({}));
   if (!response.ok) {
     if (response.status === 403) throw new Error("정산 담당자만 조회할 수 있습니다.");
@@ -108,51 +123,54 @@ async function getJson(url) {
 function Funds() {
   const [type, setType] = useState("FUND");
   const [page, setPage] = useState(0);
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const [accounts, setAccounts] = useState({ items: [], total: 0, summary: [] });
   const [refunds, setRefunds] = useState(null);
   const [selected, setSelected] = useState(null);
-  const [ledger, setLedger] = useState({ items: [], total: 0, page: 0 });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const accountQuery = `${type}:${page}:${pageSize}`;
+  const accountRows = accounts.queryKey === accountQuery ? accounts.items : [];
 
   /**
-   * 담당자: 최종관
-   * 날짜: 2026-12-05
-   * 기능: 고른 종류의 계좌 목록과 종류별 잔액 합계를 계정계 API에서 불러옵니다.
+   * 담당자: 최윤하
+   * 날짜: 2026-12-08
+   * 기능: 선택한 종류와 페이지 크기로 계좌를 조회하고 응답 범위를 벗어난 페이지를 보정합니다.
    */
-  async function loadAccounts() {
+  async function loadAccounts(signal) {
     setLoading(true);
     setError("");
     try {
-      const query = new URLSearchParams({ page: String(page), size: String(PAGE) });
+      const query = new URLSearchParams({ page: String(page), size: String(pageSize) });
       if (type !== "all") query.set("owner_type", type);
-      setAccounts(await getJson(`/api/core/accounts?${query}`));
+      const result = await getJson(`/api/core/accounts?${query}`, signal);
+      if (signal.aborted) return;
+      const last = lastPageIndex(result.total, pageSize);
+      if (page > last) {
+        setPage(last);
+        return;
+      }
+      setAccounts({ ...result, queryKey: accountQuery });
     } catch (cause) {
-      setError(cause.message);
+      if (!signal.aborted) setError(cause.message);
     } finally {
-      setLoading(false);
+      if (!signal.aborted) setLoading(false);
     }
   }
 
-  async function loadLedger(account, ledgerPage = 0) {
-    setError("");
-    try {
-      const result = await getJson(
-        `/api/core/accounts/${account.account_id}/ledger-entries?page=${ledgerPage}&size=${LEDGER_PAGE}`,
-      );
-      setLedger((prev) => ({
-        items: ledgerPage === 0 ? result.items : [...prev.items, ...result.items],
-        total: result.total,
-        page: ledgerPage,
-      }));
-    } catch (cause) {
-      setError(cause.message);
-    }
-  }
+  const accountId = selected?.account_id;
+  const loadLedger = useCallback(
+    (page, size, signal) =>
+      getJson(`/api/core/accounts/${accountId}/ledger-entries?page=${page}&size=${size}`, signal),
+    [accountId],
+  );
+  const ledger = useServerPagination(accountId, loadLedger, selected);
 
   useEffect(() => {
-    loadAccounts();
-  }, [type, page]);
+    const request = new AbortController();
+    loadAccounts(request.signal);
+    return () => request.abort();
+  }, [type, page, pageSize]);
 
   useEffect(() => {
     // 카드 하나만 쓰는 값이라 실패해도 화면 전체 오류로 띄우지 않고 카드에 안내한다.
@@ -160,12 +178,6 @@ function Funds() {
       .then(setRefunds)
       .catch(() => setRefunds(null));
   }, []);
-
-  useEffect(() => {
-    if (selected) loadLedger(selected, 0);
-  }, [selected]);
-
-  const lastPage = Math.max(0, Math.ceil(accounts.total / PAGE) - 1);
 
   return (
     <div className="bank-funds">
@@ -201,21 +213,33 @@ function Funds() {
         className="funds-section"
         title="계좌 목록"
         action={
-          <select
-            value={type}
-            onChange={(e) => {
-              setType(e.target.value);
-              setPage(0);
-              setSelected(null);
-            }}
-          >
-            <option value="all">종류 전체</option>
-            {Object.entries(TYPES).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
+          <div className="funds-list-tools">
+            <select
+              aria-label="계좌 종류"
+              disabled={loading}
+              value={type}
+              onChange={(e) => {
+                setType(e.target.value);
+                setPage(0);
+                setSelected(null);
+              }}
+            >
+              <option value="all">종류 전체</option>
+              {Object.entries(TYPES).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+            <PageSizeSelect
+              value={pageSize}
+              disabled={loading}
+              onChange={(size) => {
+                setPage(0);
+                setPageSize(size);
+              }}
+            />
+          </div>
         }
       >
         <div className="table-wrap operations-table">
@@ -232,8 +256,16 @@ function Funds() {
               </tr>
             </thead>
             <tbody>
-              {accounts.items.map((a) => (
-                <tr key={a.account_id} className="table-row-action" onClick={() => setSelected(a)}>
+              {accountRows.map((a) => (
+                <tr
+                  key={a.account_id}
+                  data-work-attention={a.status === "FROZEN" ? "warning" : undefined}
+                  className={`table-row-action${selected?.account_id === a.account_id ? " funds-account-selected" : ""}`}
+                  onClick={() => {
+                    if (selected === a) return;
+                    setSelected(a);
+                  }}
+                >
                   <td>
                     <b>{a.holder_name}</b>
                     <small>
@@ -247,12 +279,22 @@ function Funds() {
                   <td className="num">{won(a.held_balance)}</td>
                   <td className="num">{won(Number(a.balance) - Number(a.held_balance))}</td>
                   <td>
-                    <Status>{ACCOUNT_STATUS[a.status] ?? a.status}</Status>
+                    <Status
+                      tone={
+                        a.status === "FROZEN"
+                          ? "orange"
+                          : a.status === "CLOSED"
+                            ? "neutral"
+                            : undefined
+                      }
+                    >
+                      {ACCOUNT_STATUS[a.status] ?? a.status}
+                    </Status>
                   </td>
                   <td>{time(a.updated_at)}</td>
                 </tr>
               ))}
-              {!accounts.items.length && (
+              {!accountRows.length && (
                 <tr>
                   <td colSpan={7} className="muted">
                     {loading ? "불러오는 중…" : "계좌가 없습니다."}
@@ -262,37 +304,38 @@ function Funds() {
             </tbody>
           </table>
         </div>
-        {accounts.total > PAGE && (
-          <div className="button-row operations-more">
-            <Button
-              variant="ghost"
-              disabled={page === 0 || loading}
-              onClick={() => setPage(page - 1)}
-            >
-              이전
-            </Button>
-            <span className="muted">
-              {page + 1} / {lastPage + 1}
-            </span>
-            <Button
-              variant="ghost"
-              disabled={page >= lastPage || loading}
-              onClick={() => setPage(page + 1)}
-            >
-              다음
-            </Button>
-          </div>
-        )}
+        <Pagination
+          total={accounts.total}
+          page={page}
+          pageSize={pageSize}
+          itemCount={accountRows.length}
+          onChange={setPage}
+          disabled={loading}
+        />
       </Panel>
 
       <Panel
         className="funds-section"
         title={selected ? `거래 원장 · ${selected.holder_name}` : "거래 원장"}
+        action={
+          selected && (
+            <PageSizeSelect
+              value={ledger.pageSize}
+              onChange={ledger.setPageSize}
+              disabled={ledger.loading}
+            />
+          )
+        }
       >
         {!selected ? (
           <p className="muted">위 계좌 목록에서 계좌를 선택하면 입금·출금 원장이 나옵니다.</p>
         ) : (
           <>
+            {ledger.error && (
+              <p className="notice orange" role="alert">
+                {ledger.error}
+              </p>
+            )}
             <div className="table-wrap">
               <table>
                 <thead>
@@ -326,20 +369,19 @@ function Funds() {
                   {!ledger.items.length && (
                     <tr>
                       <td colSpan={5} className="muted">
-                        거래 기록이 없습니다.
+                        {ledger.loading ? "불러오는 중…" : "거래 기록이 없습니다."}
                       </td>
                     </tr>
                   )}
                 </tbody>
               </table>
             </div>
-            {ledger.items.length < ledger.total && (
-              <div className="button-row operations-more">
-                <Button variant="ghost" onClick={() => loadLedger(selected, ledger.page + 1)}>
-                  더 보기 ({ledger.items.length} / {ledger.total})
-                </Button>
-              </div>
-            )}
+            <Pagination
+              {...ledger}
+              onChange={ledger.setPage}
+              itemCount={ledger.items.length}
+              disabled={ledger.loading}
+            />
           </>
         )}
       </Panel>

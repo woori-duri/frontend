@@ -1,5 +1,10 @@
 /**
  * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 업무 콘텐츠 전환 탭을 하단 강조선으로 표시하고 보조 필터 탭의 밀도를 유지합니다.
+ */
+/**
+ * 담당자: 최윤하
  * 날짜: 2026-12-07
  * 기능: 모든 업무 화면의 내부 탭을 크기가 내용에 맞는 segmented control로 표시합니다.
  */
@@ -69,4 +74,33 @@
     overflow-x: auto;
     scrollbar-width: thin;
   }
+}
+
+.ui-tabs--primary,
+.platform-detail-tabs,
+.activity-panel > .ui-tabs {
+  gap: var(--space-3);
+  padding: 0 0 1px;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+}
+:is(.ui-tabs--primary, .platform-detail-tabs, .activity-panel > .ui-tabs) > button,
+:is(.ui-tabs--primary, .platform-detail-tabs, .activity-panel > .ui-tabs)
+  > button[aria-selected="true"] {
+  min-height: 40px;
+  padding-inline: var(--space-3);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+:is(.ui-tabs--primary, .platform-detail-tabs, .activity-panel > .ui-tabs)
+  > button[aria-selected="true"] {
+  border-bottom-color: var(--primary);
+}
+:is(.ui-tabs--primary, .platform-detail-tabs, .activity-panel > .ui-tabs)
+  > button[aria-selected="true"]:hover {
+  background: var(--primary-light);
 }

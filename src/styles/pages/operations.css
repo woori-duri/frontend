@@ -1,3 +1,13 @@
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 핵심 시연 헤더, 정산 단계별 상태와 실시간 로그 요약을 표시합니다.
+ */
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 정산 운영의 시연, 로그, 정산 현황 및 문제 유형별 화면 스타일을 적용합니다.
+ */
 .filter-bar {
   display: flex;
   gap: 8px;
@@ -181,8 +191,8 @@
 }
 .daily-steps {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: var(--space-4);
   margin-bottom: 12px;
 }
 .daily-step {
@@ -384,10 +394,13 @@ tr.operations-group-start td {
     opacity: 0.3;
   }
 }
+.activity-panel > .ui-tabs + .activity-totals {
+  margin-block-start: var(--space-4);
+}
 .activity-totals {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: var(--space-4);
   margin-bottom: 12px;
 }
 .activity-totals div {
@@ -461,7 +474,6 @@ tr.operations-group-start td {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
-
 
 /* 담당자: 최종관 / 날짜: 2026-12-07 / 기능: 실시간 처리 로그의 단계별 탭, 시각·단계가 붙은 한 줄 로그와 새 줄의 글자가 빠르게 깜빡이는 모양 */
 .activity-tabs {
@@ -562,10 +574,11 @@ tr.operations-group-start td {
 }
 .demo-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 12px;
+  margin-bottom: var(--space-4);
   padding: 10px 14px;
   border: 1px solid #d8cffc;
   border-radius: 8px;
@@ -573,6 +586,7 @@ tr.operations-group-start td {
 }
 .demo-bar > div {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: 8px;
 }
@@ -619,14 +633,23 @@ tr.operations-group-start td {
 .daily-step.active {
   border: 1.5px solid #6d4ce8;
   background: #faf8ff;
-  box-shadow: 0 0 0 3px #6d4ce826, 0 4px 14px #6d4ce81f;
+  box-shadow:
+    0 0 0 3px #6d4ce826,
+    0 4px 14px #6d4ce81f;
 }
 .daily-step.blink {
   animation: demo-step-blink 0.75s ease-in-out infinite;
 }
 @keyframes demo-step-blink {
-  0%, 100% { border-color: var(--line); box-shadow: none; }
-  50% { border-color: #6d4ce8; box-shadow: 0 0 0 3px #6d4ce833; }
+  0%,
+  100% {
+    border-color: var(--line);
+    box-shadow: none;
+  }
+  50% {
+    border-color: #6d4ce8;
+    box-shadow: 0 0 0 3px #6d4ce833;
+  }
 }
 .daily-step:not(.active):not(.done):not(.blink) {
   opacity: 0.7;
@@ -640,13 +663,18 @@ tr.operations-group-start td {
   border-radius: 50%;
   animation: demo-spin 0.8s linear infinite;
 }
+.daily-step.active > div {
+  padding-inline-end: 24px;
+}
 .daily-step .demo-spinner {
   position: absolute;
-  top: 10px;
-  right: 10px;
+  inset-block-start: 12px;
+  inset-inline-end: 12px;
 }
 @keyframes demo-spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .daily-step.blink,
@@ -694,4 +722,615 @@ tr.operations-group-start td {
   color: var(--muted);
   background-color: #f6f8fb;
   cursor: default;
+}
+
+/* 정산 운영 전용 화면 구성 */
+.bank-console .settlement-operations {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-6);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.bank-console .settlement-operations .panel {
+  min-width: 0;
+  margin: 0;
+}
+.bank-console .settlement-operations > .panel + .panel {
+  margin-block-start: 0;
+}
+.bank-console .settlement-operations .panel-title h3,
+.operations-toggle .operations-date {
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--text);
+}
+.bank-console .settlement-operations .panel.demo-panel {
+  padding: 0 0 var(--space-5);
+  background: var(--surface);
+  border-color: var(--border);
+}
+.bank-console .settlement-operations .demo-panel .panel-title {
+  padding: var(--space-4) var(--space-5);
+  margin-bottom: var(--space-4);
+  border-bottom: 1px solid var(--border);
+  border-radius: 9px 9px 0 0;
+  background: var(--primary-light);
+}
+.settlement-operations .demo-panel > :not(.panel-title) {
+  margin-inline: var(--space-5);
+}
+.settlement-operations .demo-description {
+  margin: 0 0 var(--space-4);
+  color: var(--text-muted);
+}
+.settlement-operations .demo-bar {
+  padding: 0 0 var(--space-5);
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+}
+.settlement-operations .demo-bar > div {
+  align-items: center;
+}
+.settlement-operations .demo-bar b {
+  font-size: 20px;
+  color: var(--text);
+}
+.settlement-operations .demo-bar small,
+.settlement-operations .demo-trade-day,
+.settlement-operations .demo-day-state,
+.settlement-operations .daily-step-state {
+  font-size: 13px;
+}
+.bank-console .settlement-operations .demo-panel .button-primary:not(:disabled) {
+  min-height: 42px;
+  background: var(--primary);
+  border-color: var(--primary);
+  color: white;
+  box-shadow: none;
+}
+.bank-console .settlement-operations .demo-panel .button-primary:hover:not(:disabled) {
+  background: var(--primary-hover, #00558d);
+}
+.settlement-operations .demo-trade-day {
+  color: var(--text-muted);
+}
+.settlement-operations :is(.demo-day-state, .daily-step-state).active,
+.settlement-operations .daily-step-state.blink {
+  color: var(--primary);
+}
+.settlement-operations .daily-steps {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.settlement-operations .daily-step {
+  gap: var(--space-3);
+  justify-content: flex-start;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  opacity: 1;
+}
+.settlement-operations .daily-step:not(.active):not(.done):not(.blink) {
+  opacity: 1;
+}
+.settlement-operations .daily-step:is(.active, .done, .blink) {
+  background: transparent;
+  box-shadow: none;
+  animation: none;
+}
+.settlement-operations .daily-step.active > div {
+  padding: 0;
+}
+.settlement-operations .daily-step .demo-spinner {
+  position: static;
+  width: 14px;
+  height: 14px;
+}
+.settlement-operations .demo-step-marker {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+@media (min-width: 1101px) {
+  .settlement-operations .daily-step:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 16px;
+    inset-inline-start: 64px;
+    inset-inline-end: 0;
+    border-top: 1px solid var(--border-control);
+  }
+}
+.settlement-operations .daily-step b {
+  font-size: 16px;
+}
+.settlement-operations .daily-step small {
+  margin-top: var(--space-2);
+  font-size: 14px;
+}
+.settlement-operations .daily-step :is(.daily-step-detail, p) {
+  margin-top: var(--space-2);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.settlement-operations .demo-spinner {
+  border-color: #c9dbef;
+  border-top-color: var(--primary);
+}
+.settlement-operations .activity-actions {
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.settlement-operations :is(.activity-live, .day-picker > span, .day-picker select) {
+  font-size: 13px;
+}
+.settlement-operations .activity-panel .ui-tabs button {
+  font-size: 13px;
+}
+.settlement-operations .activity-live.busy i {
+  background: var(--primary);
+}
+.settlement-operations .activity-totals {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  margin-block-end: var(--space-4);
+  padding-block: var(--space-4);
+  border-block: 1px solid var(--border);
+}
+.settlement-operations .activity-totals > div {
+  min-width: 0;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.settlement-operations .activity-totals > div + div {
+  border-inline-start: 1px solid var(--border);
+}
+.settlement-operations .activity-totals span,
+.settlement-operations .activity-totals small {
+  font-size: 13px;
+}
+.settlement-operations .activity-totals b {
+  margin-block: var(--space-2);
+  color: var(--text);
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.settlement-operations .activity-panel > .notice {
+  margin-block-end: var(--space-4);
+}
+.settlement-operations .activity-log li {
+  grid-template-columns: 64px minmax(100px, 1fr) minmax(52px, auto) minmax(110px, 2fr) minmax(
+      60px,
+      auto
+    ) minmax(100px, 1fr);
+  padding: var(--space-3);
+  font-size: 13px;
+}
+.settlement-operations .activity-step,
+.settlement-operations .activity-amount,
+.settlement-operations .activity-count {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.settlement-operations .activity-step {
+  overflow: visible;
+}
+.settlement-operations .activity-group {
+  font-size: 12px;
+  padding-inline: 6px;
+}
+.settlement-operations .activity-log li.activity-empty {
+  padding: var(--space-4);
+}
+.settlement-operations .operations-overview {
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.settlement-operations .operations-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px var(--space-4);
+  width: 100%;
+  min-height: 68px;
+  margin: 0;
+  padding: var(--space-3) var(--space-5);
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  text-align: left;
+}
+.settlement-operations .operations-toggle:hover {
+  background: var(--surface-muted);
+}
+.settlement-operations .operations-toggle .operations-date {
+  margin: 0;
+  white-space: normal;
+}
+.settlement-operations .operations-toggle-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+  color: var(--primary);
+  font-size: 13px;
+}
+.settlement-operations .operations-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.settlement-operations .operations-overview-body {
+  min-width: 0;
+  padding: var(--space-5);
+  border-top: 1px solid var(--border);
+}
+.settlement-operations .operations-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+.settlement-operations .operations-search {
+  position: relative;
+  flex: 0 1 340px;
+  min-width: min(100%, 240px);
+}
+.settlement-operations .operations-search svg {
+  position: absolute;
+  inset-inline-start: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+.bank-console .settlement-operations .operations-search input {
+  width: 100%;
+  padding-inline-start: 38px;
+}
+.bank-console .settlement-operations .operations-toolbar select {
+  width: min(100%, 190px);
+}
+.bank-console .settlement-operations .operations-toolbar :is(input, select, button) {
+  min-height: 40px;
+}
+.settlement-operations .operations-toolbar button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.settlement-operations .operations-toggle .operations-date {
+  font-size: 18px;
+}
+.bank-console .settlement-operations .operations-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  margin: 0 0 var(--space-6);
+  border-block: 1px solid var(--border);
+}
+.bank-console .settlement-operations .operations-stats .stat-card {
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-4);
+  border: 0;
+  border-radius: 0;
+}
+.bank-console .settlement-operations .operations-stats .stat-card + .stat-card {
+  border-inline-start: 1px solid var(--border);
+}
+.bank-console .settlement-operations .operations-stats .stat-copy strong {
+  font-size: 26px;
+}
+.bank-console .settlement-operations .operations-stats .stat-card.active,
+.bank-console .settlement-operations .operations-stats .stat-card:hover {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+.settlement-operations .operations-results {
+  min-width: 0;
+}
+.settlement-operations .operations-results h3 {
+  margin: 0 0 var(--space-3);
+  font-size: 17px;
+  font-weight: 700;
+}
+.settlement-operations .operations-guide {
+  margin-bottom: var(--space-4);
+  font-size: 13px;
+}
+.settlement-operations .operations-results .operations-table {
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.settlement-operations .operations-results td.num {
+  white-space: nowrap;
+}
+.settlement-operations .operations-overview-body > .panel {
+  border: 0;
+  padding: 0;
+}
+.settlement-operations .issue-row-title {
+  margin-block: var(--space-4) var(--space-3);
+  font-size: 14px;
+}
+.settlement-operations .issue-types {
+  gap: var(--space-3);
+}
+.settlement-operations .issue-type {
+  padding: var(--space-4);
+}
+.settlement-operations .issue-type small {
+  font-size: 13px;
+}
+.settlement-operations .issue-type b {
+  font-size: 20px;
+}
+.settlement-operations .issue-types + .section-title-row,
+.settlement-operations .section-title-row + .table-wrap {
+  margin-block-start: var(--space-4);
+}
+@media (max-width: 1100px) {
+  .settlement-operations .activity-totals > div {
+    padding-block: var(--space-2);
+  }
+  .settlement-operations .activity-totals > div:nth-child(odd),
+  .bank-console .settlement-operations .operations-stats .stat-card:nth-child(odd) {
+    border-inline-start: 0;
+  }
+  .settlement-operations .activity-totals > div:nth-child(n + 3),
+  .bank-console .settlement-operations .operations-stats .stat-card:nth-child(n + 3) {
+    border-top: 1px solid var(--border);
+  }
+  .settlement-operations :is(.daily-steps, .activity-totals),
+  .bank-console .settlement-operations .operations-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 720px) {
+  .settlement-operations .activity-log li {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 520px) {
+  .settlement-operations .activity-totals > div + div,
+  .bank-console .settlement-operations .operations-stats .stat-card + .stat-card {
+    border-inline-start: 0;
+    border-top: 1px solid var(--border);
+  }
+  .settlement-operations :is(.daily-steps, .activity-totals),
+  .bank-console .settlement-operations .operations-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.bank-console .settlement-operations .demo-panel .panel-title {
+  min-height: 80px;
+  padding: var(--space-4) var(--space-5);
+  border: 0;
+  background: #005a94;
+}
+.bank-console .settlement-operations .demo-panel .panel-title h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: white;
+}
+.settlement-operations .demo-heading-copy {
+  display: grid;
+  gap: var(--space-1);
+}
+.settlement-operations .demo-workflow-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgb(255 255 255 / 42%);
+  border-radius: 8px;
+}
+.settlement-operations .demo-panel .panel-title .muted,
+.settlement-operations .demo-heading-copy .demo-description {
+  margin: 0;
+  color: #e6f4ff;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.settlement-operations .demo-bar b {
+  font-size: 22px;
+}
+.settlement-operations .daily-step {
+  justify-content: space-between;
+}
+.settlement-operations .demo-step-number {
+  display: block;
+  width: auto;
+  height: auto;
+  margin-bottom: 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+.settlement-operations .demo-step-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 8px;
+  background: var(--surface-muted);
+  color: var(--text-muted);
+}
+.settlement-operations .daily-step:is(.active, .blink) .demo-step-icon,
+.settlement-operations .daily-step:is(.active, .blink) .daily-step-state {
+  background: var(--primary-light);
+  color: var(--primary);
+}
+.settlement-operations .daily-step.done .demo-step-icon,
+.settlement-operations .daily-step.done .daily-step-state {
+  background: var(--success-light);
+  color: var(--success-text);
+}
+.settlement-operations .daily-step.failed .demo-step-icon,
+.settlement-operations .daily-step.failed .daily-step-state {
+  background: var(--error-light);
+  color: var(--error-text);
+}
+.settlement-operations .daily-step-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px var(--space-2);
+  border-radius: 6px;
+  background: var(--surface-muted);
+  color: var(--text-muted);
+}
+.settlement-operations .daily-step small {
+  color: var(--text);
+  font-weight: 600;
+}
+.settlement-operations .activity-totals {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #f4f7fb;
+}
+.settlement-operations .activity-totals b {
+  font-size: 24px;
+}
+.settlement-operations .activity-panel .panel-title {
+  align-items: center;
+  row-gap: var(--space-3);
+}
+@media (min-width: 1101px) {
+  .settlement-operations .daily-step:not(:last-child)::after {
+    top: 23px;
+    inset-inline-start: 74px;
+  }
+  .settlement-operations .daily-step.done:not(:last-child)::after {
+    border-color: var(--success);
+  }
+  .settlement-operations .daily-step:is(.active, .blink):not(:last-child)::after {
+    border-color: var(--primary);
+  }
+  .settlement-operations .daily-step.failed:not(:last-child)::after {
+    border-color: var(--error);
+  }
+}
+
+.settlement-operations .activity-live.failed {
+  color: var(--error-text);
+}
+.settlement-operations .activity-live.failed i {
+  background: var(--error);
+}
+
+.bank-console .settlement-operations > .head {
+  margin: 0;
+}
+.settlement-operations .simulation-badge {
+  display: inline-block;
+  margin-inline-start: var(--space-2);
+  padding: 4px var(--space-2);
+  border-radius: 6px;
+  background: var(--primary-light);
+  color: var(--primary);
+  font: 600 13px / 1.45 var(--font-ui);
+  vertical-align: middle;
+  letter-spacing: normal;
+}
+.settlement-operations .simulation-context {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: 8px;
+  background: var(--primary-light);
+  color: #17476b;
+}
+.settlement-operations .simulation-context svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--primary);
+}
+.settlement-operations .simulation-context p {
+  margin: 0;
+}
+.settlement-operations .demo-panel .panel-title .muted {
+  text-align: end;
+}
+.settlement-operations .daily-step {
+  display: grid;
+  grid-row: span 5;
+  grid-template-rows: subgrid;
+  justify-content: stretch;
+  gap: var(--space-2);
+}
+.settlement-operations .daily-step .demo-step-marker {
+  margin: 0;
+}
+.settlement-operations .daily-step .demo-step-description {
+  min-width: 0;
+}
+.settlement-operations .daily-step .demo-step-result {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.settlement-operations .daily-step .daily-step-state {
+  justify-self: start;
+  align-self: end;
+}
+.settlement-operations .operations-section-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.settlement-operations .operations-section-heading svg {
+  color: var(--primary);
+}
+.settlement-operations .activity-log li.activity-empty {
+  padding: var(--space-5);
+  background: var(--surface-muted);
+  text-align: center;
+}
+.settlement-operations .issue-types-daily {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+.settlement-operations .issue-types-unresolved {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+}
+.settlement-operations .issue-row-separator {
+  margin-block-start: var(--space-6);
+  padding-block-start: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+.settlement-operations .issue-type small {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.settlement-operations .issue-type small svg {
+  flex: none;
+  color: var(--work-attention-text);
+}
+@media (max-width: 790px) {
+  .settlement-operations .demo-panel .panel-title .muted {
+    text-align: start;
+  }
 }

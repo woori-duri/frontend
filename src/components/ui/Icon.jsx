@@ -1,7 +1,17 @@
 /**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
- * 기능: 공통 업무 탐색, 계정 동작과 금융 AI 질문에 아웃라인 아이콘을 제공합니다.
+ * 기능: 공통 탐색뿐 아니라 업무 흐름, 정보 및 로그 제목에 사용하는 아이콘을 제공합니다.
+ */
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 업무 단계와 페이지 이동에 사용하는 공통 아웃라인 아이콘을 제공합니다.
+ */
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-07
+ * 기능: 공통 업무 탐색과 계정 동작에 아웃라인 아이콘을 제공합니다.
  */
 function Icon({ name, size = 18 }) {
   const paths = {
@@ -59,6 +69,20 @@ function Icon({ name, size = 18 }) {
         <path d="M6 16h12l-2-3V9a4 4 0 0 0-8 0v4zM10 20h4" />
       </>
     ),
+    "chevrons-right": <path d="m6 6 6 6-6 6m6-12 6 6-6 6" />,
+    workflow: <path d="M3 4h6v6H3zM15 14h6v6h-6zM6 10v7h9m-3-3 3 3-3 3" />,
+    "credit-card": <path d="M3 5h18v14H3zM3 10h18m-14 5h4" />,
+    database: (
+      <>
+        <ellipse cx="12" cy="5" rx="8" ry="3" />
+        <path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0" />
+      </>
+    ),
+    calculator: <path d="M5 3h14v18H5zM8 7h8m-8 5h1m3 0h1m3 0h1m-9 4h1m3 0h1m3 0h1" />,
+    play: <path d="m8 5 12 7-12 7z" />,
+    info: <path d="M12 11v5m0-8h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z" />,
+    activity: <path d="M3 12h4l3-7 4 14 3-7h4" />,
+    alert: <path d="M12 8v5m0 3h.01M12 3 2 21h20z" />,
     chevron: <path d="m9 6 6 6-6 6" />,
     sparkles: (
       <path d="M10 3l2.2 6.8L19 12l-6.8 2.2L10 21l-2.2-6.8L1 12l6.8-2.2L10 3ZM19 3v6m-3-3h6m-3 10v4m-2-2h4" />

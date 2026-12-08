@@ -1,4 +1,23 @@
 /**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 문제 유형별 상세 금액과 서울 시간 기준의 로그 시각을 표시합니다.
+ */
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 선택한 정산일 결과와 미해결 누적 문제를 외형으로 구분합니다.
+ */
+import { issueAttention } from "../../../../utils/bankAttention.js";
+import Icon from "../../../../components/ui/Icon.jsx";
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 선택한 문제 유형과 송금 내역을 서버 페이지 단위로 표시합니다.
+ */
+import Pagination, { PageSizeSelect } from "../../../../components/ui/Pagination.jsx";
+import useServerPagination from "../../../../hooks/useServerPagination.js";
+/**
  * 담당자: 김다윤
  * 날짜: 2026-12-06
  * 기능: 기존 화면의 API 요청에 공통 서버 주소와 인증 쿠키 전달 설정을 적용합니다.
@@ -10,8 +29,7 @@ import { apiFetch } from "@/utils/api.js";
  * 기능: 정산 운영 화면에서 제목 옆 조회 날짜로 정산일(예: 12월 2일 정산 (12/1 거래분))을 고르게 하고, 정상 지급·환불 완료·지급일 대기·이용 전·환불 대기·대사 불일치·계좌 오류·응답 단절·일부 지급 실패 등 유형별 실제 건수를 보여 주고, 유형을 누르면 해당 건 목록(환불은 실제 환불 완료 시각 포함)을 보여 줍니다.
  *       정상 지급·환불 완료는 고른 날짜의 ④ 지급 실행 구간에 끝난 건만(일별), 나머지 대기·문제는 지금까지 쌓인 미해결 건(누적)으로 나눠 보여 줍니다.
  */
-import { useEffect, useRef, useState } from "react";
-import Button from "../../../../components/ui/Button.jsx";
+import { useCallback, useEffect, useRef, useState } from "react";
 import DayPicker from "./DayPicker.jsx";
 import { settleLabel, viewLabel } from "./settleDay.js";
 import Panel from "../../../../components/ui/Panel.jsx";
@@ -39,20 +57,6 @@ const ORDER = [
   "TRANSFER_PENDING",
   "TRANSFER_FAILED",
 ];
-/** 기다리거나 처리 차례를 기다리는 유형(주황). 나머지 0건이 아닌 유형은 문제(빨강)로 보입니다. */
-const WAITING = ["PAYOUT_WAITING", "SERVICE_NOT_COMPLETED", "REFUND_REQUESTED"];
-/** 끝난 정상 처리 유형(초록). */
-const DONE = ["PAID", "REFUND_DONE"];
-const tone = (row) =>
-  DONE.includes(row.type) && row.count
-    ? "ok"
-    : !row.count
-      ? ""
-      : WAITING.includes(row.type)
-        ? "warn"
-        : "danger";
-const PAGE = 20;
-
 /** 지급 예정일이 아직 없는 이유를 유형에 맞게 보여 줍니다. 이용 완료일이 있어야 정산 주기로 날짜가 정해집니다. */
 const payoutDatePending = (type) =>
   type === "SERVICE_NOT_COMPLETED"
@@ -62,20 +66,18 @@ const payoutDatePending = (type) =>
       : "정산 계산 후 확정";
 
 const won = (amount) => (amount == null ? "-" : money(Math.round(Number(amount))));
-const time = (value) =>
+const logTime = (value) =>
   value
     ? new Intl.DateTimeFormat("ko-KR", {
         timeZone: "Asia/Seoul",
-        month: "2-digit",
-        day: "2-digit",
         hour: "2-digit",
         minute: "2-digit",
-        hour12: false,
+        hourCycle: "h23",
       }).format(new Date(value))
     : "-";
 
-async function getJson(url) {
-  const response = await apiFetch(url, {});
+async function getJson(url, signal) {
+  const response = await apiFetch(url, { signal });
   const result = await response.json().catch(() => ({}));
   if (!response.ok) {
     if (response.status === 403) throw new Error("정산 담당자만 조회할 수 있습니다.");
@@ -126,7 +128,6 @@ function CountUp({ value, format = (n) => n.toLocaleString("ko-KR") }) {
   return format(shown);
 }
 
-
 export default function IssueBoard({ refreshKey, date, live = false, days, onDateChange }) {
   const [counts, setCounts] = useState([]);
   /** { window: 그날 지급 구간, processed: 그날 지급·환불 합계 } */
@@ -138,8 +139,6 @@ export default function IssueBoard({ refreshKey, date, live = false, days, onDat
     if (!focus) return null;
     return DAY_TYPES.some((t) => t.type === focus) ? `DAY:${focus}` : focus;
   });
-  const [list, setList] = useState({ items: [], total: 0, page: 0 });
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   /**
@@ -189,36 +188,23 @@ export default function IssueBoard({ refreshKey, date, live = false, days, onDat
     }
   }
 
-  /** 선택 키: 일별 칸은 "DAY:유형", 누적 칸은 유형 그대로입니다. */
-  async function loadList(key, page = 0) {
-    setLoading(true);
-    setError("");
-    try {
-      const daily = key.startsWith("DAY:");
-      const type = daily ? key.slice(4) : key;
-      if (daily && !day?.window) {
-        setList({ items: [], total: 0, page: 0 });
-        return;
-      }
-      const range = daily ? `&from=${day.window.from}&to=${day.window.to}` : "";
-      const transfer = TRANSFER_TYPES.find((t) => t.type === type);
+  const daily = selected?.startsWith("DAY:");
+  const range = daily && day?.window ? `&from=${day.window.from}&to=${day.window.to}` : "";
+  const loadList = useCallback(
+    async (page, size, signal) => {
+      const type = daily ? selected.slice(4) : selected;
+      const transfer = TRANSFER_TYPES.find((item) => item.type === type);
+      const query = `page=${page}&size=${size}`;
       const result = transfer
-        ? await getJson(`/api/core/transfers?status=${transfer.status}&page=${page}&size=${PAGE}`)
-        : await getJson(
-            `/api/settlements/operations/issues/${type}?page=${page}&size=${PAGE}${range}`,
-          );
-      const items = transfer ? result.items.map(transferRow) : result.items;
-      setList((prev) => ({
-        items: page === 0 ? items : [...prev.items, ...items],
-        total: result.total,
-        page,
-      }));
-    } catch (cause) {
-      setError(cause.message);
-    } finally {
-      setLoading(false);
-    }
-  }
+        ? await getJson(`/api/core/transfers?status=${transfer.status}&${query}`, signal)
+        : await getJson(`/api/settlements/operations/issues/${type}?${query}${range}`, signal);
+      return transfer ? { ...result, items: result.items.map(transferRow) } : result;
+    },
+    [daily, selected, range],
+  );
+  const scope = !selected || (daily && !range) ? null : JSON.stringify([date, selected]);
+  const list = useServerPagination(scope, loadList, refreshKey);
+  const { loading } = list;
 
   useEffect(() => {
     loadCounts();
@@ -242,11 +228,6 @@ export default function IssueBoard({ refreshKey, date, live = false, days, onDat
     return () => clearInterval(timer);
   }, [live, date]);
 
-  // 일별 칸은 날짜 구간이 정해진 뒤에 목록을 부릅니다. 실시간 갱신 중에는 목록을 다시 부르지 않습니다.
-  useEffect(() => {
-    if (selected) loadList(selected, 0);
-  }, [selected, day?.window?.from, day?.window?.source, refreshKey]);
-
   const dayType = selected?.startsWith("DAY:")
     ? DAY_TYPES.find((t) => `DAY:${t.type}` === selected)
     : null;
@@ -258,23 +239,24 @@ export default function IssueBoard({ refreshKey, date, live = false, days, onDat
   return (
     <Panel
       title="문제 유형별 현황"
+      className="operations-issues"
       action={<DayPicker value={date} days={days} onChange={onDateChange} />}
     >
       <p className="issue-row-title">
         <b>{viewLabel(date)} 처리</b>
         <span className="muted">
           {!date
-            ? "정산 모의 시연에서 정산을 실행하면 여기에 그날 결과가 나옵니다"
+            ? "정산 프로세스 실행에서 정산을 실행하면 여기에 그날 결과가 나옵니다"
             : day?.window?.source === "RUNNING"
-            ? live
-              ? "실시간 갱신 중 · 이날 ④ 지급에서 끝난 건"
-              : "이날 ④ 지급 전"
-            : day?.window
-              ? "이날 ④ 지급에서 끝난 건"
-              : "이날 ④ 지급을 아직 하지 않았습니다"}
+              ? live
+                ? "실시간 갱신 중 · 이날 ④ 지급에서 끝난 건"
+                : "이날 ④ 지급 전"
+              : day?.window
+                ? "이날 ④ 지급에서 끝난 건"
+                : "이날 ④ 지급을 아직 하지 않았습니다"}
         </span>
       </p>
-      <div className="issue-types">
+      <div className="issue-types issue-types-daily">
         {DAY_TYPES.map((t) => {
           const count = day?.processed?.[`${t.key}Count`];
           const amount = day?.processed?.[`${t.key}Amount`];
@@ -283,6 +265,7 @@ export default function IssueBoard({ refreshKey, date, live = false, days, onDat
               key={t.type}
               type="button"
               className={`issue-type ${count ? "ok" : ""} ${selected === `DAY:${t.type}` ? "selected" : ""}`}
+              aria-pressed={selected === `DAY:${t.type}`}
               onClick={() => setSelected(selected === `DAY:${t.type}` ? null : `DAY:${t.type}`)}
             >
               <small>{t.label}</small>
@@ -304,29 +287,36 @@ export default function IssueBoard({ refreshKey, date, live = false, days, onDat
           );
         })}
       </div>
-      <p className="issue-row-title">
+      <p className="issue-row-title issue-row-separator">
         <b>미해결 누적</b>
         <span className="muted">전체 기간 · 지금 상태 기준</span>
       </p>
-      <div className="issue-types">
+      <div className="issue-types issue-types-unresolved">
         {counts.map((row) => (
           <button
             key={row.type}
             type="button"
-            className={`issue-type ${tone(row)} ${selected === row.type ? "selected" : ""}`}
+            className={`issue-type ${selected === row.type ? "selected" : ""}`}
+            data-work-attention={row.count > 0 ? issueAttention(row.type) : undefined}
+            aria-pressed={selected === row.type}
             onClick={() => setSelected(selected === row.type ? null : row.type)}
           >
-            <small>{row.label}</small>
+            <small>
+              {row.count > 0 && issueAttention(row.type) === "error" && (
+                <Icon name="alert" size={14} />
+              )}{" "}
+              {row.label}
+            </small>
             <b>
               <CountUp value={row.count} />건
             </b>
           </button>
         ))}
       </div>
-      {error && (
+      {(list.error || error) && (
         <p className="notice orange">
           <b>확인 필요</b>
-          <span>{error}</span>
+          <span>{list.error || error}</span>
         </p>
       )}
       {current && (
@@ -339,6 +329,9 @@ export default function IssueBoard({ refreshKey, date, live = false, days, onDat
               </p>
             </div>
           </div>
+          <div className="list-page-tools">
+            <PageSizeSelect value={list.pageSize} onChange={list.setPageSize} disabled={loading} />
+          </div>
           <div className="table-wrap">
             <table>
               <thead>
@@ -346,7 +339,7 @@ export default function IssueBoard({ refreshKey, date, live = false, days, onDat
                   <th>대상</th>
                   <th>플랫폼 / 판매자</th>
                   <th>주문</th>
-                  <th>금액</th>
+                  <th className="num">금액</th>
                   <th>{listType?.startsWith("REFUND_") ? "환불 완료 시각" : "지급 예정일"}</th>
                   <th>사유</th>
                   <th>{listType?.startsWith("REFUND_") ? "요청 수신 시각" : "확인 시각"}</th>
@@ -354,7 +347,10 @@ export default function IssueBoard({ refreshKey, date, live = false, days, onDat
               </thead>
               <tbody>
                 {list.items.map((row, index) => (
-                  <tr key={`${row.reference}-${index}`}>
+                  <tr
+                    key={`${row.reference}-${index}`}
+                    data-work-attention={issueAttention(listType)}
+                  >
                     <td>
                       <b>{row.reference}</b>
                       <small>{row.requestRef ?? ""}</small>
@@ -364,7 +360,7 @@ export default function IssueBoard({ refreshKey, date, live = false, days, onDat
                       <small>{row.merchantName ?? ""}</small>
                     </td>
                     <td>{row.orderId ?? "-"}</td>
-                    <td>
+                    <td className="num">
                       <b>{won(row.amount)}</b>
                       {row.amountType === "ORDER" && <small>거래 금액(정산 전)</small>}
                       {row.amountType === "REFUND" && <small>환불 금액</small>}
@@ -372,7 +368,7 @@ export default function IssueBoard({ refreshKey, date, live = false, days, onDat
                     <td>
                       {listType?.startsWith("REFUND_") ? (
                         row.scheduledPayoutDate ? (
-                          <b>{time(row.scheduledPayoutDate)}</b>
+                          <b>{logTime(row.scheduledPayoutDate)}</b>
                         ) : (
                           "환불 전"
                         )
@@ -381,7 +377,7 @@ export default function IssueBoard({ refreshKey, date, live = false, days, onDat
                       )}
                     </td>
                     <td className="muted">{row.reason ?? ""}</td>
-                    <td>{time(row.checkedAt)}</td>
+                    <td>{logTime(row.checkedAt)}</td>
                   </tr>
                 ))}
                 {!list.items.length && (
@@ -394,17 +390,12 @@ export default function IssueBoard({ refreshKey, date, live = false, days, onDat
               </tbody>
             </table>
           </div>
-          {list.items.length < list.total && (
-            <div className="button-row operations-more">
-              <Button
-                variant="ghost"
-                disabled={loading}
-                onClick={() => loadList(selected, list.page + 1)}
-              >
-                {loading ? "불러오는 중…" : "더 보기"}
-              </Button>
-            </div>
-          )}
+          <Pagination
+            {...list}
+            onChange={list.setPage}
+            itemCount={list.items.length}
+            disabled={loading}
+          />
         </>
       )}
     </Panel>

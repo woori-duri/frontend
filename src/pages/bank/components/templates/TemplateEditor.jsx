@@ -1,4 +1,15 @@
 /**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 업종 상세의 반려 및 검토 메타데이터에 업무 강조를 적용합니다.
+ */
+import { templateAttention } from "../../../../utils/bankAttention.js";
+/**
+ * 담당자: 최윤하
+ * 날짜: 2026-12-08
+ * 기능: 업종 정산 정책 상세에 공통 본문 제목과 우측 심사 액션을 배치합니다.
+ */
+/**
  * 담당자: 김수아
  * 날짜: 2026-12-08
  * 기능: 정산 템플릿의 제목, 메타데이터, 정책 및 법령을 하나의 문서 영역에 배치합니다.
@@ -17,10 +28,7 @@ import {
 import * as d from "../../../../utils/safeReactData.js";
 import { Chip, B, F, status as templateStatus } from "../../../../components/ui/BankControls.jsx";
 import Rules from "../../../../components/settlement/PolicyRules.jsx";
-import IndustryTemplateHeader, {
-  IndustryTemplateBack,
-  IndustryTemplateList,
-} from "./IndustryTemplateHeader.jsx";
+import { IndustryTemplateBack, IndustryTemplateList } from "./IndustryTemplateHeader.jsx";
 import EvidencePanel from "./EvidencePanel.jsx";
 import RejectionDialog from "./RejectionDialog.jsx";
 const { ind, clone, uid } = d;
@@ -128,20 +136,16 @@ export default function TemplateEditor(state) {
   }
 
   return (
-    <div className="industry-editor-page industry-template-editor industry-template-detail">
-      <IndustryTemplateHeader go={go} industryName={i.industry_name} />
+    <div className="industry-editor-page industry-template-editor industry-template-detail industry-detail-in-workspace">
       <div className="industry-template-workspace">
-        <IndustryTemplateBack go={go} onBack={state.returnFromDetail} />
+        {state.detailReturnPage === "review" && (
+          <IndustryTemplateBack go={go} onBack={state.returnFromDetail} />
+        )}
         <div className="industry-template-document">
           <section className="template-summary industry-template-summary">
             <div className="industry-template-intro">
               <div className="industry-template-summary-title">
-                <span className="industry-code">업종 코드: {industryCode}</span>
-                <h1>
-                  {i.industry_name} 정산 템플릿{" "}
-                  <span className="industry-template-version">{edit.version}</span>
-                </h1>
-                <Chip s={edit.status} />
+                <h1>{i.industry_name} 정산 템플릿</h1>
               </div>
               <p>
                 {i.industry_name} 플랫폼 및 입점 가맹점 간 에스크로 정산 배분·지급기한·환불 공제율
@@ -151,8 +155,24 @@ export default function TemplateEditor(state) {
             <div className="industry-template-header-actions">
               <IndustryTemplateList go={go} />
               {reviewActions}
+              {canDecide && (
+                <>
+                  <B onClick={() => setRejectOpen(true)}>반려</B>
+                  <B primary onClick={() => decideIndustry(true)}>
+                    승인
+                  </B>
+                </>
+              )}
             </div>
-            <div className="industry-template-context">
+            <div
+              className="industry-template-context"
+              data-work-attention={templateAttention(edit.status)}
+            >
+              <div className="industry-template-meta">
+                <span>업종 코드: {industryCode}</span>
+                <span>{edit.version}</span>
+                <Chip s={edit.status} />
+              </div>
               <div className="summary-meta">
                 <div>
                   <span>최종 수정일</span>
@@ -232,14 +252,6 @@ export default function TemplateEditor(state) {
           </div>
         </div>
       </div>
-      {canDecide && (
-        <div className="actions industry-review-actions">
-          <B onClick={() => setRejectOpen(true)}>반려</B>
-          <B primary onClick={() => decideIndustry(true)}>
-            승인
-          </B>
-        </div>
-      )}
       {rejectOpen && (
         <RejectionDialog
           onDismiss={() => setRejectOpen(false)}
