@@ -66,8 +66,17 @@ export function summary(p, i, k) {
           : `확정 후 ${cycle.payout_days}${cycle.day_basis === "BUSINESS" ? "영업일" : "달력일"} 이내`;
       return [cadence, days].filter(Boolean).join(" · ");
     }
-    case "refund_policy":
-      return `전액 환불 검토 · ${p.refund_policy.deadline_business_days}${p.refund_policy.day_type === "CALENDAR_DAY" ? "달력일" : "영업일"}`;
+    case "refund_policy": {
+      // 최종관 2026-12-08: 승인된 기간별 공제율(예: 0·5·10%)이 있는데도 "전액 환불 검토"로만 보이던 요약을 실제 공제율로 보여 줍니다.
+      const refund = p.refund_policy;
+      const deadline = `환급 ${refund.deadline_business_days}${refund.day_type === "CALENDAR_DAY" ? "달력일" : "영업일"}`;
+      const rows = (refund.review_groups || [])
+        .flatMap((group) => group.rows || [])
+        .filter((row) => String(row.when || "").trim() && row.rate !== "" && row.rate != null);
+      return rows.length
+        ? `${rows.map((row) => `${row.when} ${row.rate}%`).join(", ")} · ${deadline}`
+        : `전액 환불 검토 · ${deadline}`;
+    }
     default:
       return p.custom_fields.map((x) => x.label).join(", ") || "없음";
   }
