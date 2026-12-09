@@ -1,3 +1,4 @@
+/** 담당자: 최종관 | 날짜: 2026-12-09 | 기능: 계약 상세와 목록에서 최신 재대조 실패 사유를 표시합니다. */
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-09
@@ -412,6 +413,7 @@ export default function BankContractReview({
   const accountPage = useListPagination(visibleAccounts.length, scope);
   const contractStatus = (contract) => {
     if (contract.status === "RETIRED") return "이전 판본";
+    if (batchErrors[contract.contract_id]) return "대조 실패";
     const result =
       batchResults[contract.contract_id] || (isFresh(contract) ? savedReview(contract) : null);
     if (result?.items?.length) {
@@ -420,7 +422,6 @@ export default function BankContractReview({
       if (result.items.every((item) => item.status === "MATCH")) return "통과";
       return "확인 필요";
     }
-    if (batchErrors[contract.contract_id]) return "대조 실패";
     if (reviewing && !batchResults[contract.contract_id]) return "대조 중";
     return "대조 전";
   };
@@ -457,6 +458,12 @@ export default function BankContractReview({
               {actionError && (
                 <p className="note warn" role="alert">
                   {actionError}
+                </p>
+              )}
+              {tab === "result" && batchErrors[active.contract_id] && (
+                <p className="note warn" role="alert">
+                  AI 대조에 실패했습니다. {batchErrors[active.contract_id]}
+                  {resultItems.length > 0 && " 아래에는 이전 대조 결과가 표시됩니다."}
                 </p>
               )}
               {tab === "result" ? (

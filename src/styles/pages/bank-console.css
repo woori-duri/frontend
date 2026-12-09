@@ -1,6 +1,11 @@
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-09
+ * 기능: 수취 대상의 체크 표시를 원 안에 중앙 정렬합니다.
+ */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
  * 기능: 기본 본문과 UI 글씨를 16px 기준으로 통일합니다.
  */
 /**
@@ -1286,11 +1291,13 @@
 .bank-console .recipient-check {
   width: 17px;
   height: 17px;
+  flex: none;
   border: 1px solid #bdcad7;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  font-size: 16px;
+  font-size: 12px;
+  line-height: 1;
 }
 .bank-console .recipient-pill.selected .recipient-check {
   border-color: #fff;

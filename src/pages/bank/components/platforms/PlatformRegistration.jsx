@@ -16,7 +16,7 @@
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-08
- * 기능: 등록 1단계에서 검색과 선택 상태를 일정한 크기의 목록 및 정책 미리보기 안에 표시합니다.
+ * 기능: 업종 템플릿 검색 결과를 유지하고 제휴 플랫폼 정보 확인 단계의 이동 버튼 크기를 맞춥니다.
  */
 import { useState } from "react";
 import { ind } from "../../../../utils/safeReactData.js";
@@ -72,7 +72,6 @@ export default function PlatformRegistration({
   )
     .filter((p) => !selected || p.industry_id === bankIndustryId(selected))
     .sort((a, b) => a.platform_name.localeCompare(b.platform_name, "ko"));
-  const existing = bankPlatforms.find((p) => p.platform_name === platformName.trim());
   return (
     <>
       <button type="button" className="detail-back" onClick={() => go("platform")}>
@@ -121,7 +120,6 @@ export default function PlatformRegistration({
                               aria-pressed={active}
                               onClick={() => {
                                 setBaseId(active ? "" : String(t.template_id));
-                                setIndustryQuery("");
                                 setErr("");
                               }}
                             >
@@ -277,14 +275,6 @@ export default function PlatformRegistration({
                   <strong>{platformName}</strong>
                 </div>
                 <div className="registration-review-item">
-                  <span>등록 구분</span>
-                  <strong>
-                    {existing
-                      ? `기존 플랫폼 새 버전 · 입점사 ${existing.merchant_count} 곳`
-                      : "신규 플랫폼"}
-                  </strong>
-                </div>
-                <div className="registration-review-item">
                   <span>적용 업종</span>
                   <strong>{industry?.industry_name || ""}</strong>
                 </div>
@@ -293,7 +283,7 @@ export default function PlatformRegistration({
                   <strong>{selected?.version || ""}</strong>
                 </div>
               </div>
-              <div className="actions">
+              <div className="actions platform-step-actions">
                 <B onClick={() => setStep(1)}>이전</B>
                 <B primary disabled={!platformName.trim() || !writer} onClick={linkPlatform}>
                   다음
