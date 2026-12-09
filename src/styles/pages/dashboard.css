@@ -1773,3 +1773,17 @@ svg.dash-chart path {
     gap: 20px;
   }
 }
+
+/* 담당자: 김다윤 / 날짜: 2026-12-10 / 기능: 새 문의가 남아 있는 동안 종 아이콘이 1초 간격으로 깜빡입니다. */
+.bank-console .bank-role-dashboard .inbox-strip .inbox-new-inquiry svg {
+  animation: inbox-new-inquiry-blink 2s steps(1, end) infinite;
+}
+@keyframes inbox-new-inquiry-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}

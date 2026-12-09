@@ -1,7 +1,7 @@
 /**
  * 담당자: 김다윤
- * 날짜: 2026-12-09
- * 기능: 문의함 요약과 상태별 건수를 정산 알림과 동일한 배치로 표시합니다.
+ * 날짜: 2026-12-10
+ * 기능: 새 문의 알림을 표시하고 문의 카드의 제목·접수 정보·내용을 구분해 제공합니다.
  */
 /**
  * 담당자: 최윤하
@@ -52,13 +52,16 @@ export default function InquiryInbox() {
   const summary = useLiveData(`${API}?status=OPEN&page=0&size=2`, POLL);
   const counts = Object.fromEntries((summary.data?.counts ?? []).map((c) => [c.status, c.count]));
   const waiting = (counts.RECEIVED ?? 0) + (counts.IN_REVIEW ?? 0);
-  const latest = summary.data?.items ?? [];
+  const hasNewInquiry = (counts.RECEIVED ?? 0) > 0;
 
   return (
     <>
       <button type="button" className="inbox-strip" onClick={() => setOpen(true)}>
         <span className="who">
-          <span className={`stat-icon stat-${waiting ? "orange" : "green"}`}>
+          <span
+            className={`stat-icon stat-${waiting ? "orange" : "green"}${hasNewInquiry ? " inbox-new-inquiry" : ""}`}
+            aria-label={hasNewInquiry ? "새 문의 있음" : undefined}
+          >
             <DIcon name="bell" />
           </span>
           <span>
@@ -66,24 +69,7 @@ export default function InquiryInbox() {
               받은 문의 · 답변 대기{" "}
               <span className={waiting ? "n" : ""}>{waiting.toLocaleString("ko-KR")} 건</span>
             </b>
-            <span className="peek">
-              {latest.length ? (
-                latest.map((q) => (
-                  <span key={q.inquiryId}>
-                    <span
-                      className={`inq-tag ${q.requesterType === "PLATFORM" ? "platform" : "merchant"}`}
-                    >
-                      {q.requesterType === "PLATFORM" ? "플랫폼" : "입점자"}
-                    </span>
-                    {who(q)} · {INQUIRY_TYPES[q.type] ?? q.type} — {q.content}
-                  </span>
-                ))
-              ) : (
-                <span className="dash-muted">
-                  {summary.error ? "문의를 불러오지 못했습니다" : "답변을 기다리는 문의가 없습니다"}
-                </span>
-              )}
-            </span>
+            {summary.error && <span className="dash-muted">문의를 불러오지 못했습니다</span>}
             <span className="open">문의함 열기 ›</span>
           </span>
         </span>
@@ -233,22 +219,45 @@ function InboxCard({ q, open, onToggle, onChanged }) {
   }
 
   return (
-    <li className={`inq-card clickable${open ? " on" : ""}`} onClick={open ? undefined : onToggle}>
+    <li
+      className={`inq-card bank-inquiry-card clickable${open ? " on" : ""}`}
+      onClick={open ? undefined : onToggle}
+    >
       <div className="inq-card-head">
-        <b>
+        <div className="bank-inquiry-title">
           <span className={`inq-tag ${q.requesterType === "PLATFORM" ? "platform" : "merchant"}`}>
             {q.requesterType === "PLATFORM" ? "플랫폼" : "입점자"}
           </span>
-          #{q.inquiryId} {INQUIRY_TYPES[q.type] ?? q.type}
-        </b>
+          <button
+            type="button"
+            aria-expanded={open}
+            onClick={(event) => {
+              event.stopPropagation();
+              onToggle();
+            }}
+          >
+            {INQUIRY_TYPES[q.type] ?? q.type}
+          </button>
+          <span className="bank-inquiry-number">#{q.inquiryId}</span>
+        </div>
         <span className={`status status-${(INQUIRY_STATUS[q.status] ?? ["", "blue"])[1]}`}>
           {(INQUIRY_STATUS[q.status] ?? [q.status])[0]}
         </span>
       </div>
-      <div className="meta">
-        {who(q)}
-        {q.orderId ? ` · ${q.orderId}` : " · 일반 문의"} · {kstTime(q.createdAt)} 접수
-      </div>
+      <dl className="bank-inquiry-meta">
+        <div>
+          <dt>문의자</dt>
+          <dd>{who(q)}</dd>
+        </div>
+        <div>
+          <dt>접수일</dt>
+          <dd>{kstTime(q.createdAt)}</dd>
+        </div>
+        <div className="bank-inquiry-order">
+          <dt>주문번호</dt>
+          <dd>{q.orderId || "일반 문의"}</dd>
+        </div>
+      </dl>
       <p className={`body${open ? "" : " clip"}`}>{q.content}</p>
       {q.answer && !open && (
         <div className="inq-answer">
