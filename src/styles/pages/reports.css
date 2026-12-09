@@ -1,3 +1,4 @@
+/** 담당자: 최윤하 / 날짜: 2026-12-10 / 기능: 제거한 금융 AI 소개 박스의 스타일을 정리합니다. */
 /** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 리포트 메뉴의 선택 배경과 여백을 강화하고 기간 정보를 개별 카드로 구분합니다. */
 /**
  * 담당자: 김다윤
@@ -901,21 +902,6 @@
   color: var(--muted);
   font-size: 16px;
 }
-.bank-report-body .report-ai-welcome {
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-  padding-block: 8px;
-  text-align: center;
-}
-.bank-report-body .report-ai-welcome h3 {
-  font-size: calc(clamp(22px, 2.5vw, 26px) + 2px);
-  font-weight: 700;
-  line-height: 1.35;
-}
-.bank-report-body .report-ai-welcome p {
-  color: var(--muted);
-}
 .bank-report-body .report-ai-symbol {
   display: grid;
   flex: none;
@@ -925,12 +911,6 @@
   border-radius: 9px;
   background: var(--ai-tint);
   color: var(--blue);
-}
-.bank-report-body .report-ai-welcome .report-ai-symbol {
-  width: 46px;
-  height: 46px;
-  border-radius: 12px;
-  margin-bottom: 5px;
 }
 .bank-report-body .report-ai-suggestions {
   display: grid;
@@ -1109,32 +1089,46 @@
 .bank-report-body .report-ai-table-detail table {
   min-width: max-content;
 }
+/** 담당자: 최윤하 / 날짜: 2026-12-10 / 기능: 분석 질문 작성 영역의 크기와 색상 대비를 높입니다. */
 .bank-report-body .report-ai-composer {
   display: grid;
-  gap: 6px;
+  gap: 10px;
   min-width: 0;
-  padding: 12px 14px;
-  border: 1px solid var(--line);
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--blue) 32%, white);
   border-radius: 12px;
-  background: white;
+  background: var(--ai-tint);
 }
 .bank-report-body .report-ai-composer:focus-within {
   border-color: var(--blue);
 }
 .bank-report-body .report-ai-composer label {
-  font-weight: 600;
+  color: var(--blue);
+  font-size: 18px;
+  font-weight: 700;
 }
 .bank-report-body .report-ai-composer textarea {
   box-sizing: border-box;
   width: 100%;
-  min-height: 90px;
-  max-height: min(190px, 30vh);
-  padding: 6px 0;
-  border: 0;
-  outline: 0;
+  min-height: 120px;
+  max-height: max(120px, min(230px, 35vh));
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, var(--blue) 45%, white);
+  border-radius: 8px;
+  background: white;
+  color: #111827;
+  font-size: 18px;
+  line-height: 1.5;
   field-sizing: content;
   resize: none;
   overflow-y: auto;
+}
+.bank-report-body .report-ai-composer textarea::placeholder {
+  color: #475569;
+}
+.bank-report-body .report-ai-composer textarea:focus {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
 }
 .bank-report-body .report-ai-composer > div {
   display: flex;
@@ -1453,18 +1447,6 @@
   content: "";
 }
 
-.bank-report-body .report-ai-welcome {
-  justify-items: start;
-  gap: 10px;
-  padding: clamp(20px, 3vw, 32px);
-  border: 1px solid #d7e6f3;
-  border-radius: 14px;
-  background: linear-gradient(110deg, var(--ai-tint), #f8fbfe);
-  text-align: left;
-}
-.bank-report-body .report-ai-welcome p {
-  max-width: 66ch;
-}
 .bank-report-body .report-ai-suggestions > p {
   color: var(--muted);
 }

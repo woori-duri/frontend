@@ -1,3 +1,7 @@
+/** 담당자: 최윤하 / 날짜: 2026-12-10 / 기능: 연관 패턴에서 조건을 한국어로 바꾸고 비교 경향을 표시합니다. */
+/** 담당자: 최윤하 / 날짜: 2026-12-10 / 기능: 정산 실적 탭에서 처리 품질 영역을 숨깁니다. */
+/** 담당자: 최윤하 / 날짜: 2026-12-10 / 기능: 결제 특성 탭에 카드 이용 통계와 업종별 카드사 순위를 표시합니다. */
+/** 담당자: 최윤하 / 날짜: 2026-12-10 / 기능: 간편결제와 시간 패턴, 취소·완료 및 플랫폼 집중도를 상세 통계 탭에 표시합니다. */
 import ReportMetrics from "./components/reports/ReportMetrics.jsx";
 /** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 종합·상세·예측·이상징후 요약을 동일한 ReportMetrics 컴포넌트로 표시합니다. */
 /**
@@ -39,9 +43,11 @@ import Tabs from "../../components/ui/Tabs.jsx";
 import EChart from "../../components/charts/EChart.jsx";
 import { chartBase, chartColors } from "../../components/charts/chartTheme.js";
 import AnomalyReviewPanel from "./components/reports/AnomalyReviewPanel.jsx";
+import CardUsageStatistics from "./components/reports/CardUsageStatistics.jsx";
 import DailySalesBubbleChart from "./components/reports/DailySalesBubbleChart.jsx";
 import FinancialChat from "./components/reports/FinancialChat.jsx";
 import MerchantClusterChart from "./components/reports/MerchantClusterChart.jsx";
+import PaymentDetailStatistics from "./components/reports/PaymentDetailStatistics.jsx";
 import { ReportFailure, ReportSkeleton } from "./components/reports/ReportFeedback.jsx";
 import ReportTrend from "./components/reports/ReportTrend.jsx";
 import TimeChart from "./components/reports/TimeChart.jsx";
@@ -107,8 +113,6 @@ const shortWon = (value) => {
   return won(Math.round(amount));
 };
 const ratio = (value) => (value == null ? "—" : percent.format(value));
-const elapsed = (seconds) =>
-  seconds == null ? "—" : `${Math.floor(seconds / 60)}분 ${Math.floor(seconds % 60)}초`;
 
 const PlatformNames = createContext({});
 function PlatformName({ id }) {
@@ -648,10 +652,19 @@ function PayoutOutcomes({ successful, failed }) {
   );
 }
 
-function Statistics({ summary, trends, settlements, section }) {
+function Statistics({ summary, trends, settlements, card_statistics, payment_details, section }) {
   if (summary.status === "NO_DATA")
     return <ReportMessage>조회 조건에 맞는 결제·지급 데이터가 없습니다.</ReportMessage>;
   const data = summary.data;
+  const paymentDetails = (
+    <PaymentDetailStatistics
+      result={payment_details}
+      section={section}
+      Section={AnalysisSection}
+      Table={ReportTable}
+      format={{ count, ratio, won }}
+    />
+  );
   const industryBreakdown = (
     <AnalysisSection title="업종별 지급 비중">
       {settlements.industry_breakdown.length ? (
@@ -701,6 +714,7 @@ function Statistics({ summary, trends, settlements, section }) {
           ]}
         />
         <TransactionTrend points={trends} />
+        {paymentDetails}
       </>
     );
   if (section === "time-region")
@@ -713,10 +727,8 @@ function Statistics({ summary, trends, settlements, section }) {
             <WeekdaySales points={trends} />
           </details>
         </AnalysisSection>
-        <ReportMessage>
-          현재 통계 API는 요일별 결제액으로 합산할 수 있는 일별 금액을 제공합니다. 시간대별 거래량과
-          지역별 결제 집계는 아직 제공되지 않습니다.
-        </ReportMessage>
+        {paymentDetails}
+        <ReportMessage>지역별 결제 집계에 필요한 결제 지역 정보는 제공되지 않습니다.</ReportMessage>
       </>
     );
   if (section === "settlements")
@@ -729,33 +741,21 @@ function Statistics({ summary, trends, settlements, section }) {
           />
         </AnalysisSection>
         {industryBreakdown}
-        <ReportMetrics
-          title="처리 품질"
-          items={[
-            { label: "평균 처리시간", value: elapsed(data.average_processing_seconds) },
-            {
-              label: "중앙값",
-              value: elapsed(data.median_processing_seconds),
-              note: `표본 ${count(data.processing_sample_count)} 건`,
-            },
-            {
-              label: "마지막 정보계 적재",
-              value: data.last_loaded_at ? dateTime.format(new Date(data.last_loaded_at)) : "—",
-            },
-            {
-              label: "기간 내 미지급 잔액",
-              value: shortWon(data.outstanding_amount),
-              fullValue: won(data.outstanding_amount),
-              note: data.outstanding_amount == null ? "과거 잔액 이력 없음" : null,
-            },
-          ]}
-        />
       </>
     );
   return (
-    <AnalysisSection title="결제수단별 거래 비중">
-      <PaymentMethodStatistics methods={data.payment_methods} total={data.transaction_count} />
-    </AnalysisSection>
+    <>
+      <AnalysisSection title="결제수단별 거래 비중">
+        <PaymentMethodStatistics methods={data.payment_methods} total={data.transaction_count} />
+      </AnalysisSection>
+      <CardUsageStatistics
+        result={card_statistics}
+        Section={AnalysisSection}
+        Table={ReportTable}
+        format={{ count, ratio, won }}
+      />
+      {paymentDetails}
+    </>
   );
 }
 
@@ -1207,6 +1207,41 @@ function AnalysisDetail({ tab, section, data, applied, revision, onOpenDetails }
   }
 }
 
+const associationConditionLabels = {
+  CARD: "카드 결제",
+  EASY_PAY: "간편결제",
+  CREDIT: "신용카드",
+  DEBIT: "체크카드",
+  PERSONAL: "개인카드",
+  CORPORATE: "법인카드",
+  ONE_TIME: "일시불",
+  SHORT: "2~3개월 할부",
+  MEDIUM: "4~6개월 할부",
+  LONG: "7개월 이상 할부",
+  UNKNOWN: "미분류",
+};
+
+/** 담당자: 최윤하 / 날짜: 2026-12-10 / 기능: 연관규칙의 조건 코드와 비교 방향을 화면용 한국어로 표시합니다. */
+function formatAssociationCondition(antecedent) {
+  return antecedent
+    .split(" + ")
+    .map((item) => {
+      const separator = item.indexOf("=");
+      if (separator < 0) return item;
+      const field = item.slice(0, separator);
+      const value = item.slice(separator + 1);
+      if (field === "industry") return `${reportLabel(value)} 업종`;
+      return associationConditionLabels[value] ?? reportLabel(value);
+    })
+    .join(" · ");
+}
+
+function formatAssociationTrend({ lift, comparison_scope: scope }) {
+  const baseline = scope === "산업 평균 대비" ? "업종 평균" : "전체 평균";
+  if (lift === 1) return `${baseline} 수준`;
+  return `${baseline}보다 ${lift > 1 ? "자주" : "드물게"} 나타남`;
+}
+
 function PaymentAnalysis({ section, data }) {
   if (section === "payments")
     return (
@@ -1225,60 +1260,14 @@ function PaymentAnalysis({ section, data }) {
               분석 표본 {count(sample_count)} 건 · 규칙 {count(rule_count)} 개
               {rule_count > rules.length && ` · ${rules.length} 개 표시`}
             </p>
-            {rules.length > 0 && (
-              <details className="report-rule-distribution">
-                <summary>지지도·신뢰도·향상도 비교 보기</summary>
-                <EChart
-                  option={{
-                    ...chartBase,
-                    tooltip: {
-                      ...chartBase.tooltip,
-                      trigger: "item",
-                      formatter: ({ data }) =>
-                        `${data.name}\n지지도 ${ratio(data.value[0])}\n신뢰도 ${ratio(data.value[1])}\n향상도 ${data.value[2].toFixed(2)}배`,
-                    },
-                    legend: { show: false },
-                    xAxis: {
-                      type: "value",
-                      name: "지지도",
-                      ...chartBase.valueAxis,
-                      axisLabel: { ...chartBase.valueAxis.axisLabel, formatter: ratio },
-                    },
-                    yAxis: {
-                      type: "value",
-                      name: "신뢰도",
-                      ...chartBase.valueAxis,
-                      axisLabel: { ...chartBase.valueAxis.axisLabel, formatter: ratio },
-                    },
-                    series: [
-                      {
-                        type: "scatter",
-                        data: rules.map((rule) => ({
-                          name: `${rule.antecedent} → ${rule.consequent}`,
-                          value: [rule.support, rule.confidence, rule.lift],
-                        })),
-                        symbolSize: (value) => Math.min(36, 10 + Math.max(0, value[2]) * 6),
-                        itemStyle: { color: chartColors[0], opacity: 0.8 },
-                      },
-                    ],
-                  }}
-                  label="결제 연관규칙 지지도·신뢰도·향상도 버블 차트"
-                  height={370}
-                />
-              </details>
-            )}
             <ReportTable
-              columns={["조건", "결과", "지지도", "신뢰도", "향상도", "비교 기준"]}
-              numericColumns={[2, 3, 4]}
+              columns={["결제 조건", "연관된 결제 특성", "경향"]}
               rows={rules.map((rule) => ({
                 key: JSON.stringify([rule.antecedent, rule.consequent]),
                 cells: [
-                  rule.antecedent,
+                  formatAssociationCondition(rule.antecedent),
                   rule.consequent,
-                  ratio(rule.support),
-                  ratio(rule.confidence),
-                  `${rule.lift.toFixed(2)}배`,
-                  rule.comparison_scope,
+                  formatAssociationTrend(rule),
                 ],
               }))}
             />
