@@ -1,6 +1,6 @@
 /**
  * 담당자: 김다윤
- * 날짜: 2026-12-09
+ * 날짜: 2026-12-10
  * 기능: 테스트 안내의 남은 시간을 표시하고 5초 후 자동으로 닫으며 강조 영역과 겹침을 방지합니다.
  */
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
@@ -150,7 +150,7 @@ export default function SettlementTestHint() {
       >
         테스트용{" "}
         <span className="settlement-test-info-icon" aria-hidden="true">
-          <Icon name="info" size={40} />
+          <Icon name="info" size={28} />
         </span>
       </button>
       {open && <TestOverlay onClose={close} />}
