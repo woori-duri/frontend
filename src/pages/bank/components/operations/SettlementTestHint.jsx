@@ -1,57 +1,16 @@
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-10
- * 기능: 테스트 안내의 남은 시간을 표시하고 5초 후 자동으로 닫으며 강조 영역과 겹침을 방지합니다.
+ * 기능: 최초 진입과 인포 버튼 클릭 모두 동일한 중앙 안내창 하나를 5초간 표시합니다.
  */
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { testOverlayLayout } from "../../../../utils/testOverlayLayout.js";
 import Icon from "../../../../components/ui/Icon.jsx";
 
 function TestOverlay({ onClose }) {
   const id = useId();
-  const [area, setArea] = useState(null);
   const [remaining, setRemaining] = useState(5);
   const closeButton = useRef(null);
-  const notice = useRef(null);
-  const [layout, setLayout] = useState(null);
-
-  useLayoutEffect(() => {
-    function measure() {
-      const bounds = document
-        .querySelector(".settlement-operations .demo-panel")
-        ?.getBoundingClientRect();
-      if (!bounds) return;
-      const left = Math.max(8, bounds.left - 6);
-      const top = Math.max(8, bounds.top - 6);
-      const nextArea = {
-        left,
-        top,
-        width: Math.max(0, Math.min(bounds.right + 6, innerWidth - 8) - left),
-        height: Math.max(0, Math.min(bounds.bottom + 6, innerHeight - 8) - top),
-      };
-      setArea(nextArea);
-      setLayout(
-        testOverlayLayout(
-          nextArea,
-          notice.current?.getBoundingClientRect().height ?? 260,
-          innerHeight,
-        ),
-      );
-    }
-    measure();
-    const observer = new ResizeObserver(measure);
-    const panel = document.querySelector(".settlement-operations .demo-panel");
-    if (panel) observer.observe(panel);
-    if (notice.current) observer.observe(notice.current);
-    window.addEventListener("resize", measure);
-    window.addEventListener("scroll", measure, true);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", measure);
-      window.removeEventListener("scroll", measure, true);
-    };
-  }, []);
 
   useEffect(() => {
     const previousFocus = document.activeElement;
@@ -86,42 +45,8 @@ function TestOverlay({ onClose }) {
         }
       }}
     >
-      <svg className="settlement-test-dimmer" width="100%" height="100%" aria-hidden="true">
-        <defs>
-          <mask id={`${id}-mask`}>
-            <rect width="100%" height="100%" fill="white" />
-            {area && layout?.spotlight && (
-              <rect
-                x={area.left}
-                y={area.top}
-                width={area.width}
-                height={area.height}
-                rx="14"
-                fill="black"
-              />
-            )}
-          </mask>
-        </defs>
-        <rect width="100%" height="100%" fill="rgba(22, 15, 25, .78)" mask={`url(#${id}-mask)`} />
-        {area && layout?.spotlight && (
-          <rect
-            x={area.left}
-            y={area.top}
-            width={area.width}
-            height={area.height}
-            rx="14"
-            fill="none"
-            stroke="#f9a8d4"
-            strokeWidth="3"
-            strokeDasharray="8 5"
-          />
-        )}
-      </svg>
-      <div
-        ref={notice}
-        className="settlement-test-overlay-copy"
-        style={layout ? { top: layout.top, transform: "none" } : undefined}
-      >
+      <div className="settlement-test-dimmer" aria-hidden="true" />
+      <div className="settlement-test-overlay-copy">
         <span className="settlement-test-overlay-label">TEST ONLY</span>
         <h2 id={`${id}-title`}>테스트용 모의 실행 영역입니다.</h2>
         <p id={`${id}-description`} className="settlement-test-countdown">
