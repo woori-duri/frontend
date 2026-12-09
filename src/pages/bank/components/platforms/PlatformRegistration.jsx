@@ -1,4 +1,9 @@
-﻿/**
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
+/**
  * 담당자: 김다윤
  * 날짜: 2026-12-02
  * 기능: 승인된 업종 버전을 선택하고 플랫폼 정산 설정 초안을 시작합니다.
@@ -193,10 +198,10 @@ export default function PlatformRegistration({
                           <div>
                             <dt>수수료율</dt>
                             <dd className="registration-preview-rate">
-                              {selected.fee_policy.rate}%
+                              {selected.fee_policy.rate} %
                             </dd>
                             <dd className="registration-preview-range">
-                              허용 범위 {selected.fee_policy.min}~{selected.fee_policy.max}%
+                              허용 범위 {selected.fee_policy.min}~{selected.fee_policy.max} %
                             </dd>
                           </div>
                           <div>
@@ -275,7 +280,7 @@ export default function PlatformRegistration({
                   <span>등록 구분</span>
                   <strong>
                     {existing
-                      ? `기존 플랫폼 새 버전 · 입점사 ${existing.merchant_count}곳`
+                      ? `기존 플랫폼 새 버전 · 입점사 ${existing.merchant_count} 곳`
                       : "신규 플랫폼"}
                   </strong>
                 </div>

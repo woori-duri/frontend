@@ -1,4 +1,9 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-07
  * 기능: 공통 오류 표시에서 기존 데이터 조회를 다시 실행하도록 연결합니다.
@@ -74,7 +79,7 @@ export default function PlatformLiveDashboard({ navigate }) {
           value={won(s.monthOrderAmount)}
           tone="blue"
           icon="chart"
-          note={`주문 ${s.monthOrderCount}건 · 이용 완료 ${s.monthUsedCount}건`}
+          note={`주문 ${s.monthOrderCount} 건 · 이용 완료 ${s.monthUsedCount} 건`}
           onClick={() => navigate("거래·정산")}
         />
         <Stat
@@ -82,7 +87,7 @@ export default function PlatformLiveDashboard({ navigate }) {
           value={won(s.paidAmount)}
           tone="green"
           icon="check"
-          note={`${s.paidCount.toLocaleString("ko-KR")}건 · 마지막 지급 ${s.lastPaidDate ? day(s.lastPaidDate) : "-"}`}
+          note={`${s.paidCount.toLocaleString("ko-KR")} 건 · 마지막 지급 ${s.lastPaidDate ? day(s.lastPaidDate) : "-"}`}
           onClick={() => navigate("정산 명세")}
         />
         <Stat
@@ -90,7 +95,7 @@ export default function PlatformLiveDashboard({ navigate }) {
           value={won(s.dueAmount)}
           tone="blue"
           icon="calendar"
-          note={`${s.dueCount}건 · 다음 지급일 ${s.nextDate ? day(s.nextDate) : "-"}`}
+          note={`${s.dueCount} 건 · 다음 지급일 ${s.nextDate ? day(s.nextDate) : "-"}`}
           onClick={() => navigate("거래·정산")}
         />
         <Stat
@@ -99,7 +104,7 @@ export default function PlatformLiveDashboard({ navigate }) {
           tone="red"
           icon="alert"
           muted={!s.held}
-          note={`서비스 이용 전 ${s.waitingUsage}건은 탑승 후 진행`}
+          note={`서비스 이용 전 ${s.waitingUsage} 건은 탑승 후 진행`}
           onClick={() => navigate("입점사 관리")}
         />
       </div>
@@ -162,14 +167,14 @@ export default function PlatformLiveDashboard({ navigate }) {
                   <span
                     className={`status status-${m.held ? "red" : m.status === "ACTIVE" ? "green" : "orange"}`}
                   >
-                    {m.held ? `보류 ${m.held}건` : m.status === "ACTIVE" ? "정상" : "거래 정지"}
+                    {m.held ? `보류 ${m.held} 건` : m.status === "ACTIVE" ? "정상" : "거래 정지"}
                   </span>
                   <small>
-                    받은 금액 <b>{won(m.paidAmount)}</b> · {m.paidCount}건
+                    받은 금액 <b>{won(m.paidAmount)}</b> · {m.paidCount} 건
                   </small>
                   <small>
-                    지급일 대기 {m.dueCount}건 {won(m.dueAmount)} · 다음{" "}
-                    {m.nextDate ? day(m.nextDate) : "-"} · 탑승 전 {m.waitingUsage}건
+                    지급일 대기 {m.dueCount} 건 {won(m.dueAmount)} · 다음{" "}
+                    {m.nextDate ? day(m.nextDate) : "-"} · 탑승 전 {m.waitingUsage} 건
                   </small>
                 </div>
               </div>
@@ -210,8 +215,10 @@ export default function PlatformLiveDashboard({ navigate }) {
                       <b>{day(u.date)}</b>
                     </td>
                     <td>{u.merchantName}</td>
-                    <td className="num">{u.count}건</td>
-                    <td className="num">
+                    <td className="num" data-quantity="true">
+                      {u.count} 건
+                    </td>
+                    <td className="num" data-quantity="true">
                       <b>{won(u.amount)}</b>
                     </td>
                     <td>
@@ -226,7 +233,7 @@ export default function PlatformLiveDashboard({ navigate }) {
         <Card title="확인이 필요한 건" sub="보류 · 계좌 확인">
           {data.issues.length === 0 ? (
             <Empty title="확인이 필요한 건이 없습니다">
-              입점사 {data.merchants.length}곳 모두 보류된 정산이 없습니다.
+              입점사 {data.merchants.length} 곳 모두 보류된 정산이 없습니다.
               <br />
               보류가 생기면 사유와 함께 여기에 나옵니다.
             </Empty>
@@ -248,7 +255,9 @@ export default function PlatformLiveDashboard({ navigate }) {
                       <small>{o.orderId}</small>
                     </td>
                     <td className="wrap red">{o.reason}</td>
-                    <td className="num">{won(o.amount)}</td>
+                    <td className="num" data-quantity="true">
+                      {won(o.amount)}
+                    </td>
                     <td>
                       <span className={`status status-${STATUS[o.status][1]}`}>
                         {STATUS[o.status][0]}

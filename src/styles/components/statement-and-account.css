@@ -1,3 +1,13 @@
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기본 본문과 UI 글씨를 16px 기준으로 통일합니다.
+ */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기존 화면 구성을 유지하며 명시된 글씨 크기를 2px 확대합니다.
+ */
 .statement-head {
   display: flex;
   align-items: center;
@@ -15,11 +25,11 @@
 }
 .statement-head span {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 16px;
 }
 .statement-head b {
   margin-top: 4px;
-  font-size: 10px;
+  font-size: 16px;
 }
 .statement-lines {
   max-width: 700px;
@@ -31,14 +41,14 @@
   padding: 8px 2px;
   margin: 0;
   border-bottom: 1px solid #edf1f5;
-  font-size: 10px;
+  font-size: 16px;
 }
 .statement-lines p.total {
   margin-top: 6px;
   padding-top: 13px;
   border-top: 2px solid var(--navy);
   border-bottom: 0;
-  font-size: 13px;
+  font-size: 16px;
 }
 .bank-account {
   display: flex;
@@ -59,15 +69,15 @@
 }
 .bank-account span {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 16px;
 }
 .bank-account b {
   margin: 5px 0;
-  font: 700 17px "Inter:Bold";
+  font: 700 16px "Inter:Bold";
 }
 .bank-account small {
   color: #8294a6;
-  font-size: 8px;
+  font-size: 16px;
 }
 .bank-account + .notice {
   margin-bottom: 14px;

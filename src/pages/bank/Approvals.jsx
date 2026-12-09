@@ -1,4 +1,9 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
  * 기능: 승인 대기 목록은 선택 상태를 강조하고 심사 이력은 반려 상태를 표시합니다.
@@ -58,9 +63,9 @@ export default function Page(state) {
       <div className="review-summary">
         <div>
           <span>처리해야 할 심사</span>
-          <strong>{requests.length}건</strong>
+          <strong>{requests.length} 건</strong>
           <small>
-            업종 템플릿 {industryRequests.length}건 · 플랫폼 템플릿 {platformRequests.length}건
+            업종 템플릿 {industryRequests.length} 건 · 플랫폼 템플릿 {platformRequests.length} 건
           </small>
         </div>
         <p>요청을 선택하면 검토할 항목과 버전을 확인할 수 있습니다.</p>
@@ -90,7 +95,7 @@ export default function Page(state) {
               return (
                 <section className="review-group" key={label} aria-label={`${label} 승인 대기`}>
                   <h3>
-                    {label} 승인 대기 <span>{group.length}건</span>
+                    {label} 승인 대기 <span>{group.length} 건</span>
                   </h3>
                   {group.length ? (
                     visibleGroup.map((request) => (

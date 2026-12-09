@@ -1,3 +1,8 @@
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
 import { money } from "../../utils/format.js";
 import Icon from "../../components/ui/Icon.jsx";
 import StatCard from "../../components/ui/StatCard.jsx";
@@ -13,7 +18,7 @@ function PlatformDashboard({ data }) {
         <small>다른 플랫폼 정보는 조회할 수 없습니다.</small>
       </div>
       <div className="stats">
-        <StatCard label="전체 거래" value={money(200000)} note="주문 2건" />
+        <StatCard label="전체 거래" value={money(200000)} note="주문 2 건" />
         <StatCard
           label="정산 예정"
           value={money(data.roundState === "완료" ? 0 : 180000)}
@@ -31,12 +36,12 @@ function PlatformDashboard({ data }) {
           note="동일 회차 반영"
           tone="green"
         />
-        <StatCard label="플랫폼 수수료" value={money(20000)} note="수수료율 10%" />
+        <StatCard label="플랫폼 수수료" value={money(20000)} note="수수료율 10 %" />
       </div>
       <div className="grid-main">
         <Panel title="입점사 지급 진행률">
           <div className="progress-copy">
-            <b>{data.payments.filter((p) => p.state === "완료").length} / 3건 완료</b>
+            <b>{data.payments.filter((p) => p.state === "완료").length} / 3 건 완료</b>
             <span>{data.roundState}</span>
           </div>
           <div className="progress">
@@ -60,7 +65,7 @@ function PlatformDashboard({ data }) {
             </p>
             <p>
               <i className="blue" />
-              주문 자료 2건을 수신했습니다.<small>오늘 09:00</small>
+              주문 자료 2 건을 수신했습니다.<small>오늘 09:00</small>
             </p>
           </div>
         </Panel>

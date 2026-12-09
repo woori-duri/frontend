@@ -1,4 +1,9 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
  * 기능: 플랫폼 상세에서 기존 검토 또는 반려 템플릿 상태를 구분합니다.
@@ -580,7 +585,7 @@ export default function PlatformDetails(state) {
                           aria-describedby={
                             holdError && holdRateInvalid ? "platform-hold-rate-error" : undefined
                           }
-                          // 최종관 2026-12-06: 입점사 계약서 제6조(회차마다 10% 보류)에 맞춘 예시를 보여준다.
+                          // 최종관 2026-12-06: 입점사 계약서 제6조(회차마다 10 % 보류)에 맞춘 예시를 보여준다.
                           placeholder="예: 10"
                           value={h.hold_rate}
                           onChange={(v) => changeHold({ hold_rate: v })}
@@ -591,7 +596,7 @@ export default function PlatformDetails(state) {
                             id="platform-hold-rate-error"
                             role="alert"
                           >
-                            0% 초과 100% 이하로 입력해 주세요.
+                            0 % 초과 100 % 이하로 입력해 주세요.
                           </span>
                         )}
                       </F>
@@ -708,11 +713,11 @@ export default function PlatformDetails(state) {
           />
           <Row
             k="계약 검토"
-            v={`${contracts.filter((c) => c.reviewed_at).length}/${contracts.length}건`}
+            v={`${contracts.filter((c) => c.reviewed_at).length}/${contracts.length} 건`}
           />
           <Row
             k="계좌 확인"
-            v={`${accounts.filter((a) => a.is_verified).length}/${accounts.length}건`}
+            v={`${accounts.filter((a) => a.is_verified).length}/${accounts.length} 건`}
           />
           {!locked && !canManageApproved && (
             <div className="actions">

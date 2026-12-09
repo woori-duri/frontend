@@ -1,4 +1,9 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
  * 기능: 선택한 정산 건의 상세 금액을 고정폭 숫자로 표시합니다.
@@ -127,7 +132,7 @@ export default function SettlementDashboard({ navigate }) {
             업무 보류 {heldTotal.toLocaleString("ko-KR")} · 처리 지연 {data.delayed} · 송금 확인 중{" "}
             {data.transferPending}
             {topHold?.[2]
-              ? ` — ${topHold[1]} ${topHold[2].toLocaleString("ko-KR")}건이 가장 많습니다`
+              ? ` — ${topHold[1]} ${topHold[2].toLocaleString("ko-KR")} 건이 가장 많습니다`
               : ""}
           </Notice>
         ) : (
@@ -187,7 +192,7 @@ export default function SettlementDashboard({ navigate }) {
         <Card
           title="날짜별 처리 흐름"
           className="bank-dashboard-day-flow"
-          action={<span className="dash-muted">점 4개 = 마감 · 수집 · 정산 · 지급</span>}
+          action={<span className="dash-muted">점 4 개 = 마감 · 수집 · 정산 · 지급</span>}
         >
           <DayStrip days={days} label={(d) => dayNote(d)} />
           <div className="panel-title bank-dashboard-chart-heading">
@@ -380,7 +385,9 @@ function IssueSection({ type, setType, counts, openOperations }) {
                       <small>{r.merchantName ?? r.orderId}</small>
                     </td>
                     <td className="wrap">{reasonText(r.reason)}</td>
-                    <td className="num">{won(r.amount)}</td>
+                    <td className="num" data-quantity="true">
+                      {won(r.amount)}
+                    </td>
                     <td>{r.scheduledPayoutDate ? day(r.scheduledPayoutDate) : "-"}</td>
                     <td>
                       <span className={`status status-${tone}`}>{label}</span>
@@ -393,7 +400,7 @@ function IssueSection({ type, setType, counts, openOperations }) {
         )}
         <div className="dash-more">
           <button type="button" className="dash-btn" onClick={() => openOperations(type)}>
-            정산 운영에서 전체 보기 ({(list.data?.total ?? 0).toLocaleString("ko-KR")}건) ›
+            정산 운영에서 전체 보기 ({(list.data?.total ?? 0).toLocaleString("ko-KR")} 건) ›
           </button>
         </div>
       </Card>

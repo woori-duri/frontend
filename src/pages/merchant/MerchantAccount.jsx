@@ -1,4 +1,9 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-07
  * 기능: 공통 오류 표시에서 기존 데이터 조회를 다시 실행하도록 연결합니다.
@@ -37,7 +42,7 @@ export default function MerchantAccount({ navigate }) {
           value={won(data.receivedAmount)}
           tone="green"
           icon="check"
-          note={`${data.receivedCount.toLocaleString("ko-KR")}건 · 마지막 ${data.lastPaidDate ? day(data.lastPaidDate) : "-"}`}
+          note={`${data.receivedCount.toLocaleString("ko-KR")} 건 · 마지막 ${data.lastPaidDate ? day(data.lastPaidDate) : "-"}`}
           onClick={() => navigate("정산 명세서")}
         />
         <Stat
@@ -45,7 +50,7 @@ export default function MerchantAccount({ navigate }) {
           value={won(data.dueAmount)}
           tone="blue"
           icon="calendar"
-          note={`${data.dueCount.toLocaleString("ko-KR")}건 · 다음 ${data.nextDate ? day(data.nextDate) : "-"}`}
+          note={`${data.dueCount.toLocaleString("ko-KR")} 건 · 다음 ${data.nextDate ? day(data.nextDate) : "-"}`}
           onClick={() => navigate("정산 예정·내역")}
         />
         <Stat

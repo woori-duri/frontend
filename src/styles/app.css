@@ -42,4 +42,9 @@
 @import "./pages/industry-template-detail.css";
 /* 담당자: 김수아 / 날짜: 2026-12-08 / 기능: 은행 담당자 로그인 화면의 전용 스타일을 불러옵니다. */
 @import "./pages/bank-login.css";
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 정산 운영의 테스트용 모의 실행 툴팁 스타일을 연결합니다. */
+@import "./components/page-guide.css";
 @import "./responsive.css";
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 공통 수치·단위 표시 정렬을 화면별 스타일 뒤에서 적용합니다. */
+@import "./components/quantity.css";

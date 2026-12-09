@@ -1,4 +1,9 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
+/**
  * 담당자: 김수아
  * 날짜: 2026-11-29
  * 기능: 기존 정산 대시보드에 로그인한 계정의 템플릿 업무 현황을 표시합니다.
@@ -32,7 +37,7 @@ function BankDashboard({ data, navigate, setDrawer, bank }) {
         <StatCard
           label="정산 예정액"
           value={money(200000 - completed)}
-          note="대표 회차 3건"
+          note="대표 회차 3 건"
           onClick={() => navigate("정산 운영")}
         />
         <StatCard
@@ -44,18 +49,18 @@ function BankDashboard({ data, navigate, setDrawer, bank }) {
         />
         <StatCard
           label="보류 건수"
-          value={`${data.payments.filter((p) => ["보류", "실패"].includes(p.state)).length}건`}
+          value={`${data.payments.filter((p) => ["보류", "실패"].includes(p.state)).length} 건`}
           note={data.scenario === "정상 지급" ? "현재 문제 없음" : data.scenario}
           tone="orange"
           onClick={() => navigate("정산 운영")}
         />
         <StatCard
           label={bank.writer ? "본인 템플릿 업무" : "템플릿 검토 대기"}
-          value={`${bank.writer ? drafts + submitted + rejected : review}건`}
+          value={`${bank.writer ? drafts + submitted + rejected : review} 건`}
           note={
             bank.writer
               ? `초안 ${drafts} · 검토 중 ${submitted} · 반려 ${rejected}`
-              : `내 승인·반려 ${handled}건`
+              : `내 승인·반려 ${handled} 건`
           }
           tone="purple"
           onClick={() => navigate(workMenu)}
@@ -104,8 +109,8 @@ function BankDashboard({ data, navigate, setDrawer, bank }) {
                 <b>{bank.writer ? "본인 초안·승인 요청" : "템플릿 심사"}</b>
                 <small>
                   {bank.writer
-                    ? `검토 중 ${submitted}건 · 반려 ${rejected}건`
-                    : `검토 대기 ${review}건 · 처리 ${handled}건`}
+                    ? `검토 중 ${submitted} 건 · 반려 ${rejected} 건`
+                    : `검토 대기 ${review} 건 · 처리 ${handled} 건`}
                 </small>
               </div>
             </button>
@@ -113,14 +118,14 @@ function BankDashboard({ data, navigate, setDrawer, bank }) {
               <span className="task-dot red" />
               <div>
                 <b>새봄카페 수수료 오류</b>
-                <small>허용 범위 0~10%를 초과했습니다.</small>
+                <small>허용 범위 0~10 %를 초과했습니다.</small>
               </div>
               <Status tone="red">수정 필요</Status>
             </button>
             <button onClick={() => setDrawer("최근 오류 상세")}>
               <span className="task-dot orange" />
               <div>
-                <b>결과 확인 지연 1건</b>
+                <b>결과 확인 지연 1 건</b>
                 <small>확정 전 새 지급을 만들지 않습니다.</small>
               </div>
               <Status>확인 중</Status>

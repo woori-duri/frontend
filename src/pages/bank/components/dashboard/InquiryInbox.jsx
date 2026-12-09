@@ -1,4 +1,9 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
  * 기능: 은행 문의함의 필터별 결과를 페이지별로 조회하며 현재 페이지를 갱신합니다.
@@ -59,7 +64,7 @@ export default function InquiryInbox() {
           <span>
             <b>
               받은 문의 · 답변 대기{" "}
-              <span className={waiting ? "n" : ""}>{waiting.toLocaleString("ko-KR")}건</span>
+              <span className={waiting ? "n" : ""}>{waiting.toLocaleString("ko-KR")} 건</span>
             </b>
             <small>
               새 문의 {(counts.RECEIVED ?? 0).toLocaleString("ko-KR")} · 확인 중{" "}

@@ -1,9 +1,19 @@
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기본 본문과 UI 글씨를 16px 기준으로 통일합니다.
+ */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기존 화면 구성을 유지하며 명시된 글씨 크기를 2px 확대합니다.
+ */
 .button {
   min-height: 34px;
   padding: 0 14px;
   border: 1px solid transparent;
   border-radius: 6px;
-  font-size: 11px;
+  font-size: 16px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -43,7 +53,7 @@
   border-radius: 20px;
   background: #edf4fd;
   color: var(--blue);
-  font-size: 9px;
+  font-size: 16px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -125,20 +135,20 @@
 }
 .stat-copy span {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 16px;
 }
 .stat-copy strong {
   display: block;
   margin: 4px 0 2px;
   color: var(--navy);
   font:
-    700 20px "Inter:Bold",
+    700 22px "Inter:Bold",
     "Noto Sans KR:Bold";
 }
 .stat-copy small {
   overflow: hidden;
   color: #8799ab;
-  font-size: 9px;
+  font-size: 16px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -171,13 +181,13 @@
 }
 .panel-title h3 {
   margin: 0;
-  font: 700 14px "Noto Sans KR:Bold";
+  font: 700 16px "Noto Sans KR:Bold";
 }
 .link {
   padding: 0;
   border: 0;
   background: none;
   color: var(--blue);
-  font-size: 10px;
+  font-size: 16px;
   font-weight: 700;
 }

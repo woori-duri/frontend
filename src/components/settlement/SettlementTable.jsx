@@ -1,4 +1,9 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
  * 기능: 공통 정산 내역 표의 거래금액, 수수료와 입점사 지급액을 오른쪽으로 정렬합니다.
@@ -28,9 +33,15 @@ function SettlementTable({ data, setDrawer }) {
               <small>2025년 6월 2차</small>
             </td>
             <td>배달</td>
-            <td className="num">{money(200000)}</td>
-            <td className="num">{money(20000)}</td>
-            <td className="num">{money(180000)}</td>
+            <td className="num" data-quantity="true">
+              {money(200000)}
+            </td>
+            <td className="num" data-quantity="true">
+              {money(20000)}
+            </td>
+            <td className="num" data-quantity="true">
+              {money(180000)}
+            </td>
             <td>
               <Status>{data.roundState}</Status>
             </td>
@@ -42,9 +53,15 @@ function SettlementTable({ data, setDrawer }) {
               <small>2025년 6월 1차</small>
             </td>
             <td>여행/항공</td>
-            <td className="num">{money(4840000)}</td>
-            <td className="num">{money(242000)}</td>
-            <td className="num">{money(4598000)}</td>
+            <td className="num" data-quantity="true">
+              {money(4840000)}
+            </td>
+            <td className="num" data-quantity="true">
+              {money(242000)}
+            </td>
+            <td className="num" data-quantity="true">
+              {money(4598000)}
+            </td>
             <td>
               <Status tone="green">완료</Status>
             </td>
@@ -56,9 +73,15 @@ function SettlementTable({ data, setDrawer }) {
               <small>2025년 5월 월간</small>
             </td>
             <td>의약품</td>
-            <td className="num">{money(12340000)}</td>
-            <td className="num">{money(370200)}</td>
-            <td className="num">{money(11969800)}</td>
+            <td className="num" data-quantity="true">
+              {money(12340000)}
+            </td>
+            <td className="num" data-quantity="true">
+              {money(370200)}
+            </td>
+            <td className="num" data-quantity="true">
+              {money(11969800)}
+            </td>
             <td>
               <Status>검토 중</Status>
             </td>

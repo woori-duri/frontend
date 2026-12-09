@@ -1,4 +1,9 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
  * 기능: 기존 계약 대조 결과에 맞춰 수정·확인 필요 행과 실패 행을 강조합니다.
@@ -59,7 +64,7 @@ function refundSummary(refund) {
   const parts = rows.map((row) =>
     row.rate === null || row.rate === undefined || row.rate === ""
       ? row.when
-      : `${row.when} ${row.rate}%${Number.isFinite(Number(row.rate)) ? " 공제" : ""}`,
+      : `${row.when} ${row.rate} %${Number.isFinite(Number(row.rate)) ? " 공제" : ""}`,
   );
   if (refund.deadline_business_days)
     parts.push(
@@ -71,7 +76,7 @@ function policyValue(field, policy, holdPolicy) {
   const cycle = policy.settlement_cycle || {};
   const values = {
     recipients_text: (policy.recipients?.selected || []).join(", "),
-    fee_policy_text: `${policy.fee_policy?.rate ?? "—"}% (상한 ${policy.fee_policy?.max ?? "—"}%)`,
+    fee_policy_text: `${policy.fee_policy?.rate ?? "—"} % (상한 ${policy.fee_policy?.max ?? "—"} %)`,
     confirm_rule_text: EVENT_NAMES[policy.confirm_rule?.event] || policy.confirm_rule?.event || "",
     settlement_cycle_text:
       cycle.payout_days === undefined || cycle.payout_days === ""
@@ -79,7 +84,7 @@ function policyValue(field, policy, holdPolicy) {
         : `확정 후 ${cycle.payout_days}${String(cycle.day_basis || "").startsWith("CALENDAR") ? "일" : "영업일"} 이내`,
     refund_policy_text: refundSummary(policy.refund_policy),
     hold_policy_text: holdPolicy.enabled
-      ? `${holdPolicy.hold_rate}% 보류${holdPolicy.reason ? ` · ${holdPolicy.reason}` : ""}`
+      ? `${holdPolicy.hold_rate} % 보류${holdPolicy.reason ? ` · ${holdPolicy.reason}` : ""}`
       : "지급보류 미사용",
   };
   return values[field] || "정책값 없음";
@@ -186,7 +191,7 @@ export default function BankContractReview({
       : reviewTargets.filter((contract) => contractStatus(contract) !== "통과");
     if (blocked.length) {
       setGateError(
-        `AI 대조를 통과하지 못한 계약서가 ${blocked.length}건 있습니다. 계약서를 열어 불합 항목을 고친 뒤 다시 대조해 모두 "통과"가 되어야 승인 요청으로 넘어갈 수 있습니다.`,
+        `AI 대조를 통과하지 못한 계약서가 ${blocked.length} 건 있습니다. 계약서를 열어 불합 항목을 고친 뒤 다시 대조해 모두 "통과"가 되어야 승인 요청으로 넘어갈 수 있습니다.`,
       );
       return;
     }
@@ -413,7 +418,7 @@ export default function BankContractReview({
                   <div className="contract-review-toolbar">
                     <div>
                       <strong>계약 조건 대조 결과</strong>
-                      <p className="muted">정산·지급 정책 기준 · 계약 조항 6개</p>
+                      <p className="muted">정산·지급 정책 기준 · 계약 조항 6 개</p>
                     </div>
                     {!active.localDemo && active.contract_id && active.status !== "RETIRED" && (
                       <B
@@ -576,13 +581,13 @@ export default function BankContractReview({
             </div>
             <div className="contract-info-counts">
               <span>
-                입점사 <b>{merchants.length}곳</b>
+                입점사 <b>{merchants.length} 곳</b>
               </span>
               <span>
-                계약서 <b>{contractRows.length}건</b>
+                계약서 <b>{contractRows.length} 건</b>
               </span>
               <span>
-                정산계좌 <b>{visibleAccounts.length}건</b>
+                정산계좌 <b>{visibleAccounts.length} 건</b>
               </span>
             </div>
           </section>
@@ -591,8 +596,8 @@ export default function BankContractReview({
             <div className="actions">
               <span className="muted" role="status">
                 {batchProgress && batchProgress.total > 0
-                  ? `계약서 AI 대조 ${batchProgress.done}/${batchProgress.total}건 완료`
-                  : `계약서 ${reviewTargets.length}건을 3단계 정책과 AI로 대조할 수 있습니다. 한 건에 15~20초 걸립니다.`}
+                  ? `계약서 AI 대조 ${batchProgress.done}/${batchProgress.total} 건 완료`
+                  : `계약서 ${reviewTargets.length} 건을 3단계 정책과 AI로 대조할 수 있습니다. 한 건에 15~20초 걸립니다.`}
               </span>
               <B primary disabled={reviewing} onClick={() => runReview(reviewTargets)}>
                 {reviewing ? "AI 대조 중…" : "AI 대조 실행"}

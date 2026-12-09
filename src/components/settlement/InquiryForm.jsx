@@ -1,3 +1,8 @@
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
 import Icon from "../ui/Icon.jsx";
 import Status from "../ui/Status.jsx";
 import Button from "../ui/Button.jsx";
@@ -17,7 +22,7 @@ function InquiryForm({ title, inquiryText, setInquiryText, submitted, onSubmit }
           <label>
             <span>정산 건 선택</span>
             <select>
-              <option>2025년 6월 2차 · 한강분식 · 100,000원</option>
+              <option>2025년 6월 2차 · 한강분식 · 100,000 원</option>
             </select>
           </label>
           <label>

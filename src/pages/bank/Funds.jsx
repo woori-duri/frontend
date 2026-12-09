@@ -1,4 +1,9 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
  * 기능: 계좌 목록에서 기존 동결 상태를 확인 필요 색으로 표시합니다.
@@ -71,7 +76,7 @@ function entryLabel(entry) {
 /**
  * 담당자: 최종관
  * 날짜: 2026-12-06
- * 기능: 계좌 종류별 잔액 합계와 환불 완료 합계로 PG 누적 입금·보관 중 재원·지급 완료·환불 완료 카드 4개를 만듭니다.
+ * 기능: 계좌 종류별 잔액 합계와 환불 완료 합계로 PG 누적 입금·보관 중 재원·지급 완료·환불 완료 카드 4 개를 만듭니다.
  */
 function fundCards(summary, refunds) {
   const row = (key) => summary.find((r) => r.owner_type === key);
@@ -84,11 +89,11 @@ function fundCards(summary, refunds) {
       title: "PG 누적 입금",
       note: "PG에서 은행으로 들어온 전체 금액",
       amount: -sum("EXTERNAL_CLEARING"),
-      details: [`외부 결제망 ${count("EXTERNAL_CLEARING")}개 계정 기준`],
+      details: [`외부 결제망 ${count("EXTERNAL_CLEARING")} 개 계정 기준`],
     },
     {
       title: "재원 계좌 (보관 중)",
-      note: `${count("FUND")}개 계좌 합계 · 아직 지급 전인 돈`,
+      note: `${count("FUND")} 개 계좌 합계 · 아직 지급 전인 돈`,
       amount: sum("FUND"),
       details: [`보류액 ${won(fundHeld)}`, `가용 ${won(sum("FUND") - fundHeld)}`],
     },
@@ -102,7 +107,7 @@ function fundCards(summary, refunds) {
       // 지금 환불은 대부분 PG가 은행에 보내기 전에 빼고 고객에게 직접 돌려준 건이라 은행 돈이 움직이지 않는다.
       title: "환불 완료",
       note: refunds
-        ? `${refunds.count.toLocaleString("ko-KR")}건 · 고객 환불과 은행 반환 합계`
+        ? `${refunds.count.toLocaleString("ko-KR")} 건 · 고객 환불과 은행 반환 합계`
         : "환불 합계를 불러오지 못했습니다",
       amount: refunds ? Number(refunds.amount) : 0,
       details: [`은행 반환 ${won(sum("PG_RETURN"))}`],
@@ -273,11 +278,15 @@ function Funds() {
                     </small>
                   </td>
                   <td>{TYPES[a.owner_type] ?? a.owner_type}</td>
-                  <td className="num">
+                  <td className="num" data-quantity="true">
                     <b>{won(a.balance)}</b>
                   </td>
-                  <td className="num">{won(a.held_balance)}</td>
-                  <td className="num">{won(Number(a.balance) - Number(a.held_balance))}</td>
+                  <td className="num" data-quantity="true">
+                    {won(a.held_balance)}
+                  </td>
+                  <td className="num" data-quantity="true">
+                    {won(Number(a.balance) - Number(a.held_balance))}
+                  </td>
                   <td>
                     <Status
                       tone={
@@ -358,9 +367,13 @@ function Funds() {
                           <b>{label.title}</b>
                           <small>{label.ref}</small>
                         </td>
-                        <td className="num positive">{credit ? won(entry.amount) : "—"}</td>
-                        <td className="num">{credit ? "—" : won(entry.amount)}</td>
-                        <td className="num">
+                        <td className="num positive" data-quantity="true">
+                          {credit ? won(entry.amount) : "—"}
+                        </td>
+                        <td className="num" data-quantity="true">
+                          {credit ? "—" : won(entry.amount)}
+                        </td>
+                        <td className="num" data-quantity="true">
                           <b>{won(entry.balance_after)}</b>
                         </td>
                       </tr>

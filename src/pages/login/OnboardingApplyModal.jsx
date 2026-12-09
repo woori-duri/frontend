@@ -1,5 +1,10 @@
 /**
  * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
+/**
+ * 담당자: 김다윤
  * 날짜: 2026-12-06
  * 기능: 기존 화면의 API 요청에 공통 서버 주소와 인증 쿠키 전달 설정을 적용합니다.
  */
@@ -99,14 +104,14 @@ export default function OnboardingApplyModal({ result, onClose, onDone }) {
           <div>
             <span>체험한 규칙</span>
             <b>
-              {result.industryName} · 수수료 {r.feeRate}% ·{" "}
+              {result.industryName} · 수수료 {r.feeRate} % ·{" "}
               {r.dayBasis === "BUSINESS_DAY" ? "영업일" : "달력일"} {r.payoutDays}일 후 지급
             </b>
           </div>
           <div>
             <span>체험 결과</span>
             <b>
-              거래 {result.summary.orderCount.toLocaleString("ko-KR")}건 ·{" "}
+              거래 {result.summary.orderCount.toLocaleString("ko-KR")} 건 ·{" "}
               {eok(result.summary.orderAmount)} → 입점사 {eok(result.summary.sellerAmount)}
             </b>
           </div>

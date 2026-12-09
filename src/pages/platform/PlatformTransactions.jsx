@@ -1,4 +1,9 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
  * 기능: 플랫폼 거래 상세 목록의 주문 금액과 수수료에 숫자 정렬을 적용합니다.
@@ -69,7 +74,7 @@ export default function PlatformTransactions({ navigate }) {
           value={won(stat("PAID").amount)}
           tone="green"
           icon="check"
-          note={`${stat("PAID").count.toLocaleString("ko-KR")}건`}
+          note={`${stat("PAID").count.toLocaleString("ko-KR")} 건`}
           onClick={() => choose("PAID")}
         />
         <Stat
@@ -77,12 +82,12 @@ export default function PlatformTransactions({ navigate }) {
           value={won(stat("DUE").amount)}
           tone="blue"
           icon="calendar"
-          note={`${stat("DUE").count.toLocaleString("ko-KR")}건 · 계산 중 ${stat("PENDING").count.toLocaleString("ko-KR")}건`}
+          note={`${stat("DUE").count.toLocaleString("ko-KR")} 건 · 계산 중 ${stat("PENDING").count.toLocaleString("ko-KR")} 건`}
           onClick={() => choose("DUE")}
         />
         <Stat
           label="이용 전"
-          value={`${stat("WAITING_USAGE").count.toLocaleString("ko-KR")}건`}
+          value={`${stat("WAITING_USAGE").count.toLocaleString("ko-KR")} 건`}
           tone="orange"
           icon="clock"
           note={`주문 ${won(stat("WAITING_USAGE").amount)}`}
@@ -90,7 +95,7 @@ export default function PlatformTransactions({ navigate }) {
         />
         <Stat
           label="보류"
-          value={`${stat("HELD").count.toLocaleString("ko-KR")}건`}
+          value={`${stat("HELD").count.toLocaleString("ko-KR")} 건`}
           tone="red"
           icon="alert"
           muted={!stat("HELD").count}
@@ -152,11 +157,11 @@ export default function PlatformTransactions({ navigate }) {
                               : ""}
                         </small>
                       </td>
-                      <td className="num">
+                      <td className="num" data-quantity="true">
                         <b>{won(o.amount)}</b>
                         <small>{o.amountIsOrder ? "주문 금액 (정산 전)" : "입점사 몫"}</small>
                       </td>
-                      <td className="num">
+                      <td className="num" data-quantity="true">
                         {o.platformFee == null ? "-" : <b className="blue">{won(o.platformFee)}</b>}
                         <small>
                           {o.platformFee == null
@@ -196,7 +201,7 @@ export default function PlatformTransactions({ navigate }) {
                 이전
               </button>
               <span className="dash-muted">
-                {page + 1} / {lastPage + 1} · 전체 {data.total.toLocaleString("ko-KR")}건
+                {page + 1} / {lastPage + 1} · 전체 {data.total.toLocaleString("ko-KR")} 건
               </span>
               <button
                 type="button"

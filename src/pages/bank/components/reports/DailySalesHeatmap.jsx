@@ -1,3 +1,13 @@
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기본 본문과 UI 글씨를 16px 기준으로 통일합니다.
+ */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 차트와 화면에 직접 지정된 글씨 크기를 2px 확대합니다.
+ */
 /** 담당자: 최윤하 / 날짜: 2026-12-07 / 기능: 실제 일별 결제액을 ECharts 주·요일 히트맵으로 표시합니다. */
 import EChart from "../../../../components/charts/EChart.jsx";
 import { chartBase } from "../../../../components/charts/chartTheme.js";
@@ -48,7 +58,7 @@ export default function DailySalesHeatmap({ points, format }) {
       bottom: 0,
       text: ["높음", "낮음"],
       inRange: { color: ["#EAF4FC", "#0067AC"] },
-      textStyle: { fontSize: 12, color: "#64748B" },
+      textStyle: { fontSize: 16, color: "#64748B" },
     },
     series: [
       {

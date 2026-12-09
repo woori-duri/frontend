@@ -1,4 +1,9 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
+/**
  * 담당자: 김수아
  * 날짜: 2026-11-29
  * 기능: 원본 정산 정책과 입점사 데이터를 safe_demo의 화면 표시 형식으로 변환합니다.
@@ -23,7 +28,7 @@ export function policyToRules(policy, industry, prefix) {
     rule(
       "fee",
       "수수료 정책",
-      `${policy.fee_policy.rate}% (허용 ${policy.fee_policy.min}~${policy.fee_policy.max}%)`,
+      `${policy.fee_policy.rate} % (허용 ${policy.fee_policy.min}~${policy.fee_policy.max} %)`,
     ),
     rule(
       "confirm",

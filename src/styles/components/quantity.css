@@ -1,0 +1,23 @@
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 역할 공통 수치 셀·요약 카드·숫자 입력을 우측 정렬합니다.
+ */
+:is(.bank-console, .app) table tbody td[data-quantity="true"],
+:is(.bank-console, .app) table tbody td[data-quantity="true"] > :is(b, strong, small, span),
+:is(.bank-console, .app) input[type="number"] {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+:is(.bank-console, .app)
+  :is(.account-card, .stat-copy, .metric, .dash-stat .stat-copy, .merchant-overview > div) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+:is(.bank-console, .app) .stat-copy {
+  width: 100%;
+  justify-items: end;
+}
+:is(.bank-console, .app) .account-card > div {
+  justify-content: flex-end;
+}

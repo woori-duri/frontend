@@ -1,4 +1,9 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
+/**
  * 담당자: 김수아
  * 날짜: 2026-11-29
  * 기능: 업종별 근거와 공통 자료를 같은 순서의 카드와 상세 대화상자로 표시합니다.
@@ -99,7 +104,7 @@ export default function EvidencePanel({ ref, references, laws, industry }) {
             </svg>
             법령 및 근거 자료
           </h2>
-          <span className="chip inherited">검토 자료 {items.length}건</span>
+          <span className="chip inherited">검토 자료 {items.length} 건</span>
         </div>
         <div className="law-ai-note">
           <b>

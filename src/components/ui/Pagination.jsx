@@ -1,4 +1,9 @@
-﻿/**
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
  * 기능: 업무 목록의 표시 개수와 데이터 범위 및 페이지 이동 컨트롤을 표시합니다.
@@ -18,7 +23,7 @@ export function PageSizeSelect({ value, onChange, disabled }) {
       >
         {PAGE_SIZES.map((size) => (
           <option value={size} key={size}>
-            {size}개
+            {size} 개
           </option>
         ))}
       </select>
@@ -49,8 +54,8 @@ export default function Pagination({ total, page, pageSize, onChange, disabled, 
   return (
     <div className="list-pagination">
       <p className="pagination-range" aria-live="polite">
-        전체 {total.toLocaleString("ko-KR")}개
-        {start > 0 && ` 중 ${start.toLocaleString("ko-KR")}–${end.toLocaleString("ko-KR")}개`}
+        전체 {total.toLocaleString("ko-KR")} 개
+        {start > 0 && ` 중 ${start.toLocaleString("ko-KR")}–${end.toLocaleString("ko-KR")} 개`}
       </p>
       {last > 0 && (
         <nav aria-label="목록 페이지 이동">

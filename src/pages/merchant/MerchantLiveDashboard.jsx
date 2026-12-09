@@ -1,4 +1,9 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-07
  * 기능: 공통 오류 표시에서 기존 데이터 조회를 다시 실행하도록 연결합니다.
@@ -66,7 +71,7 @@ export default function MerchantLiveDashboard({ navigate }) {
           value={s.nextDate ? won(s.nextAmount) : "-"}
           tone="blue"
           icon="calendar"
-          note={s.nextDate ? `${s.nextCount}건 · 등록 계좌로 입금` : "지급일을 기다리는 건 없음"}
+          note={s.nextDate ? `${s.nextCount} 건 · 등록 계좌로 입금` : "지급일을 기다리는 건 없음"}
           onClick={() => navigate("정산 예정·내역")}
         />
         <Stat
@@ -74,7 +79,7 @@ export default function MerchantLiveDashboard({ navigate }) {
           value={won(s.paidAmount)}
           tone="green"
           icon="check"
-          note={`${s.paidCount.toLocaleString("ko-KR")}건 · 마지막 입금 ${s.lastPaidDate ? day(s.lastPaidDate) : "-"}`}
+          note={`${s.paidCount.toLocaleString("ko-KR")} 건 · 마지막 입금 ${s.lastPaidDate ? day(s.lastPaidDate) : "-"}`}
           onClick={() => navigate("정산 명세서")}
         />
         <Stat
@@ -184,7 +189,7 @@ export default function MerchantLiveDashboard({ navigate }) {
                         ? `${day(o.usedDate, false)}${o.status === "WAITING_USAGE" ? " 이용 예정" : ""}`
                         : "-"}
                     </td>
-                    <td className="num">
+                    <td className="num" data-quantity="true">
                       <b>{won(o.amount)}</b>
                       {o.amountIsOrder && <small>거래 금액 (정산액 계산 전)</small>}
                     </td>
@@ -258,13 +263,13 @@ function Calendar({ data }) {
             {p && (
               <>
                 <em>{won(p.paidAmount)}</em>
-                <span className="status status-green">입금 {p.paidCount}건</span>
+                <span className="status status-green">입금 {p.paidCount} 건</span>
               </>
             )}
             {!p && u && (
               <>
                 <em>{won(u.amount)}</em>
-                <span className="status status-blue">대기 {u.count}건</span>
+                <span className="status status-blue">대기 {u.count} 건</span>
               </>
             )}
           </div>

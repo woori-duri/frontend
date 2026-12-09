@@ -1,4 +1,14 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기본 본문과 UI 글씨를 16px 기준으로 통일합니다.
+ */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기존 화면 구성을 유지하며 명시된 글씨 크기를 2px 확대합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
  * 기능: 로그인 이후 업무 화면에 중립 배경과 공통 브랜드 색상을 적용합니다.
@@ -67,12 +77,12 @@
   line-height: 1.4;
 }
 .won-brand-copy strong {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   white-space: nowrap;
 }
 .won-brand-copy small {
-  font-size: 12px;
+  font-size: 16px;
   color: var(--text-muted);
   font-weight: 400;
 }
@@ -115,13 +125,13 @@
   gap: var(--space-2);
   min-width: 0;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: 16px;
   white-space: nowrap;
 }
 .won-header-path strong {
   overflow: hidden;
   color: var(--text);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
   text-overflow: ellipsis;
 }
@@ -169,11 +179,11 @@
   white-space: nowrap;
 }
 .won-user strong {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
 }
 .won-user small {
-  font-size: 12px;
+  font-size: 16px;
   color: var(--text-muted);
 }
 .won-profile-actions {
@@ -207,7 +217,7 @@
   padding-inline: var(--space-2);
   border-radius: var(--control-radius);
   background: transparent;
-  font-size: 14px;
+  font-size: 16px;
   text-align: left;
 }
 .won-profile-actions button:hover {

@@ -1,4 +1,9 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
  * 기능: 등록 및 심사 대시보드의 반려와 검토 대기 행을 강조합니다.
@@ -107,7 +112,7 @@ export function RegisterDashboard({ navigate }) {
         />
         <Stat
           label="등록 중인 플랫폼"
-          value={`${data.registering.length}곳`}
+          value={`${data.registering.length} 곳`}
           tone="orange"
           icon="layers"
           muted={!data.registering.length}
@@ -497,11 +502,11 @@ function IndustryTable({ industries, navigate }) {
           {industries.map((i) =>
             i.approved + i.inReview + i.rejected + i.draft === 0 ? (
               <tr key={i.industryId}>
-                <td>
+                <td data-quantity="true">
                   <b>{i.name}</b>
                   <small>
                     {i.registeringPlatforms
-                      ? `등록 중 플랫폼 ${i.registeringPlatforms}곳`
+                      ? `등록 중 플랫폼 ${i.registeringPlatforms} 곳`
                       : "플랫폼 없음"}
                   </small>
                 </td>
@@ -512,9 +517,9 @@ function IndustryTable({ industries, navigate }) {
               </tr>
             ) : (
               <tr key={i.industryId}>
-                <td>
+                <td data-quantity="true">
                   <b>{i.name}</b>
-                  <small>운영 중 플랫폼 {i.activePlatforms}곳</small>
+                  <small>운영 중 플랫폼 {i.activePlatforms} 곳</small>
                 </td>
                 <td className="num green">
                   <b>{i.approved}</b>
