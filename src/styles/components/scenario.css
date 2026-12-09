@@ -1,3 +1,4 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 작은 고정 글꼴 대신 공통 본문 크기를 사용해 전체 페이지의 글씨 크기를 일관되게 관리합니다. */
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-09
@@ -39,12 +40,12 @@
   display: block;
 }
 .scenario-bar b {
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .scenario-bar small {
   margin-top: 3px;
   color: var(--muted);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .scenario-actions {
   display: flex;
@@ -60,7 +61,7 @@
   border: 1px solid #cbd9e8;
   border-radius: 6px;
   background: white;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .scenario-help {
   position: absolute;
@@ -73,7 +74,7 @@
   border-radius: 7px;
   background: white;
   box-shadow: 0 10px 28px rgba(19, 52, 87, 0.12);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .scenario-guide {
   width: min(720px, calc(100vw - 300px));
@@ -82,7 +83,7 @@
 .scenario-guide > b {
   display: block;
   margin-bottom: 10px;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .scenario-guide > div {
   display: grid;
@@ -108,10 +109,10 @@
 .scenario-guide strong {
   margin-bottom: 4px;
   color: var(--navy);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .scenario-guide span {
   color: var(--muted);
-  font-size: 16px;
+  font-size: var(--body-size);
   line-height: 1.55;
 }

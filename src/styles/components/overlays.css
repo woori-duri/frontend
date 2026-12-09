@@ -1,3 +1,4 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 작은 고정 글꼴 대신 공통 본문 크기를 사용해 전체 페이지의 글씨 크기를 일관되게 관리합니다. */
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-09
@@ -48,11 +49,11 @@
 }
 .drawer-head small {
   color: var(--muted);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .drawer-head h2 {
   margin: 4px 0 0;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .drawer-head button {
   border: 0;
@@ -65,11 +66,11 @@
 }
 .drawer-body > h4 {
   margin: 24px 0 10px;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .drawer-body > p {
   color: var(--muted);
-  font-size: 16px;
+  font-size: var(--body-size);
   line-height: 1.7;
 }
 .drawer-amount {
@@ -82,7 +83,7 @@
 }
 .drawer-amount span {
   color: var(--muted);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .drawer-amount b {
   font: 700 24px "Inter:Bold";
@@ -102,7 +103,7 @@
   margin: 0;
   padding: 10px 12px;
   border-bottom: 1px solid #edf1f5;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .detail-list p:last-child {
   border: 0;
@@ -146,7 +147,7 @@
 }
 .modal > p {
   color: var(--muted);
-  font-size: 16px;
+  font-size: var(--body-size);
   line-height: 1.6;
 }
 .modal label {
@@ -168,7 +169,7 @@
   background: #163354;
   color: white;
   box-shadow: 0 12px 35px rgba(10, 36, 64, 0.25);
-  font-size: 16px;
+  font-size: var(--body-size);
   animation: toastin 0.2s;
 }
 @keyframes toastin {

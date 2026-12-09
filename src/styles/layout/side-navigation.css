@@ -1,3 +1,4 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 작은 고정 글꼴 대신 공통 본문 크기를 사용해 전체 페이지의 글씨 크기를 일관되게 관리합니다. */
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-09
@@ -52,7 +53,7 @@
   border-bottom: 1px solid var(--border);
 }
 .won-sidebar-brand .won-brand-copy strong {
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .won-sidebar-brand .won-brand-logo {
   width: 92px;
@@ -80,7 +81,7 @@
   display: block;
   padding: 0 var(--space-3) var(--space-2);
   color: var(--text-muted);
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 500;
 }
 .won-nav-group {
@@ -97,7 +98,7 @@
   border-radius: var(--control-radius);
   background: transparent;
   color: var(--text-muted);
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 400;
   text-align: left;
   white-space: nowrap;
@@ -172,7 +173,7 @@
   padding-inline: var(--bank-workspace-gutter) 32px;
 }
 .bank-console .bank-workspace-shell .won-header-path {
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .bank-console .bank-workspace-shell .won-header-path strong {
   font-weight: 650;
@@ -199,14 +200,14 @@
   padding-block: 24px;
 }
 .bank-console .bank-workspace-shell .won-nav-label {
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 500;
 }
 .bank-console .bank-workspace-shell .won-bank-menu button {
   min-height: 44px;
   gap: 12px;
   border-radius: 8px;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .bank-console .bank-workspace-shell > .workspace > main {
   max-width: 1560px;
@@ -261,7 +262,7 @@
 }
 .bank-console .won-nav-label,
 .won-nav-label {
-  font-size: 18px;
+  font-size: var(--body-size);
 }
 
 /* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 실제 은행 레이아웃 선택자에 메뉴 글꼴을 적용하고 카테고리를 제목 띠와 간격으로 묶습니다. */
@@ -284,7 +285,7 @@
   border-radius: 6px;
   background: #dce5ee;
   color: #344a60;
-  font-size: 18px;
+  font-size: var(--body-size);
   font-weight: 800;
   line-height: 1.5;
 }
@@ -330,6 +331,6 @@
   padding: 12px 16px;
 }
 .bank-console .bank-workspace-shell .won-profile-switch > :is(span, small, p) {
-  font-size: 18px;
+  font-size: var(--body-size);
   font-weight: 700;
 }

@@ -1,3 +1,4 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 작은 고정 글꼴 대신 공통 본문 크기를 사용해 전체 페이지의 글씨 크기를 일관되게 관리합니다. */
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-09
@@ -33,7 +34,7 @@
   border-radius: 0;
   background: var(--primary-light);
   color: var(--text);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .bank-funds .notice.orange {
   border-left-color: var(--warning);
@@ -69,7 +70,7 @@
 .bank-funds .account-card > small {
   margin-top: var(--space-1);
   color: var(--text-muted);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .bank-funds .account-card > b {
   margin: var(--space-4) 0 var(--space-2);
@@ -85,7 +86,7 @@
   gap: var(--space-1) var(--space-3);
   margin-top: auto;
   color: var(--text-muted);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .bank-funds .funds-section {
   --panel-border: 0;
@@ -238,7 +239,7 @@
 }
 .funds-ledger-eyebrow {
   color: #426b89;
-  font-size: 14px;
+  font-size: var(--body-size);
 }
 .funds-ledger-header h2 {
   margin: 4px 0 0;

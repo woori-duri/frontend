@@ -1,3 +1,4 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 직접 지정된 본문·차트 글씨를 전체 페이지 공통 기준인 20px로 확대합니다. */
 /** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 시계열 축에 날짜와 고정 금액 단위를 표시하고 눈금에는 숫자만 표시합니다. */
 /** 담당자: 최윤하 / 날짜: 2026-12-08 / 기능: 실제·예측 시계열과 금융 AI의 복수 예측 계열을 공통 차트로 표시합니다. */
 import EChart from "../../../../components/charts/EChart.jsx";
@@ -58,7 +59,7 @@ export default function TimeChart({
       name: "날짜 (월-일)",
       nameLocation: "middle",
       nameGap: 32,
-      nameTextStyle: { color: "#475569", fontSize: 18 },
+      nameTextStyle: { color: "#475569", fontSize: 20 },
       data: dates,
       ...chartBase.categoryAxis,
       axisLabel: {
@@ -71,7 +72,7 @@ export default function TimeChart({
       type: "value",
       ...chartBase.valueAxis,
       name: `${isMoney ? "금액" : unit.includes("%") ? "비율" : "수치"}${unit ? ` (${unit})` : ""}`,
-      nameTextStyle: { color: "#475569", fontSize: 18, align: "left" },
+      nameTextStyle: { color: "#475569", fontSize: 20, align: "left" },
       axisLabel: { ...chartBase.valueAxis.axisLabel, formatter: numericAxis },
     },
     series: series.map((line, index) => ({

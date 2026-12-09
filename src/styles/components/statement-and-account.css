@@ -1,3 +1,4 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 작은 고정 글꼴 대신 공통 본문 크기를 사용해 전체 페이지의 글씨 크기를 일관되게 관리합니다. */
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-09
@@ -25,11 +26,11 @@
 }
 .statement-head span {
   color: var(--muted);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .statement-head b {
   margin-top: 4px;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .statement-lines {
   max-width: 700px;
@@ -41,14 +42,14 @@
   padding: 8px 2px;
   margin: 0;
   border-bottom: 1px solid #edf1f5;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .statement-lines p.total {
   margin-top: 6px;
   padding-top: 13px;
   border-top: 2px solid var(--navy);
   border-bottom: 0;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .bank-account {
   display: flex;
@@ -69,15 +70,15 @@
 }
 .bank-account span {
   color: var(--muted);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .bank-account b {
   margin: 5px 0;
-  font: 700 16px "Inter:Bold";
+  font: 700 var(--body-size) "Inter:Bold";
 }
 .bank-account small {
   color: #8294a6;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .bank-account + .notice {
   margin-bottom: 14px;

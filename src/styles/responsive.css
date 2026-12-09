@@ -1,3 +1,4 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 작은 고정 글꼴 대신 공통 본문 크기를 사용해 전체 페이지의 글씨 크기를 일관되게 관리합니다. */
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-09
@@ -264,7 +265,7 @@
     padding: 8px;
   }
   .bank-console .nav .brand {
-    font-size: 16px;
+    font-size: var(--body-size);
   }
   .bank-console .nav button {
     width: auto;
@@ -437,7 +438,7 @@
 }
 @media (min-width: 791px) and (max-width: 1050px) {
   .bank-console .nav .brand {
-    font-size: 16px;
+    font-size: var(--body-size);
     gap: 7px;
   }
   .bank-console .nav .mark {

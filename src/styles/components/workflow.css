@@ -1,3 +1,4 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 작은 고정 글꼴 대신 공통 본문 크기를 사용해 전체 페이지의 글씨 크기를 일관되게 관리합니다. */
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-09
@@ -25,7 +26,7 @@
   align-items: center;
   gap: 7px;
   color: #8c9daf;
-  font-size: 16px;
+  font-size: var(--body-size);
   white-space: nowrap;
 }
 .stepper span:not(:last-child)::after {
@@ -61,12 +62,12 @@
 }
 .section-title-row h4 {
   margin: 0 0 4px;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .section-title-row p {
   margin: 0;
   color: var(--muted);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .empty {
   min-height: 150px;
@@ -81,10 +82,10 @@
 }
 .empty b {
   color: var(--navy);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .empty span {
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .error-row {
   background: #fff7f7;
@@ -98,7 +99,7 @@
 .conflict-action .button {
   min-height: 24px;
   padding: 0;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .validation-box {
   display: flex;
@@ -120,12 +121,12 @@
   margin: 0;
 }
 .validation-box b {
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .validation-box p {
   margin-top: 3px;
   color: var(--muted);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .ai-dot {
   width: 31px;
@@ -135,7 +136,7 @@
   border-radius: 8px;
   background: var(--purple);
   color: white;
-  font: 700 16px "Inter:Bold";
+  font: 700 var(--body-size) "Inter:Bold";
 }
 .button-row {
   display: flex;
@@ -153,7 +154,7 @@
   border-bottom: 2px solid transparent;
   background: none;
   color: var(--muted);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .tabs button.active {
   color: var(--blue);
@@ -165,5 +166,5 @@
   padding: 2px 6px;
   border-radius: 10px;
   background: #edf2f7;
-  font-size: 16px;
+  font-size: var(--body-size);
 }

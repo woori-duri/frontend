@@ -1,3 +1,4 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 작은 고정 글꼴 대신 공통 본문 크기를 사용해 전체 페이지의 글씨 크기를 일관되게 관리합니다. */
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-09
@@ -100,7 +101,7 @@
 }
 :is(.bank-console, .app) :is(.stat-copy, .dash-stats.five .stat-copy) > span,
 :is(.bank-console, .app) .metric small {
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 500;
   color: var(--text-muted);
   white-space: normal;
@@ -142,7 +143,7 @@
   border-radius: var(--control-radius);
   background: var(--surface);
   color: var(--text);
-  font: 500 16px / 1.4 var(--font-ui);
+  font: 500 var(--body-size) / 1.4 var(--font-ui);
   box-shadow: none;
 }
 :is(.bank-console, .app) :is(.button, .btn, .dash-btn):hover {
@@ -190,7 +191,7 @@
   border-radius: var(--control-radius);
   background: var(--surface);
   color: var(--text);
-  font-size: 16px;
+  font-size: var(--body-size);
   accent-color: var(--primary);
 }
 :is(.bank-console, .app) select:not([multiple]) {
@@ -257,7 +258,7 @@
 }
 :is(.bank-console, .app) td small {
   color: var(--text-muted);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 :is(.bank-console, .app) :is(th, td):is(.num, .numeric),
 .trialx-table :is(th, td).num,
@@ -301,7 +302,7 @@
   border-radius: 6px;
   background: var(--surface-muted);
   color: var(--text-muted);
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -333,7 +334,7 @@
   padding-inline: var(--space-4);
   border-color: var(--border);
   border-radius: var(--control-radius);
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 500;
 }
 :is(.bank-console, .app) :is(.dash-tabs, .tabs) > button:is(.on, .active) {
@@ -354,7 +355,7 @@
 :is(.bank-console, .app) :is(.empty, .dash-empty, .dash-loading) {
   padding: var(--space-6);
   color: var(--text-muted);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 :is(.bank-console, .app) .dash-loading {
   padding: 0;
@@ -423,7 +424,7 @@
   font-weight: 700;
 }
 :is(.bank-console, .app) .dash-head p {
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 :is(.bank-console, .app) :is(.dash-stats, .stats, .metrics) {
   align-items: stretch;
@@ -449,7 +450,7 @@
   gap: var(--space-4);
 }
 :is(.bank-console, .app) .dash-card .panel-title h3 {
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 600;
 }
 :is(.bank-console, .app) .dash-li {
@@ -457,7 +458,7 @@
   border-bottom: 1px solid var(--border);
   border-radius: 0;
   padding-inline: 0;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 :is(.bank-console, .app) .dash-li:last-child {
   border-bottom: 0;
@@ -504,7 +505,7 @@
 }
 :is(.bank-console, .app) .platform-list-actions select {
   min-height: var(--control-height);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 @media (max-width: 1450px) and (min-width: 1181px) {
   :is(.bank-console, .app) .dash-stats.five {
@@ -523,7 +524,7 @@
   border-radius: 6px;
   background: var(--surface);
   color: var(--text-muted);
-  font: 500 16px var(--font-ui);
+  font: 500 var(--body-size) var(--font-ui);
   cursor: pointer;
 }
 .detail-back {
@@ -624,7 +625,7 @@
   border-radius: 7px;
   background: var(--surface);
   color: var(--text);
-  font: 600 16px / 1 var(--font-ui);
+  font: 600 var(--body-size) / 1 var(--font-ui);
 }
 .bank-console .list-pagination button:hover:not(:disabled) {
   background: var(--primary-light);

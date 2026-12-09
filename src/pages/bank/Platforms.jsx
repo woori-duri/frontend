@@ -1,7 +1,7 @@
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-09
- * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ * 기능: 플랫폼 목록의 필터 결과는 흰색 배경으로 표시하고 수치 셀을 정렬합니다.
  */
 /**
  * 담당자: 최윤하
@@ -200,7 +200,10 @@ export default function Page(state) {
                     : "platform-catalog-grid platform-catalog-grid--full"
                 }
               >
-                <div className="platform-table-list">
+                <div
+                  className="platform-table-list"
+                  data-filtered={filter !== "all" || statusFilter !== "all" || Boolean(q.trim())}
+                >
                   <div className="scroll">
                     <table>
                       <thead>
@@ -229,7 +232,11 @@ export default function Page(state) {
                           return (
                             <tr
                               key={t.platform_template_id}
-                              data-work-attention={templateAttention(t.status)}
+                              data-work-attention={
+                                filter === "all" && statusFilter === "all" && !q.trim()
+                                  ? templateAttention(t.status)
+                                  : undefined
+                              }
                               onClick={() => setSelectedId(t.platform_template_id)}
                               className={
                                 selected?.platform_template_id === t.platform_template_id

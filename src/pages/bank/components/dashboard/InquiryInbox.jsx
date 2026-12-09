@@ -1,7 +1,7 @@
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-09
- * 기능: 문의함 전체 필터를 맨 앞에 두고 공통 사이드바 닫기 버튼을 표시합니다.
+ * 기능: 문의함 요약과 상태별 건수를 정산 알림과 동일한 배치로 표시합니다.
  */
 /**
  * 담당자: 최윤하
@@ -66,32 +66,39 @@ export default function InquiryInbox() {
               받은 문의 · 답변 대기{" "}
               <span className={waiting ? "n" : ""}>{waiting.toLocaleString("ko-KR")} 건</span>
             </b>
-            <small>
-              새 문의 {(counts.RECEIVED ?? 0).toLocaleString("ko-KR")} · 확인 중{" "}
-              {(counts.IN_REVIEW ?? 0).toLocaleString("ko-KR")} · 답변 완료{" "}
-              {(counts.ANSWERED ?? 0).toLocaleString("ko-KR")}
-            </small>
+            <span className="peek">
+              {latest.length ? (
+                latest.map((q) => (
+                  <span key={q.inquiryId}>
+                    <span
+                      className={`inq-tag ${q.requesterType === "PLATFORM" ? "platform" : "merchant"}`}
+                    >
+                      {q.requesterType === "PLATFORM" ? "플랫폼" : "입점자"}
+                    </span>
+                    {who(q)} · {INQUIRY_TYPES[q.type] ?? q.type} — {q.content}
+                  </span>
+                ))
+              ) : (
+                <span className="dash-muted">
+                  {summary.error ? "문의를 불러오지 못했습니다" : "답변을 기다리는 문의가 없습니다"}
+                </span>
+              )}
+            </span>
+            <span className="open">문의함 열기 ›</span>
           </span>
         </span>
-        <span className="peek">
-          {latest.length ? (
-            latest.map((q) => (
-              <span key={q.inquiryId}>
-                <span
-                  className={`inq-tag ${q.requesterType === "PLATFORM" ? "platform" : "merchant"}`}
-                >
-                  {q.requesterType === "PLATFORM" ? "플랫폼" : "입점자"}
-                </span>
-                {who(q)} · {INQUIRY_TYPES[q.type] ?? q.type} — {q.content}
-              </span>
-            ))
-          ) : (
-            <span className="dash-muted">
-              {summary.error ? "문의를 불러오지 못했습니다" : "답변을 기다리는 문의가 없습니다"}
+        <span className="inbox-status-counts">
+          {[
+            ["RECEIVED", "새 문의"],
+            ["IN_REVIEW", "확인 중"],
+            ["ANSWERED", "답변 완료"],
+          ].map(([key, label]) => (
+            <span key={key}>
+              <span>{label}</span>
+              <strong>{(counts[key] ?? 0).toLocaleString("ko-KR")}</strong>
             </span>
-          )}
+          ))}
         </span>
-        <span className="open">문의함 열기 ›</span>
       </button>
       {open && <InboxDrawer onClose={() => setOpen(false)} onChanged={summary.reload} />}
     </>
