@@ -1,3 +1,4 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-10 / 기능: 서비스 공통 크기에 맞춰 글씨를 축소하고 정보의 위계를 유지합니다. */
 /** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 직접 지정된 본문·차트 글씨를 전체 페이지 공통 기준인 20px로 확대합니다. */
 import ReportMetrics from "./components/reports/ReportMetrics.jsx";
 /** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 종합·상세·예측·이상징후 요약을 동일한 ReportMetrics 컴포넌트로 표시합니다. */
@@ -351,7 +352,7 @@ function Distribution({ rows, value, format, fractional = false }) {
             return format(value(row), row);
           },
           color: "#111827",
-          fontSize: 20,
+          fontSize: 18,
         },
       },
     ],
@@ -461,7 +462,7 @@ function Overview({ summary, trends, settlements, onOpenDetails }) {
                     show: true,
                     position: "right",
                     formatter: ({ value }) => ratio(value),
-                    fontSize: 20,
+                    fontSize: 18,
                     color: "#111827",
                   },
                 },
@@ -585,7 +586,7 @@ function PaymentMethodStatistics({ methods, total }) {
                 edgeDistance: 18,
                 bleedMargin: 8,
                 fontWeight: 700,
-                fontSize: 20,
+                fontSize: 18,
               },
               labelLine: { show: true, length: 16, length2: 16, lineStyle: { width: 1.5 } },
               labelLayout: { hideOverlap: true },

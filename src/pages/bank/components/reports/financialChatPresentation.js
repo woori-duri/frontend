@@ -1,7 +1,7 @@
 /**
  * 담당자: 최윤하
- * 날짜: 2026-12-08
- * 기능: 금융 AI 응답의 사용자용 표와 실제 수치에 근거한 차트 데이터를 구성합니다.
+ * 날짜: 2026-12-09
+ * 기능: 금융 AI 응답을 표시하고 플랫폼 번호와 코드를 등록된 이름으로 변환합니다.
  */
 import { reportLabel } from "../../../../utils/reportLabels.js";
 
@@ -31,8 +31,8 @@ const columnLabels = { ...metricLabels, antecedent: "선행 조건", consequent:
 
 /**
  * 담당자: 최윤하
- * 날짜: 2026-12-08
- * 기능: 분석 결과의 내부 용어와 업종 코드를 은행 담당자용 표현으로 바꿉니다.
+ * 날짜: 2026-12-09
+ * 기능: 플랫폼 코드 안의 업종 코드를 보존하면서 분석 결과의 용어와 독립된 업종 코드를 바꿉니다.
  */
 export function analysisText(text) {
   return text
@@ -64,13 +64,13 @@ export function analysisText(text) {
     )
     .replace(/도구 적용/g, "추가 분석")
     .replace(/모델 추정치/g, "예측 결과")
-    .replace(/\b(?:AIR|PHM|ACC|PRF|TRV|DLV)\b/g, reportLabel);
+    .replace(/(?<![\w-])(?:AIR|PHM|ACC|PRF|TRV|DLV)(?![\w-])/g, reportLabel);
 }
 
 /**
  * 담당자: 최윤하
- * 날짜: 2026-12-08
- * 기능: 응답에 포함된 대상의 식별번호를 권한이 적용된 관리 API의 이름으로 표시합니다.
+ * 날짜: 2026-12-09
+ * 기능: 응답의 플랫폼 번호와 코드, 입점사 번호를 관리 API의 이름으로 표시합니다.
  */
 function resultLabels(result, directory) {
   const kinds = { platform_id: "플랫폼", merchant_id: "입점사" };
@@ -96,9 +96,12 @@ function resultLabels(result, directory) {
     register(value, true);
     Object.values(value).forEach(inspect);
   }
-  directory.forEach((row) => register(row, false));
   result.tables?.forEach(({ rows }) => inspect(rows));
   result.metadata?.tool_statuses?.forEach(({ arguments: args }) => inspect(args));
+  directory.forEach((row) => {
+    if (row.platform_code) register({ ...row, platform_id: row.platform_code }, false);
+    register(row, false);
+  });
   const entity = (key, value) =>
     value === "ALL"
       ? `전체 ${kinds[key]}`

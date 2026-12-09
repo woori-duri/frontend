@@ -1,3 +1,4 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-10 / 기능: 서비스 공통 크기에 맞춰 글씨를 축소하고 정보의 위계를 유지합니다. */
 /** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 작은 고정 글꼴 대신 공통 본문 크기를 사용해 전체 페이지의 글씨 크기를 일관되게 관리합니다. */
 /**
  * 담당자: 김다윤
@@ -125,7 +126,7 @@
 }
 .platform-summary strong {
   color: var(--text);
-  font-size: 30px;
+  font-size: 27px;
   font-weight: 700;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
@@ -150,7 +151,7 @@
 }
 .platform-toolbar h2 {
   margin: 0;
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 600;
 }
 .platform-toolbar > div span {
@@ -195,7 +196,7 @@
   width: 26px;
   text-align: right;
   color: var(--text-muted);
-  font-size: 22px;
+  font-size: 20px;
 }
 .platform-catalog .rowbtn {
   font-size: var(--body-size);
@@ -228,7 +229,7 @@
   border: 0;
   background: transparent;
   color: var(--text-muted);
-  font-size: 26px;
+  font-size: 23px;
   cursor: pointer;
 }
 .platform-preview-title {
@@ -241,7 +242,7 @@
 }
 .platform-preview h3 {
   margin: 0;
-  font-size: 22px;
+  font-size: 20px;
 }
 .platform-preview-title p {
   margin: 5px 0 0;
@@ -380,7 +381,7 @@
 }
 .merchant-overview strong {
   color: var(--text);
-  font-size: 30px;
+  font-size: 27px;
   font-weight: 700;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
@@ -479,7 +480,7 @@
 }
 .merchant-table-heading h2 {
   margin: 0;
-  font-size: 21px;
+  font-size: 19px;
   font-weight: 700;
 }
 .merchant-table-heading p {
@@ -588,7 +589,7 @@
     padding-inline: var(--space-2);
   }
   .merchant-overview strong {
-    font-size: 26px;
+    font-size: 23px;
   }
 }
 
@@ -632,7 +633,7 @@
   margin: 0;
 }
 .platform-catalog .platform-toolbar h2 {
-  font-size: 21px;
+  font-size: 19px;
   font-weight: 700;
 }
 .bank-console .platform-catalog .platform-toolbar .merchant-search input {

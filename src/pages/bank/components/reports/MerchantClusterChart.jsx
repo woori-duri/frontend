@@ -1,3 +1,4 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-10 / 기능: 서비스 공통 크기에 맞춰 글씨를 축소하고 정보의 위계를 유지합니다. */
 /** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 직접 지정된 본문·차트 글씨를 전체 페이지 공통 기준인 20px로 확대합니다. */
 /**
  * 담당자: 김다윤
@@ -29,7 +30,7 @@ export default function MerchantClusterChart({ rows, format }) {
       name: "평균 결제액 (원)",
       nameLocation: "middle",
       nameGap: 44,
-      nameTextStyle: { fontSize: 20 },
+      nameTextStyle: { fontSize: 18 },
       ...chartBase.valueAxis,
       axisLabel: {
         ...chartBase.valueAxis.axisLabel,
@@ -41,7 +42,7 @@ export default function MerchantClusterChart({ rows, format }) {
       name: "일평균 거래 건수 (건)",
       ...chartBase.valueAxis,
       nameGap: 24,
-      nameTextStyle: { align: "left", padding: [0, 0, 0, -12], fontSize: 20 },
+      nameTextStyle: { align: "left", padding: [0, 0, 0, -12], fontSize: 18 },
     },
     series: points.map((row, index) => ({
       name: row.name,

@@ -1,3 +1,4 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-10 / 기능: 서비스 공통 크기에 맞춰 글씨를 축소하고 정보의 위계를 유지합니다. */
 /** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 작은 고정 글꼴 대신 공통 본문 크기를 사용해 전체 페이지의 글씨 크기를 일관되게 관리합니다. */
 /**
  * 담당자: 김다윤
@@ -73,7 +74,7 @@
   place-items: center;
   border-radius: 50%;
   background: #e8f2ff;
-  font-size: 24px;
+  font-size: 22px;
 }
 .add-card b {
   font-size: var(--body-size);
@@ -89,7 +90,7 @@
 .close {
   border: 0;
   background: none;
-  font-size: 24px;
+  font-size: 22px;
   color: #7b8da0;
 }
 .new-industry {

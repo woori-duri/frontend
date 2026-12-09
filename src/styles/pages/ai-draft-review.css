@@ -1,3 +1,4 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-10 / 기능: 서비스 공통 크기에 맞춰 글씨를 축소하고 정보의 위계를 유지합니다. */
 /** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 작은 고정 글꼴 대신 공통 본문 크기를 사용해 전체 페이지의 글씨 크기를 일관되게 관리합니다. */
 /**
  * 담당자: 김다윤
@@ -48,7 +49,7 @@
 }
 .ai-draft-summary h2 {
   margin: 5px 0 8px;
-  font-size: 27px;
+  font-size: 24px;
 }
 .ai-draft-summary p {
   margin: 0;
@@ -268,7 +269,7 @@
 }
 .bank-console .ai-draft-original .industry-policy-heading h2 {
   color: var(--text);
-  font-size: 20px;
+  font-size: 18px;
 }
 .bank-console .ai-draft-original .industry-policy-heading p {
   color: var(--text-muted);
@@ -415,7 +416,7 @@
 }
 .bank-console .ai-draft-original .ai-evidence-header h2 {
   margin: 3px 0 0;
-  font-size: 21px;
+  font-size: 19px;
   line-height: 1.4;
 }
 .bank-console .ai-draft-original .ai-evidence-summary {

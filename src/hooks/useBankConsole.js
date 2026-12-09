@@ -1,7 +1,7 @@
 /**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
- * 기능: 은행 업무 화면의 기존 상세 복귀 경로를 탐색과 함께 제공합니다.
+ * 기능: 상세 화면 이동과 완료 알림 표시를 관리하고 플랫폼 초안에 상속된 환불 기준을 갱신합니다.
  */
 /**
  * 담당자: 김다윤
@@ -152,6 +152,30 @@ export default function useBankConsole() {
     sessionStorage.removeItem("woori-bank-console-draft");
   }, []);
   const pendingIndustry = useRef(null);
+
+  useEffect(() => {
+    if (!msg) return;
+    const timeout = window.setTimeout(() => setMsg(""), 5000);
+    return () => window.clearTimeout(timeout);
+  }, [msg]);
+
+  // 열린 플랫폼 초안에도 초기 요율표 변환을 적용하되 담당자가 편집한 환불 조건은 보존한다.
+  useEffect(() => {
+    if (page !== "platform" || !Array.isArray(edit?.api_draft?.refund_policy)) return;
+    const inherited = edit.industry_snapshot?.refund_policy;
+    if (
+      !inherited ||
+      JSON.stringify(edit.final_fields?.refund_policy) !== JSON.stringify(inherited)
+    )
+      return;
+    const refundPolicy = toEditorPolicy(edit.api_draft).refund_policy;
+    if (JSON.stringify(inherited) === JSON.stringify(refundPolicy)) return;
+    setEdit({
+      ...edit,
+      industry_snapshot: { ...edit.industry_snapshot, refund_policy: refundPolicy },
+      final_fields: { ...edit.final_fields, refund_policy: refundPolicy },
+    });
+  }, [edit, page]);
 
   /**
    * 담당자: 김수아
@@ -398,6 +422,7 @@ export default function useBankConsole() {
     setEdit(clone(t));
     setView("edit");
     setErr("");
+    setMsg("");
     setWhy("");
     setStep(p === "platform" ? 3 : 1);
     setDetailTab("policy");
@@ -405,13 +430,13 @@ export default function useBankConsole() {
   const returnFromDetail = () => go(detailReturnPage || page);
   /**
    * 담당자: 김수아
-   * 날짜: 2026-11-24
-   * 기능: 저장 결과를 표시하고 목록으로 돌아갑니다.
+   * 날짜: 2026-12-09
+   * 기능: 저장 결과를 표시하고 플랫폼 관리에서는 역할과 관계없이 플랫폼 목록으로 돌아갑니다.
    */
   function finish(text) {
     pendingIndustry.current = null;
     setEdit(null);
-    setView(isApprover(user) ? "review" : "list");
+    setView(page !== "platform" && isApprover(user) ? "review" : "list");
     setErr("");
     setMsg(text);
   }
@@ -555,6 +580,12 @@ export default function useBankConsole() {
       return setErr(
         "이 플랫폼은 이미 승인 심사 중인 템플릿이 있습니다. 심사가 끝난 뒤 다시 등록하세요.",
       );
+    if (edit?.industry_template_id === b.template_id && p?.platform_name === name) {
+      setView("edit");
+      setStep(3);
+      setErr("");
+      return;
+    }
     let bankPlatforms;
     try {
       const response = await apiFetch(
@@ -634,6 +665,15 @@ export default function useBankConsole() {
     setPlatformName("");
     setBaseId("");
     open(template, "platform");
+  }
+
+  /** 담당자: 최윤하 | 날짜: 2026-12-09 | 기능: 정책 초안을 유지하고 플랫폼 정보 확인 단계로 돌아갑니다. */
+  function returnToPlatformConfirmation() {
+    setBaseId(String(edit.industry_template_id));
+    setPlatformName(p.platform_name);
+    setView("new");
+    setStep(2);
+    setErr("");
   }
   /**
    * 담당자: 김수아
@@ -1018,6 +1058,7 @@ export default function useBankConsole() {
     contracts,
     accounts,
     linkPlatform,
+    returnToPlatformConfirmation,
     updatePolicy,
     compare,
     reviewContracts,

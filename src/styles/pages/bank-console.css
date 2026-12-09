@@ -1,4 +1,10 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-10 / 기능: 서비스 공통 크기에 맞춰 글씨를 축소하고 정보의 위계를 유지합니다. */
 /** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 작은 고정 글꼴 대신 공통 본문 크기를 사용해 전체 페이지의 글씨 크기를 일관되게 관리합니다. */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수취 대상의 체크 표시를 원 안에 중앙 정렬합니다.
+ */
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-09
@@ -85,7 +91,7 @@
   align-items: center;
   gap: 10px;
   font-weight: 850;
-  font-size: 26px;
+  font-size: 23px;
   letter-spacing: -1.4px;
   padding: 0 9px;
 }
@@ -189,7 +195,7 @@
   line-height: 1.3;
 }
 .bank-console h2 {
-  font-size: 21px;
+  font-size: 19px;
   letter-spacing: -0.045em;
 }
 .bank-console h3 {
@@ -267,7 +273,7 @@
   align-items: center;
 }
 .bank-console .metric b {
-  font-size: 29px;
+  font-size: 26px;
   line-height: 1.3;
   letter-spacing: -0.06em;
 }
@@ -632,7 +638,7 @@
 }
 .bank-console .brand {
   padding: 0 4px;
-  font-size: 25px;
+  font-size: 22px;
   color: white;
   letter-spacing: -1.2px;
 }
@@ -708,7 +714,7 @@
   font-weight: 650;
 }
 .bank-console .metric b {
-  font-size: 31px;
+  font-size: 28px;
 }
 .bank-console .accent {
   border-color: var(--line);
@@ -971,7 +977,7 @@
   padding: 0;
 }
 .bank-console .login-card h1 {
-  font-size: 27px;
+  font-size: 24px;
   margin: 28px 0 22px;
 }
 .bank-console .login-card .field {
@@ -985,7 +991,7 @@
 .bank-console .nav-icon {
   width: 20px;
   text-align: center;
-  font-size: 20px;
+  font-size: 18px;
 }
 .bank-console .steps {
   display: flex;
@@ -1081,7 +1087,7 @@
 .bank-console .icon-close {
   border: 0;
   background: transparent;
-  font-size: 26px;
+  font-size: 23px;
   line-height: 1;
   color: #66758a;
   padding: 2px 6px;
@@ -1206,7 +1212,7 @@
 }
 .bank-console .template-summary h2 {
   margin-top: 6px;
-  font-size: 22px;
+  font-size: 20px;
 }
 .bank-console .industry-code {
   display: inline-block;
@@ -1287,11 +1293,13 @@
 .bank-console .recipient-check {
   width: 17px;
   height: 17px;
+  flex: none;
   border: 1px solid #bdcad7;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  font-size: var(--body-size);
+  font-size: 12px;
+  line-height: 1;
 }
 .bank-console .recipient-pill.selected .recipient-check {
   border-color: #fff;

@@ -1,3 +1,4 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-10 / 기능: 서비스 공통 크기에 맞춰 글씨를 축소하고 정보의 위계를 유지합니다. */
 /** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 직접 지정된 본문·차트 글씨를 전체 페이지 공통 기준인 20px로 확대합니다. */
 /**
  * 담당자: 김다윤
@@ -49,7 +50,7 @@ export default function DailySalesBubbleChart({ points, format }) {
       name: "주 시작일 (월-일)",
       nameLocation: "middle",
       nameGap: 32,
-      nameTextStyle: { fontSize: 20, color: "#475569" },
+      nameTextStyle: { fontSize: 18, color: "#475569" },
       data: weeks.map((date) => date.slice(5)),
       ...chartBase.categoryAxis,
       boundaryGap: true,

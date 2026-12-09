@@ -32,8 +32,8 @@ import { apiFetch } from "@/utils/api.js";
  */
 /**
  * 담당자: 최종관
- * 날짜: 2026-12-07
- * 기능: DB 초기 자료 형식(수취 대상 코드 목록·trigger_source·day_basis·일수별 수수료율 목록)으로 저장된 업종·플랫폼 템플릿도 편집 화면에 상속되도록 변환하고(소비자 환급기한이 없으면 기본값 3영업일), 저장할 때는 정산 계산이 읽는 원래 칸(trigger_source·event 코드·day_basis)을 함께 맞춰 남깁니다.
+ * 날짜: 2026-12-09
+ * 기능: 초기 자료 형식의 정책을 편집 형식으로 변환하고 일수별 환불 요율에 초기 계약 원문과 같은 기준을 적용합니다.
  */
 import { useRef, useState } from "react";
 import { Chip } from "../../../../components/ui/BankControls.jsx";
@@ -63,8 +63,8 @@ const STORED_MERCHANT_LABELS = {
 
 /**
  * 담당자: 최종관
- * 날짜: 2026-12-07
- * 기능: 초기 자료 형식으로 저장된 정책을 AI 초안 형식으로 보완합니다. 원래 칸은 지우지 않고 화면이 읽는 칸만 더하며, 이미 AI 형식이면 그대로 돌려줍니다.
+ * 날짜: 2026-12-09
+ * 기능: 초기 정책의 환불 요율 배열을 초기 계약 원문의 결제일 기준과 7영업일 환급 기한으로 변환합니다.
  */
 export function normalizeStoredPolicy(draft) {
   if (!draft) return draft;
@@ -92,7 +92,7 @@ export function normalizeStoredPolicy(draft) {
   if (cycle && !cycle.day_type && cycle.day_basis)
     out.settlement_cycle = { ...cycle, day_type: cycle.day_basis };
   if (Array.isArray(draft.refund_policy)) {
-    // 일수별 수수료율 목록: 이용일까지 남은 일수가 많을수록 수수료가 낮습니다.
+    // 초기 계약 원문은 결제일로부터 지난 일수별 수수료와 7영업일 환급 기한을 사용합니다.
     out.refund_policy = {
       stored_rates: draft.refund_policy,
       groups: [
@@ -100,10 +100,10 @@ export function normalizeStoredPolicy(draft) {
           group_key: "stored",
           group_name: "취소·환불 조건",
           conditions: [...draft.refund_policy]
-            .sort((a, b) => Number(b.days) - Number(a.days))
+            .sort((a, b) => Number(a.days) - Number(b.days))
             .map((row, index) => ({
               rule_id: `stored-${index}`,
-              cancel_timing: `이용일 ${row.days}일 전 취소`,
+              cancel_timing: `결제일로부터 ${row.days}일 이내 취소`,
               deduction_rate: row.fee_rate_percent ?? null,
               responsible_party: "CONSUMER",
               legal_standard: "",
@@ -111,8 +111,7 @@ export function normalizeStoredPolicy(draft) {
             })),
         },
       ],
-      // 인공지능 초안과 같이, 법령 값이 없으면 소비자 환급기한 기본값 3영업일을 넣는다(IndustryDraftDefaults와 같은 값).
-      refund_deadline_days: 3,
+      refund_deadline_days: 7,
       day_type: "BUSINESS_DAY",
     };
   }
