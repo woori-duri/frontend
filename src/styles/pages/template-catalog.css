@@ -1,3 +1,5 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-10 / 기능: 서비스 공통 크기에 맞춰 글씨를 축소하고 정보의 위계를 유지합니다. */
+/** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 작은 고정 글꼴 대신 공통 본문 크기를 사용해 전체 페이지의 글씨 크기를 일관되게 관리합니다. */
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-09
@@ -46,12 +48,12 @@
 }
 .template-card h3 {
   margin: 12px 0 5px;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .template-card p,
 .template-card small {
   color: var(--muted);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .add-card {
   min-height: 194px;
@@ -72,14 +74,14 @@
   place-items: center;
   border-radius: 50%;
   background: #e8f2ff;
-  font-size: 24px;
+  font-size: 22px;
 }
 .add-card b {
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .add-card small {
   color: var(--muted);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .inline-create {
   max-width: 620px;
@@ -88,7 +90,7 @@
 .close {
   border: 0;
   background: none;
-  font-size: 24px;
+  font-size: 22px;
   color: #7b8da0;
 }
 .new-industry {
@@ -137,12 +139,12 @@
 .industry-group-heading h3 {
   margin: 0;
   color: #17476b;
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 700;
 }
 .industry-group-heading small {
   color: var(--text-muted);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .industry-versions {
   display: grid;
@@ -175,12 +177,12 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 600;
 }
 .industry-versions button small {
   color: var(--text-muted);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 
 .industry-catalog .filters input {

@@ -1,3 +1,4 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 작은 고정 글꼴 대신 공통 본문 크기를 사용해 전체 페이지의 글씨 크기를 일관되게 관리합니다. */
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-09
@@ -11,13 +12,13 @@
 label > span {
   display: block;
   margin-bottom: 7px;
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 700;
 }
 label em {
   color: var(--red);
   font-style: normal;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 input,
 select,
@@ -38,14 +39,14 @@ label select {
   width: 100%;
   height: 37px;
   padding: 0 10px;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 textarea {
   width: 100%;
   min-height: 100px;
   padding: 10px;
   resize: vertical;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .notice {
   display: flex;
@@ -55,7 +56,7 @@ textarea {
   border-radius: 7px;
   color: var(--muted);
   background: #f5f8fc;
-  font-size: 16px;
+  font-size: var(--body-size);
   line-height: 1.5;
 }
 .notice b {

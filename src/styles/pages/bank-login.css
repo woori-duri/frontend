@@ -1,3 +1,4 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 작은 고정 글꼴 대신 공통 본문 크기를 사용해 전체 페이지의 글씨 크기를 일관되게 관리합니다. */
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-09
@@ -100,7 +101,7 @@
 .bank-login .bank-login-description {
   margin: 0;
   color: #64748b;
-  font-size: 16px;
+  font-size: var(--body-size);
   word-break: keep-all;
 }
 
@@ -124,7 +125,7 @@
   align-items: center;
   gap: 7px;
   color: #34536d;
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 500;
   line-height: 1.4;
 }
@@ -162,7 +163,7 @@
 }
 
 .bank-login .bank-login-eyebrow {
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 600;
 }
 
@@ -176,7 +177,7 @@
 }
 
 .bank-login .bank-login-heading .bank-login-description {
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 400;
 }
 
@@ -192,7 +193,7 @@
 .bank-console .bank-login label.field {
   gap: 8px;
   color: #1e293b;
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 600;
 }
 
@@ -230,13 +231,13 @@
   border-radius: 9px;
   background: #fff;
   color: #111827;
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 500;
 }
 
 .bank-login .bank-login-input input::placeholder {
   color: #64748b;
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 400;
   opacity: 1;
 }
@@ -250,7 +251,7 @@
 .bank-login .bank-login-error {
   margin: 12px 0 0;
   color: #a52b2b;
-  font-size: 16px;
+  font-size: var(--body-size);
   overflow-wrap: anywhere;
 }
 
@@ -261,7 +262,7 @@
   margin-top: 30px;
   border-radius: 9px;
   box-shadow: none;
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 600;
 }
 
@@ -276,7 +277,7 @@
   flex-wrap: wrap;
   gap: 6px 12px;
   margin: 24px 0;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 
 .bank-login .bank-login-switch p {
@@ -305,7 +306,7 @@
   min-height: 48px;
   padding: 6px 2px;
   color: #334155;
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 600;
   cursor: pointer;
   list-style: none;
@@ -339,7 +340,7 @@
   gap: 4px;
   padding: 0 0 14px 30px;
   color: #475569;
-  font-size: 16px;
+  font-size: var(--body-size);
   overflow-wrap: anywhere;
 }
 
@@ -396,7 +397,7 @@
   display: grid;
   gap: 4px;
   margin-top: 20px;
-  font-size: 16px;
+  font-size: var(--body-size);
   word-break: keep-all;
 }
 

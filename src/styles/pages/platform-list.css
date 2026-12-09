@@ -1,3 +1,5 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-10 / 기능: 서비스 공통 크기에 맞춰 글씨를 축소하고 정보의 위계를 유지합니다. */
+/** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 작은 고정 글꼴 대신 공통 본문 크기를 사용해 전체 페이지의 글씨 크기를 일관되게 관리합니다. */
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-09
@@ -23,7 +25,7 @@
 }
 .platform-form-nav > span {
   color: var(--muted);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .platform-list-table .button {
   min-height: 29px;
@@ -37,13 +39,13 @@
 .platform-list-actions label > span {
   margin-bottom: 4px;
   color: var(--muted);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .platform-list-actions select {
   min-width: 150px;
   height: 34px;
   padding: 0 30px 0 10px;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .platform-row-actions {
   align-items: center;
@@ -82,17 +84,17 @@
   display: block;
 }
 .platform-request-content b {
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .platform-request-content span {
   margin-top: 4px;
   color: var(--muted);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .platform-request-content p {
   margin: 8px 0 0;
   color: var(--red);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 
 /* 담당자: 최윤하 / 날짜: 2026-12-07 / 기능: 플랫폼 목록과 선택 상세 패널, 입점사 탐색 화면을 정돈합니다. */
@@ -120,18 +122,18 @@
 }
 .platform-summary span {
   color: var(--text-muted);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .platform-summary strong {
   color: var(--text);
-  font-size: 30px;
+  font-size: 27px;
   font-weight: 700;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
 .platform-summary strong small {
   margin-left: 2px;
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 500;
 }
 .platform-toolbar {
@@ -149,12 +151,12 @@
 }
 .platform-toolbar h2 {
   margin: 0;
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 600;
 }
 .platform-toolbar > div span {
   color: var(--text-muted);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .platform-toolbar input {
   width: min(100%, 280px);
@@ -188,16 +190,16 @@
   display: block;
   margin-top: 3px;
   color: var(--text-muted);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .platform-row-arrow {
   width: 26px;
   text-align: right;
   color: var(--text-muted);
-  font-size: 22px;
+  font-size: 20px;
 }
 .platform-catalog .rowbtn {
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 600;
   cursor: pointer;
 }
@@ -221,13 +223,13 @@
   align-items: center;
   justify-content: space-between;
   color: var(--text-muted);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .platform-preview-head button {
   border: 0;
   background: transparent;
   color: var(--text-muted);
-  font-size: 26px;
+  font-size: 23px;
   cursor: pointer;
 }
 .platform-preview-title {
@@ -240,16 +242,16 @@
 }
 .platform-preview h3 {
   margin: 0;
-  font-size: 22px;
+  font-size: 20px;
 }
 .platform-preview-title p {
   margin: 5px 0 0;
   color: var(--text-muted);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .platform-preview h4 {
   margin: 22px 0 4px;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .platform-preview dl {
   margin: 0 0 18px;
@@ -261,7 +263,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 8px 0;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .platform-preview dt {
   color: var(--text-muted);
@@ -302,7 +304,7 @@
   border-radius: 5px;
   background: transparent;
   color: var(--text);
-  font-size: 16px;
+  font-size: var(--body-size);
   text-align: left;
   cursor: pointer;
 }
@@ -375,11 +377,11 @@
 }
 .merchant-overview span {
   color: var(--text-muted);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .merchant-overview strong {
   color: var(--text);
-  font-size: 30px;
+  font-size: 27px;
   font-weight: 700;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
@@ -390,7 +392,7 @@
 .merchant-overview strong small {
   margin-inline-start: 4px;
   color: var(--text-muted);
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 500;
 }
 .bank-merchant-workspace {
@@ -407,7 +409,7 @@
   padding-bottom: var(--space-3);
   border-bottom: 1px solid var(--border);
   color: var(--text);
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 700;
 }
 .merchant-platform-nav h3 {
@@ -425,7 +427,7 @@
   background: transparent;
   color: var(--text);
   text-align: left;
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 600;
 }
 .merchant-platform-nav button > span {
@@ -438,7 +440,7 @@
 }
 .merchant-platform-nav button strong {
   color: var(--text-muted);
-  font-size: 16px;
+  font-size: var(--body-size);
   font-variant-numeric: tabular-nums;
 }
 .merchant-platform-nav button:hover {
@@ -464,7 +466,7 @@
 }
 .merchant-platform-list button {
   min-height: 38px;
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 500;
 }
 .merchant-platform-list button.active {
@@ -478,13 +480,13 @@
 }
 .merchant-table-heading h2 {
   margin: 0;
-  font-size: 21px;
+  font-size: 19px;
   font-weight: 700;
 }
 .merchant-table-heading p {
   margin: 4px 0 0;
   color: var(--text-muted);
-  font-size: 16px;
+  font-size: var(--body-size);
   overflow-wrap: anywhere;
 }
 .merchant-filters {
@@ -519,7 +521,7 @@
 }
 .bank-console .merchant-filters :is(input, select) {
   min-height: 40px;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .merchant-table-area .scroll {
   min-width: 0;
@@ -534,7 +536,7 @@
 }
 .bank-console .merchant-table-area :is(th, td) {
   padding: 12px 16px;
-  font-size: 16px;
+  font-size: var(--body-size);
   vertical-align: middle;
 }
 .bank-console .merchant-table-area th {
@@ -561,14 +563,14 @@
   overflow-wrap: anywhere;
 }
 .merchant-table-area td strong {
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 600;
 }
 .bank-console .merchant-table-area .merchant-code {
   display: block;
   margin-top: 4px;
   color: var(--text-muted);
-  font-size: 16px;
+  font-size: var(--body-size);
   white-space: normal;
 }
 @media (max-width: 900px) {
@@ -587,7 +589,7 @@
     padding-inline: var(--space-2);
   }
   .merchant-overview strong {
-    font-size: 26px;
+    font-size: 23px;
   }
 }
 
@@ -631,7 +633,7 @@
   margin: 0;
 }
 .platform-catalog .platform-toolbar h2 {
-  font-size: 21px;
+  font-size: 19px;
   font-weight: 700;
 }
 .bank-console .platform-catalog .platform-toolbar .merchant-search input {
@@ -657,7 +659,7 @@
 }
 .bank-console .platform-catalog .platform-name-cell small {
   margin-top: 4px;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .bank-console .merchant-filters .pagination-size select {
   width: auto;
@@ -666,4 +668,57 @@
   .platform-catalog .platform-workspace {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 확대된 글꼴에 맞춰 입점사 표의 상태 열 너비와 좌우 여백을 확보해 배지 잘림을 방지합니다. */
+.bank-console .bank-merchant-catalog .merchant-table-area {
+  min-width: 0;
+}
+.bank-console .bank-merchant-catalog .merchant-table-area .scroll {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-x: auto;
+}
+.bank-console .bank-merchant-catalog .merchant-table-area table {
+  width: 100%;
+  min-width: 880px;
+  table-layout: fixed;
+}
+.bank-console .bank-merchant-catalog .merchant-table-area :is(th, td) {
+  padding: 16px 20px;
+  vertical-align: middle;
+}
+.bank-console .bank-merchant-catalog .merchant-table-area th:nth-child(2) {
+  width: 24%;
+}
+.bank-console .bank-merchant-catalog .merchant-table-area th:nth-child(3) {
+  width: 136px;
+}
+.bank-console .bank-merchant-catalog .merchant-table-area th:nth-child(4) {
+  width: 160px;
+}
+.bank-console .bank-merchant-catalog .merchant-table-area th:nth-child(5) {
+  width: 144px;
+}
+.bank-console .bank-merchant-catalog .merchant-table-area :is(th, td):nth-child(n + 3) {
+  text-align: center;
+  white-space: nowrap;
+}
+.bank-console .bank-merchant-catalog .merchant-table-area :is(th, td):first-child {
+  padding-left: 24px;
+}
+.bank-console .bank-merchant-catalog .merchant-table-area :is(th, td):last-child {
+  padding-right: 24px;
+}
+.bank-console .bank-merchant-catalog .merchant-table-area .merchant-code {
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 필터 결과는 상태·선택 여부와 관계없이 흰색 행 배경으로 표시합니다. */
+.bank-console .platform-table-list[data-filtered="true"] tbody tr,
+.bank-console .platform-table-list[data-filtered="true"] tbody tr > td,
+.bank-console .platform-table-list[data-filtered="true"] tbody tr:hover > td {
+  background: #fff;
 }

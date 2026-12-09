@@ -1,3 +1,4 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 작은 고정 글꼴 대신 공통 본문 크기를 사용해 전체 페이지의 글씨 크기를 일관되게 관리합니다. */
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-09
@@ -12,7 +13,7 @@
   display: block;
   margin-top: 5px;
   color: var(--muted);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .input-suffix {
   display: flex;
@@ -28,7 +29,7 @@
   border-left: 0;
   border-radius: 0 6px 6px 0;
   background: #f7f9fc;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .input-suffix.compact {
   width: 84px;
@@ -43,16 +44,16 @@
 }
 .subhead {
   margin: 22px 0 10px;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .session-note {
   color: var(--muted);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .rule-title-row p {
   margin: -5px 0 10px;
   color: var(--muted);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .rule-rows > div {
   display: grid;
@@ -61,7 +62,7 @@
   align-items: center;
   padding: 9px 0;
   border-top: 1px solid #edf1f5;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .rule-name b,
 .rule-name small {
@@ -70,17 +71,17 @@
 .rule-name small {
   margin-top: 3px;
   color: var(--purple);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .rule-rows select,
 .rule-rows input {
   height: 32px;
   padding: 0 8px;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .manual-badge {
   color: var(--green);
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 700;
   text-align: center;
 }
@@ -112,10 +113,10 @@
 .template-summary span {
   margin-bottom: 5px;
   color: var(--muted);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .template-summary b {
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .detail-rule-list {
   border: 1px solid var(--line);
@@ -138,15 +139,15 @@
   display: block;
 }
 .detail-rule-list b {
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .detail-rule-list small {
   margin-top: 4px;
   color: var(--muted);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .detail-rule-list > div > span:last-child {
   color: var(--muted);
-  font-size: 16px;
+  font-size: var(--body-size);
   text-align: right;
 }

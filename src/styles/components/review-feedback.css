@@ -1,3 +1,4 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 작은 고정 글꼴 대신 공통 본문 크기를 사용해 전체 페이지의 글씨 크기를 일관되게 관리합니다. */
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-09
@@ -25,18 +26,18 @@
   gap: 8px;
 }
 .review-feedback > div b {
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .review-feedback p {
   margin: 10px 0 5px;
   color: var(--navy);
-  font-size: 16px;
+  font-size: var(--body-size);
   line-height: 1.6;
 }
 .review-feedback small {
   display: block;
   color: var(--muted);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .review-feedback .button {
   margin-top: 10px;
@@ -59,18 +60,18 @@
 }
 .review-history-list > div > div span:last-child {
   color: var(--muted);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .review-history-list b {
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .review-history-list p {
   margin: 7px 0;
   color: var(--navy);
-  font-size: 16px;
+  font-size: var(--body-size);
   line-height: 1.55;
 }
 .review-history-list small {
   color: var(--muted);
-  font-size: 16px;
+  font-size: var(--body-size);
 }

@@ -1,3 +1,5 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-10 / 기능: 서비스 공통 크기에 맞춰 글씨를 축소하고 정보의 위계를 유지합니다. */
+/** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 작은 고정 글꼴 대신 공통 본문 크기를 사용해 전체 페이지의 글씨 크기를 일관되게 관리합니다. */
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-09
@@ -89,7 +91,7 @@
   align-items: center;
   gap: 10px;
   font-weight: 850;
-  font-size: 26px;
+  font-size: 23px;
   letter-spacing: -1.4px;
   padding: 0 9px;
 }
@@ -109,11 +111,11 @@
 .bank-console .subbrand {
   margin: 11px 10px 28px;
   color: #a9c6ce;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .bank-console .navlabel {
   color: #91b0bd;
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: bold;
   letter-spacing: 0.06em;
   margin: 23px 12px 7px;
@@ -143,7 +145,7 @@
   border-top: 1px solid #34525e;
   padding: 17px 9px 0;
   color: #b4c7cf;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .bank-console .live {
   display: inline-block;
@@ -161,7 +163,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 clamp(18px, 3vw, 52px);
-  font-size: 16px;
+  font-size: var(--body-size);
   color: var(--muted);
 }
 .bank-console .profile {
@@ -193,14 +195,14 @@
   line-height: 1.3;
 }
 .bank-console h2 {
-  font-size: 21px;
+  font-size: 19px;
   letter-spacing: -0.045em;
 }
 .bank-console h3 {
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .bank-console .eyebrow {
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 800;
   letter-spacing: 0.11em;
   color: var(--teal);
@@ -271,13 +273,13 @@
   align-items: center;
 }
 .bank-console .metric b {
-  font-size: 29px;
+  font-size: 26px;
   line-height: 1.3;
   letter-spacing: -0.06em;
 }
 .bank-console .metric small {
   display: block;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .bank-console .ico {
   display: grid;
@@ -338,10 +340,10 @@
   width: 100%;
   border-collapse: collapse;
   text-align: left;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .bank-console th {
-  font-size: 16px;
+  font-size: var(--body-size);
   color: var(--muted);
   background: #f3f6f7;
   font-weight: 650;
@@ -375,7 +377,7 @@
   padding: 3px 9px;
   background: #ebeff2;
   color: #48616b;
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: bold;
   white-space: nowrap;
 }
@@ -393,7 +395,7 @@
 }
 .bank-console .code {
   font:
-    16px/1.55 ui-monospace,
+    var(--body-size)/1.55 ui-monospace,
     Consolas,
     monospace;
   letter-spacing: 0;
@@ -413,7 +415,7 @@
   gap: 9px;
   padding: 10px 0;
   border-bottom: 1px solid #e6ecee;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .bank-console .rule > span:first-child {
   color: var(--muted);
@@ -427,7 +429,7 @@
   color: #21584e;
   border-radius: 8px;
   padding: 12px 14px;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .bank-console .note.warn {
   background: #fff4dc;
@@ -454,7 +456,7 @@
   gap: 10px;
   align-items: center;
   flex-wrap: wrap;
-  font-size: 16px;
+  font-size: var(--body-size);
   color: var(--muted);
 }
 .bank-console .flow b {
@@ -472,7 +474,7 @@
   display: flex;
   flex-direction: column;
   gap: 5px;
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 650;
   color: #405764;
 }
@@ -549,7 +551,7 @@
 .bank-console .ref p {
   margin: 7px 0;
   color: var(--muted);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .bank-console .ref .code {
   margin-top: 5px;
@@ -597,7 +599,7 @@
 .bank-console pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  font-size: 16px;
+  font-size: var(--body-size);
   max-height: 380px;
   overflow: auto;
 }
@@ -612,7 +614,7 @@
   top: 14px;
 }
 .bank-console .count {
-  font-size: 16px;
+  font-size: var(--body-size);
   color: var(--muted);
 }
 .bank-console [hidden] {
@@ -636,7 +638,7 @@
 }
 .bank-console .brand {
   padding: 0 4px;
-  font-size: 25px;
+  font-size: 22px;
   color: white;
   letter-spacing: -1.2px;
 }
@@ -655,7 +657,7 @@
 .bank-console .navlabel {
   color: #a6bad1;
   margin: 9px 12px;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .bank-console .navlabel.secondary {
   border-top: 1px solid #36506a;
@@ -688,7 +690,7 @@
 }
 .bank-console .rolebox select {
   width: auto;
-  font-size: 16px;
+  font-size: var(--body-size);
   padding: 5px 8px;
 }
 .bank-console .avatar {
@@ -712,7 +714,7 @@
   font-weight: 650;
 }
 .bank-console .metric b {
-  font-size: 31px;
+  font-size: 28px;
 }
 .bank-console .accent {
   border-color: var(--line);
@@ -780,7 +782,7 @@
   display: block;
 }
 .bank-console .template-btn strong {
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .bank-console .template-btn .chip {
   margin-left: auto;
@@ -790,7 +792,7 @@
   border-radius: 6px;
   background: #f2f6fb;
   color: #4a647e;
-  font-size: 16px;
+  font-size: var(--body-size);
   margin-top: 8px;
 }
 .bank-console .original b {
@@ -836,7 +838,7 @@
   grid-column: 1/-1;
 }
 .bank-console .pcard h3 {
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .bank-console .pcard > .formgrid,
 .bank-console .pcard > .checks {
@@ -885,7 +887,7 @@
   font-size: 0;
 }
 .bank-console .refundtbl select {
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .bank-console .refund-rule-actions {
   width: 76px;
@@ -899,7 +901,7 @@
   color: #315477;
   cursor: pointer;
   font: inherit;
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 700;
   padding: 7px 11px;
 }
@@ -975,7 +977,7 @@
   padding: 0;
 }
 .bank-console .login-card h1 {
-  font-size: 27px;
+  font-size: 24px;
   margin: 28px 0 22px;
 }
 .bank-console .login-card .field {
@@ -989,7 +991,7 @@
 .bank-console .nav-icon {
   width: 20px;
   text-align: center;
-  font-size: 20px;
+  font-size: 18px;
 }
 .bank-console .steps {
   display: flex;
@@ -1007,7 +1009,7 @@
   padding: 10px 12px;
   flex: 1;
   min-width: 135px;
-  font-size: 16px;
+  font-size: var(--body-size);
   color: var(--muted);
 }
 .bank-console .steps b {
@@ -1085,7 +1087,7 @@
 .bank-console .icon-close {
   border: 0;
   background: transparent;
-  font-size: 26px;
+  font-size: 23px;
   line-height: 1;
   color: #66758a;
   padding: 2px 6px;
@@ -1111,11 +1113,11 @@
   justify-content: center;
 }
 .bank-console .ai-guidance b {
-  font-size: 16px;
+  font-size: var(--body-size);
   color: #5262a1;
 }
 .bank-console .ai-guidance span {
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .bank-console .ai-error {
   margin-top: 10px;
@@ -1137,7 +1139,7 @@
   border-left: 3px solid #1767d9;
   border-radius: 6px;
   padding: 10px 12px;
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 700;
   color: #315d94;
 }
@@ -1169,7 +1171,7 @@
 }
 .bank-console .law-card summary b {
   display: block;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .bank-console .law-card summary small {
   display: block;
@@ -1177,12 +1179,12 @@
   color: #6a7e91;
 }
 .bank-console .law-card p {
-  font-size: 16px;
+  font-size: var(--body-size);
   color: #587086;
   margin: 10px 0 6px;
 }
 .bank-console .law-card a {
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 700;
 }
 .bank-console .law-number {
@@ -1194,7 +1196,7 @@
   display: grid;
   place-items: center;
   flex: none;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .bank-console .template-summary {
   min-height: 86px;
@@ -1210,11 +1212,11 @@
 }
 .bank-console .template-summary h2 {
   margin-top: 6px;
-  font-size: 22px;
+  font-size: 20px;
 }
 .bank-console .industry-code {
   display: inline-block;
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 750;
   color: #1767d9;
   background: #edf4ff;
@@ -1226,7 +1228,7 @@
   align-items: center;
   gap: 8px;
   color: #587086;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .bank-console .pcard.ai-pending {
   background: linear-gradient(180deg, #f8fbff 0%, #fff 100%);
@@ -1244,7 +1246,7 @@
   gap: 6px;
 }
 .bank-console .required-badge {
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 750;
   color: #94443a;
   background: #fff2ef;
@@ -1254,7 +1256,7 @@
 }
 /* 최종관 2026-12-07: 선택 입력 항목(지급보류 등) 표시 */
 .bank-console .optional-badge {
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 750;
   color: #576e80;
   background: #f2f5f8;
@@ -1323,7 +1325,7 @@
   min-width: 0;
 }
 .bank-console .unit-input span {
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 700;
   color: #587086;
   white-space: nowrap;
@@ -1366,7 +1368,7 @@
 }
 .bank-console .confirm-card b {
   display: block;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .bank-console .confirm-card small {
   display: block;
@@ -1403,7 +1405,7 @@
   margin-top: 12px;
 }
 .bank-console .refund-deadline > span {
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 700;
 }
 .bank-console .custom-list {
