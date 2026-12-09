@@ -1,3 +1,4 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-10 / 기능: 시뮬레이션 그래프의 날짜·금액 라벨 간격과 축 여백을 확보해 겹침과 잘림을 방지합니다. */
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-09
@@ -721,6 +722,7 @@ function Result({ result, look }) {
  * 기능: 날짜별 입점사 지급과 플랫폼 수수료를 쌓은 막대로 그리고, 주말·휴일 칸은 회색 "주말"로, 주말 바로 뒤 영업일에 순연 건이 있으면 "주말분 순연"으로 표시합니다.
  */
 function PayoutChart({ days, periodEnd }) {
+  const dateInterval = Math.max(1, Math.ceil(days.length / 12));
   const [hover, setHover] = useState(null);
   const view = useMemo(() => {
     const max = Math.max(1, ...days.map((d) => d.sellerAmount + d.platformFee));
@@ -819,7 +821,7 @@ function PayoutChart({ days, periodEnd }) {
                 textAnchor="middle"
                 className={`axis${d.weekend ? " red" : ""}`}
               >
-                {label}
+                {i % dateInterval === 0 ? label : ""}
               </text>
             </g>
           );
@@ -928,6 +930,11 @@ function ColumnMapper({ table, mapping, onChange, upload }) {
  * 기능: 날짜별 플랫폼 수수료 입금액을 막대로, 누적 수수료 수입을 점선으로 그리고 주말·휴일 칸은 회색으로 표시합니다.
  */
 function FeeChart({ days }) {
+  const dateInterval = Math.max(1, Math.ceil(days.length / 12));
+  const peakIndex = days.reduce(
+    (best, d, i) => (d.platformFee > (days[best]?.platformFee ?? 0) ? i : best),
+    0,
+  );
   const view = useMemo(() => {
     const nice = (raw) => {
       const pow = 10 ** Math.floor(Math.log10(Math.max(raw, 1)));
@@ -941,7 +948,7 @@ function FeeChart({ days }) {
   const W = 1000;
   const H = 220;
   const left = 74;
-  const right = 74;
+  const right = 120;
   const top = 26;
   const bottom = 30;
   const plotH = H - top - bottom;
@@ -974,6 +981,9 @@ function FeeChart({ days }) {
         ))}
         {days.map((d, i) => (
           <g key={d.date}>
+            <title>
+              {md(d.date)} · 수수료 {num(d.platformFee)} 원 · 누적 {num(view.cums[i])} 원
+            </title>
             {d.weekend && (
               <>
                 <rect
@@ -999,9 +1009,16 @@ function FeeChart({ days }) {
                   rx="4"
                   className="fee"
                 />
-                <text x={cx(i)} y={y(d.platformFee) - 6} textAnchor="middle" className="fee-label">
-                  {eok(d.platformFee)}
-                </text>
+                {i === peakIndex && (
+                  <text
+                    x={cx(i)}
+                    y={y(d.platformFee) - 6}
+                    textAnchor="middle"
+                    className="fee-label"
+                  >
+                    {eok(d.platformFee)}
+                  </text>
+                )}
               </>
             )}
             <text
@@ -1010,7 +1027,7 @@ function FeeChart({ days }) {
               textAnchor="middle"
               className={`axis${d.weekend ? " red" : ""}`}
             >
-              {md(d.date)}
+              {i % dateInterval === 0 ? md(d.date) : ""}
             </text>
           </g>
         ))}

@@ -508,9 +508,10 @@
 .trialx-chart .grid {
   stroke: #eef1f5;
 }
+/* 담당자: 김다윤 / 날짜: 2026-12-10 / 기능: SVG 좌표 기준 글자 크기를 고정해 공통 본문 크기에 따른 그래프 라벨 겹침을 방지합니다. */
 .trialx-chart .axis {
   fill: #8b95a1;
-  font-size: var(--body-size);
+  font-size: 12px;
 }
 .trialx-chart .axis.red {
   fill: #d93a3a;
@@ -526,7 +527,7 @@
 }
 .trialx-chart .weekend-label {
   fill: #a3acb7;
-  font-size: var(--body-size);
+  font-size: 11px;
 }
 .trialx-chart .shift-label {
   fill: #c76a00;
@@ -904,7 +905,7 @@
 }
 .trialx-chart .fee-label {
   fill: #5b3fd6;
-  font-size: var(--body-size);
+  font-size: 12px;
   font-weight: 700;
 }
 .trialx-chart .cum-line {
