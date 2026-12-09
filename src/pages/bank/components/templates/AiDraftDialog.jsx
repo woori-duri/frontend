@@ -1,7 +1,7 @@
 /**
  * 담당자: 김수아
- * 날짜: 2026-12-03
- * 기능: AI 초안 생성 전후에 세이피 안내와 순차 진행 문구를 표시합니다.
+ * 날짜: 2026-12-09
+ * 기능: AI 초안 생성 전후에 세이피 안내와 현재 단계의 물결 진행 문구를 표시합니다.
  */
 
 import { useEffect, useRef, useState } from "react";
@@ -166,7 +166,28 @@ export default function AiDraftDialog({ onDismiss, onCreate }) {
                   <span className="ai-create-loading-mark" aria-hidden="true">
                     {index < progressStep ? "✓" : index === progressStep ? "•••" : "○"}
                   </span>
-                  <span>{message}</span>
+                  {index === progressStep ? (
+                    <span className="ai-create-loading-wave">
+                      <span className="sr-only">{message}</span>
+                      <span aria-hidden="true">
+                        {Array.from(message.matchAll(/\S+|\s+/g), ({ 0: word, index: start }) =>
+                          word.trim() ? (
+                            <span className="ai-create-loading-word" key={start}>
+                              {Array.from(word, (letter, offset) => (
+                                <span key={offset} style={{ "--letter-index": start + offset }}>
+                                  {letter}
+                                </span>
+                              ))}
+                            </span>
+                          ) : (
+                            word
+                          ),
+                        )}
+                      </span>
+                    </span>
+                  ) : (
+                    <span>{message}</span>
+                  )}
                 </div>
               ))}
             </div>

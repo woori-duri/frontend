@@ -1,3 +1,9 @@
+/** 담당자: 최윤하 | 날짜: 2026-12-09 | 기능: 플랫폼 정보 확인과 정책 설정 단계의 이전·다음 버튼 크기를 통일합니다. */
+/**
+ * 담당자: 김수아
+ * 날짜: 2026-12-09
+ * 기능: AI 초안 생성 중 두 캐릭터가 함께 수직으로 뛰고 현재 진행 문구는 물결처럼 움직입니다.
+ */
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-09
@@ -984,7 +990,7 @@
   width: 112px;
   height: 118px;
   flex: none;
-  animation: seipi-drift 3s ease-in-out infinite;
+  animation: seipi-hop 1.8s ease-in-out infinite;
 }
 .bank-console .bank-mockup .ai-create-loading-mascot img {
   width: 105px;
@@ -1027,13 +1033,21 @@
 .bank-console .bank-mockup .ai-create-loading-message.current .ai-create-loading-mark {
   animation: ai-dots-pulse 1.2s ease-in-out infinite;
 }
-@keyframes seipi-drift {
+.bank-console .bank-mockup .ai-create-loading-word,
+.bank-console .bank-mockup .ai-create-loading-word > span {
+  display: inline-block;
+}
+.bank-console .bank-mockup .ai-create-loading-word > span {
+  animation: ai-message-wave 2.4s ease-in-out infinite;
+  animation-delay: calc(var(--letter-index) * 55ms);
+}
+@keyframes seipi-hop {
   0%,
   100% {
-    transform: translate(-3px, 2px) rotate(-2deg);
+    transform: translateY(3px);
   }
   50% {
-    transform: translate(5px, -5px) rotate(2deg);
+    transform: translateY(-9px);
   }
 }
 @keyframes ai-message-rise {
@@ -1044,6 +1058,16 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+@keyframes ai-message-wave {
+  0%,
+  30%,
+  100% {
+    transform: translateY(0);
+  }
+  15% {
+    transform: translateY(-5px);
   }
 }
 @keyframes ai-dots-pulse {
@@ -1079,7 +1103,8 @@
 @media (prefers-reduced-motion: reduce) {
   .bank-console .bank-mockup .ai-create-loading-mascot,
   .bank-console .bank-mockup .ai-create-loading-message.current,
-  .bank-console .bank-mockup .ai-create-loading-message.current .ai-create-loading-mark {
+  .bank-console .bank-mockup .ai-create-loading-message.current .ai-create-loading-mark,
+  .bank-console .bank-mockup .ai-create-loading-wave .ai-create-loading-word > span {
     animation: none;
   }
 }
@@ -1530,6 +1555,11 @@
 .bank-console .platform-template-editor .industry-template-workspace {
   max-width: none;
   padding: 0;
+}
+.bank-console .bank-mockup .platform-step-actions > .btn {
+  inline-size: 72px;
+  block-size: 40px;
+  padding-inline: 12px;
 }
 .bank-console .platform-template-editor .platform-policy-intro {
   display: flex;

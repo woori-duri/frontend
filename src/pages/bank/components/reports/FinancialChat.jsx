@@ -6,8 +6,8 @@
  */
 /**
  * 담당자: 최윤하
- * 날짜: 2026-12-08
- * 기능: 새 금융 AI 대화에 추천 질문을 표시하고 대화 문맥과 분석 결과를 관리합니다.
+ * 날짜: 2026-12-09
+ * 기능: 금융 AI 대화와 분석 결과를 관리하고 은행 플랫폼 이름 목록을 불러옵니다.
  */
 import { useEffect, useRef, useState } from "react";
 import Button from "../../../../components/ui/Button.jsx";
@@ -52,7 +52,7 @@ export default function FinancialChat({ ReportTable, dataAsOf, defaultStartDate,
   const [directory, setDirectory] = useState([]);
   useEffect(() => {
     const controller = new AbortController();
-    const paths = ["templates", "bank-platforms/merchants/all"];
+    const paths = ["bank-platforms/merchants/all", "bank-platforms/names"];
     Promise.allSettled(
       paths.map(async (path) => {
         const response = await apiFetch(`/api/v1/platform-registration/${path}`, {
@@ -62,18 +62,7 @@ export default function FinancialChat({ ReportTable, dataAsOf, defaultStartDate,
       }),
     ).then((responses) => {
       if (controller.signal.aborted) return;
-      setDirectory(
-        responses.flatMap(({ value }) =>
-          Array.isArray(value)
-            ? value.map(({ platform_id, platform_name, merchant_id, merchant_name }) => ({
-                platform_id,
-                platform_name,
-                merchant_id,
-                merchant_name,
-              }))
-            : [],
-        ),
-      );
+      setDirectory(responses.flatMap(({ value }) => (Array.isArray(value) ? value : [])));
     });
     return () => controller.abort();
   }, []);
