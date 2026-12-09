@@ -1,4 +1,14 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기본 본문과 UI 글씨를 16px 기준으로 통일합니다.
+ */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기존 화면 구성을 유지하며 명시된 글씨 크기를 2px 확대합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
  * 기능: 업무 목록의 숫자 열과 금액 값, 공통 조회 도구의 정렬을 적용합니다.
@@ -90,7 +100,7 @@
 }
 :is(.bank-console, .app) :is(.stat-copy, .dash-stats.five .stat-copy) > span,
 :is(.bank-console, .app) .metric small {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 500;
   color: var(--text-muted);
   white-space: normal;
@@ -103,7 +113,7 @@
   overflow-wrap: anywhere;
 }
 :is(.bank-console, .app) :is(.stat-copy strong, .dash-stats.five .stat-copy strong, .metric b) {
-  font: 700 clamp(24px, 1.8vw, 30px) / 1.18 var(--font-ui);
+  font: 700 calc(clamp(24px, 1.8vw, 30px) + 2px) / 1.18 var(--font-ui);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.045em;
   white-space: normal;
@@ -132,7 +142,7 @@
   border-radius: var(--control-radius);
   background: var(--surface);
   color: var(--text);
-  font: 500 14px / 1.4 var(--font-ui);
+  font: 500 16px / 1.4 var(--font-ui);
   box-shadow: none;
 }
 :is(.bank-console, .app) :is(.button, .btn, .dash-btn):hover {
@@ -180,7 +190,7 @@
   border-radius: var(--control-radius);
   background: var(--surface);
   color: var(--text);
-  font-size: 14px;
+  font-size: 16px;
   accent-color: var(--primary);
 }
 :is(.bank-console, .app) select:not([multiple]) {
@@ -247,7 +257,7 @@
 }
 :is(.bank-console, .app) td small {
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: 16px;
 }
 :is(.bank-console, .app) :is(th, td):is(.num, .numeric),
 .trialx-table :is(th, td).num,
@@ -291,7 +301,7 @@
   border-radius: 6px;
   background: var(--surface-muted);
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -323,7 +333,7 @@
   padding-inline: var(--space-4);
   border-color: var(--border);
   border-radius: var(--control-radius);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 500;
 }
 :is(.bank-console, .app) :is(.dash-tabs, .tabs) > button:is(.on, .active) {
@@ -344,7 +354,7 @@
 :is(.bank-console, .app) :is(.empty, .dash-empty, .dash-loading) {
   padding: var(--space-6);
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: 16px;
 }
 :is(.bank-console, .app) .dash-loading {
   padding: 0;
@@ -413,7 +423,7 @@
   font-weight: 700;
 }
 :is(.bank-console, .app) .dash-head p {
-  font-size: 14px;
+  font-size: 16px;
 }
 :is(.bank-console, .app) :is(.dash-stats, .stats, .metrics) {
   align-items: stretch;
@@ -447,7 +457,7 @@
   border-bottom: 1px solid var(--border);
   border-radius: 0;
   padding-inline: 0;
-  font-size: 13px;
+  font-size: 16px;
 }
 :is(.bank-console, .app) .dash-li:last-child {
   border-bottom: 0;
@@ -494,7 +504,7 @@
 }
 :is(.bank-console, .app) .platform-list-actions select {
   min-height: var(--control-height);
-  font-size: 14px;
+  font-size: 16px;
 }
 @media (max-width: 1450px) and (min-width: 1181px) {
   :is(.bank-console, .app) .dash-stats.five {
@@ -513,7 +523,7 @@
   border-radius: 6px;
   background: var(--surface);
   color: var(--text-muted);
-  font: 500 13px var(--font-ui);
+  font: 500 16px var(--font-ui);
   cursor: pointer;
 }
 .detail-back {
@@ -575,7 +585,7 @@
 
 .bank-console .compact-metrics .metric b {
   color: var(--text);
-  font-size: 28px;
+  font-size: 30px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -614,7 +624,7 @@
   border-radius: 7px;
   background: var(--surface);
   color: var(--text);
-  font: 600 13px / 1 var(--font-ui);
+  font: 600 16px / 1 var(--font-ui);
 }
 .bank-console .list-pagination button:hover:not(:disabled) {
   background: var(--primary-light);

@@ -1,4 +1,9 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
  * 기능: 도입 신청 목록의 상태 필터와 갱신을 유지하며 서버 페이지를 조회합니다.
@@ -44,7 +49,7 @@ function trialText(json) {
   try {
     const t = JSON.parse(json ?? "{}");
     if (t.orderCount == null) return "체험 요약 없음";
-    return `${t.source === "UPLOAD" ? "자체 거래 파일" : `예시 데이터 ${t.weeks ?? "-"}주`} · 거래 ${Number(t.orderCount).toLocaleString("ko-KR")}건 · ${eok(t.orderAmount)}`;
+    return `${t.source === "UPLOAD" ? "자체 거래 파일" : `예시 데이터 ${t.weeks ?? "-"}주`} · 거래 ${Number(t.orderCount).toLocaleString("ko-KR")} 건 · ${eok(t.orderAmount)}`;
   } catch {
     return "체험 요약 없음";
   }
@@ -122,7 +127,7 @@ export default function OnboardingRequestsCard() {
               <div className="meta">
                 체험 규칙 {r.templateVersion} · {trialText(r.trialSummary)}
                 {r.monthlyOrderCount != null
-                  ? ` · 월 예상 주문 ${r.monthlyOrderCount.toLocaleString("ko-KR")}건`
+                  ? ` · 월 예상 주문 ${r.monthlyOrderCount.toLocaleString("ko-KR")} 건`
                   : ""}
               </div>
               {r.message && <p className="body">{r.message}</p>}

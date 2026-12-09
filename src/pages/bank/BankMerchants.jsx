@@ -1,4 +1,9 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
  * 기능: 입점사 요약에서 미확인 계좌가 있을 때 건수만 강조합니다.
@@ -210,7 +215,7 @@ export default function Page({ page, q, setQ, filter, setFilter }) {
                     {filter === "all"
                       ? "전체 플랫폼"
                       : platforms.find(([id]) => id === filter)?.[1] || "선택한 플랫폼"}{" "}
-                    · {rows.length}개사
+                    · {rows.length} 개사
                   </p>
                 </div>
               </div>

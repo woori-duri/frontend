@@ -1,4 +1,9 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
  * 기능: 업종 상세의 반려 및 검토 메타데이터에 업무 강조를 적용합니다.
@@ -93,7 +98,7 @@ export default function TemplateEditor(state) {
   const reviewStatus = (
     <span className={pending ? "chip inherited" : "chip ok"} aria-live="polite">
       {pending > 0 && <span className="proposal-dot" aria-hidden="true" />}
-      {pending ? `AI 제안 ${pending}건 검토 대기` : "✓ 전체 항목 검토 완료"}
+      {pending ? `AI 제안 ${pending} 건 검토 대기` : "✓ 전체 항목 검토 완료"}
     </span>
   );
   const reviewActions = (

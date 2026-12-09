@@ -1,4 +1,14 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기본 본문과 UI 글씨를 16px 기준으로 통일합니다.
+ */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기존 화면 구성을 유지하며 명시된 글씨 크기를 2px 확대합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
  * 기능: 심사 요청의 기본, 마우스 오버 및 선택 상태를 구분합니다.
@@ -19,18 +29,18 @@
   display: block;
 }
 .approval-filter-bar b {
-  font-size: 10px;
+  font-size: 16px;
 }
 .approval-filter-bar span {
   margin-top: 3px;
   color: var(--muted);
-  font-size: 8px;
+  font-size: 16px;
 }
 .approval-filter-bar select {
   min-width: 160px;
   height: 34px;
   padding: 0 30px 0 10px;
-  font-size: 10px;
+  font-size: 16px;
 }
 .payment-request-switcher {
   display: grid;
@@ -59,23 +69,23 @@
   display: block;
 }
 .payment-request-switcher b {
-  font-size: 10px;
+  font-size: 16px;
 }
 .payment-request-switcher small {
   margin-top: 4px;
   color: var(--muted);
-  font-size: 8px;
+  font-size: 16px;
 }
 .approval-head h2,
 .round-head h2 {
   margin: 8px 0 5px;
-  font-size: 17px;
+  font-size: 16px;
 }
 .approval-head p,
 .round-head p {
   margin: 0;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 16px;
 }
 .approval-grid {
   display: grid;
@@ -87,13 +97,13 @@
   background: #f7f9fc;
 }
 .approval-grid h4 {
-  font-size: 10px;
+  font-size: 16px;
 }
 .approval-grid p {
   display: flex;
   gap: 7px;
   align-items: center;
-  font-size: 9px;
+  font-size: 16px;
 }
 .checkmark {
   width: 17px;
@@ -103,7 +113,7 @@
   border-radius: 50%;
   background: #e4f4ee;
   color: var(--green);
-  font-size: 8px;
+  font-size: 16px;
 }
 .checkmark.blocked {
   background: #fff0f1;
@@ -116,7 +126,7 @@
   display: block;
   margin-top: 3px;
   color: var(--muted);
-  font-size: 8px;
+  font-size: 16px;
 }
 .approval-notice {
   margin-bottom: 18px;
@@ -140,14 +150,14 @@
   border: 1px solid var(--line);
   border-radius: 6px;
   color: var(--muted);
-  font-size: 8px;
+  font-size: 16px;
 }
 .compare del,
 .compare strong {
   display: block;
   margin-top: 4px;
   color: var(--navy);
-  font-size: 10px;
+  font-size: 16px;
   text-decoration: none;
 }
 /* 담당자: 최윤하 / 날짜: 2026-12-07 / 기능: 심사 업무 목록과 선택한 요청의 검토 영역을 배치합니다. */
@@ -168,11 +178,11 @@
 }
 .review-summary span {
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
 }
 .review-summary strong {
-  font-size: 30px;
+  font-size: 32px;
   line-height: 1.2;
   color: var(--text);
   font-variant-numeric: tabular-nums;
@@ -180,7 +190,7 @@
 .review-summary small,
 .review-summary p {
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: 16px;
 }
 .review-summary p {
   margin: 0;
@@ -204,7 +214,7 @@
 }
 .review-list h2,
 .review-history h2 {
-  font-size: 18px;
+  font-size: 20px;
   margin: 0 0 16px;
 }
 .review-group {
@@ -219,19 +229,19 @@
   align-items: baseline;
   gap: 8px;
   margin: 0 0 8px;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
 }
 .review-group h3 span {
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 400;
 }
 .review-group-empty {
   margin: 0;
   padding: 10px 0;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: 16px;
 }
 .review-group > button {
   display: flex;
@@ -260,11 +270,11 @@
 .review-detail-top,
 .review-version {
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: 16px;
 }
 .review-list strong {
   color: var(--text);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
 }
 .review-detail {
@@ -285,7 +295,7 @@
   background: var(--warning-light);
 }
 .review-detail h2 {
-  font-size: 22px;
+  font-size: 24px;
   margin: 16px 0 4px;
 }
 .review-checklist {
@@ -294,12 +304,12 @@
   border-block: 1px solid var(--border);
 }
 .review-checklist h3 {
-  font-size: 15px;
+  font-size: 16px;
   margin: 0 0 8px;
 }
 .review-checklist p {
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: 16px;
   margin: 0;
 }
 .review-detail .btn {
@@ -308,7 +318,7 @@
 .review-empty {
   padding: 20px 0;
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: 16px;
 }
 .review-history table {
   width: 100%;

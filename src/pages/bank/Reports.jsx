@@ -1,4 +1,19 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기본 본문과 UI 글씨를 16px 기준으로 통일합니다.
+ */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 차트와 화면에 직접 지정된 글씨 크기를 2px 확대합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
  * 기능: 업무 검토가 필요한 이상징후 목록을 차트와 구분해 표시합니다.
@@ -79,7 +94,7 @@ const dateTime = new Intl.DateTimeFormat("ko-KR", {
   timeZone: "Asia/Seoul",
 });
 const count = (value) => (value == null ? "—" : number.format(value));
-const won = (value) => (value == null ? "—" : `${number.format(BigInt(value))}원`);
+const won = (value) => (value == null ? "—" : `${number.format(BigInt(value))} 원`);
 const shortMoneyFormat = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 1 });
 const shortWon = (value) => {
   if (value == null) return "—";
@@ -322,7 +337,7 @@ function Distribution({ rows, value, format, fractional = false }) {
             return format(value(row), row);
           },
           color: "#111827",
-          fontSize: 12,
+          fontSize: 16,
         },
       },
     ],
@@ -378,8 +393,8 @@ function Overview({ summary, trends, settlements, onOpenDetails }) {
           <div>
             <dt>총 결제 건수</dt>
             <dd>
-              <b>{count(data.transaction_count)}건</b>
-              <small>취소 {count(data.cancel_count)}건</small>
+              <b>{count(data.transaction_count)} 건</b>
+              <small>취소 {count(data.cancel_count)} 건</small>
             </dd>
           </div>
           <div>
@@ -394,7 +409,7 @@ function Overview({ summary, trends, settlements, onOpenDetails }) {
             <dd>
               <b>{ratio(data.failure_rate)}</b>
               <small>
-                {count(data.terminal_payout_count)}건 중 {count(data.failed_payout_count)}건 실패
+                {count(data.terminal_payout_count)} 건 중 {count(data.failed_payout_count)} 건 실패
               </small>
             </dd>
           </div>
@@ -448,7 +463,7 @@ function Overview({ summary, trends, settlements, onOpenDetails }) {
                     show: true,
                     position: "right",
                     formatter: ({ value }) => ratio(value),
-                    fontSize: 12,
+                    fontSize: 16,
                     color: "#111827",
                   },
                 },
@@ -555,14 +570,14 @@ function PaymentMethodStatistics({ methods, total }) {
             ...chartBase.tooltip,
             trigger: "item",
             formatter: ({ name, value, percent: share }) =>
-              `${name}: ${count(value)}건 (${share}%)`,
+              `${name}: ${count(value)} 건 (${share} %)`,
           },
           legend: { ...chartBase.legend, bottom: 0 },
           series: [
             {
               type: "pie",
               radius: ["48%", "72%"],
-              center: ["50%", "44%"],
+              center: ["50 %", "44 %"],
               label: { show: false },
               data: segments.map((row) => ({
                 name: reportLabel(row.payment_method) ?? "미분류",
@@ -614,7 +629,7 @@ function PayoutOutcomes({ successful, failed }) {
             <i aria-hidden="true" />
             {label}{" "}
             <strong>
-              {count(value)}건 · {ratio(value / total)}
+              {count(value)} 건 · {ratio(value / total)}
             </strong>
           </li>
         ))}
@@ -666,7 +681,7 @@ function Statistics({ summary, trends, settlements, section }) {
             </div>
             <div>
               <span>거래건수</span>
-              <b>{count(data.transaction_count)}건</b>
+              <b>{count(data.transaction_count)} 건</b>
             </div>
             <div>
               <span>취소금액</span>
@@ -674,7 +689,7 @@ function Statistics({ summary, trends, settlements, section }) {
             </div>
             <div>
               <span>취소건수</span>
-              <b>{count(data.cancel_count)}건</b>
+              <b>{count(data.cancel_count)} 건</b>
             </div>
           </div>
         </AnalysisSection>
@@ -716,7 +731,7 @@ function Statistics({ summary, trends, settlements, section }) {
             <div>
               <span>중앙값</span>
               <b>{elapsed(data.median_processing_seconds)}</b>
-              <small>표본 {count(data.processing_sample_count)}건</small>
+              <small>표본 {count(data.processing_sample_count)} 건</small>
             </div>
             <div>
               <span>마지막 정보계 적재</span>
@@ -798,7 +813,7 @@ function ForecastView({ rows, through, applied, revision, field }) {
     displayValue: gross_sales,
   }));
   const label = field === "gross_sales" ? "결제금액" : "거래건수";
-  const format = field === "gross_sales" ? won : (value) => `${count(value)}건`;
+  const format = field === "gross_sales" ? won : (value) => `${count(value)} 건`;
   const chartSeries = [
     ...(actualPoints.length
       ? [{ name: "실제 결제금액", points: actualPoints, showGaps: true }]
@@ -909,7 +924,7 @@ const clusterAmountFormat = new Intl.NumberFormat("ko-KR", {
 });
 
 const clusterAmount = (value) =>
-  value == null ? "결제액 미집계" : `건당 ${clusterAmountFormat.format(Number(value))}원`;
+  value == null ? "결제액 미집계" : `건당 ${clusterAmountFormat.format(Number(value))} 원`;
 
 /**
  * 담당자: 최윤하
@@ -919,7 +934,7 @@ const clusterAmount = (value) =>
 function MerchantClusters({ rows }) {
   const profiles = rows.map((row) => ({
     ...row,
-    name: `${clusterAmount(row.avg_payment_amount)} · ${row.daily_count == null ? "거래 빈도 미집계" : `일 ${count(row.daily_count)}건형`}`,
+    name: `${clusterAmount(row.avg_payment_amount)} · ${row.daily_count == null ? "거래 빈도 미집계" : `일 ${count(row.daily_count)} 건형`}`,
   }));
   return (
     <>
@@ -991,7 +1006,7 @@ function PaymentClusters({ rows }) {
       <Distribution
         rows={profiles}
         value={(row) => row.share}
-        format={(value, row) => `${count(row.count)}건 · ${ratio(value)}`}
+        format={(value, row) => `${count(row.count)} 건 · ${ratio(value)}`}
         fractional
       />
       <h4 className="report-cluster-heading">결제 유형별 주요 특성</h4>
@@ -1056,11 +1071,11 @@ function AnomalyDetails({ alerts, alert_count, scored_windows }) {
         <div className="metrics">
           <div>
             <span>전체 탐지</span>
-            <b>{count(alert_count)}건</b>
+            <b>{count(alert_count)} 건</b>
           </div>
           <div>
             <span>평가 구간</span>
-            <b>{count(scored_windows)}건</b>
+            <b>{count(scored_windows)} 건</b>
           </div>
           <div>
             <span>평가 대비 탐지 비율</span>
@@ -1073,15 +1088,15 @@ function AnomalyDetails({ alerts, alert_count, scored_windows }) {
           <AnalysisSection title="날짜별 이상 패턴 탐지 건수">
             {alert_count > alerts.length && (
               <p className="report-meta">
-                차트와 목록에 최근 {count(alerts.length)}건을 표시합니다. 전체 탐지 건수는{" "}
-                {count(alert_count)}건입니다.
+                차트와 목록에 최근 {count(alerts.length)} 건을 표시합니다. 전체 탐지 건수는{" "}
+                {count(alert_count)} 건입니다.
               </p>
             )}
             <div className="report-anomaly-chart">
               <ReportTrend
                 Chart={TimeChart}
                 label="응답에 포함된 이상 패턴의 기준일별 탐지 건수"
-                format={(value) => `${count(value)}건`}
+                format={(value) => `${count(value)} 건`}
                 series={[{ name: "탐지 건수", points, showGaps: true, markDetected: true }]}
               />
             </div>
@@ -1185,8 +1200,8 @@ function PaymentAnalysis({ section, data }) {
         {({ rules, rule_count, sample_count }) => (
           <>
             <p>
-              분석 표본 {count(sample_count)}건 · 규칙 {count(rule_count)}개
-              {rule_count > rules.length && ` · ${rules.length}개 표시`}
+              분석 표본 {count(sample_count)} 건 · 규칙 {count(rule_count)} 개
+              {rule_count > rules.length && ` · ${rules.length} 개 표시`}
             </p>
             {rules.length > 0 && (
               <details className="report-rule-distribution">

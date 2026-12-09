@@ -1,4 +1,14 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기본 본문과 UI 글씨를 16px 기준으로 통일합니다.
+ */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기존 화면 구성을 유지하며 명시된 글씨 크기를 2px 확대합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
  * 기능: 은행 업무 화면과 플랫폼 정책 상세 카드의 승인본 안내, 입력 및 설명을 배치합니다.
@@ -83,7 +93,7 @@
   background: #f0f7ff;
   color: var(--primary);
   border-radius: 6px;
-  font-size: 11px;
+  font-size: 16px;
   font-weight: 700;
   padding: 3px 7px;
 }
@@ -158,7 +168,7 @@
   flex-wrap: wrap;
 }
 .bank-console .bank-mockup .template-flow-bar .muted {
-  font-size: 12px;
+  font-size: 16px;
 }
 .bank-console .bank-mockup .template-preview {
   margin-top: 18px;
@@ -183,20 +193,20 @@
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  font-size: 13px;
+  font-size: 16px;
 }
 .bank-console .bank-mockup .preview-values strong {
   color: var(--primary);
-  font-size: 19px;
+  font-size: 21px;
 }
 .bank-console .bank-mockup .template-preview p {
-  font-size: 12px;
+  font-size: 16px;
   color: #475569;
 }
 .bank-console .bank-mockup .template-preview small {
   display: block;
   margin-top: 10px;
-  font-size: 11px;
+  font-size: 16px;
 }
 .bank-console .bank-mockup .industry-editor-page {
   padding-bottom: 32px;
@@ -214,7 +224,7 @@
 }
 .bank-console .bank-mockup .industry-policy-heading h2 {
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
   color: #172b45;
 }
 .bank-console .bank-mockup .industry-policy-heading h2::before {
@@ -230,7 +240,7 @@
 .bank-console .bank-mockup .industry-policy-heading p {
   margin: 0;
   color: #64748b;
-  font-size: 12px;
+  font-size: 16px;
 }
 .bank-console .bank-mockup .industry-policy-section .policy-fields {
   margin-top: 12px;
@@ -245,7 +255,7 @@
 .bank-console .bank-mockup .template-summary > div:first-child p {
   margin: 7px 0 0;
   color: #64748b;
-  font-size: 12px;
+  font-size: 16px;
   line-height: 1.5;
 }
 .bank-console .bank-mockup .summary-meta {
@@ -261,11 +271,11 @@
 }
 .bank-console .bank-mockup .summary-meta > div > span {
   color: #94a3b8;
-  font-size: 10px;
+  font-size: 16px;
 }
 .bank-console .bank-mockup .summary-meta strong {
   color: #334155;
-  font-size: 12px;
+  font-size: 16px;
 }
 .bank-console .bank-mockup .summary-divider {
   width: 1px;
@@ -307,7 +317,7 @@
 }
 .bank-console .bank-mockup .industry-template-pcard-title h3 {
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
 }
 .bank-console .bank-mockup .industry-template-pcard-actions {
   justify-content: flex-end;
@@ -319,7 +329,7 @@
   border-radius: 5px;
   background: #f8fafc;
   color: #475569;
-  font-size: 11px;
+  font-size: 16px;
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
@@ -354,7 +364,7 @@
   border-left: 1px solid #e2e8f0;
   background: #fff;
   color: #64748b;
-  font-size: 18px;
+  font-size: 20px;
 }
 .bank-console .bank-mockup .recipient-delete:hover {
   background: #fff1ef;
@@ -374,7 +384,7 @@
   border-radius: 10px;
   background: #f7fbff;
   color: #1767a7;
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 700;
 }
 .bank-console .bank-mockup .recipient-add-trigger:hover {
@@ -393,7 +403,7 @@
   margin-top: auto;
   padding-top: 14px;
   color: #64748b;
-  font-size: 12px;
+  font-size: 16px;
   line-height: 1.5;
 }
 .bank-console .bank-mockup .policy-card-footer strong {
@@ -432,7 +442,7 @@
 .bank-console .bank-mockup .industry-template-fee-control > span:first-child {
   flex: none;
   color: #64748b;
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 650;
 }
 .bank-console .bank-mockup .industry-template-fee-control input[type="number"] {
@@ -443,7 +453,7 @@
   height: 32px;
   padding: 3px 6px;
   border-radius: 8px;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   text-align: center;
@@ -456,7 +466,7 @@
 .bank-console .bank-mockup .industry-template-fee-control b {
   flex: none;
   color: #475569;
-  font-size: 13px;
+  font-size: 16px;
 }
 .bank-console .bank-mockup .industry-template-fee-content .policy-card-footer {
   flex-wrap: wrap;
@@ -468,7 +478,7 @@
   flex-wrap: wrap;
   gap: 9px;
   color: #475569;
-  font-size: 13px;
+  font-size: 16px;
 }
 .bank-console .bank-mockup .industry-template-inline-controls select,
 .bank-console .bank-mockup .industry-template-inline-controls input {
@@ -477,7 +487,7 @@
   border-radius: 11px;
   background: white;
   color: #334155;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 650;
 }
 .bank-console .bank-mockup .industry-template-inline-controls select {
@@ -518,7 +528,7 @@
   flex-wrap: wrap;
   gap: 10px;
   margin-bottom: 16px;
-  font-size: 12px;
+  font-size: 16px;
   color: #64748b;
 }
 .bank-console .bank-mockup .review-rate-wrap {
@@ -578,12 +588,12 @@
 }
 .bank-console .bank-mockup .evidence-button b {
   display: block;
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.5;
 }
 .bank-console .bank-mockup .evidence-button small {
   display: block;
-  font-size: 11px;
+  font-size: 16px;
   margin-top: 4px;
 }
 .bank-console .bank-mockup .evidence-button .law-number {
@@ -615,7 +625,7 @@
 }
 .bank-console .bank-mockup .evidence-source {
   white-space: pre-wrap;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.9;
   border-radius: 10px;
   background: #f8fafc;
@@ -634,7 +644,7 @@
   border-radius: 8px;
   background: #f1f5f9;
   color: #475569;
-  font-size: 11px;
+  font-size: 16px;
   font-weight: 700;
   text-decoration: none;
 }
@@ -656,7 +666,7 @@
 .bank-console .bank-mockup .season-tabs button {
   border-radius: 8px;
   color: #475569;
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 650;
 }
 .bank-console .bank-mockup .season-tabs button.active {
@@ -667,7 +677,7 @@
 .bank-console .bank-mockup .season-indicator {
   margin: -7px 0 10px;
   color: #64748b;
-  font-size: 12px;
+  font-size: 16px;
   text-align: right;
 }
 .bank-console .bank-mockup .season-indicator strong {
@@ -680,7 +690,7 @@
   border-radius: 11px;
   background: #f0f7ff;
   color: #334155;
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.7;
 }
 .bank-console .bank-mockup .refund-reference-note strong {
@@ -689,7 +699,7 @@
 .bank-console .bank-mockup .refund-source-hint {
   margin: 10px 0 0;
   color: #64748b;
-  font-size: 12px;
+  font-size: 16px;
 }
 .bank-console .bank-mockup .refund-current-handling {
   margin-top: 16px;
@@ -710,7 +720,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 9px 16px;
-  font-size: 13px;
+  font-size: 16px;
 }
 .bank-console .bank-mockup .refund-current-grid strong {
   color: var(--primary);
@@ -719,7 +729,7 @@
 .bank-console .bank-mockup .refund-current-handling p {
   margin: 12px 0 0;
   color: #64748b;
-  font-size: 12px;
+  font-size: 16px;
 }
 .bank-console .bank-mockup .refund-inheritance-note {
   margin-top: 12px;
@@ -728,7 +738,7 @@
   border-radius: 9px;
   background: #f0f7ff;
   color: var(--primary);
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 650;
 }
 .bank-console .bank-mockup .refund-deadline-row {
@@ -748,12 +758,12 @@
 .bank-console .bank-mockup .refund-deadline-hint {
   margin: 0;
   color: #64748b;
-  font-size: 12px;
+  font-size: 16px;
 }
 .bank-console .bank-mockup .custom-intro {
   margin: 0;
   color: #64748b;
-  font-size: 12px;
+  font-size: 16px;
   line-height: 1.6;
 }
 .bank-console .bank-mockup .custom-empty {
@@ -761,7 +771,7 @@
   border: 1px dashed #cbd5e1;
   border-radius: 10px;
   color: #64748b;
-  font-size: 12px;
+  font-size: 16px;
   text-align: center;
 }
 .bank-console .bank-mockup .custom-add-form {
@@ -841,7 +851,7 @@
 }
 .bank-console .bank-mockup .ai-create-head h2 {
   margin: 8px 0 0;
-  font-size: 23px;
+  font-size: 25px;
   font-weight: 800;
 }
 .bank-console .bank-mockup .ai-create-modal .field {
@@ -870,13 +880,13 @@
   border-radius: 50%;
   background: #d9ecf9;
   color: var(--primary);
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 800;
 }
 .bank-console .bank-mockup .ai-guidance,
 .bank-console .bank-mockup .ai-create-examples-heading span {
   color: #64748b;
-  font-size: 12px;
+  font-size: 16px;
 }
 .bank-console .bank-mockup .ai-create-examples {
   display: grid;
@@ -890,7 +900,7 @@
 }
 .bank-console .bank-mockup .ai-create-examples-heading h3 {
   margin: 0;
-  font-size: 14px;
+  font-size: 16px;
 }
 .bank-console .bank-mockup .ai-create-example {
   display: flex;
@@ -959,11 +969,11 @@
 }
 .bank-console .bank-mockup .ai-create-ready-copy span {
   color: #526b88;
-  font-size: 13px;
+  font-size: 16px;
 }
 .bank-console .bank-mockup .ai-create-ready-copy small {
   color: #829bb8;
-  font-size: 11px;
+  font-size: 16px;
 }
 .bank-console .bank-mockup .ai-create-ready-copy small:last-child {
   margin-top: 3px;
@@ -992,7 +1002,7 @@
   gap: 10px;
   min-width: 0;
   color: #9bb4d0;
-  font-size: 13px;
+  font-size: 16px;
   transition:
     color 300ms ease,
     transform 300ms ease,
@@ -1056,14 +1066,14 @@
     height: 72px;
   }
   .bank-console .bank-mockup .ai-create-ready-copy strong {
-    font-size: 14px;
+    font-size: 16px;
   }
   .bank-console .bank-mockup .ai-create-loading-mascot img {
     width: 76px;
     height: 76px;
   }
   .bank-console .bank-mockup .ai-create-loading-message.current {
-    font-size: 14px;
+    font-size: 16px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1109,7 +1119,7 @@
 .bank-console .bank-mockup .registration-template-layout input[type="text"],
 .bank-console .bank-mockup .registration-name-field input[type="text"] {
   height: var(--registration-input-height, 46px);
-  font-size: 14px;
+  font-size: 16px;
 }
 .bank-console .bank-mockup .registration-template-layout .field {
   margin: 0;
@@ -1151,13 +1161,13 @@
   stroke-linejoin: round;
 }
 .bank-console .bank-mockup .registration-empty-state strong {
-  font-size: 15px;
+  font-size: 16px;
   color: var(--ink);
 }
 .bank-console .bank-mockup .registration-empty-state p {
   margin: 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 16px;
 }
 .bank-console .bank-mockup .registration-preview-version {
   display: flex;
@@ -1171,7 +1181,7 @@
 .bank-console .bank-mockup .registration-selection-summary dt,
 .bank-console .bank-mockup .registration-preview-metrics .registration-preview-range {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 16px;
 }
 .bank-console .bank-mockup .registration-preview-metrics,
 .bank-console .bank-mockup .registration-preview-details {
@@ -1186,13 +1196,13 @@
   margin: 3px 0 0;
 }
 .bank-console .bank-mockup .registration-preview-metrics dd {
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 700;
   line-height: 1.35;
 }
 .bank-console .bank-mockup .registration-preview-metrics .registration-preview-rate {
   color: #0067b1;
-  font-size: 24px;
+  font-size: 26px;
 }
 .bank-console .bank-mockup .registration-preview-metrics .registration-preview-range {
   font-weight: 400;
@@ -1234,7 +1244,7 @@
 .bank-console .bank-mockup .registration-review-intro p {
   margin: 0;
   color: #526b86;
-  font-size: 13px;
+  font-size: 16px;
 }
 .bank-console .bank-mockup .registration-review-grid {
   display: grid;
@@ -1253,12 +1263,12 @@
 }
 .bank-console .bank-mockup .registration-review-item span {
   color: #64748b;
-  font-size: 12px;
+  font-size: 16px;
 }
 .bank-console .bank-mockup .registration-review-item strong {
   overflow-wrap: anywhere;
   color: #18324f;
-  font-size: 17px;
+  font-size: 16px;
 }
 /* 담당자: 김다윤 | 날짜: 2026-12-08 | 기능: 승인 버전 선택 카드의 크기와 업종명·버전 정보의 가독성을 조정합니다. */
 .bank-console .bank-mockup .registration-options {
@@ -1287,7 +1297,7 @@
   font-size: 16px;
 }
 .bank-console .bank-mockup .registration-option-text .code {
-  font-size: 13px;
+  font-size: 16px;
 }
 .bank-console .bank-mockup .registration-option.selected {
   border-color: #0067b1;
@@ -1356,7 +1366,7 @@
     padding: 14px 10px;
   }
   .bank-console .bank-mockup .metric b {
-    font-size: 23px;
+    font-size: 25px;
   }
   .bank-console .bank-mockup .pcard {
     padding: 17px;
@@ -1400,7 +1410,7 @@
     border-radius: 14px;
   }
   .bank-console .bank-mockup .ai-create-head h2 {
-    font-size: 20px;
+    font-size: 22px;
   }
 }
 
@@ -1450,7 +1460,7 @@
   border-left: 1px solid #e2e8f0;
   padding-left: 14px;
   margin-left: 4px;
-  font-size: 12px;
+  font-size: 16px;
   color: #64748b;
   white-space: nowrap;
 }
@@ -1463,11 +1473,11 @@
 }
 .bank-console .industry-template-editor .industry-template-back {
   display: none;
-  font-size: 12px;
+  font-size: 16px;
   color: #64748b;
 }
 .bank-console .industry-template-editor .industry-template-header-actions .chip {
-  font-size: 12px;
+  font-size: 16px;
   border-radius: 8px;
   white-space: nowrap;
   padding: 6px 12px;
@@ -1533,13 +1543,13 @@
 .bank-console .platform-template-editor .platform-policy-intro h2 {
   margin: 0 0 6px;
   color: var(--text);
-  font-size: 20px;
+  font-size: 22px;
   letter-spacing: -0.04em;
 }
 .bank-console .platform-template-editor .platform-policy-intro p {
   margin: 0;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: 16px;
 }
 .bank-console .platform-template-editor .platform-policy-progress {
   display: flex;
@@ -1552,7 +1562,7 @@
   border-radius: 6px;
   background: #fff;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: 16px;
 }
 .bank-console .platform-template-editor .platform-policy-progress b {
   color: var(--primary);
@@ -1645,7 +1655,7 @@
 .bank-console .platform-template-editor .custom-intro {
   margin: 4px 0 0;
   color: #617a92;
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.6;
 }
 .bank-console .platform-template-editor .custom-selection-bar {
@@ -1668,7 +1678,7 @@
   border-radius: 999px;
   background: #f8fbff;
   color: #607b93;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
@@ -1717,7 +1727,7 @@
 }
 .bank-console .platform-template-editor .industry-policy-heading h2 {
   color: #18324f;
-  font-size: 18px;
+  font-size: 20px;
 }
 .bank-console .platform-template-editor .industry-policy-heading p {
   color: #7186a0;
@@ -1729,12 +1739,12 @@
 .bank-console .platform-template-editor .platform-hold-card h3 {
   margin: 0;
   color: #18324f;
-  font-size: 17px;
+  font-size: 16px;
 }
 .bank-console .platform-template-editor .platform-hold-description {
   margin: 8px 0 16px;
   color: #7186a0;
-  font-size: 13px;
+  font-size: 16px;
 }
 .bank-console .platform-template-editor .platform-hold-card fieldset {
   display: grid;
@@ -1780,7 +1790,7 @@
 }
 .bank-console .platform-template-editor .platform-hold-choice b {
   display: block;
-  font-size: 14px;
+  font-size: 16px;
 }
 .bank-console .platform-template-editor .platform-hold-choice-copy {
   flex: 1;
@@ -1790,7 +1800,7 @@
   display: block;
   margin-top: 3px;
   color: #70869c;
-  font-size: 12px;
+  font-size: 16px;
 }
 .bank-console .platform-template-editor .platform-hold-choice-state {
   flex: none;
@@ -1799,13 +1809,13 @@
   border-radius: 999px;
   background: #fff;
   color: var(--primary);
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 700;
 }
 .bank-console .platform-template-editor .platform-hold-choice-help {
   margin: 10px 2px 0;
   color: #71869b;
-  font-size: 12px;
+  font-size: 16px;
 }
 .bank-console .platform-template-editor .platform-hold-card fieldset > .row {
   grid-column: 1 / -1;
@@ -1836,7 +1846,7 @@
   display: block;
   margin: 2px 0 0;
   color: #bd4037;
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 600;
   line-height: 1.4;
 }
@@ -1849,11 +1859,11 @@
 }
 .bank-console .industry-template-editor .template-flow-status {
   color: var(--primary);
-  font-size: 13px;
+  font-size: 16px;
 }
 .bank-console .industry-template-editor .industry-template-role {
   color: #64748b;
-  font-size: 12px;
+  font-size: 16px;
 }
 .bank-console .bank-mockup .industry-template-editor .industry-layout {
   grid-template-columns: 320px minmax(0, 1fr);
@@ -1889,7 +1899,7 @@
   align-items: center;
   gap: 8px;
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
   white-space: nowrap;
 }
 .bank-console .industry-template-editor .evidence-heading svg,
@@ -1897,7 +1907,7 @@
   color: var(--primary);
 }
 .bank-console .industry-template-editor .evidence-heading .chip {
-  font-size: 11px;
+  font-size: 16px;
   padding: 2px 8px;
   border-radius: 4px;
 }
@@ -1926,13 +1936,13 @@
 }
 .bank-console .bank-mockup .industry-template-summary > div:first-child p {
   margin: 8px 0 0;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.5;
 }
 .bank-console .bank-mockup .industry-template-summary-title h1 {
   margin: 0;
   color: #0f172a;
-  font-size: clamp(20px, 1.65vw, 24px);
+  font-size: calc(clamp(20px, 1.65vw, 24px) + 2px);
   font-weight: 800;
   letter-spacing: -0.035em;
   line-height: 1.3;
@@ -1942,7 +1952,7 @@
   border-radius: 4px;
   background: #e5f0f7;
   color: var(--primary);
-  font-size: 13px;
+  font-size: 16px;
 }
 .bank-console .bank-mockup .industry-template-summary-title .chip {
   padding: 3px 10px;
@@ -1950,7 +1960,7 @@
   border-radius: 5px;
   background: #f1f5f9;
   color: #475569;
-  font-size: 12px;
+  font-size: 16px;
 }
 .bank-console .bank-mockup .industry-template-summary .summary-meta {
   flex-wrap: nowrap;
@@ -1963,11 +1973,11 @@
   gap: 0;
 }
 .bank-console .bank-mockup .industry-template-summary .summary-meta > div > span {
-  font-size: 12px;
+  font-size: 16px;
 }
 .bank-console .bank-mockup .industry-template-summary .summary-meta strong {
   color: #1e293b;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
@@ -2009,12 +2019,12 @@
   color: #29435f;
 }
 .bank-console .industry-template-editor .refund-empty-state strong {
-  font-size: 14px;
+  font-size: 16px;
 }
 .bank-console .industry-template-editor .refund-empty-state p {
   margin: 8px 0 16px;
   color: #64748b;
-  font-size: 12px;
+  font-size: 16px;
 }
 .bank-console .industry-template-editor .refund-empty-state .refund-row-add {
   margin: 0;
@@ -2026,7 +2036,7 @@
   display: block;
   margin-top: 6px;
   color: #8a6635;
-  font-size: 11px;
+  font-size: 16px;
 }
 .bank-console .industry-template-editor .ai-refund-review table {
   width: 100%;
@@ -2060,7 +2070,7 @@
 }
 .bank-console .industry-template-editor .ai-refund-legal-result {
   color: #64748b;
-  font-size: 12px;
+  font-size: 16px;
 }
 .bank-console .industry-template-shell main > .error,
 .bank-console .industry-template-shell main > .banner {
@@ -2150,7 +2160,7 @@
 
 .bank-console .bank-mockup .contract-result-row h3 {
   margin: 0;
-  font-size: 18px;
+  font-size: 20px;
 }
 
 .bank-console .bank-mockup .contract-result-values {
@@ -2174,12 +2184,12 @@
 
 .bank-console .bank-mockup .contract-result-values span {
   color: #61748c;
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 700;
 }
 
 .bank-console .bank-mockup .contract-result-values strong {
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.5;
 }
 
@@ -2258,7 +2268,7 @@
 
 .bank-console .bank-mockup .contract-review-header h2 {
   margin: 0;
-  font-size: 23px;
+  font-size: 25px;
 }
 
 .bank-console .bank-mockup .contract-review-header .tabs {
@@ -2284,7 +2294,7 @@
 }
 
 .bank-console .bank-mockup .contract-review-toolbar strong {
-  font-size: 17px;
+  font-size: 16px;
 }
 
 .bank-console .bank-mockup .contract-review-toolbar p {
@@ -2377,27 +2387,27 @@
 }
 
 .bank-console .bank-mockup .contract-info-heading h2 {
-  font-size: 19px;
+  font-size: 21px;
   line-height: 1.4;
 }
 
 .bank-console .bank-mockup .contract-info-heading .muted {
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .bank-console .bank-mockup .contract-info-section table {
   min-width: 760px;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .bank-console .bank-mockup .contract-info-section th {
-  font-size: 13px;
+  font-size: 16px;
   padding: 13px 12px;
 }
 
 .bank-console .bank-mockup .contract-info-section td {
   padding: 16px 12px;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .bank-console .bank-mockup .contract-info-section td b {
@@ -2406,7 +2416,7 @@
 }
 
 .bank-console .bank-mockup .contract-info-section td .btn {
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .bank-console .bank-mockup .contract-info-contracts td {
@@ -2416,14 +2426,14 @@
 .bank-console .bank-mockup .contract-info-contracts td small {
   margin-top: 3px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 16px;
 }
 
 .bank-console .bank-mockup .contract-info-status {
   display: inline-block;
   padding: 3px 9px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 700;
   white-space: nowrap;
 }

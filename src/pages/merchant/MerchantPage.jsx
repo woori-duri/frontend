@@ -1,4 +1,9 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
  * 기능: 입점사 정산 내역 표에서 매출, 취소, 수수료와 지급액을 오른쪽으로 정렬합니다.
@@ -39,7 +44,7 @@ function MerchantPage({ page, data, setData, setDrawer, setToast, inquiryText, s
           />
           <StatCard
             label="보류·실패"
-            value={["보류", "실패"].includes(merchantPayment.state) ? "1건" : "0건"}
+            value={["보류", "실패"].includes(merchantPayment.state) ? "1 건" : "0 건"}
             note={merchantPayment.reason || "현재 문제 없음"}
             tone="orange"
           />
@@ -110,10 +115,16 @@ function MerchantPage({ page, data, setData, setDrawer, setToast, inquiryText, s
                     <b>2025년 6월 2차</b>
                     <small>주문 ORD-618-01</small>
                   </td>
-                  <td className="num">{money(111111)}</td>
-                  <td className="num">{money(0)}</td>
-                  <td className="num">{money(11111)}</td>
-                  <td className="num">
+                  <td className="num" data-quantity="true">
+                    {money(111111)}
+                  </td>
+                  <td className="num" data-quantity="true">
+                    {money(0)}
+                  </td>
+                  <td className="num" data-quantity="true">
+                    {money(11111)}
+                  </td>
+                  <td className="num" data-quantity="true">
                     <b>{money(100000)}</b>
                   </td>
                   <td>2025. 06. 20</td>

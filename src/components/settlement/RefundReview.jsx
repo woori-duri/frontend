@@ -1,4 +1,9 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
+/**
  * 담당자: 김수아
  * 날짜: 2026-12-02
  * 기능: 상속된 환불 기준 원문과 플랫폼 처리 선택값을 함께 표시합니다.
@@ -13,7 +18,7 @@ import Tabs from "../ui/Tabs.jsx";
 /**
  * 담당자: 최종관
  * 날짜: 2026-12-06
- * 기능: 입점사 계약서 제5조(결제일로부터 7일 10%·14일 5%·21일 0%)와 맞도록 업종과 행 순서에 따른 취소 조건·공제율 예시를 만듭니다.
+ * 기능: 입점사 계약서 제5조(결제일로부터 7일 10 %·14일 5 %·21일 0 %)와 맞도록 업종과 행 순서에 따른 취소 조건·공제율 예시를 만듭니다.
  */
 const REFUND_EXAMPLE_STEPS = [
   [7, 10],
@@ -243,7 +248,7 @@ export default function RefundReview({
                       row.when
                     )}
                   </td>
-                  <td>
+                  <td data-quantity="true">
                     {platform || aiGenerated ? (
                       <div className="review-rate-wrap">
                         <Input
@@ -254,7 +259,7 @@ export default function RefundReview({
                           disabled={locked}
                           aria-label={`${row.when || `취소 조건 ${n + 1}`} 공제율`}
                           value={row.rate ?? ""}
-                          // 최종관 2026-12-06: 계약서 제5조 예시(7일 10%·14일 5%·21일 0%)에 맞춘 공제율 예시를 보여준다.
+                          // 최종관 2026-12-06: 계약서 제5조 예시(7일 10 %·14일 5 %·21일 0 %)에 맞춘 공제율 예시를 보여준다.
                           placeholder={refundExample(industryName, n).rate}
                           onChange={(v) => changeRate(n, v)}
                         />
@@ -264,7 +269,7 @@ export default function RefundReview({
                       "개별 검토"
                     ) : (
                       <span className="reference-rate">
-                        {row.reference_rate}%
+                        {row.reference_rate} %
                         {!templateLayout && (
                           <>
                             {" "}
@@ -289,12 +294,12 @@ export default function RefundReview({
                   )}
                   {templateLayout && !aiGenerated && (
                     <>
-                      <td>
+                      <td data-quantity="true">
                         {row.reference_rate == null
                           ? "확인 필요"
                           : row.reference_rate === 0
                             ? "전액 환불"
-                            : `${100 - row.reference_rate}% 환불`}
+                            : `${100 - row.reference_rate} % 환불`}
                       </td>
                       <td>
                         <span
@@ -344,7 +349,7 @@ export default function RefundReview({
       ) : (
         <div className="note warn spaced">
           {platform
-            ? "빈 값은 0%가 아닌 ‘검토 필요’로 유지됩니다. 수치를 입력해도 부분환불이나 자동 공제를 실행하지 않습니다."
+            ? "빈 값은 0 %가 아닌 ‘검토 필요’로 유지됩니다. 수치를 입력해도 부분환불이나 자동 공제를 실행하지 않습니다."
             : "기간과 비율은 계약 및 적용 법령과 대조한 뒤 입력해 주세요."}
         </div>
       )}

@@ -1,8 +1,18 @@
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기본 본문과 UI 글씨를 16px 기준으로 통일합니다.
+ */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기존 화면 구성을 유지하며 명시된 글씨 크기를 2px 확대합니다.
+ */
 .form-grid label small {
   display: block;
   margin-top: 5px;
   color: var(--muted);
-  font-size: 8px;
+  font-size: 16px;
 }
 .input-suffix {
   display: flex;
@@ -18,7 +28,7 @@
   border-left: 0;
   border-radius: 0 6px 6px 0;
   background: #f7f9fc;
-  font-size: 10px;
+  font-size: 16px;
 }
 .input-suffix.compact {
   width: 84px;
@@ -33,16 +43,16 @@
 }
 .subhead {
   margin: 22px 0 10px;
-  font-size: 11px;
+  font-size: 16px;
 }
 .session-note {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 16px;
 }
 .rule-title-row p {
   margin: -5px 0 10px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 16px;
 }
 .rule-rows > div {
   display: grid;
@@ -51,7 +61,7 @@
   align-items: center;
   padding: 9px 0;
   border-top: 1px solid #edf1f5;
-  font-size: 9px;
+  font-size: 16px;
 }
 .rule-name b,
 .rule-name small {
@@ -60,17 +70,17 @@
 .rule-name small {
   margin-top: 3px;
   color: var(--purple);
-  font-size: 8px;
+  font-size: 16px;
 }
 .rule-rows select,
 .rule-rows input {
   height: 32px;
   padding: 0 8px;
-  font-size: 9px;
+  font-size: 16px;
 }
 .manual-badge {
   color: var(--green);
-  font-size: 9px;
+  font-size: 16px;
   font-weight: 700;
   text-align: center;
 }
@@ -102,10 +112,10 @@
 .template-summary span {
   margin-bottom: 5px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 16px;
 }
 .template-summary b {
-  font-size: 13px;
+  font-size: 16px;
 }
 .detail-rule-list {
   border: 1px solid var(--line);
@@ -128,15 +138,15 @@
   display: block;
 }
 .detail-rule-list b {
-  font-size: 10px;
+  font-size: 16px;
 }
 .detail-rule-list small {
   margin-top: 4px;
   color: var(--muted);
-  font-size: 8px;
+  font-size: 16px;
 }
 .detail-rule-list > div > span:last-child {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 16px;
   text-align: right;
 }

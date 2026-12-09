@@ -1,4 +1,9 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
  * 기능: 공개 체험의 금액 표에 공통 숫자 열 정렬을 적용합니다.
@@ -40,7 +45,7 @@ const mdSlash = (d) => (d ? `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`
 /** 1억 4,520만처럼 억·만 단위로 줄입니다. 1만 미만은 원 단위. */
 export function eok(value) {
   const v = Math.round(Number(value ?? 0));
-  if (Math.abs(v) < 10000) return `${num(v)}원`;
+  if (Math.abs(v) < 10000) return `${num(v)} 원`;
   const e = Math.floor(v / 1e8);
   const m = Math.round((v % 1e8) / 1e4);
   if (!e) return `${num(m)}만`;
@@ -213,7 +218,7 @@ export default function TrialSimulator() {
                 >
                   {current.name} 기준 {String.fromCharCode(65 + idx)}
                   <small>
-                    {r.feeRate}% · {r.dayBasis === "BUSINESS_DAY" ? "영업일" : "달력일"}{" "}
+                    {r.feeRate} % · {r.dayBasis === "BUSINESS_DAY" ? "영업일" : "달력일"}{" "}
                     {r.payoutDays}일
                   </small>
                 </button>
@@ -241,7 +246,7 @@ export default function TrialSimulator() {
               </div>
               <div>
                 <dt>플랫폼 수수료</dt>
-                <dd>{rule.feeRate}%</dd>
+                <dd>{rule.feeRate} %</dd>
               </div>
               <div>
                 <dt>주말·공휴일</dt>
@@ -297,7 +302,7 @@ export default function TrialSimulator() {
                   ? "파일을 읽는 중…"
                   : table
                     ? `📄 ${table.fileName} · ${num(table.rows.length)}줄 (다른 파일을 고르려면 누르세요)`
-                    : `📄 엑셀(xlsx)·CSV 파일을 끌어다 놓거나 눌러서 고르세요 · 최대 ${num(MAX_ROWS)}건`}
+                    : `📄 엑셀(xlsx)·CSV 파일을 끌어다 놓거나 눌러서 고르세요 · 최대 ${num(MAX_ROWS)} 건`}
               </label>
               <a
                 className="trialx-sample-link"
@@ -419,35 +424,35 @@ function Result({ result, look }) {
   return (
     <>
       <section className="trialx-card trialx-hero">
-        <h2>도입하면 우리 거래 {num(s.orderCount)}건은 이렇게 정산됩니다</h2>
+        <h2>도입하면 우리 거래 {num(s.orderCount)} 건은 이렇게 정산됩니다</h2>
         <p className="sub">
-          은행이 승인한 {result.industryName} 정산 규칙(수수료 {rule.feeRate}% · {rule.eventLabel}{" "}
+          은행이 승인한 {result.industryName} 정산 규칙(수수료 {rule.feeRate} % · {rule.eventLabel}{" "}
           후 {rule.payoutDays}
           {rule.dayBasis === "BUSINESS_DAY" ? "영업일" : "일"})을 그대로 적용한 결과입니다.
         </p>
         <div className="trialx-hero-kpis">
           <div className="main">
             <span>체험 기간 거래</span>
-            <b>{num(s.orderCount)}건</b>
+            <b>{num(s.orderCount)} 건</b>
             <small>
-              {eok(s.orderAmount)}원 · {period.weeks}주
+              {eok(s.orderAmount)} 원 · {period.weeks}주
             </small>
           </div>
           <div>
             <span>입점사 지급</span>
-            <b>{num(s.payoutCount)}건</b>
+            <b>{num(s.payoutCount)} 건</b>
             <small>
               {look.done} 완료 후 지급일 {rule.payoutTime}
             </small>
           </div>
           <div>
             <span>이용 전 환불</span>
-            <b>{num(s.refundCount)}건</b>
+            <b>{num(s.refundCount)} 건</b>
             <small>은행 보관금에서 고객에게</small>
           </div>
           <div>
             <span>아직 이용 전 (보관 중)</span>
-            <b>{num(s.beforeUsageCount)}건</b>
+            <b>{num(s.beforeUsageCount)} 건</b>
             <small>{look.done}하면 규칙대로 지급</small>
           </div>
         </div>
@@ -470,7 +475,7 @@ function Result({ result, look }) {
         <div className="trialx-fee-kpis">
           <div>
             <span>체험 기간 수수료 수입</span>
-            <b className="purple">{eok(s.platformFee)}원</b>
+            <b className="purple">{eok(s.platformFee)} 원</b>
           </div>
           <div>
             <span>입금 횟수</span>
@@ -484,7 +489,7 @@ function Result({ result, look }) {
         <FeeChart days={result.days} />
         {s.laterPayoutCount > 0 && (
           <p className="trialx-note">
-            그래프 뒤에 지급되는 {num(s.laterPayoutCount)}건의 수수료는 합계에만 들어 있습니다.
+            그래프 뒤에 지급되는 {num(s.laterPayoutCount)} 건의 수수료는 합계에만 들어 있습니다.
           </p>
         )}
       </section>
@@ -539,7 +544,7 @@ function Result({ result, look }) {
           </p>
           {s.maxHeld > 0 ? (
             <>
-              <div className="trialx-held">최대 {eok(s.maxHeld)}원</div>
+              <div className="trialx-held">최대 {eok(s.maxHeld)} 원</div>
               <p className="trialx-note">
                 체험 기간 중 은행에 보관된 판매대금이 가장 많았던 날 ({md(s.maxHeldDate)})
               </p>
@@ -571,7 +576,7 @@ function Result({ result, look }) {
                 <p className="sub">
                   고객이 낸 돈은 은행이 보관하다가, 이용이 끝난 건만 규칙대로 나눠 보냅니다.
                   {s.shiftedCount > 0 &&
-                    ` 주말·휴일에 걸린 ${num(s.shiftedCount)}건은 다음 영업일에 지급됩니다.`}
+                    ` 주말·휴일에 걸린 ${num(s.shiftedCount)} 건은 다음 영업일에 지급됩니다.`}
                 </p>
               </div>
               <div className="legend">
@@ -588,7 +593,7 @@ function Result({ result, look }) {
               {example ? (
                 <>
                   <p className="sub">
-                    예시 · {look.item} {num(example.amount)}원
+                    예시 · {look.item} {num(example.amount)} 원
                   </p>
                   <ol className="trialx-flow">
                     <li>
@@ -611,7 +616,7 @@ function Result({ result, look }) {
                     <li>
                       <i>🧮</i>
                       <b>정산 계산</b>
-                      <small>수수료 {rule.feeRate}%</small>
+                      <small>수수료 {rule.feeRate} %</small>
                     </li>
                     <li>
                       <i>✅</i>
@@ -632,17 +637,21 @@ function Result({ result, look }) {
                     <tbody>
                       <tr>
                         <td>입점사 판매대금</td>
-                        <td className="num">
-                          <b>{num(example.sellerAmount)}원</b>
+                        <td className="num" data-quantity="true">
+                          <b>{num(example.sellerAmount)} 원</b>
                         </td>
                       </tr>
                       <tr>
-                        <td>플랫폼 수수료 ({rule.feeRate}%)</td>
-                        <td className="num">{num(example.platformFee)}원</td>
+                        <td data-quantity="true">플랫폼 수수료 ({rule.feeRate} %)</td>
+                        <td className="num" data-quantity="true">
+                          {num(example.platformFee)} 원
+                        </td>
                       </tr>
                       <tr>
                         <td>PG 수수료</td>
-                        <td className="num">{num(example.pgFee)}원</td>
+                        <td className="num" data-quantity="true">
+                          {num(example.pgFee)} 원
+                        </td>
                       </tr>
                     </tbody>
                   </table>
@@ -661,13 +670,13 @@ function Result({ result, look }) {
         <summary>
           <b>예시 거래 결과</b>
           <small>
-            · {num(s.orderCount)}건 중 상태별 {num(result.rows.length)}건
+            · {num(s.orderCount)} 건 중 상태별 {num(result.rows.length)} 건
           </small>
         </summary>
         <div className="trialx-fold-body">
           <section className="trialx-card">
             <h2>예시 거래 결과</h2>
-            <p className="sub">{num(s.orderCount)}건 중 일부 · 상태별로 다르게 처리됩니다</p>
+            <p className="sub">{num(s.orderCount)} 건 중 일부 · 상태별로 다르게 처리됩니다</p>
             <table className="trialx-table rows">
               <thead>
                 <tr>
@@ -688,7 +697,7 @@ function Result({ result, look }) {
                       <td>{r.orderId}</td>
                       <td>{md(r.completedDate)}</td>
                       <td>{md(r.payoutDate)}</td>
-                      <td className="num">
+                      <td className="num" data-quantity="true">
                         {r.payoutDate ? num(r.sellerAmount) : r.status === "REFUNDED" ? "0" : "—"}
                       </td>
                       <td>
@@ -822,12 +831,12 @@ function PayoutChart({ days, periodEnd }) {
           style={{ left: `${((left + slot * hover + slot / 2) / W) * 100}%` }}
         >
           <b>
-            {md(days[hover].date)} 지급 {num(days[hover].count)}건
+            {md(days[hover].date)} 지급 {num(days[hover].count)} 건
           </b>
-          <span>입점사 {num(days[hover].sellerAmount)}원</span>
-          <span>플랫폼 수수료 {num(days[hover].platformFee)}원</span>
+          <span>입점사 {num(days[hover].sellerAmount)} 원</span>
+          <span>플랫폼 수수료 {num(days[hover].platformFee)} 원</span>
           {days[hover].shiftedCount > 0 && (
-            <span>주말·휴일 순연 {num(days[hover].shiftedCount)}건</span>
+            <span>주말·휴일 순연 {num(days[hover].shiftedCount)} 건</span>
           )}
         </div>
       )}
@@ -892,7 +901,7 @@ function ColumnMapper({ table, mapping, onChange, upload }) {
       ) : (
         upload && (
           <div className="summary">
-            <b>거래 {upload.trades.length.toLocaleString("ko-KR")}건을 계산에 씁니다.</b>
+            <b>거래 {upload.trades.length.toLocaleString("ko-KR")} 건을 계산에 씁니다.</b>
             {upload.skipped.length > 0 && (
               <span>
                 결제일·금액을 읽지 못한 {upload.skipped.length.toLocaleString("ko-KR")}줄은 뺐습니다
@@ -901,7 +910,7 @@ function ColumnMapper({ table, mapping, onChange, upload }) {
             )}
             {first && (
               <span>
-                첫 거래: 결제 {first.paidAt} · {first.amount.toLocaleString("ko-KR")}원 · 이용 완료{" "}
+                첫 거래: 결제 {first.paidAt} · {first.amount.toLocaleString("ko-KR")} 원 · 이용 완료{" "}
                 {first.completedAt ?? "전"}
                 {first.canceled ? " · 취소" : ""}
               </span>

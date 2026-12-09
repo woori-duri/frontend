@@ -1,4 +1,24 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기준 날짜와 시작 준비 완료 상태를 두 줄로 구분합니다.
+ */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 단계 번호와 이름을 한 줄로 표시하고 각 단계의 중복 설명을 한 문장으로 통합합니다.
+ */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 테스트 정산 실행을 표시하고 단계별 처리 설명을 한 문장으로 간략히 안내합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
  * 기능: 시뮬레이션 실행 날짜와 단계별 처리 결과의 시각적 우선순위를 표시합니다.
@@ -34,6 +54,7 @@ import { useEffect, useRef, useState } from "react";
 import Button from "../../../../components/ui/Button.jsx";
 import Icon from "../../../../components/ui/Icon.jsx";
 import Panel from "../../../../components/ui/Panel.jsx";
+import SettlementTestHint from "./SettlementTestHint.jsx";
 import { money } from "../../../../utils/format.js";
 import { addDays, dayLabel, prepLabel, runDay, settleLabel, shortDay } from "./settleDay.js";
 
@@ -43,40 +64,32 @@ const STEPS = [
     no: "01",
     icon: "credit-card",
     label: "PG 마감",
-    desc: "PG사 결제 마감·입금 배치 생성",
     path: "pg-close",
-    detail:
-      "PG사가 그날 승인된 카드 결제를 마감하고, 플랫폼별로 묶은 입금 명세를 만들어 결제 대금을 은행 정산 재원 계좌로 보냅니다.",
+    detail: "결제를 마감하고 정산 재원을 입금합니다.",
   },
   {
     key: "COLLECT",
     no: "02",
     icon: "database",
     label: "대외계 수집",
-    desc: "주문·결제·입금 자료를 은행으로 수집",
     path: "external-collect",
-    detail:
-      "은행 대외계가 플랫폼의 주문·이용 완료 정보와 PG의 결제·입금 명세를 받아, 위변조 여부(서명)를 확인한 뒤 은행에 저장합니다.",
+    detail: "주문·결제·입금 자료의 서명을 검증해 저장합니다.",
   },
   {
     key: "SETTLE",
     no: "03",
     icon: "calculator",
     label: "정산",
-    desc: "정산 금액 계산과 자동 승인",
     path: "settle",
-    detail:
-      "주문과 결제를 한 건씩 맞춰 보고, 이용 완료·승인 계약·업체 상태를 확인해 지급할 금액을 계산하고 자동 승인합니다. 조건이 맞지 않으면 보류합니다.",
+    detail: "지급액을 계산해 승인하고 조건 미충족 건은 보류합니다.",
   },
   {
     key: "PAYOUT",
     no: "04",
     icon: "wallet",
     label: "지급",
-    desc: "지급 예정일이 된 건 송금 · 환불 처리",
     path: "payout",
-    detail:
-      "지급 예정일이 된 승인 건을 입점사와 플랫폼 계좌로 송금하고, 고객이 취소한 건은 결제 대금을 고객에게 환불합니다.",
+    detail: "지급일에 송금하고 취소 건은 환불합니다.",
   },
 ];
 
@@ -85,20 +98,20 @@ const won = (amount) => money(Math.round(Number(amount ?? 0)));
 /** 단계 응답을 화면에 보여 줄 한 줄 요약으로 바꿉니다. */
 function summarize(step, r) {
   if (step === "PG_CLOSE")
-    return `배치 ${r.batches}건 · 결제 ${r.payments}건 · ${won(r.amount)}${r.insufficient ? ` · 잔액 부족 ${r.insufficient}건` : ""}`;
+    return `배치 ${r.batches} 건 · 결제 ${r.payments} 건 · ${won(r.amount)}${r.insufficient ? ` · 잔액 부족 ${r.insufficient} 건` : ""}`;
   if (step === "COLLECT") {
     const failed = (r.steps ?? []).filter((s) => s.status !== "OK");
     const count = (r.steps ?? []).reduce((sum, s) => sum + (s.count ?? 0), 0);
     return failed.length
       ? `수집 실패: ${failed.map((s) => s.step).join(", ")}`
-      : `수집 ${count}건 완료`;
+      : `수집 ${count} 건 완료`;
   }
   if (step === "SETTLE")
-    return `신규 ${r.items}건 · 계산 ${r.calculated}건 · 승인 ${r.approved}건${r.held ? ` · 보류 ${r.held}건` : ""}`;
+    return `신규 ${r.items} 건 · 계산 ${r.calculated} 건 · 승인 ${r.approved} 건${r.held ? ` · 보류 ${r.held} 건` : ""}`;
   const refund = r.refundsCompleted
-    ? ` · 고객 환불 ${r.refundsCompleted}건 ${won(r.refundAmount)}`
+    ? ` · 고객 환불 ${r.refundsCompleted} 건 ${won(r.refundAmount)}`
     : "";
-  return `송금 ${r.payouts}건 · ${won(r.amount)}${r.blocked ? ` · 지급 막힘 ${r.blocked}건` : ""}${refund}`;
+  return `송금 ${r.payouts} 건 · ${won(r.amount)}${r.blocked ? ` · 지급 막힘 ${r.blocked} 건` : ""}${refund}`;
 }
 
 /**
@@ -115,12 +128,12 @@ function pastSummary(step, deposits, requests, day) {
   const sum = (key) => requests.reduce((total, row) => total + Number(row[key] ?? 0), 0);
   if ((step === "PG_CLOSE" || step === "COLLECT") && deposits?.deposits)
     return step === "PG_CLOSE"
-      ? `PG 입금 배치 ${deposits.deposits}건 · ${won(deposits.amount)}`
-      : `PG 입금 ${deposits.deposits}건 · ${won(deposits.amount)} 은행 반영`;
+      ? `PG 입금 배치 ${deposits.deposits} 건 · ${won(deposits.amount)}`
+      : `PG 입금 ${deposits.deposits} 건 · ${won(deposits.amount)} 은행 반영`;
   if (step === "SETTLE" && requests.length)
-    return `정산 요청 ${requests.length}건 · 판매자 항목 ${sum("itemCount")}건 · 승인 ${sum("approvedCount")}건${sum("heldCount") ? ` · 보류 ${sum("heldCount")}건` : ""}`;
+    return `정산 요청 ${requests.length} 건 · 판매자 항목 ${sum("itemCount")} 건 · 승인 ${sum("approvedCount")} 건${sum("heldCount") ? ` · 보류 ${sum("heldCount")} 건` : ""}`;
   if (step === "PAYOUT" && day)
-    return `이날 판매자 지급 ${day.paidCount}건 · ${won(day.paidAmount)}${day.refundCount ? ` · 고객 환불 ${day.refundCount}건 ${won(day.refundAmount)}` : ""}`;
+    return `이날 판매자 지급 ${day.paidCount} 건 · ${won(day.paidAmount)}${day.refundCount ? ` · 고객 환불 ${day.refundCount} 건 ${won(day.refundAmount)}` : ""}`;
   return null;
 }
 
@@ -384,7 +397,10 @@ export default function DailySettlementSteps({
         <Icon name="workflow" size={24} />
       </span>
       <span className="demo-heading-copy">
-        <span>정산 프로세스 실행</span>
+        <span className="demo-heading-title">
+          정산 프로세스 실행
+          <SettlementTestHint />
+        </span>
         <span className="demo-description">
           날짜별 정산 흐름을 4단계로 실행하고 처리 결과를 확인합니다.
         </span>
@@ -451,7 +467,8 @@ export default function DailySettlementSteps({
       className="demo-panel"
       action={
         <span className="muted">
-          기준 날짜 {dayLabel(progress.startDate)} · {prepLabel(progress.startDate)} 완료
+          <span>기준 날짜 {dayLabel(progress.startDate)}</span>
+          <span>{prepLabel(progress.startDate)} 완료</span>
         </span>
       }
     >
@@ -494,12 +511,12 @@ export default function DailySettlementSteps({
                 </span>
                 {state === "active" && <span className="demo-spinner" aria-label="처리 중" />}
               </div>
-              <div>
+              <div className="demo-step-heading">
                 <span className="demo-step-number">STEP {step.no}</span>
+                <span aria-hidden="true">-</span>
                 <b>{step.label}</b>
               </div>
               <div className="demo-step-description">
-                <small>{step.desc}</small>
                 <em className="daily-step-detail">{step.detail}</em>
               </div>
               <div className="demo-step-result">{summary}</div>

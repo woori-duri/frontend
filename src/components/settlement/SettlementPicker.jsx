@@ -1,4 +1,9 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
  * 기능: 정산 건 선택 목록의 주문 금액과 판매대금을 공통 금액 기준선에 맞춥니다.
@@ -136,7 +141,7 @@ export default function SettlementPicker({ url, value, onChange, showMerchant = 
       </div>
       {data && data.total > items.length && (
         <small className="dash-muted">
-          최근 {items.length}건만 보입니다. 주문번호로 검색하면 전체{" "}
+          최근 {items.length} 건만 보입니다. 주문번호로 검색하면 전체{" "}
           {data.total.toLocaleString("ko-KR")}
           건에서 찾습니다.
         </small>

@@ -1,3 +1,13 @@
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기본 본문과 UI 글씨를 16px 기준으로 통일합니다.
+ */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기존 화면 구성을 유지하며 명시된 글씨 크기를 2px 확대합니다.
+ */
 .review-feedback {
   margin-bottom: 16px;
   padding: 14px;
@@ -15,18 +25,18 @@
   gap: 8px;
 }
 .review-feedback > div b {
-  font-size: 10px;
+  font-size: 16px;
 }
 .review-feedback p {
   margin: 10px 0 5px;
   color: var(--navy);
-  font-size: 10px;
+  font-size: 16px;
   line-height: 1.6;
 }
 .review-feedback small {
   display: block;
   color: var(--muted);
-  font-size: 8px;
+  font-size: 16px;
 }
 .review-feedback .button {
   margin-top: 10px;
@@ -49,18 +59,18 @@
 }
 .review-history-list > div > div span:last-child {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 16px;
 }
 .review-history-list b {
-  font-size: 11px;
+  font-size: 16px;
 }
 .review-history-list p {
   margin: 7px 0;
   color: var(--navy);
-  font-size: 10px;
+  font-size: 16px;
   line-height: 1.55;
 }
 .review-history-list small {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 16px;
 }

@@ -1,4 +1,14 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기본 본문과 UI 글씨를 16px 기준으로 통일합니다.
+ */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기존 화면 구성을 유지하며 명시된 글씨 크기를 2px 확대합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
  * 기능: 플랫폼과 입점사 목록의 탐색, 검색, 표 및 페이지네이션을 배치합니다.
@@ -13,7 +23,7 @@
 }
 .platform-form-nav > span {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 16px;
 }
 .platform-list-table .button {
   min-height: 29px;
@@ -27,13 +37,13 @@
 .platform-list-actions label > span {
   margin-bottom: 4px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 16px;
 }
 .platform-list-actions select {
   min-width: 150px;
   height: 34px;
   padding: 0 30px 0 10px;
-  font-size: 10px;
+  font-size: 16px;
 }
 .platform-row-actions {
   align-items: center;
@@ -72,17 +82,17 @@
   display: block;
 }
 .platform-request-content b {
-  font-size: 12px;
+  font-size: 16px;
 }
 .platform-request-content span {
   margin-top: 4px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 16px;
 }
 .platform-request-content p {
   margin: 8px 0 0;
   color: var(--red);
-  font-size: 9px;
+  font-size: 16px;
 }
 
 /* 담당자: 최윤하 / 날짜: 2026-12-07 / 기능: 플랫폼 목록과 선택 상세 패널, 입점사 탐색 화면을 정돈합니다. */
@@ -110,18 +120,18 @@
 }
 .platform-summary span {
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: 16px;
 }
 .platform-summary strong {
   color: var(--text);
-  font-size: 28px;
+  font-size: 30px;
   font-weight: 700;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
 .platform-summary strong small {
   margin-left: 2px;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 500;
 }
 .platform-toolbar {
@@ -139,12 +149,12 @@
 }
 .platform-toolbar h2 {
   margin: 0;
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 600;
 }
 .platform-toolbar > div span {
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: 16px;
 }
 .platform-toolbar input {
   width: min(100%, 280px);
@@ -178,16 +188,16 @@
   display: block;
   margin-top: 3px;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: 16px;
 }
 .platform-row-arrow {
   width: 26px;
   text-align: right;
   color: var(--text-muted);
-  font-size: 20px;
+  font-size: 22px;
 }
 .platform-catalog .rowbtn {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -211,13 +221,13 @@
   align-items: center;
   justify-content: space-between;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: 16px;
 }
 .platform-preview-head button {
   border: 0;
   background: transparent;
   color: var(--text-muted);
-  font-size: 24px;
+  font-size: 26px;
   cursor: pointer;
 }
 .platform-preview-title {
@@ -230,16 +240,16 @@
 }
 .platform-preview h3 {
   margin: 0;
-  font-size: 20px;
+  font-size: 22px;
 }
 .platform-preview-title p {
   margin: 5px 0 0;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: 16px;
 }
 .platform-preview h4 {
   margin: 22px 0 4px;
-  font-size: 14px;
+  font-size: 16px;
 }
 .platform-preview dl {
   margin: 0 0 18px;
@@ -251,7 +261,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 8px 0;
-  font-size: 13px;
+  font-size: 16px;
 }
 .platform-preview dt {
   color: var(--text-muted);
@@ -292,7 +302,7 @@
   border-radius: 5px;
   background: transparent;
   color: var(--text);
-  font-size: 13px;
+  font-size: 16px;
   text-align: left;
   cursor: pointer;
 }
@@ -365,11 +375,11 @@
 }
 .merchant-overview span {
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: 16px;
 }
 .merchant-overview strong {
   color: var(--text);
-  font-size: 28px;
+  font-size: 30px;
   font-weight: 700;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
@@ -380,7 +390,7 @@
 .merchant-overview strong small {
   margin-inline-start: 4px;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 500;
 }
 .bank-merchant-workspace {
@@ -397,7 +407,7 @@
   padding-bottom: var(--space-3);
   border-bottom: 1px solid var(--border);
   color: var(--text);
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 700;
 }
 .merchant-platform-nav h3 {
@@ -415,7 +425,7 @@
   background: transparent;
   color: var(--text);
   text-align: left;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
 }
 .merchant-platform-nav button > span {
@@ -428,7 +438,7 @@
 }
 .merchant-platform-nav button strong {
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: 16px;
   font-variant-numeric: tabular-nums;
 }
 .merchant-platform-nav button:hover {
@@ -454,7 +464,7 @@
 }
 .merchant-platform-list button {
   min-height: 38px;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 500;
 }
 .merchant-platform-list button.active {
@@ -468,13 +478,13 @@
 }
 .merchant-table-heading h2 {
   margin: 0;
-  font-size: 19px;
+  font-size: 21px;
   font-weight: 700;
 }
 .merchant-table-heading p {
   margin: 4px 0 0;
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: 16px;
   overflow-wrap: anywhere;
 }
 .merchant-filters {
@@ -509,7 +519,7 @@
 }
 .bank-console .merchant-filters :is(input, select) {
   min-height: 40px;
-  font-size: 14px;
+  font-size: 16px;
 }
 .merchant-table-area .scroll {
   min-width: 0;
@@ -524,7 +534,7 @@
 }
 .bank-console .merchant-table-area :is(th, td) {
   padding: 12px 16px;
-  font-size: 13px;
+  font-size: 16px;
   vertical-align: middle;
 }
 .bank-console .merchant-table-area th {
@@ -551,14 +561,14 @@
   overflow-wrap: anywhere;
 }
 .merchant-table-area td strong {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
 }
 .bank-console .merchant-table-area .merchant-code {
   display: block;
   margin-top: 4px;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: 16px;
   white-space: normal;
 }
 @media (max-width: 900px) {
@@ -577,7 +587,7 @@
     padding-inline: var(--space-2);
   }
   .merchant-overview strong {
-    font-size: 24px;
+    font-size: 26px;
   }
 }
 
@@ -621,7 +631,7 @@
   margin: 0;
 }
 .platform-catalog .platform-toolbar h2 {
-  font-size: 19px;
+  font-size: 21px;
   font-weight: 700;
 }
 .bank-console .platform-catalog .platform-toolbar .merchant-search input {
@@ -647,7 +657,7 @@
 }
 .bank-console .platform-catalog .platform-name-cell small {
   margin-top: 4px;
-  font-size: 12px;
+  font-size: 16px;
 }
 .bank-console .merchant-filters .pagination-size select {
   width: auto;

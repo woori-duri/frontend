@@ -1,3 +1,8 @@
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
 import { useState } from "react";
 import { scenarios, scenarioDescriptions } from "../../constants/scenarios.js";
 import Icon from "../ui/Icon.jsx";
@@ -33,7 +38,7 @@ function ScenarioBar({ data, applyScenario, reset }) {
       </div>
       {open && (
         <div className="scenario-help scenario-guide">
-          <b>7개 샘플 시나리오 안내</b>
+          <b>7 개 샘플 시나리오 안내</b>
           <div>
             {scenarios.map((scenario) => (
               <button

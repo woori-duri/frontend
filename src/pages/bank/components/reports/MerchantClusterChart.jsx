@@ -1,3 +1,8 @@
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
 /** 담당자: 최윤하 / 날짜: 2026-12-07 / 기능: 실제 군집 좌표와 입점사 수를 ECharts 산점도로 표시합니다. */
 import EChart from "../../../../components/charts/EChart.jsx";
 import { chartBase, chartColors } from "../../../../components/charts/chartTheme.js";
@@ -14,7 +19,7 @@ export default function MerchantClusterChart({ rows, format }) {
       ...chartBase.tooltip,
       trigger: "item",
       formatter: ({ data }) =>
-        `${data.name}\n평균 결제액 ${format.won(data.value[0])}\n일평균 ${format.count(data.value[1])}건\n입점사 ${format.count(data.value[2])}곳`,
+        `${data.name}\n평균 결제액 ${format.won(data.value[0])}\n일평균 ${format.count(data.value[1])} 건\n입점사 ${format.count(data.value[2])} 곳`,
     },
     legend: { show: false },
     xAxis: {

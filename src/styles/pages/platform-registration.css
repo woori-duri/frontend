@@ -1,3 +1,13 @@
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기본 본문과 UI 글씨를 16px 기준으로 통일합니다.
+ */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기존 화면 구성을 유지하며 명시된 글씨 크기를 2px 확대합니다.
+ */
 .form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -18,16 +28,16 @@
 }
 .platform-registration-head h4 {
   margin: 4px 0 5px;
-  font-size: 12px;
+  font-size: 16px;
 }
 .platform-registration-head p {
   margin: 0;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 16px;
 }
 .step-label {
   color: var(--blue);
-  font-size: 9px;
+  font-size: 16px;
   font-weight: 700;
 }
 .form-grid.platform-registration-grid {
@@ -76,12 +86,12 @@
   display: block;
 }
 .platform-template-editor-head b {
-  font-size: 11px;
+  font-size: 16px;
 }
 .platform-template-editor-head small {
   margin-top: 4px;
   color: var(--muted);
-  font-size: 8px;
+  font-size: 16px;
 }
 .platform-template-values {
   margin-top: 16px;
@@ -108,22 +118,22 @@
   border-bottom: 0;
 }
 .platform-rule-rows b {
-  font-size: 9px;
+  font-size: 16px;
 }
 .platform-rule-rows select,
 .platform-rule-rows input {
   height: 32px;
   padding: 0 8px;
-  font-size: 9px;
+  font-size: 16px;
 }
 .selected-template-summary b {
   color: var(--navy);
-  font-size: 10px;
+  font-size: 16px;
 }
 .selected-template-summary small {
   margin-top: 3px;
   color: var(--muted);
-  font-size: 8px;
+  font-size: 16px;
 }
 .bank-console .approved-template-picker {
   display: grid;
@@ -137,7 +147,7 @@
 .bank-console .approved-template-preview h3 {
   margin: 0;
   color: #18324f;
-  font-size: 15px;
+  font-size: 16px;
 }
 .bank-console .approved-template-option {
   display: flex;
@@ -171,7 +181,7 @@
   border-radius: 50%;
   background: #fff;
   color: #fff;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 700;
 }
 .bank-console .approved-template-option.selected .approved-template-radio {
@@ -185,11 +195,11 @@
   min-width: 0;
 }
 .bank-console .approved-template-copy strong {
-  font-size: 14px;
+  font-size: 16px;
 }
 .bank-console .approved-template-copy small {
   color: #7186a0;
-  font-size: 12px;
+  font-size: 16px;
 }
 .bank-console .approved-template-preview {
   margin-top: 20px;

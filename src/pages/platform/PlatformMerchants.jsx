@@ -1,4 +1,9 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-07
  * 기능: 공통 오류 표시에서 기존 데이터 조회를 다시 실행하도록 연결합니다.
@@ -41,7 +46,7 @@ export default function PlatformMerchants({ navigate }) {
     <div className="dash">
       <Card
         title={`${data.platformName} 입점사`}
-        sub={`${data.merchants.length}곳 · 로그인한 플랫폼 소속만 표시`}
+        sub={`${data.merchants.length} 곳 · 로그인한 플랫폼 소속만 표시`}
         action={<LiveBadge refreshedAt={refreshedAt} error={error} seconds={POLL / 1000} />}
       >
         {data.merchants.length === 0 ? (
@@ -76,25 +81,29 @@ export default function PlatformMerchants({ navigate }) {
                         {m.accountVerified ? "계좌 확인됨" : "계좌 확인 필요"}
                       </small>
                     </td>
-                    <td>
+                    <td data-quantity="true">
                       수수료 {m.feeRate ?? "-"}
                       <small>{m.payoutRule ?? "승인된 계약 없음"}</small>
                     </td>
-                    <td className="num">
+                    <td className="num" data-quantity="true">
                       <b>{won(m.paidAmount)}</b>
-                      <small>{m.paidCount.toLocaleString("ko-KR")}건</small>
+                      <small>{m.paidCount.toLocaleString("ko-KR")} 건</small>
                     </td>
-                    <td className="num">
+                    <td className="num" data-quantity="true">
                       {won(m.dueAmount)}
                       <small>
-                        {m.dueCount}건 · 다음 {m.nextDate ? day(m.nextDate) : "-"}
+                        {m.dueCount} 건 · 다음 {m.nextDate ? day(m.nextDate) : "-"}
                       </small>
                     </td>
-                    <td>
+                    <td data-quantity="true">
                       <span
                         className={`status status-${m.held ? "red" : m.status === "ACTIVE" ? "green" : "orange"}`}
                       >
-                        {m.held ? `보류 ${m.held}건` : m.status === "ACTIVE" ? "정상" : "거래 정지"}
+                        {m.held
+                          ? `보류 ${m.held} 건`
+                          : m.status === "ACTIVE"
+                            ? "정상"
+                            : "거래 정지"}
                       </span>
                     </td>
                   </tr>

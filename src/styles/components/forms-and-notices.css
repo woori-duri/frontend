@@ -1,13 +1,23 @@
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기본 본문과 UI 글씨를 16px 기준으로 통일합니다.
+ */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기존 화면 구성을 유지하며 명시된 글씨 크기를 2px 확대합니다.
+ */
 label > span {
   display: block;
   margin-bottom: 7px;
-  font-size: 10px;
+  font-size: 16px;
   font-weight: 700;
 }
 label em {
   color: var(--red);
   font-style: normal;
-  font-size: 8px;
+  font-size: 16px;
 }
 input,
 select,
@@ -28,14 +38,14 @@ label select {
   width: 100%;
   height: 37px;
   padding: 0 10px;
-  font-size: 11px;
+  font-size: 16px;
 }
 textarea {
   width: 100%;
   min-height: 100px;
   padding: 10px;
   resize: vertical;
-  font-size: 11px;
+  font-size: 16px;
 }
 .notice {
   display: flex;
@@ -45,7 +55,7 @@ textarea {
   border-radius: 7px;
   color: var(--muted);
   background: #f5f8fc;
-  font-size: 9px;
+  font-size: 16px;
   line-height: 1.5;
 }
 .notice b {

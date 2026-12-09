@@ -1,4 +1,14 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기본 본문과 UI 글씨를 16px 기준으로 통일합니다.
+ */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기존 화면 구성을 유지하며 명시된 글씨 크기를 2px 확대합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-07
  * 기능: 기존 화면 기본 스타일을 유지하며 헤더 규칙이 분석 내부 헤더에 적용되지 않도록 범위를 제한합니다.
@@ -34,19 +44,19 @@
   border-radius: 11px;
   background: var(--blue);
   color: white;
-  font: 700 19px "Inter:Bold";
+  font: 700 21px "Inter:Bold";
   box-shadow: inset 0 -5px 10px rgba(4, 40, 97, 0.2);
 }
 .brand b {
   display: block;
-  font: 700 17px "Noto Sans KR:Bold";
+  font: 700 16px "Noto Sans KR:Bold";
   letter-spacing: -0.5px;
 }
 .brand small {
   display: block;
   margin-top: 3px;
   color: #9eb2c8;
-  font-size: 11px;
+  font-size: 16px;
 }
 .demo-label {
   align-self: flex-start;
@@ -56,7 +66,7 @@
   border-radius: 5px;
   color: #b6c8da;
   background: #193755;
-  font-size: 10px;
+  font-size: 16px;
   letter-spacing: 0.2px;
 }
 .sidebar nav {
@@ -78,7 +88,7 @@
   border-radius: 7px;
   background: transparent;
   color: #c4d2e1;
-  font-size: 13px;
+  font-size: 16px;
   text-align: left;
   transition: 0.18s;
 }
@@ -100,7 +110,7 @@
   border-radius: 50%;
   background: #fff;
   color: var(--blue);
-  font-size: 10px;
+  font-size: 16px;
   font-style: normal;
   font-weight: 700;
 }
@@ -120,12 +130,12 @@
 }
 .sidebar-foot b {
   color: #dbe9f5;
-  font-size: 11px;
+  font-size: 16px;
 }
 .sidebar-foot small {
   color: #89a0b6;
   margin-top: 3px;
-  font-size: 10px;
+  font-size: 16px;
 }
 .workspace {
   min-height: 100vh;
@@ -162,7 +172,7 @@ header.won-bank-header {
   border: 0;
   outline: 0;
   background: transparent;
-  font-size: 12px;
+  font-size: 16px;
 }
 .search.small {
   width: 250px;
@@ -174,7 +184,7 @@ header.won-bank-header {
 }
 .updated {
   color: #73879d;
-  font-size: 11px;
+  font-size: 16px;
 }
 .icon-button,
 .mobile-menu {
@@ -199,7 +209,7 @@ header.won-bank-header {
   border-radius: 50%;
   background: var(--red);
   color: white;
-  font-size: 8px;
+  font-size: 16px;
   font-style: normal;
 }
 .org {
@@ -212,12 +222,12 @@ header.won-bank-header {
   display: block;
 }
 .org span {
-  font: 700 12px "Noto Sans KR:Bold";
+  font: 700 16px "Noto Sans KR:Bold";
 }
 .org small {
   margin-top: 3px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 16px;
 }
 .role-switch {
   display: flex;
@@ -230,7 +240,7 @@ header.won-bank-header {
 }
 .role-switch span {
   color: var(--blue);
-  font-size: 10px;
+  font-size: 16px;
   font-weight: 700;
 }
 .role-switch select {
@@ -239,7 +249,7 @@ header.won-bank-header {
   outline: 0;
   background: white;
   border-radius: 5px;
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 700;
 }
 .mobile-menu {
@@ -259,7 +269,7 @@ main {
 .breadcrumb {
   margin-bottom: 8px;
   color: #7c91a8;
-  font-size: 11px;
+  font-size: 16px;
 }
 .breadcrumb span {
   margin: 0 6px;
@@ -275,13 +285,13 @@ p {
 .page-head h1 {
   margin: 0 0 6px;
   color: var(--navy);
-  font: 700 27px "Noto Sans KR:Bold";
+  font: 700 29px "Noto Sans KR:Bold";
   letter-spacing: -0.7px;
 }
 .page-head p {
   margin: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 16px;
 }
 .page-actions {
   display: flex;

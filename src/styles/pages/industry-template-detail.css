@@ -1,4 +1,14 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기본 본문과 UI 글씨를 16px 기준으로 통일합니다.
+ */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기존 화면 구성을 유지하며 명시된 글씨 크기를 2px 확대합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
  * 기능: 은행 공통 본문 안에 업종 정책 카드와 법령 근거를 나란히 배치합니다.
@@ -16,7 +26,7 @@
   --industry-evidence-offset: calc(var(--industry-detail-header-height) + 16px);
   color: var(--text);
   background: #fff;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.55;
 }
 .bank-console .bank-mockup .industry-template-detail .industry-template-header-inner {
@@ -113,7 +123,7 @@
 }
 .bank-console .bank-mockup .industry-template-detail .industry-template-summary-title h1 {
   color: var(--industry-title-color);
-  font-size: 26px;
+  font-size: 28px;
   font-weight: 700;
   overflow-wrap: anywhere;
 }
@@ -129,7 +139,7 @@
 }
 .bank-console .bank-mockup .industry-template-detail .industry-template-version {
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 500;
   letter-spacing: normal;
   vertical-align: middle;
@@ -173,7 +183,7 @@
 .bank-console .bank-mockup .industry-template-detail .summary-meta > div > span {
   margin-bottom: 0;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: 16px;
 }
 .bank-console .bank-mockup .industry-template-detail .template-flow-bar {
   flex: 1 1 auto;
@@ -219,7 +229,7 @@
   h2 {
   margin: 0;
   color: var(--industry-title-color);
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 650;
   line-height: 1.35;
 }
@@ -249,7 +259,7 @@
 }
 .bank-console .bank-mockup .industry-template-detail .pcard-head h3 {
   color: var(--industry-title-color);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
 }
 .bank-console .bank-mockup .industry-template-detail .required-badge {
@@ -257,7 +267,7 @@
   border: 0;
   background: transparent;
   color: #a8382c;
-  font-size: 12px;
+  font-size: 16px;
 }
 .bank-console .bank-mockup .industry-template-detail .industry-template-top-card > fieldset {
   flex: 0 1 auto;
@@ -282,7 +292,7 @@
   padding-inline-end: 28px;
 }
 .bank-console .bank-mockup .industry-template-detail :is(.confirm-card b, .recipient-pill) {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 500;
 }
 .bank-console
@@ -294,7 +304,7 @@
   border-color: var(--border-control);
   border-radius: 8px;
   color: var(--text);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 500;
 }
 .bank-console
@@ -336,7 +346,7 @@
   .industry-template-detail
   :is(.industry-policy-heading p, .policy-card-footer, .refund-deadline-hint, .custom-intro) {
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.6;
 }
 .bank-console .bank-mockup .industry-template-detail .policy-reference-link {
@@ -345,7 +355,7 @@
   border: 0;
   background: transparent;
   color: var(--primary);
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 500;
   text-align: start;
   white-space: normal;
@@ -386,7 +396,7 @@
   border: 0;
   background: transparent;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 400;
 }
 .bank-console .bank-mockup .industry-template-detail .law-ai-note {
@@ -396,7 +406,7 @@
   border-radius: 8px;
   background: var(--primary-light);
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.55;
 }
 .bank-console .bank-mockup .industry-template-detail :is(.law-list, .ai-draft-law-list) {
@@ -429,12 +439,12 @@
   height: auto;
   background: transparent;
   color: var(--primary);
-  font-size: 13px;
+  font-size: 16px;
   font-variant-numeric: tabular-nums;
 }
 .bank-console .bank-mockup .industry-template-detail .evidence-button b {
   color: var(--text);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 650;
 }
 .bank-console
@@ -447,7 +457,7 @@
 .bank-console .bank-mockup .industry-template-detail .evidence-button :is(.ai-law-meta, small) {
   margin: 0;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: 16px;
 }
 .bank-console .bank-mockup .industry-template-detail .refund-review .scroll {
   overflow-x: auto;
@@ -465,12 +475,12 @@
 .bank-console .bank-mockup .industry-template-detail .refund-review .scroll th {
   background: transparent;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 500;
 }
 .bank-console .bank-mockup .industry-template-detail .refund-review .scroll td {
   color: var(--text);
-  font-size: 14px;
+  font-size: 16px;
 }
 .bank-console
   .bank-mockup
@@ -488,7 +498,7 @@
 }
 .bank-console .bank-mockup .industry-template-detail .refund-deadline .field {
   color: var(--text);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
 }
 .bank-console

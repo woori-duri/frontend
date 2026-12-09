@@ -1,4 +1,19 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기본 본문과 UI 글씨를 16px 기준으로 통일합니다.
+ */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 차트와 화면에 직접 지정된 글씨 크기를 2px 확대합니다.
+ */
+/**
  * 담당자: 최종관
  * 날짜: 2026-12-06
  * 기능: 권한별 대시보드가 함께 쓰는 머리글·알림 띠·숫자 카드·업무일 칸·막대그래프·이력·실시간 표시 부품과 형식 함수를 제공합니다.
@@ -94,9 +109,9 @@ export function DIcon({ name, size = 18 }) {
 const WEEKDAYS = "일월화수목금토";
 
 /** 원 단위 금액 */
-export const won = (value) => `${Math.round(Number(value ?? 0)).toLocaleString("ko-KR")}원`;
+export const won = (value) => `${Math.round(Number(value ?? 0)).toLocaleString("ko-KR")} 원`;
 /** 건수 */
-export const count = (value) => `${Number(value ?? 0).toLocaleString("ko-KR")}건`;
+export const count = (value) => `${Number(value ?? 0).toLocaleString("ko-KR")} 건`;
 /** 2026-12-04 → 12.04 (금) */
 export function day(date, withWeek = true) {
   if (!date) return "-";
@@ -227,7 +242,7 @@ export function LinkText({ children, onClick }) {
 
 const STEP_STATE = { DONE: "done", RUNNING: "running", NEXT: "next", PENDING: "" };
 
-/** 업무일 8칸: 점 4개(마감·수집·정산·지급)와 한 줄 설명 */
+/** 업무일 8칸: 점 4 개(마감·수집·정산·지급)와 한 줄 설명 */
 export function DayStrip({ days, label }) {
   return (
     <div className="dash-days">
@@ -283,7 +298,7 @@ export function BarChart({ bars, unit = "건", dividerAfter }) {
             x={left - 8}
             y={base - ((base - top) / 4) * k + 4}
             textAnchor="end"
-            fontSize="11"
+            fontSize="16"
             fill="#94a3b8"
           >
             {compact(step * k)}
@@ -300,7 +315,7 @@ export function BarChart({ bars, unit = "건", dividerAfter }) {
             stroke="#94a3b8"
             strokeDasharray="4 4"
           />
-          <text x={divider + 6} y={20} fontSize="11" fill="#64748b">
+          <text x={divider + 6} y={20} fontSize="16" fill="#64748b">
             이후 = 지급일 대기(승인 완료)
           </text>
         </>
@@ -330,20 +345,20 @@ export function BarChart({ bars, unit = "건", dividerAfter }) {
                 x={x(i)}
                 y={base - height - 6}
                 textAnchor="middle"
-                fontSize="11.5"
+                fontSize="16"
                 fontWeight="800"
                 fill={b.kind === "plan" ? "#64748b" : "#0067ac"}
               >
                 {b.text ?? compact(v)}
               </text>
             )}
-            <text x={x(i)} y={base + 18} textAnchor="middle" fontSize="11.5" fill="#64748b">
+            <text x={x(i)} y={base + 18} textAnchor="middle" fontSize="16" fill="#64748b">
               {b.label}
             </text>
           </g>
         );
       })}
-      <text x={W - 10} y={H - 2} textAnchor="end" fontSize="10.5" fill="#94a3b8">
+      <text x={W - 10} y={H - 2} textAnchor="end" fontSize="16" fill="#94a3b8">
         단위: {unit}
       </text>
     </svg>

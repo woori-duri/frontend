@@ -1,0 +1,173 @@
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 테스트 안내 박스를 화면의 가로·세로 중앙에 배치합니다.
+ */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기본 본문과 UI 글씨를 16px 기준으로 통일합니다.
+ */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기존 화면 구성을 유지하며 명시된 글씨 크기를 2px 확대합니다.
+ */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 정산 운영 전체 화면에서 분홍색 테스트 실행 영역을 강조하고 안내를 표시합니다.
+ */
+.settlement-test-hint {
+  display: inline-flex;
+  font-weight: 400;
+}
+.settlement-test-hint .demo-test-badge {
+  cursor: pointer;
+  font-family: inherit;
+  min-height: 38px;
+  padding: 6px 12px;
+  gap: 8px;
+}
+.settlement-test-hint .demo-test-badge:focus-visible,
+.settlement-test-overlay button:focus-visible {
+  outline: 3px solid #f9a8d4;
+  outline-offset: 4px;
+}
+.settlement-test-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  isolation: isolate;
+}
+.settlement-test-dimmer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.settlement-test-overlay-copy {
+  position: absolute;
+  right: 24px;
+  top: 50%;
+  left: 24px;
+  transform: translateY(-50%);
+  max-width: 620px;
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 24px 28px;
+  border: 1px solid #f9a8d4;
+  border-radius: 16px;
+  background: #48263c;
+  color: #fff;
+  text-align: center;
+  box-shadow: 0 16px 48px rgb(0 0 0 / 28%);
+  font-family: inherit;
+}
+.settlement-test-overlay-label {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 5px;
+  background: #fce7f3;
+  color: #9d174d;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.settlement-test-overlay-copy h2 {
+  margin: 12px 0 10px;
+  color: #fff;
+  font-size: 25px;
+  line-height: 1.4;
+}
+.settlement-test-overlay-copy p {
+  margin: 0;
+  color: #fce7f3;
+  font-size: 16px;
+  line-height: 1.7;
+  word-break: keep-all;
+}
+.settlement-test-overlay-copy small {
+  display: block;
+  margin-top: 8px;
+  color: #edc3d8;
+  font-size: 16px;
+}
+.settlement-test-overlay-copy button {
+  margin-top: 18px;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 8px;
+  background: #fce7f3;
+  color: #831843;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.settlement-test-overlay-copy button:hover {
+  background: #fbcfe8;
+}
+@media (max-width: 600px) {
+  .settlement-test-overlay-copy {
+    right: 16px;
+    left: 16px;
+    padding: 20px;
+  }
+  .settlement-test-overlay-copy h2 {
+    font-size: 22px;
+  }
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 테스트 안내 인포 아이콘을 24px로 키우고 배지 중앙에 배치합니다. */
+.settlement-test-info-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 자동 닫힘 안내를 크게 표시하고 남은 초를 강조합니다. */
+.settlement-test-overlay-copy .settlement-test-countdown {
+  margin-top: 16px;
+  font-size: 20px;
+  line-height: 1.6;
+  color: #fce7f3;
+}
+.settlement-test-countdown strong {
+  color: #fff;
+  font-size: 24px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 테스트용 배지에 2px 점선 테두리를 적용하고 테두리만 부드럽게 점멸합니다. */
+.settlement-test-hint .demo-test-badge {
+  position: relative;
+  border: 5px solid transparent;
+}
+.settlement-test-hint .demo-test-badge::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border: 5px dashed #a61b59;
+  border-radius: inherit;
+  pointer-events: none;
+  animation: settlement-test-border-pulse 1.6s steps(1, end) infinite;
+}
+@keyframes settlement-test-border-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 요청에 따라 테스트 배지의 테두리가 나타났다 사라지는 점멸을 명확히 표시합니다. */
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 테스트용 배지의 점멸하는 점선 테두리를 5px로 확대합니다. */

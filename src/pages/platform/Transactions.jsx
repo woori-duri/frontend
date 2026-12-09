@@ -1,3 +1,8 @@
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
 import { money } from "../../utils/format.js";
 import Icon from "../../components/ui/Icon.jsx";
 import Status from "../../components/ui/Status.jsx";
@@ -14,7 +19,7 @@ function Transactions({ data, setDrawer, setToast }) {
           <div>
             <Status>{data.roundState}</Status>
             <h2>우리배달 정산 회차</h2>
-            <p>거래 2건 · 입점사 2곳 · 지급 3건</p>
+            <p>거래 2 건 · 입점사 2 곳 · 지급 3 건</p>
           </div>
           <b>{money(200000)}</b>
         </div>
