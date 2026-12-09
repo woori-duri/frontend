@@ -1,3 +1,4 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 작은 고정 글꼴 대신 공통 본문 크기를 사용해 전체 페이지의 글씨 크기를 일관되게 관리합니다. */
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-09
@@ -28,16 +29,16 @@
 }
 .platform-registration-head h4 {
   margin: 4px 0 5px;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .platform-registration-head p {
   margin: 0;
   color: var(--muted);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .step-label {
   color: var(--blue);
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 700;
 }
 .form-grid.platform-registration-grid {
@@ -86,12 +87,12 @@
   display: block;
 }
 .platform-template-editor-head b {
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .platform-template-editor-head small {
   margin-top: 4px;
   color: var(--muted);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .platform-template-values {
   margin-top: 16px;
@@ -118,22 +119,22 @@
   border-bottom: 0;
 }
 .platform-rule-rows b {
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .platform-rule-rows select,
 .platform-rule-rows input {
   height: 32px;
   padding: 0 8px;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .selected-template-summary b {
   color: var(--navy);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .selected-template-summary small {
   margin-top: 3px;
   color: var(--muted);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .bank-console .approved-template-picker {
   display: grid;
@@ -147,7 +148,7 @@
 .bank-console .approved-template-preview h3 {
   margin: 0;
   color: #18324f;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .bank-console .approved-template-option {
   display: flex;
@@ -181,7 +182,7 @@
   border-radius: 50%;
   background: #fff;
   color: #fff;
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 700;
 }
 .bank-console .approved-template-option.selected .approved-template-radio {
@@ -195,11 +196,11 @@
   min-width: 0;
 }
 .bank-console .approved-template-copy strong {
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .bank-console .approved-template-copy small {
   color: #7186a0;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .bank-console .approved-template-preview {
   margin-top: 20px;

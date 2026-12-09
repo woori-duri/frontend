@@ -1,3 +1,5 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-10 / 기능: 서비스 공통 크기에 맞춰 글씨를 축소하고 정보의 위계를 유지합니다. */
+/** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 작은 고정 글꼴 대신 공통 본문 크기를 사용해 전체 페이지의 글씨 크기를 일관되게 관리합니다. */
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-09
@@ -31,7 +33,7 @@
   color: #986323;
   background: #fff4dc;
   font-weight: 700;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .ai-draft-summary {
   display: flex;
@@ -47,7 +49,7 @@
 }
 .ai-draft-summary h2 {
   margin: 5px 0 8px;
-  font-size: 27px;
+  font-size: 24px;
 }
 .ai-draft-summary p {
   margin: 0;
@@ -59,7 +61,7 @@
 }
 .ai-draft-eyebrow {
   color: #0067b1;
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 700;
 }
 .ai-draft-grid {
@@ -86,14 +88,14 @@
 }
 .ai-draft-card-head h3 {
   margin: 0;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .ai-draft-card-head span {
   color: #a2681b;
   background: #fff4df;
   padding: 5px 8px;
   border-radius: 7px;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .ai-draft-options {
   display: flex;
@@ -160,7 +162,7 @@
   padding-top: 14px;
   border-top: 1px solid #e6edf5;
   color: #647894;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .ai-draft-basis p {
   margin: 0;
@@ -183,7 +185,7 @@
 }
 .ai-draft-group h4 {
   margin: 0 0 9px;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .ai-draft-rule,
 .ai-draft-field {
@@ -267,7 +269,7 @@
 }
 .bank-console .ai-draft-original .industry-policy-heading h2 {
   color: var(--text);
-  font-size: 20px;
+  font-size: 18px;
 }
 .bank-console .ai-draft-original .industry-policy-heading p {
   color: var(--text-muted);
@@ -281,7 +283,7 @@
   border-bottom: 1px solid #edf2f8;
 }
 .bank-console .ai-draft-original .industry-template-pcard-title h3 {
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .bank-console .ai-draft-original .industry-template-inline-controls input,
 .bank-console .ai-draft-original .industry-template-inline-controls select,
@@ -414,7 +416,7 @@
 }
 .bank-console .ai-draft-original .ai-evidence-header h2 {
   margin: 3px 0 0;
-  font-size: 21px;
+  font-size: 19px;
   line-height: 1.4;
 }
 .bank-console .ai-draft-original .ai-evidence-summary {
@@ -470,7 +472,7 @@
 }
 .bank-console .ai-draft-original .ai-law-meta {
   color: #667991;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .bank-console .ai-draft-original .ai-law-meta i,
 .bank-console .ai-draft-original .ai-law-locations i {
@@ -478,7 +480,7 @@
   border-radius: 999px;
   background: #eef5fb;
   color: #315b7e;
-  font-size: 16px;
+  font-size: var(--body-size);
   font-style: normal;
   font-weight: 650;
 }
@@ -490,7 +492,7 @@
   display: block;
   margin-bottom: 8px;
   color: #0067b1;
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 750;
 }
 .bank-console .ai-draft-original .ai-evidence-facts {
@@ -503,7 +505,7 @@
   border-radius: 12px;
   background: #fff;
   color: #596b81;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .bank-console .ai-draft-original .ai-evidence-facts span {
   display: flex;
@@ -521,7 +523,7 @@
 }
 .bank-console .ai-draft-original .ai-draft-law-panel .evidence-heading h2 {
   margin: 0;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 @media (max-width: 1000px) {
   .bank-console .ai-draft-original .industry-layout {

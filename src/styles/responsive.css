@@ -1,3 +1,5 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-10 / 기능: 서비스 공통 크기에 맞춰 글씨를 축소하고 정보의 위계를 유지합니다. */
+/** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 작은 고정 글꼴 대신 공통 본문 크기를 사용해 전체 페이지의 글씨 크기를 일관되게 관리합니다. */
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-09
@@ -108,7 +110,7 @@
     display: none;
   }
   .page-head h1 {
-    font-size: 25px;
+    font-size: 22px;
   }
   .stats,
   .merchant-stats,
@@ -264,7 +266,7 @@
     padding: 8px;
   }
   .bank-console .nav .brand {
-    font-size: 16px;
+    font-size: var(--body-size);
   }
   .bank-console .nav button {
     width: auto;
@@ -325,7 +327,7 @@
     gap: 8px;
   }
   .bank-console .brand {
-    font-size: 23px;
+    font-size: 21px;
   }
 }
 @media (max-width: 1050px) {
@@ -339,7 +341,7 @@
     margin-left: 8px;
   }
   .bank-console .brand {
-    font-size: 21px;
+    font-size: 19px;
   }
   .bank-console .pcard .formgrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -437,7 +439,7 @@
 }
 @media (min-width: 791px) and (max-width: 1050px) {
   .bank-console .nav .brand {
-    font-size: 16px;
+    font-size: var(--body-size);
     gap: 7px;
   }
   .bank-console .nav .mark {

@@ -1,3 +1,5 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-10 / 기능: 서비스 공통 크기에 맞춰 글씨를 축소하고 정보의 위계를 유지합니다. */
+/** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 작은 고정 글꼴 대신 공통 본문 크기를 사용해 전체 페이지의 글씨 크기를 일관되게 관리합니다. */
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-09
@@ -24,7 +26,7 @@
   margin-bottom: 16px;
 }
 .dash-head h1 {
-  font-size: 26px;
+  font-size: 23px;
   font-weight: 800;
   color: #0f172a;
   margin: 0;
@@ -33,20 +35,20 @@
   gap: 10px;
 }
 .dash-head h1 .status {
-  font-size: 16px;
+  font-size: var(--body-size);
   padding: 3px 10px;
   margin: 0;
 }
 .dash-head p {
   margin: 6px 0 0;
   color: #64748b;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .dash-tools {
   display: flex;
   gap: 10px;
   align-items: center;
-  font-size: 16px;
+  font-size: var(--body-size);
   color: #64748b;
   white-space: nowrap;
   flex-wrap: wrap;
@@ -64,7 +66,7 @@
   background: #ecfdf3;
   color: #15803d;
   font-weight: 700;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .dash-live i {
   width: 7px;
@@ -100,7 +102,7 @@
   border-radius: 9px;
   background: #fff;
   font-weight: 700;
-  font-size: 16px;
+  font-size: var(--body-size);
   color: #334155;
   cursor: pointer;
 }
@@ -117,7 +119,7 @@
   padding: 11px 16px;
   border-radius: 10px;
   margin-bottom: 16px;
-  font-size: 16px;
+  font-size: var(--body-size);
   border: 1px solid;
 }
 .dash-notice svg {
@@ -160,16 +162,16 @@
   cursor: pointer;
 }
 .dash-stat .stat-copy > span {
-  font-size: 16px;
+  font-size: var(--body-size);
   color: #475569;
   font-weight: 600;
 }
 .dash-stat .stat-copy strong {
-  font-size: 24px;
+  font-size: 22px;
   white-space: nowrap;
 }
 .dash-stat .stat-copy small {
-  font-size: 16px;
+  font-size: var(--body-size);
   color: #64748b;
   margin-top: 2px;
 }
@@ -220,23 +222,23 @@
   min-width: 0;
 }
 .dash-card .panel-title h3 {
-  font-size: 16px;
+  font-size: var(--body-size);
   display: flex;
   align-items: center;
   gap: 8px;
 }
 .dash-muted {
   color: #64748b;
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 500;
 }
 .dash-sub {
-  font-size: 16px;
+  font-size: var(--body-size);
   color: #64748b;
   margin: -4px 0 12px;
 }
 .dash-foot {
-  font-size: 16px;
+  font-size: var(--body-size);
   color: #64748b;
   margin-top: 10px;
   display: flex;
@@ -249,7 +251,7 @@
   padding: 0;
   color: #0067ac;
   font-weight: 700;
-  font-size: 16px;
+  font-size: var(--body-size);
   cursor: pointer;
   white-space: nowrap;
 }
@@ -262,7 +264,7 @@
   border-radius: 7px;
   color: #0067ac;
   font-weight: 700;
-  font-size: 16px;
+  font-size: var(--body-size);
   background: #fff;
   white-space: nowrap;
   cursor: pointer;
@@ -289,19 +291,19 @@
   border-radius: 9px;
   padding: 8px 4px;
   text-align: center;
-  font-size: 16px;
+  font-size: var(--body-size);
   color: #64748b;
   background: #fff;
   min-width: 0;
 }
 .dash-days > div b {
   display: block;
-  font-size: 16px;
+  font-size: var(--body-size);
   color: #0f172a;
   margin-bottom: 5px;
 }
 .dash-days > div b small {
-  font-size: 16px;
+  font-size: var(--body-size);
   color: #64748b;
   font-weight: 600;
 }
@@ -363,7 +365,7 @@ svg.dash-chart path {
 .dash-legend {
   display: flex;
   gap: 14px;
-  font-size: 16px;
+  font-size: var(--body-size);
   color: #475569;
   align-items: center;
 }
@@ -381,7 +383,7 @@ svg.dash-chart path {
 }
 .dash-group h4 {
   margin: 0 0 6px;
-  font-size: 16px;
+  font-size: var(--body-size);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -390,11 +392,11 @@ svg.dash-chart path {
 .dash-group h4 small {
   color: #64748b;
   font-weight: 600;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .dash-group h4 .status {
   margin: 0;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .dash-bar {
   display: grid;
@@ -402,7 +404,7 @@ svg.dash-chart path {
   gap: 10px;
   align-items: center;
   width: 100%;
-  font-size: 16px;
+  font-size: var(--body-size);
   margin: 2px 0;
   padding: 4px 6px;
   color: #334155;
@@ -432,7 +434,7 @@ svg.dash-chart path {
 }
 .dash-bar b {
   text-align: right;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .dash-zero {
   display: flex;
@@ -442,7 +444,7 @@ svg.dash-chart path {
   border-radius: 9px;
   background: #f8fafc;
   border: 1px dashed #d5dde8;
-  font-size: 16px;
+  font-size: var(--body-size);
   color: #64748b;
 }
 
@@ -452,13 +454,13 @@ svg.dash-chart path {
 .dash-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .dash-table th {
   text-align: left;
   color: #64748b;
   font-weight: 700;
-  font-size: 16px;
+  font-size: var(--body-size);
   padding: 9px 12px;
   background: #f8fafc;
   border-bottom: 1px solid #e3e9f2;
@@ -477,7 +479,7 @@ svg.dash-chart path {
 .dash-table td small {
   display: block;
   color: #64748b;
-  font-size: 16px;
+  font-size: var(--body-size);
   margin-top: 2px;
 }
 .dash-table td.num,
@@ -503,7 +505,7 @@ svg.dash-chart path {
 }
 .dash-table .status {
   margin: 0;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .dash-chips {
   display: flex;
@@ -514,7 +516,7 @@ svg.dash-chart path {
   padding: 5px 11px;
   border: 1px solid #dbe3ee;
   border-radius: 999px;
-  font-size: 16px;
+  font-size: var(--body-size);
   background: #fff;
   color: #334155;
   font-weight: 600;
@@ -545,7 +547,7 @@ svg.dash-chart path {
   gap: 10px;
   align-items: start;
   padding: 6px 0;
-  font-size: 16px;
+  font-size: var(--body-size);
   position: relative;
 }
 .dash-tl li::before {
@@ -583,13 +585,13 @@ svg.dash-chart path {
 }
 .dash-tl li time {
   color: #64748b;
-  font-size: 16px;
+  font-size: var(--body-size);
   white-space: nowrap;
 }
 .dash-tl li small {
   display: block;
   color: #64748b;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .dash-tl li.hold {
   color: #c2410c;
@@ -601,7 +603,7 @@ svg.dash-chart path {
   background: #fff8ee;
   border: 1px solid #fcd9a8;
   border-radius: 9px;
-  font-size: 16px;
+  font-size: var(--body-size);
   color: #9a3412;
   line-height: 1.55;
 }
@@ -614,7 +616,7 @@ svg.dash-chart path {
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 6px 14px;
-  font-size: 16px;
+  font-size: var(--body-size);
   margin: 0 0 12px;
   padding: 10px 12px;
   background: #f8fafc;
@@ -667,17 +669,17 @@ svg.dash-chart path {
 }
 .dash-step b {
   display: block;
-  font-size: 24px;
+  font-size: 22px;
   margin-top: 2px;
 }
 .dash-step span {
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 700;
   color: #334155;
 }
 .dash-step small {
   display: block;
-  font-size: 16px;
+  font-size: var(--body-size);
   color: #64748b;
   margin-top: 2px;
 }
@@ -722,20 +724,20 @@ svg.dash-chart path {
   padding: 11px 13px;
   border: 1px solid #e8edf4;
   border-radius: 10px;
-  font-size: 16px;
+  font-size: var(--body-size);
   background: #fff;
 }
 .dash-li b {
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .dash-li small {
   color: #64748b;
-  font-size: 16px;
+  font-size: var(--body-size);
   display: block;
 }
 .dash-li .status {
   margin: 0;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .dash-li .right {
   text-align: right;
@@ -754,7 +756,7 @@ svg.dash-chart path {
   grid-template-columns: 70px 1fr 150px;
   gap: 10px;
   align-items: center;
-  font-size: 16px;
+  font-size: var(--body-size);
   margin: 8px 0;
 }
 .dash-hbar .track {
@@ -787,7 +789,7 @@ svg.dash-chart path {
   border-bottom: 1px solid #eef2f7;
   min-height: 72px;
   padding: 7px 8px;
-  font-size: 16px;
+  font-size: var(--body-size);
   color: #64748b;
   background: #fff;
 }
@@ -804,18 +806,18 @@ svg.dash-chart path {
 .dash-cal .d b {
   display: block;
   color: #0f172a;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .dash-cal .d em {
   display: block;
   font-style: normal;
   font-weight: 800;
-  font-size: 16px;
+  font-size: var(--body-size);
   margin-top: 5px;
 }
 .dash-cal .d .status {
   margin: 4px 0 0;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .dash-cal .paid {
   background: #f0fdf4;
@@ -852,7 +854,7 @@ svg.dash-chart path {
   align-items: center;
   padding: 9px 0;
   border-bottom: 1px dashed #e8edf4;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .dash-flow li:last-child {
   border-bottom: 0;
@@ -867,16 +869,16 @@ svg.dash-chart path {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .dash-flow li small {
   display: block;
   color: #64748b;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .dash-flow li .c {
   font-weight: 800;
-  font-size: 16px;
+  font-size: var(--body-size);
   text-align: right;
 }
 .dash-empty {
@@ -886,7 +888,7 @@ svg.dash-chart path {
   justify-content: center;
   gap: 6px;
   padding: 22px 10px;
-  font-size: 16px;
+  font-size: var(--body-size);
   text-align: center;
 }
 .dash-empty.green {
@@ -901,7 +903,7 @@ svg.dash-chart path {
 .dash-empty small {
   color: #64748b;
   font-weight: 500;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .dash .green {
   color: #15803d;
@@ -953,7 +955,7 @@ svg.dash-chart path {
   text-overflow: ellipsis;
 }
 .dash-stats.five .stat-copy strong {
-  font-size: 22px;
+  font-size: 20px;
   letter-spacing: -0.3px;
   font-variant-numeric: tabular-nums;
 }
@@ -978,7 +980,7 @@ svg.dash-chart path {
   font-weight: 700;
 }
 .dash .dash-table td small {
-  font-size: 16px;
+  font-size: var(--body-size);
   color: #64748b;
   margin-top: 2px;
   display: block;
@@ -1028,11 +1030,11 @@ svg.dash-chart path {
 .stmt-meta small {
   display: block;
   color: #64748b;
-  font-size: 16px;
+  font-size: var(--body-size);
   margin-bottom: 4px;
 }
 .stmt-meta b {
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .stmt-meta .status {
   margin: 0;
@@ -1042,7 +1044,7 @@ svg.dash-chart path {
   grid-template-columns: 1fr auto;
   max-width: 620px;
   margin: 0 auto 18px;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .stmt-lines dt,
 .stmt-lines dd {
@@ -1058,13 +1060,13 @@ svg.dash-chart path {
 .stmt-lines .total {
   border-top: 2px solid #0f172a;
   border-bottom: 0;
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 800;
   padding-top: 16px;
 }
 .stmt-sub {
   margin: 20px 0 8px;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .stmt-items {
   margin-top: 16px !important;
@@ -1103,11 +1105,11 @@ svg.dash-chart path {
 .bank-console .bank-role-dashboard .dash-head h1 {
   display: flex;
   flex-wrap: wrap;
-  font-size: 32px;
+  font-size: 29px;
   font-weight: 700;
 }
 .bank-console .bank-role-dashboard .dash-head p {
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 400;
 }
 .bank-console .bank-role-dashboard > .dashboard-internal-tabs {
@@ -1156,11 +1158,11 @@ svg.dash-chart path {
   border-color: var(--primary);
 }
 .bank-console .bank-role-dashboard .inbox-strip .who b {
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 600;
 }
 .bank-console .bank-role-dashboard .inbox-strip :is(.who small, .peek, .open) {
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .bank-console .bank-role-dashboard .inbox-strip .peek > span {
   white-space: normal;
@@ -1194,18 +1196,18 @@ svg.dash-chart path {
   overflow-wrap: anywhere;
 }
 .bank-console .bank-role-dashboard .dash-stat .stat-copy > span {
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 600;
 }
 .bank-console .bank-role-dashboard .dash-stat .stat-copy strong {
-  font-size: 34px;
+  font-size: 31px;
   font-weight: 700;
   line-height: 1.15;
   white-space: normal;
 }
 .bank-console .bank-role-dashboard .dash-stat .stat-copy small {
   margin: 0;
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 400;
 }
 .bank-console .bank-role-dashboard .dash-row {
@@ -1222,7 +1224,7 @@ svg.dash-chart path {
 }
 .bank-console .bank-role-dashboard .dash-card .panel-title h3 {
   flex-wrap: wrap;
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 650;
 }
 .bank-console .bank-role-dashboard .bank-dashboard-day-flow .dash-days {
@@ -1270,10 +1272,10 @@ svg.dash-chart path {
 /* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 대시보드 본문을 확대하고 정산 목록은 흰색, 문의함은 연한 보라색으로 구분합니다. */
 .bank-console .bank-role-dashboard,
 .bank-console .bank-role-dashboard :is(p, span, small, label, button, th, td, dt, summary) {
-  font-size: 20px;
+  font-size: 18px;
 }
 .bank-console .bank-role-dashboard :is(.panel-title h3, .dash-card h3) {
-  font-size: 24px;
+  font-size: 22px;
 }
 .bank-console .bank-role-dashboard .dash-table tbody tr,
 .bank-console .bank-role-dashboard .dash-table tbody tr > td,
@@ -1288,24 +1290,25 @@ svg.dash-chart path {
   background: #ede5f6;
 }
 .bank-console .bank-role-dashboard .inbox-strip :is(.who b, .who small, .peek, .open) {
-  font-size: 20px;
+  font-size: 18px;
 }
 
 /* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 대시보드 알림·문의·상태 막대와 심사 카드의 정보 배치를 정리합니다. */
-.bank-console .bank-role-dashboard .dash-tl li:last-child.hold > i {
-  animation: dashboard-hold-blink 1s ease-in-out infinite;
+.bank-console .dash-tl li.hold > i.hold {
+  animation: dashboard-hold-blink 2s steps(1, end) infinite;
 }
 @keyframes dashboard-hold-blink {
   0%,
   100% {
     opacity: 1;
-    box-shadow: 0 0 0 4px rgb(249 115 22 / 15%);
+    background-color: #f97316;
   }
   50% {
-    opacity: 0.2;
-    box-shadow: 0 0 0 8px rgb(249 115 22 / 0%);
+    opacity: 0;
+    background-color: transparent;
   }
 }
+
 .bank-console .bank-role-dashboard .dash-bar {
   grid-template-columns: minmax(140px, 1fr) minmax(120px, 1fr) 64px;
   gap: 16px;
@@ -1384,11 +1387,6 @@ svg.dash-chart path {
 .bank-console .bank-role-dashboard .template-kind-summary dd {
   margin: 0 0 12px;
 }
-@media (prefers-reduced-motion: reduce) {
-  .bank-console .bank-role-dashboard .dash-tl li:last-child.hold > i {
-    animation: none;
-  }
-}
 @media (max-width: 700px) {
   .bank-console .bank-role-dashboard .inbox-strip {
     grid-template-columns: minmax(0, 1fr);
@@ -1461,7 +1459,7 @@ svg.dash-chart path {
   gap: 10px;
 }
 .bank-console .bank-role-dashboard .dashboard-notice-summary small {
-  font-size: 18px;
+  font-size: var(--body-size);
   color: #775e4c;
 }
 .bank-console .bank-role-dashboard .bank-dashboard-notifications .dashboard-notice-counts {
@@ -1476,11 +1474,11 @@ svg.dash-chart path {
   padding: 8px 20px;
   border-left: 1px solid #ead8c5;
   color: #775e4c;
-  font-size: 18px;
+  font-size: var(--body-size);
 }
 .bank-console .bank-role-dashboard .dashboard-notice-counts strong {
   color: #b9470c;
-  font-size: 28px;
+  font-size: 25px;
   font-weight: 700;
   line-height: 1.3;
 }
@@ -1494,5 +1492,283 @@ svg.dash-chart path {
     .dashboard-notice-counts
     > span:first-child {
     border-left: 0;
+  }
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 등록 담당의 반려 알림·단계 카드·등록 목록을 충돌 없이 정렬합니다. */
+.bank-console .bank-role-dashboard .registration-dashboard > .dash-notice > span {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) minmax(280px, 1fr);
+  gap: 12px 28px;
+  align-items: center;
+}
+.bank-console .bank-role-dashboard .registration-dashboard > .dash-notice > span > b {
+  grid-column: 1;
+}
+.bank-console .bank-role-dashboard .registration-dashboard > .dash-notice > span > small {
+  grid-column: 1;
+  color: #775e4c;
+  font-size: var(--body-size);
+}
+.bank-console .bank-role-dashboard .registration-dashboard > .dash-notice .dashboard-notice-counts {
+  grid-area: 1 / 2 / 3 / 3;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.bank-console
+  .bank-role-dashboard
+  .registration-dashboard
+  > .dash-notice
+  .dashboard-notice-counts
+  > span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-left: 1px solid #ead8c5;
+}
+.bank-console .bank-role-dashboard .registration-dashboard > .panel + .dash-row {
+  margin-top: 28px;
+}
+.bank-console .bank-role-dashboard .registration-dashboard .dash-steps {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+.bank-console .bank-role-dashboard .registration-dashboard .dash-step {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #f8fafc;
+  text-align: left;
+}
+.bank-console .bank-role-dashboard .registration-dashboard .dash-step::after {
+  display: none;
+}
+.bank-console .bank-role-dashboard .registration-dashboard .dash-step .ic {
+  grid-area: 1 / 1 / 3 / 2;
+  margin: 0;
+}
+.bank-console .bank-role-dashboard .registration-dashboard .dash-step > span {
+  grid-area: 1 / 2;
+}
+.bank-console .bank-role-dashboard .registration-dashboard .dash-step > b {
+  grid-area: 1 / 3 / 3 / 4;
+  font-size: 27px;
+}
+.bank-console .bank-role-dashboard .registration-dashboard .dash-step > small {
+  grid-area: 2 / 2;
+  margin: 0;
+  font-size: var(--body-size);
+  line-height: 1.5;
+}
+.bank-console .bank-role-dashboard .registration-dashboard .dash-step > small > span {
+  display: block;
+  font-size: var(--body-size);
+}
+.bank-console .bank-role-dashboard .registration-dashboard .dash-grid-2 {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.bank-console .bank-role-dashboard .registration-dashboard .dash-li {
+  gap: 24px;
+  padding-block: 18px;
+}
+.bank-console .bank-role-dashboard .registration-dashboard .dash-li .right {
+  flex-shrink: 0;
+}
+@media (max-width: 800px) {
+  .bank-console .bank-role-dashboard .registration-dashboard > .dash-notice > span {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bank-console
+    .bank-role-dashboard
+    .registration-dashboard
+    > .dash-notice
+    .dashboard-notice-counts {
+    grid-area: auto;
+  }
+  .bank-console .bank-role-dashboard .registration-dashboard .dash-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 새로 작성은 셀 중앙에, 플랫폼 목록은 큰 이름과 업종 배지로 표시합니다. */
+.bank-console .bank-role-dashboard .dash-table .industry-create-cell {
+  text-align: center;
+  vertical-align: middle;
+}
+.bank-console .bank-role-dashboard .dashboard-platform-manage {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 10px 20px;
+  border: 1px solid #0067ac;
+  border-radius: 8px;
+  background: #0067ac;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.bank-console .bank-role-dashboard .dashboard-platform-manage:hover {
+  background: #00568f;
+}
+.bank-console .bank-role-dashboard .registration-dashboard .registration-platform-item {
+  padding: 20px 24px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+}
+.bank-console .bank-role-dashboard .registration-platform-identity {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.bank-console .bank-role-dashboard .registration-platform-identity b {
+  font-size: 22px;
+  color: #172033;
+}
+.bank-console .bank-role-dashboard .registration-platform-identity > span {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 6px;
+  background: #eef0f8;
+  color: #5c4b85;
+  font-size: 18px;
+  font-weight: 600;
+}
+.bank-console .bank-role-dashboard .registration-platform-item small {
+  font-size: var(--body-size);
+  color: #577089;
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 알림 아이콘을 문의함과 동일한 둥근 배경 박스로 통일합니다. */
+.bank-console .bank-role-dashboard .dash-notice > .dash-notice-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  flex: 0 0 50px;
+  border-radius: 12px;
+  background: #dce8f7;
+  color: #245d91;
+}
+.bank-console .bank-role-dashboard .dash-notice.orange > .dash-notice-icon {
+  background: #fce5ce;
+  color: #c2410c;
+}
+.bank-console .bank-role-dashboard .dash-notice.green > .dash-notice-icon {
+  background: #d4f1e2;
+  color: #15803d;
+}
+.bank-console .bank-role-dashboard .dash-notice > .dash-notice-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 문의함도 왼쪽 요약과 오른쪽 세 상태의 동일한 너비로 정렬합니다. */
+.bank-console .bank-role-dashboard .inbox-strip {
+  grid-template-columns: minmax(350px, 1.2fr) minmax(0, 2fr);
+  gap: 24px;
+  padding: 20px 24px;
+}
+.bank-console .bank-role-dashboard .inbox-strip .who {
+  min-width: 0;
+  gap: 10px;
+}
+.bank-console .bank-role-dashboard .inbox-strip .who > span:last-child {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+.bank-console .bank-role-dashboard .inbox-strip .stat-icon {
+  width: 50px;
+  height: 50px;
+  flex: 0 0 50px;
+  border-radius: 12px;
+}
+.bank-console .bank-role-dashboard .inbox-strip .peek {
+  display: block;
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+  padding: 0;
+}
+.bank-console .bank-role-dashboard .inbox-strip .open {
+  align-self: flex-start;
+}
+.bank-console .bank-role-dashboard .inbox-status-counts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.bank-console .bank-role-dashboard .inbox-status-counts > span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 20px;
+  border-left: 1px solid #d8c8eb;
+  color: #6b597e;
+}
+.bank-console .bank-role-dashboard .inbox-status-counts strong {
+  color: #7046a2;
+  font-size: 25px;
+  line-height: 1.3;
+}
+@media (max-width: 900px) {
+  .bank-console .bank-role-dashboard .inbox-strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bank-console .bank-role-dashboard .inbox-status-counts > span {
+    padding-inline: 8px;
+  }
+  .bank-console .bank-role-dashboard .inbox-status-counts > span:first-child {
+    border-left: 0;
+  }
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 정산 알림과 문의함을 동일한 열 구조로 정렬하고 아이콘 옆 여백을 확보합니다. */
+@media (min-width: 901px) {
+  .bank-console .bank-role-dashboard .bank-dashboard-notifications .dash-notice,
+  .bank-console .bank-role-dashboard .bank-dashboard-notifications .inbox-strip {
+    display: grid;
+    grid-template-columns: 50px minmax(0, 1.2fr) minmax(0, 2fr);
+    column-gap: 20px;
+    padding: 20px 24px;
+    align-items: center;
+  }
+  .bank-console .bank-role-dashboard .bank-dashboard-notifications .dash-notice > span,
+  .bank-console .bank-role-dashboard .bank-dashboard-notifications .inbox-strip .who {
+    display: contents;
+  }
+  .bank-console .bank-role-dashboard .bank-dashboard-notifications .dashboard-notice-counts,
+  .bank-console .bank-role-dashboard .bank-dashboard-notifications .inbox-status-counts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+    width: 100%;
+  }
+}
+.bank-console .bank-role-dashboard .bank-dashboard-notifications .inbox-strip .who {
+  gap: 20px;
+}
+@media (max-width: 900px) {
+  .bank-console .bank-role-dashboard .bank-dashboard-notifications .dash-notice {
+    gap: 20px;
   }
 }

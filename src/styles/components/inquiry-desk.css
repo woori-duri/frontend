@@ -1,3 +1,4 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 작은 고정 글꼴 대신 공통 본문 크기를 사용해 전체 페이지의 글씨 크기를 일관되게 관리합니다. */
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-09
@@ -21,7 +22,7 @@
   gap: 8px;
 }
 .inq-field > .inq-label {
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 700;
   color: #1e293b;
 }
@@ -39,7 +40,7 @@
   border: 1px solid #b9d3f2;
   border-radius: 11px;
   background: #f3f8fe;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .inq-selected.none {
   border-style: dashed;
@@ -53,7 +54,7 @@
 .inq-selected small {
   display: block;
   color: #64748b;
-  font-size: 16px;
+  font-size: var(--body-size);
   margin-top: 2px;
 }
 .inq-selected button {
@@ -61,7 +62,7 @@
   background: none;
   color: #0067ac;
   font-weight: 700;
-  font-size: 16px;
+  font-size: var(--body-size);
   cursor: pointer;
   white-space: nowrap;
 }
@@ -87,12 +88,12 @@
   padding: 0 12px;
   border: 1px solid #dbe3ee;
   border-radius: 9px;
-  font-size: 16px;
+  font-size: var(--body-size);
   background: #fff;
 }
 .inq-picker-bar .dash-chips button {
   padding: 4px 10px;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .inq-rows {
   max-height: 248px;
@@ -110,7 +111,7 @@
   background: #fff;
   text-align: left;
   cursor: pointer;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .inq-row:last-child {
   border-bottom: 0;
@@ -125,7 +126,7 @@
 .inq-row b {
   display: block;
   color: #0f172a;
-  font-size: 16px;
+  font-size: var(--body-size);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -133,11 +134,11 @@
 .inq-row small {
   display: block;
   color: #64748b;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .inq-row .status {
   margin: 0;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .inq-row .amt {
   min-width: 96px;
@@ -153,7 +154,7 @@
   padding: 22px;
   text-align: center;
   color: #94a3b8;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 
 /* 유형 고르기: 알약 버튼 */
@@ -167,7 +168,7 @@
   border: 1px solid #dbe3ee;
   border-radius: 999px;
   background: #fff;
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 600;
   color: #334155;
   cursor: pointer;
@@ -184,7 +185,7 @@
   border: 1px solid #dbe3ee;
   border-radius: 11px;
   font: inherit;
-  font-size: 16px;
+  font-size: var(--body-size);
   resize: vertical;
 }
 .inq-form {
@@ -200,7 +201,7 @@
 }
 .inq-submit small {
   color: #64748b;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .inq-submit .dash-btn.primary {
   background: #0067ac;
@@ -223,7 +224,7 @@
   border: 1px solid #e8edf4;
   border-radius: 12px;
   background: #fff;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .inq-card.clickable {
   cursor: pointer;
@@ -242,17 +243,17 @@
   gap: 8px;
 }
 .inq-card-head b {
-  font-size: 16px;
+  font-size: var(--body-size);
   color: #0f172a;
 }
 .inq-card-head .status {
   margin: 0;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .inq-card .meta {
   margin-top: 3px;
   color: #64748b;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .inq-card .body {
   margin: 8px 0 0;
@@ -278,7 +279,7 @@
 .inq-answer b {
   display: block;
   margin-bottom: 2px;
-  font-size: 16px;
+  font-size: var(--body-size);
   color: #0067ac;
 }
 .inq-tag {
@@ -288,7 +289,7 @@
   border-radius: 6px;
   background: #f1f5f9;
   color: #475569;
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 700;
 }
 .inq-tag.platform {
@@ -330,13 +331,13 @@
 }
 .inbox-strip .who b {
   display: block;
-  font-size: 16px;
+  font-size: var(--body-size);
   color: #0f172a;
 }
 .inbox-strip .who small {
   display: block;
   color: #64748b;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .inbox-strip .who .n {
   color: #c2410c;
@@ -346,7 +347,7 @@
   flex-direction: column;
   gap: 4px;
   min-width: 0;
-  font-size: 16px;
+  font-size: var(--body-size);
   color: #334155;
 }
 .inbox-strip .peek span {
@@ -357,7 +358,7 @@
 .inbox-strip .open {
   color: #0067ac;
   font-weight: 700;
-  font-size: 16px;
+  font-size: var(--body-size);
   white-space: nowrap;
 }
 
@@ -384,7 +385,7 @@
   border: 1px solid #dbe3ee;
   border-radius: 10px;
   font: inherit;
-  font-size: 16px;
+  font-size: var(--body-size);
   resize: vertical;
 }
 .inbox-reply .actions {

@@ -1,3 +1,4 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 작은 고정 글꼴 대신 공통 본문 크기를 사용해 전체 페이지의 글씨 크기를 일관되게 관리합니다. */
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-09
@@ -77,12 +78,12 @@
   line-height: 1.4;
 }
 .won-brand-copy strong {
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 700;
   white-space: nowrap;
 }
 .won-brand-copy small {
-  font-size: 16px;
+  font-size: var(--body-size);
   color: var(--text-muted);
   font-weight: 400;
 }
@@ -125,13 +126,13 @@
   gap: var(--space-2);
   min-width: 0;
   color: var(--text-muted);
-  font-size: 16px;
+  font-size: var(--body-size);
   white-space: nowrap;
 }
 .won-header-path strong {
   overflow: hidden;
   color: var(--text);
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 600;
   text-overflow: ellipsis;
 }
@@ -179,11 +180,11 @@
   white-space: nowrap;
 }
 .won-user strong {
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 600;
 }
 .won-user small {
-  font-size: 16px;
+  font-size: var(--body-size);
   color: var(--text-muted);
 }
 .won-profile-actions {
@@ -217,7 +218,7 @@
   padding-inline: var(--space-2);
   border-radius: var(--control-radius);
   background: transparent;
-  font-size: 16px;
+  font-size: var(--body-size);
   text-align: left;
 }
 .won-profile-actions button:hover {
