@@ -1,7 +1,7 @@
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-09
- * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ * 기능: 계약 대조 UI에 중복 환불 규칙 제거와 검토 결과 표시 수정을 병합합니다.
  */
 /**
  * 담당자: 최윤하
@@ -55,16 +55,43 @@ const EVENT_NAMES = {
   DELIVERY_ACCEPTED: "납품 검수 완료",
   PAYMENT_APPROVED: "PG 결제 승인",
 };
+/**
+ * 담당자: 최종관
+ * 날짜: 2026-12-08
+ * 기능: 기간별 공제율 행과 같은 시점의 "담당자 검토" 규칙을 빼서, 상속받은 취소 시점이 대조에 두 번(공제율·REVIEW) 들어가 불일치가 나지 않게 합니다.
+ */
+function withoutDuplicateRules(refund) {
+  if (!refund) return refund;
+  const timings = new Set(
+    (refund.review_groups || [])
+      .flatMap((group) => group.rows || [])
+      .map((row) => String(row.when || "").trim())
+      .filter(Boolean),
+  );
+  return {
+    ...refund,
+    rules: (refund.rules || []).filter((rule) => !timings.has(String(rule.when || "").trim())),
+  };
+}
+function reviewPolicy(policy) {
+  return policy?.refund_policy
+    ? { ...policy, refund_policy: withoutDuplicateRules(policy.refund_policy) }
+    : policy;
+}
+const RULE_RESULTS = { FULL: "전액 환불", REVIEW: "담당자 검토" };
 function refundSummary(refund) {
   if (!refund) return "";
+  const clean = withoutDuplicateRules(refund);
   const rows = [
-    ...(refund.review_groups || []).flatMap((group) => group.rows || []),
-    ...(refund.rules || []).map((rule) => ({ when: rule.when, rate: rule.result })),
+    ...(clean.review_groups || []).flatMap((group) => group.rows || []),
+    ...(clean.rules || []).map((rule) => ({ when: rule.when, result: rule.result })),
   ].filter((row) => String(row.when || "").trim());
   const parts = rows.map((row) =>
-    row.rate === null || row.rate === undefined || row.rate === ""
-      ? row.when
-      : `${row.when} ${row.rate} %${Number.isFinite(Number(row.rate)) ? " 공제" : ""}`,
+    row.result
+      ? `${row.when} ${RULE_RESULTS[row.result] || row.result}`
+      : row.rate === null || row.rate === undefined || row.rate === ""
+        ? row.when
+        : `${row.when} ${row.rate} % 공제`,
   );
   if (refund.deadline_business_days)
     parts.push(
@@ -90,6 +117,17 @@ function policyValue(field, policy, holdPolicy) {
   return values[field] || "정책값 없음";
 }
 
+/**
+ * 담당자: 최종관
+ * 날짜: 2026-12-08
+ * 기능: 이번에 4단계(계약 정보 확인)에 들어와 AI 대조를 실행한 계약서만 기억해, 예전에 저장된 대조 결과만으로 "통과"가 보이지 않게 합니다.
+ */
+// 계약서 상세 화면을 열면 이 컴포넌트가 새로 그려지므로, 단계 안에서 유지되도록 모듈에 둡니다. 새로고침하거나 3단계에서 넘어오면 비웁니다.
+const freshReviews = new Set();
+export function resetFreshReviews() {
+  freshReviews.clear();
+}
+const isFresh = (contract) => freshReviews.has(String(contract?.contract_id));
 function savedReview(contract) {
   try {
     return typeof contract.comparison_result === "string"
@@ -171,7 +209,7 @@ export default function BankContractReview({
       ...(inquiry?.merchants || []).flatMap((merchant) => merchant.contracts || []),
     ];
     const contract = contracts.find((item) => String(item.contract_id) === String(contractId));
-    return contract ? savedReview(contract) : null;
+    return contract && isFresh(contract) ? savedReview(contract) : null;
   });
   const [working, setWorking] = useState(false);
   const [actionError, setActionError] = useState("");
@@ -209,7 +247,10 @@ export default function BankContractReview({
    * 날짜: 2026-12-06
    * 기능: 자동 대조를 없애고, 담당자가 "AI 대조 실행" 버튼을 누를 때만 계약서를 현재 정산·지급보류 정책과 대조합니다. 종료(RETIRED) 판본은 대조하지 않습니다.
    */
-  const currentPolicy = stableStringify({ final_fields: policy, hold_policy: holdPolicy });
+  const currentPolicy = stableStringify({
+    final_fields: reviewPolicy(policy),
+    hold_policy: holdPolicy,
+  });
   const isStale = (result) =>
     Boolean(result?.items?.length) && stableStringify(result.policy_snapshot) !== currentPolicy;
   const reviewTargets = allContracts.filter(
@@ -238,11 +279,12 @@ export default function BankContractReview({
           await apiFetch(`/api/v1/platform-registration/contracts/${contract.contract_id}/review`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ final_fields: policy, hold_policy: holdPolicy }),
+            body: JSON.stringify({ final_fields: reviewPolicy(policy), hold_policy: holdPolicy }),
             signal: controller.signal,
           }),
         );
         if (controller.signal.aborted) break;
+        freshReviews.add(String(contract.contract_id));
         setBatchResults((previous) => ({ ...previous, [contract.contract_id]: result }));
         if (String(active?.contract_id) === String(contract.contract_id)) setReview(result);
       } catch (cause) {
@@ -257,7 +299,9 @@ export default function BankContractReview({
   const select = (contract, selectedOwner) => {
     setActive(contract);
     setOwner(selectedOwner);
-    setReview(batchResults[contract.contract_id] || savedReview(contract));
+    setReview(
+      batchResults[contract.contract_id] || (isFresh(contract) ? savedReview(contract) : null),
+    );
     setTab("result");
     setDraft(null);
     setEditField(null);
@@ -312,10 +356,11 @@ export default function BankContractReview({
         await apiFetch(`/api/v1/platform-registration/contracts/${active.contract_id}/review`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ final_fields: policy, hold_policy: holdPolicy }),
+          body: JSON.stringify({ final_fields: reviewPolicy(policy), hold_policy: holdPolicy }),
         }),
       );
       setReview(result);
+      freshReviews.add(String(active.contract_id));
       setBatchResults((previous) => ({ ...previous, [active.contract_id]: result }));
       refresh();
     } catch (cause) {
@@ -367,7 +412,8 @@ export default function BankContractReview({
   const accountPage = useListPagination(visibleAccounts.length, scope);
   const contractStatus = (contract) => {
     if (contract.status === "RETIRED") return "이전 판본";
-    const result = batchResults[contract.contract_id] || savedReview(contract);
+    const result =
+      batchResults[contract.contract_id] || (isFresh(contract) ? savedReview(contract) : null);
     if (result?.items?.length) {
       if (!batchResults[contract.contract_id] && isStale(result)) return "다시 대조 필요";
       if (result.items.some((item) => item.status === "MISMATCH")) return "수정 필요";

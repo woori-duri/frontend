@@ -46,7 +46,7 @@
 import { apiFetch } from "@/utils/api.js";
 /**
  * 담당자: 최종관
- * 날짜: 2026-12-07
+ * 날짜: 2026-12-08
  * 기능: 정산 모의 시연 화면에서 기준 날짜를 한 번 정한 뒤(그 전 거래분은 시작 준비로 처리), "12월 2일 정산 실행 (12/1 거래분)"처럼 정산일과 거래분을 밝힌 버튼을 누를 때마다 다음 거래일의 PG 마감 → 대외계 수집 → 정산 → 지급(환불 처리 포함) 4단계를 3초 간격으로 이어서 실행하며 진행 중인 단계에 불·로딩 표시를, 다음 단계에 깜빡임을 보여 주고, 5초마다 진행 상태를 확인해 다른 담당자가 실행 중이면 정산 실행 버튼을 잠그며, 보여 주는 날짜·처리한 날짜 목록과 단계 완료를 화면 아래쪽 정산 현황에 알립니다.
  *       이미 끝난 단계는 DB에 남은 입금·정산 기록으로 결과를 다시 보여 줍니다. 기준 날짜 기본값은 11/30이고, 시작 준비만 끝난 상태에서는 아래쪽 조회 날짜에 실행한 날짜를 넣지 않습니다.
  */
@@ -158,6 +158,7 @@ export default function DailySettlementSteps({
   onDateChange,
   onDaysChange,
   onStartedChange,
+  onDoneCountChange,
   onStepDone,
   onRunningChange,
   requests = [],
@@ -256,6 +257,11 @@ export default function DailySettlementSteps({
   useEffect(() => {
     onStartedChange?.(started);
   }, [started]);
+  // 최종관 2026-12-08: 서버에서 끝난 단계 수를 알립니다. 아래 로그가 데이터 초기화를 알아챌 때 씁니다.
+  const serverDone = progress ? (progress.completed?.length ?? 0) : null;
+  useEffect(() => {
+    onDoneCountChange?.(serverDone);
+  }, [serverDone]);
   // 아직 실행하지 않은 날짜는 아래쪽에 보내지 않습니다(실행 전 상태로 보입니다).
   useEffect(() => {
     onDateChange?.(view && dayList.includes(view) ? view : (dayList.at(-1) ?? null));
