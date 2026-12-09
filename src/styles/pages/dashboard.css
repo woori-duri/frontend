@@ -1266,3 +1266,233 @@ svg.dash-chart path {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 대시보드 본문을 확대하고 정산 목록은 흰색, 문의함은 연한 보라색으로 구분합니다. */
+.bank-console .bank-role-dashboard,
+.bank-console .bank-role-dashboard :is(p, span, small, label, button, th, td, dt, summary) {
+  font-size: 20px;
+}
+.bank-console .bank-role-dashboard :is(.panel-title h3, .dash-card h3) {
+  font-size: 24px;
+}
+.bank-console .bank-role-dashboard .dash-table tbody tr,
+.bank-console .bank-role-dashboard .dash-table tbody tr > td,
+.bank-console .bank-role-dashboard .dash-table tbody tr:hover > td {
+  background: #fff;
+}
+.bank-console .bank-role-dashboard .inbox-strip {
+  background: #f3eef9;
+  border-color: #d9cceb;
+}
+.bank-console .bank-role-dashboard .inbox-strip:hover {
+  background: #ede5f6;
+}
+.bank-console .bank-role-dashboard .inbox-strip :is(.who b, .who small, .peek, .open) {
+  font-size: 20px;
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 대시보드 알림·문의·상태 막대와 심사 카드의 정보 배치를 정리합니다. */
+.bank-console .bank-role-dashboard .dash-tl li:last-child.hold > i {
+  animation: dashboard-hold-blink 1s ease-in-out infinite;
+}
+@keyframes dashboard-hold-blink {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 0 4px rgb(249 115 22 / 15%);
+  }
+  50% {
+    opacity: 0.2;
+    box-shadow: 0 0 0 8px rgb(249 115 22 / 0%);
+  }
+}
+.bank-console .bank-role-dashboard .dash-bar {
+  grid-template-columns: minmax(140px, 1fr) minmax(120px, 1fr) 64px;
+  gap: 16px;
+  padding: 12px 8px;
+}
+.bank-console .bank-role-dashboard .dash-bar .track {
+  height: 14px;
+  border: 1px solid #cbd5e1;
+  background: #e2e8f0;
+}
+.bank-console .bank-role-dashboard .dash-bar .track i {
+  min-width: 0;
+  border-radius: 4px;
+}
+.bank-console .bank-role-dashboard .dash-head .dash-tools {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+.bank-console .bank-role-dashboard .dash-notice > span {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  width: 100%;
+}
+.bank-console .bank-role-dashboard .dashboard-notice-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+}
+.bank-console .bank-role-dashboard .dashboard-notice-counts > span {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.bank-console .bank-role-dashboard .inbox-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px 24px;
+  padding: 20px 24px;
+  text-align: left;
+}
+.bank-console .bank-role-dashboard .inbox-strip .who {
+  grid-area: 1 / 1;
+}
+.bank-console .bank-role-dashboard .inbox-strip .peek {
+  grid-area: 2 / 1;
+  padding-left: 72px;
+}
+.bank-console .bank-role-dashboard .inbox-strip .open {
+  grid-area: 1 / 2 / 3 / 3;
+}
+.bank-console .bank-role-dashboard .inbox-strip .stat-icon {
+  background: #e4daf2;
+  color: #7046a2;
+}
+.bank-console .bank-role-dashboard .dash-stat .stat-copy > small > span {
+  display: block;
+  margin-top: 6px;
+}
+.bank-console .bank-role-dashboard .dash-hbar {
+  margin-block: 24px;
+  padding-block: 8px;
+}
+.bank-console .bank-role-dashboard .template-kind-summary {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  padding: 20px;
+}
+.bank-console .bank-role-dashboard .template-kind-summary dt {
+  font-weight: 700;
+}
+.bank-console .bank-role-dashboard .template-kind-summary dd {
+  margin: 0 0 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bank-console .bank-role-dashboard .dash-tl li:last-child.hold > i {
+    animation: none;
+  }
+}
+@media (max-width: 700px) {
+  .bank-console .bank-role-dashboard .inbox-strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bank-console .bank-role-dashboard .inbox-strip .open {
+    grid-area: auto;
+  }
+  .bank-console .bank-role-dashboard .inbox-strip .peek {
+    padding-left: 0;
+  }
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 정산 알림·문의함의 정보를 전체 너비에 고르게 분배합니다. */
+.bank-console .bank-role-dashboard .bank-dashboard-notifications .dash-notice > span {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(0, 2fr);
+  align-items: center;
+  gap: 16px 36px;
+}
+.bank-console .bank-role-dashboard .bank-dashboard-notifications .dashboard-notice-counts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+.bank-console .bank-role-dashboard .bank-dashboard-notifications .dashboard-notice-counts > span {
+  justify-content: space-between;
+  gap: 12px;
+}
+.bank-console .bank-role-dashboard .bank-dashboard-notifications .dash-notice small {
+  grid-column: 1 / -1;
+}
+.bank-console .bank-role-dashboard .inbox-strip {
+  grid-template-columns: minmax(300px, 1fr) minmax(240px, 1.2fr) auto;
+  align-items: center;
+  column-gap: 36px;
+}
+.bank-console .bank-role-dashboard .inbox-strip .who {
+  grid-area: auto;
+}
+.bank-console .bank-role-dashboard .inbox-strip .peek {
+  grid-area: auto;
+  padding-left: 0;
+}
+.bank-console .bank-role-dashboard .inbox-strip .open {
+  grid-area: auto;
+}
+@media (max-width: 1000px) {
+  .bank-console .bank-role-dashboard .bank-dashboard-notifications .dash-notice > span,
+  .bank-console .bank-role-dashboard .inbox-strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bank-console .bank-role-dashboard .bank-dashboard-notifications .dashboard-notice-counts {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 정산 알림의 설명은 제목 아래 묶고 각 항목명과 숫자를 같은 요약 칸에 배치합니다. */
+.bank-console .bank-role-dashboard .bank-dashboard-notifications .dash-notice {
+  align-items: center;
+  padding: 20px 24px;
+}
+.bank-console .bank-role-dashboard .bank-dashboard-notifications .dash-notice > span {
+  grid-template-columns: minmax(300px, 1.2fr) minmax(0, 2fr);
+  gap: 24px;
+}
+.bank-console .bank-role-dashboard .dashboard-notice-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.bank-console .bank-role-dashboard .dashboard-notice-summary small {
+  font-size: 18px;
+  color: #775e4c;
+}
+.bank-console .bank-role-dashboard .bank-dashboard-notifications .dashboard-notice-counts {
+  gap: 0;
+}
+.bank-console .bank-role-dashboard .bank-dashboard-notifications .dashboard-notice-counts > span {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 20px;
+  border-left: 1px solid #ead8c5;
+  color: #775e4c;
+  font-size: 18px;
+}
+.bank-console .bank-role-dashboard .dashboard-notice-counts strong {
+  color: #b9470c;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+@media (max-width: 900px) {
+  .bank-console .bank-role-dashboard .bank-dashboard-notifications .dash-notice > span {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bank-console
+    .bank-role-dashboard
+    .bank-dashboard-notifications
+    .dashboard-notice-counts
+    > span:first-child {
+    border-left: 0;
+  }
+}

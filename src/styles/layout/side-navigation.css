@@ -251,3 +251,85 @@
   color: #fff;
   font-weight: 800;
 }
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 내비게이션 메뉴를 20px, 그룹 제목을 18px로 확대해 읽기 쉽게 표시합니다. */
+.bank-console .won-bank-menu button,
+.won-bank-menu button {
+  font-size: 20px;
+  min-height: 48px;
+  line-height: 1.4;
+}
+.bank-console .won-nav-label,
+.won-nav-label {
+  font-size: 18px;
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 실제 은행 레이아웃 선택자에 메뉴 글꼴을 적용하고 카테고리를 제목 띠와 간격으로 묶습니다. */
+.bank-console .bank-workspace-shell .won-bank-menu .won-nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 18px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid #cbd5e1;
+}
+.bank-console .bank-workspace-shell .won-bank-menu .won-nav-group:last-child {
+  border-bottom: 0;
+  margin-bottom: 0;
+}
+.bank-console .bank-workspace-shell .won-bank-menu .won-nav-label {
+  display: block;
+  padding: 9px 12px;
+  margin-bottom: 6px;
+  border-radius: 6px;
+  background: #dce5ee;
+  color: #344a60;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+.bank-console .bank-workspace-shell .won-bank-menu button,
+.bank-console .bank-workspace-shell .won-bank-menu button > span {
+  font-size: 20px;
+  line-height: 1.5;
+}
+.bank-console .bank-workspace-shell .won-bank-menu button {
+  min-height: 50px;
+  padding: 10px 14px;
+}
+@media (max-width: 900px) {
+  .bank-console .bank-workspace-shell .won-bank-menu .won-nav-group {
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 0 12px 0 0;
+    border-bottom: 0;
+    border-right: 1px solid #cbd5e1;
+  }
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 사용자 프로필과 화면 전환·로그아웃 메뉴의 글씨 및 클릭 영역을 확대합니다. */
+.bank-console
+  .bank-workspace-shell
+  :is(
+    .won-profile-trigger,
+    .won-user,
+    .won-user strong,
+    .won-user small,
+    .won-profile-actions button,
+    .won-profile-actions summary
+  ) {
+  font-size: 20px;
+  line-height: 1.5;
+}
+.bank-console .bank-workspace-shell .won-profile-actions {
+  min-width: 260px;
+  padding: 16px;
+}
+.bank-console .bank-workspace-shell .won-profile-actions button {
+  min-height: 50px;
+  padding: 12px 16px;
+}
+.bank-console .bank-workspace-shell .won-profile-switch > :is(span, small, p) {
+  font-size: 18px;
+  font-weight: 700;
+}

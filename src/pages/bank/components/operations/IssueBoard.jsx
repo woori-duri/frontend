@@ -1,7 +1,7 @@
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-09
- * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ * 기능: 일별 정상 지급·환불 요약을 제외하고 미해결 누적 목록을 지급일 대기부터 표시합니다.
  */
 /**
  * 담당자: 김다윤
@@ -149,6 +149,7 @@ function CountUp({ value, format = (n) => n.toLocaleString("ko-KR") }) {
 }
 
 export default function IssueBoard({
+  selectionKey = 0,
   refreshKey,
   date,
   live = false,
@@ -164,9 +165,14 @@ export default function IssueBoard({
   const [selected, setSelected] = useState(() => {
     const focus = sessionStorage.getItem("operations.focusIssue");
     sessionStorage.removeItem("operations.focusIssue");
-    if (!focus) return null;
+    if (!focus) return "PAYOUT_WAITING";
     return DAY_TYPES.some((t) => t.type === focus) ? `DAY:${focus}` : focus;
   });
+  const [previousSelectionKey, setPreviousSelectionKey] = useState(selectionKey);
+  if (previousSelectionKey !== selectionKey) {
+    setPreviousSelectionKey(selectionKey);
+    setSelected("PAYOUT_WAITING");
+  }
   const [error, setError] = useState("");
 
   /**
@@ -230,8 +236,9 @@ export default function IssueBoard({
     },
     [daily, selected, range],
   );
-  const scope = !selected || (daily && !range) ? null : JSON.stringify([date, selected]);
-  const list = useServerPagination(scope, loadList, refreshKey);
+  const scope =
+    !selected || (daily && !range) ? null : JSON.stringify([date, selected, selectionKey]);
+  const list = useServerPagination(scope, loadList, refreshKey, 0, { keepPreviousData: true });
   const { loading } = list;
 
   useEffect(() => {
@@ -273,51 +280,6 @@ export default function IssueBoard({
       }
     >
       <p className="issue-row-title">
-        <b>{viewLabel(date)} 처리</b>
-        <span className="muted">
-          {!date
-            ? "정산 프로세스 실행에서 정산을 실행하면 여기에 그날 결과가 나옵니다"
-            : day?.window?.source === "RUNNING"
-              ? live
-                ? "실시간 갱신 중 · 이날 ④ 지급에서 끝난 건"
-                : "이날 ④ 지급 전"
-              : day?.window
-                ? "이날 ④ 지급에서 끝난 건"
-                : "이날 ④ 지급을 아직 하지 않았습니다"}
-        </span>
-      </p>
-      <div className="issue-types issue-types-daily">
-        {DAY_TYPES.map((t) => {
-          const count = day?.processed?.[`${t.key}Count`];
-          const amount = day?.processed?.[`${t.key}Amount`];
-          return (
-            <button
-              key={t.type}
-              type="button"
-              className={`issue-type ${count ? "ok" : ""} ${selected === `DAY:${t.type}` ? "selected" : ""}`}
-              aria-pressed={selected === `DAY:${t.type}`}
-              onClick={() => setSelected(selected === `DAY:${t.type}` ? null : `DAY:${t.type}`)}
-            >
-              <small>{t.label}</small>
-              <b>
-                {count == null ? (
-                  "-"
-                ) : (
-                  <>
-                    <CountUp value={count} />건
-                  </>
-                )}
-              </b>
-              {count ? (
-                <small>
-                  <CountUp value={Number(amount)} format={(n) => won(n)} />
-                </small>
-              ) : null}
-            </button>
-          );
-        })}
-      </div>
-      <p className="issue-row-title issue-row-separator">
         <b>미해결 누적</b>
         <span className="muted">전체 기간 · 지금 상태 기준</span>
       </p>
@@ -353,7 +315,6 @@ export default function IssueBoard({
         <>
           <div className="section-title-row">
             <div>
-              <h4>{current.label}</h4>
               <p>
                 {list.total.toLocaleString("ko-KR")} 건 중 {list.items.length} 건 표시
               </p>
@@ -362,7 +323,7 @@ export default function IssueBoard({
           <div className="list-page-tools">
             <PageSizeSelect value={list.pageSize} onChange={list.setPageSize} disabled={loading} />
           </div>
-          <div className="table-wrap">
+          <div className="table-wrap" aria-busy={loading}>
             <table>
               <thead>
                 <tr>

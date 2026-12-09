@@ -1,7 +1,7 @@
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-09
- * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ * 기능: 차트의 중복 지급 대기 안내를 제거하고 날짜와 단위 표기의 간격을 확보합니다.
  */
 /**
  * 담당자: 김다윤
@@ -269,7 +269,7 @@ export function DayStrip({ days, label }) {
  */
 export function BarChart({ bars, unit = "건", dividerAfter }) {
   const W = 760;
-  const H = 180;
+  const H = 196;
   const left = 50;
   const base = 150;
   const top = 26;
@@ -315,9 +315,6 @@ export function BarChart({ bars, unit = "건", dividerAfter }) {
             stroke="#94a3b8"
             strokeDasharray="4 4"
           />
-          <text x={divider + 6} y={20} fontSize="16" fill="#64748b">
-            이후 = 지급일 대기(승인 완료)
-          </text>
         </>
       )}
       {bars.map((b, i) => {

@@ -1,7 +1,7 @@
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-09
- * 기능: 기본 본문과 UI 글씨를 16px 기준으로 통일합니다.
+ * 기능: 승인 대기의 업종과 플랫폼을 독립된 카드·제목·유형 배지로 구분합니다.
  */
 /**
  * 담당자: 김다윤
@@ -331,4 +331,94 @@
     align-items: flex-start;
     flex-direction: column;
   }
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 업종·플랫폼 요청을 색상과 텍스트로 구분해 유형을 명확히 표시합니다. */
+.bank-console .review-group {
+  --request-color: #075985;
+  --request-background: #edf6fc;
+  overflow: hidden;
+  margin-top: 20px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.bank-console .review-group[data-request-kind="platform"] {
+  --request-color: #5b3e99;
+  --request-background: #f4f0fa;
+}
+.bank-console .review-group h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--request-background);
+  color: var(--request-color);
+}
+.bank-console .review-group h3 strong {
+  font-size: 18px;
+  color: inherit;
+}
+.bank-console .review-group h3 .review-group-count {
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--request-color);
+  font-size: 14px;
+  font-weight: 700;
+}
+.bank-console .review-group > button:last-child {
+  border-bottom: 0;
+}
+.bank-console .review-group > button.selected {
+  background: var(--request-background);
+  box-shadow: inset 3px 0 var(--request-color);
+}
+.bank-console .review-request-name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.bank-console .review-request-kind {
+  padding: 3px 8px;
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  color: var(--request-color);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.bank-console .review-group .review-group-empty {
+  padding: 16px;
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 승인 그룹 헤더를 선택 항목보다 진하게 표시하고 페이지 글꼴을 확대합니다. */
+.bank-console .review-workspace,
+.bank-console .review-workspace :is(p, span, small, label, button, th, td, dt, dd) {
+  font-size: 20px;
+}
+.bank-console .review-workspace .review-group h3 {
+  background: #075985;
+  color: #fff;
+}
+.bank-console .review-workspace .review-group[data-request-kind="platform"] h3 {
+  background: #63449a;
+}
+.bank-console .review-workspace .review-group h3 strong {
+  font-size: 22px;
+  color: #fff;
+}
+.bank-console .review-workspace .review-group h3 .review-group-count {
+  background: rgb(255 255 255 / 18%);
+  color: #fff;
+  font-size: 18px;
+}
+.bank-console .review-workspace .review-request-name > strong {
+  font-size: 22px;
+}
+.bank-console .review-workspace .review-request-kind {
+  font-size: 16px;
 }

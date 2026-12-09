@@ -1,7 +1,7 @@
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-09
- * 기능: 정산일 표시를 둥근 블러시 박스로 구분하고 핵심 날짜와 수치에만 굵기를 강조합니다.
+ * 기능: 정산 내역과 로그 카드의 높이를 맞추고 로그 내용은 스크롤 중에도 고정 표시합니다.
  */
 /**
  * 담당자: 김다윤
@@ -1498,8 +1498,10 @@ tr.operations-group-start td {
 .settlement-operations .operations-detail-description {
   margin: 16px 0;
 }
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 숨겨지는 탭 본문을 기준으로 브라우저가 스크롤 위치를 자동 보정하지 않도록 합니다. */
 .settlement-operations .operations-detail-panel {
   min-width: 0;
+  overflow-anchor: none;
 }
 @media (max-width: 700px) {
   .settlement-operations .operations-detail-navigation {
@@ -1538,6 +1540,7 @@ tr.operations-group-start td {
 /* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 정산 내역의 탐색과 본문을 한 카드로 연결하고 중첩 테두리를 제거합니다. */
 .settlement-operations .operations-detail-workspace {
   min-width: 0;
+  overflow-anchor: none;
   border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--surface);
@@ -1712,4 +1715,243 @@ tr.operations-group-start td {
   td:first-child
   > :is(b, small) {
   text-align: right;
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 정산 현황의 보류 사유와 접수 시각을 제목과 같은 열 중앙에 맞춥니다. */
+.bank-console
+  .settlement-operations
+  .operations-table
+  table
+  :is(th, td):is(.operations-overview-reason, .operations-received-time) {
+  text-align: center;
+  vertical-align: middle;
+}
+.bank-console .settlement-operations .operations-table .operations-received-time {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 실시간 로그를 정산 상세 오른쪽에서 계속 확인할 수 있도록 배치합니다. */
+.settlement-operations .operations-workspace-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(380px, 1fr);
+  align-items: stretch;
+  gap: 24px;
+}
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 로그 바깥 카드는 왼쪽과 같은 높이로 늘리고 내부 내용만 고정합니다. */
+.settlement-operations .operations-live-sidebar {
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.bank-console .settlement-operations .operations-live-sidebar .activity-panel {
+  position: sticky;
+  top: 20px;
+  max-height: calc(100dvh - 40px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  border: 0;
+  border-radius: inherit;
+  box-shadow: none;
+}
+.settlement-operations .operations-live-sidebar .panel-title {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.settlement-operations .operations-live-sidebar .activity-totals {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.settlement-operations .operations-live-sidebar .activity-log-table {
+  min-width: 740px;
+}
+@media (max-width: 1100px) {
+  .settlement-operations .operations-workspace-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bank-console .settlement-operations .operations-live-sidebar .activity-panel {
+    position: static;
+    max-height: none;
+  }
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 로그 요약의 반복 설명을 없애고 종류·금액·건수를 한 줄로 정리합니다. */
+.settlement-operations .operations-live-sidebar .activity-totals {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  padding: 8px 16px;
+}
+.settlement-operations .operations-live-sidebar .activity-totals > div {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 64px;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 0;
+  border: 0;
+  text-align: left;
+}
+.settlement-operations .operations-live-sidebar .activity-totals > div + div {
+  border-top: 1px solid var(--border);
+}
+.settlement-operations .operations-live-sidebar .activity-totals b {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.4;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.settlement-operations .operations-live-sidebar .activity-totals small {
+  margin: 0;
+  font-size: 14px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 정산 내역과 실시간 로그 제목의 글꼴·크기·굵기를 동일하게 맞춥니다. */
+.bank-console .settlement-operations .operations-detail-heading h2,
+.bank-console .settlement-operations .operations-live-sidebar .panel-title h3 {
+  margin: 0;
+  color: var(--text);
+  font: 700 22px / 1.4 var(--font-ui);
+  letter-spacing: -0.025em;
+}
+.settlement-operations .operations-detail-navigation > .ui-tabs {
+  margin-bottom: 20px;
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 로그 목록이 좌측과 같은 높이의 카드 내부 전체 공간을 사용하도록 제한 높이를 제거합니다. */
+.bank-console .settlement-operations .operations-live-sidebar {
+  display: flex;
+  min-height: 0;
+}
+.bank-console .settlement-operations .operations-live-sidebar .activity-panel {
+  position: static;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  max-height: none;
+  overflow: hidden;
+}
+.bank-console .settlement-operations .operations-live-sidebar .activity-log-scroll {
+  flex: 1 1 0;
+  min-height: 360px;
+  max-height: none;
+  overflow: auto;
+}
+.bank-console
+  .settlement-operations
+  .operations-live-sidebar
+  .activity-panel
+  > :not(.activity-log-scroll) {
+  flex-shrink: 0;
+}
+@media (max-width: 1100px) {
+  .bank-console .settlement-operations .operations-live-sidebar .activity-log-scroll {
+    flex: auto;
+    max-height: 600px;
+  }
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 테스트 배지를 분홍 박스 우측 상단에 분리하고 실행 버튼을 1초 간격으로 강조합니다. */
+.bank-console .settlement-operations .demo-panel {
+  position: relative;
+}
+.bank-console .settlement-operations .demo-panel .settlement-test-hint {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+}
+
+.bank-console .settlement-operations .demo-panel .demo-test-badge {
+  font-size: 24px;
+  font-weight: 800;
+  min-height: 52px;
+}
+.bank-console .settlement-operations .settlement-test-info-icon {
+  width: 30px;
+  height: 30px;
+}
+.bank-console .settlement-operations .demo-bar > button:not(:disabled) {
+  animation: settlement-run-pulse 1s ease-in-out infinite;
+}
+@keyframes settlement-run-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(166 27 89 / 0%);
+    filter: brightness(1);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgb(166 27 89 / 25%);
+    filter: brightness(1.12);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bank-console .settlement-operations .demo-bar > button:not(:disabled) {
+    animation: none;
+  }
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 테스트 배지는 실행 박스 밖에 표시하고 정산 실행 버튼만 명확하게 점멸합니다. */
+.bank-console .settlement-operations .operations-test-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: -12px;
+}
+.bank-console .settlement-operations .operations-test-toolbar .demo-test-badge {
+  font-size: 24px;
+  font-weight: 800;
+  min-height: 52px;
+}
+.bank-console .settlement-operations .operations-test-toolbar .demo-test-badge::after {
+  display: none;
+  animation: none;
+}
+.bank-console .settlement-operations .demo-bar > button:not(:disabled) {
+  animation: settlement-run-blink 1s steps(1, end) infinite;
+}
+@keyframes settlement-run-blink {
+  0%,
+  100% {
+    background: #a61b59;
+    border-color: #a61b59;
+    color: #fff;
+    box-shadow: 0 0 0 4px rgb(166 27 89 / 18%);
+  }
+  50% {
+    background: #fce7f3;
+    border-color: #a61b59;
+    color: #831843;
+    box-shadow: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bank-console .settlement-operations .demo-bar > button:not(:disabled) {
+    animation: none;
+  }
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 공통 SVG 크기를 덮어 인포 아이콘을 40px로 표시하고 버튼 배경을 1초 상태에 따라 전환합니다. */
+.bank-console .settlement-operations .operations-test-toolbar .settlement-test-info-icon,
+.bank-console .settlement-operations .operations-test-toolbar .settlement-test-info-icon svg {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+}
+.bank-console .settlement-operations .demo-bar[data-run-highlight] > button:not(:disabled) {
+  animation: none;
+  transition: none;
+  background: #fce7f3;
+  border-color: #a61b59;
+  color: #831843;
+  box-shadow: none;
+}
+.bank-console .settlement-operations .demo-bar[data-run-highlight="on"] > button:not(:disabled) {
+  background: #a61b59;
+  border-color: #a61b59;
+  color: #fff;
 }

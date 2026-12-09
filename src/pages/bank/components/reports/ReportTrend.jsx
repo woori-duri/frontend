@@ -1,3 +1,4 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 차트 데이터 날짜를 달력으로 선택하고 제공된 날짜 범위 및 실제 데이터 존재 여부를 검증합니다. */
 /**
  * 담당자: 최윤하
  * 날짜: 2026-12-07
@@ -27,13 +28,23 @@ export default function ReportTrend({ Chart, series, format, axisFormat, label, 
       />
       <div className="report-trend-values">
         <label>
-          <span>값을 볼 날짜</span>
+          <span>조회 날짜</span>
           {dates.length > 1 ? (
-            <select value={date} onChange={(event) => setSelected(event.target.value)}>
-              {dates.map((day) => (
-                <option key={day}>{day}</option>
-              ))}
-            </select>
+            <input
+              type="date"
+              aria-label="조회 날짜"
+              value={date}
+              min={dates[0]}
+              max={dates.at(-1)}
+              onChange={(event) => {
+                const next = event.target.value;
+                event.target.setCustomValidity(
+                  next && !dates.includes(next) ? "데이터가 있는 날짜를 선택해 주세요." : "",
+                );
+                if (dates.includes(next)) setSelected(next);
+                else event.target.reportValidity();
+              }}
+            />
           ) : (
             <time dateTime={date}>{date}</time>
           )}

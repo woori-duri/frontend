@@ -1,4 +1,9 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 모의 자금관리 화면의 제목 아래 설명을 생략합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
  * 기능: 정산 운영이 시뮬레이션 안내를 포함한 자체 공통 제목을 표시하도록 연결합니다.
@@ -90,12 +95,12 @@ export default function BankRoutes({ state, legacyState }) {
     case "funds":
       return (
         <>
-          <Head title="모의 자금관리" desc="모의 잔액과 지급 원장을 확인합니다." />
+          <Head title="모의 자금관리" />
           <Funds {...props} />
         </>
       );
     case "reports":
-      return <Reports key={state.user?.user_id ?? null} />;
+      return <Reports key={state.user?.user_id ?? null} platforms={state.platforms} />;
     default:
       return null;
   }

@@ -1,7 +1,7 @@
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-09
- * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ * 기능: 상단 정산 알림과 업무일을 분리하고 업무 보류 막대를 보류 항목 최대값 기준으로 표시합니다.
  */
 /**
  * 담당자: 최윤하
@@ -100,6 +100,7 @@ export default function SettlementDashboard({ navigate }) {
     -1,
   );
   const waitingTotal = WAITING.reduce((sum, [t]) => sum + (counts[t] ?? 0), 0);
+  const holdMax = Math.max(...HOLD.map(([t]) => counts[t] ?? 0), 1);
   const groupMax = Math.max(
     ...HOLD.map(([t]) => counts[t] ?? 0),
     ...WAITING.map(([t]) => counts[t] ?? 0),
@@ -116,24 +117,32 @@ export default function SettlementDashboard({ navigate }) {
         <LiveBadge refreshedAt={refreshedAt} error={error} seconds={POLL / 1000} />
         <span>
           업무일 <b>{data.businessDate ? day(data.businessDate) : "처리 전"}</b>
-          {running
-            ? ` · ${day(running.date)} 진행 중 (${running.stepsDone}/4)`
-            : data.businessDate
-              ? " 지급 완료 기준"
-              : ""}
+          {running ? ` · ${day(running.date)} 진행 중 (${running.stepsDone}/4)` : ""}
         </span>
       </DashHead>
 
       <div className="bank-dashboard-notifications">
         {heldTotal + data.delayed > 0 ? (
           <Notice tone="orange" icon="alert">
-            <b>확인이 필요한 정산 {count(heldTotal + data.delayed)}</b>
-            <span className="sep">|</span>
-            업무 보류 {heldTotal.toLocaleString("ko-KR")} · 처리 지연 {data.delayed} · 송금 확인 중{" "}
-            {data.transferPending}
-            {topHold?.[2]
-              ? ` — ${topHold[1]} ${topHold[2].toLocaleString("ko-KR")} 건이 가장 많습니다`
-              : ""}
+            <span className="dashboard-notice-summary">
+              <b>확인이 필요한 정산 {count(heldTotal + data.delayed)}</b>
+              {topHold?.[2] > 0 && (
+                <small>
+                  주요 확인 항목: {topHold[1]} {topHold[2].toLocaleString("ko-KR")}건
+                </small>
+              )}
+            </span>
+            <span className="dashboard-notice-counts">
+              <span>
+                업무 보류 <strong>{heldTotal.toLocaleString("ko-KR")}</strong>
+              </span>
+              <span>
+                처리 지연 <strong>{data.delayed}</strong>
+              </span>
+              <span>
+                송금 확인 중 <strong>{data.transferPending}</strong>
+              </span>
+            </span>
           </Notice>
         ) : (
           <Notice tone="green" icon="check">
@@ -227,7 +236,7 @@ export default function SettlementDashboard({ navigate }) {
           </div>
         </Card>
         <Card
-          title="지금 쌓여 있는 건"
+          title="대기·보류 현황"
           action={<span className="dash-muted">전체 기간 · 지금 상태</span>}
         >
           <div className="dash-group">
@@ -261,7 +270,7 @@ export default function SettlementDashboard({ navigate }) {
                 key={t}
                 label={l}
                 value={counts[t] ?? 0}
-                max={groupMax}
+                max={holdMax}
                 color="#fb7185"
                 active={listType === t}
                 onClick={() => setType(t)}
@@ -346,7 +355,7 @@ function IssueSection({ type, setType, counts, openOperations }) {
 
   return (
     <div className="dash-row r-2-1">
-      <Card title="확인할 정산 건" sub={CHIP_TYPES.find(([t]) => t === type)?.[1]}>
+      <Card title="확인할 정산 건">
         <div style={{ marginBottom: 12 }}>
           <Chips
             value={type}
@@ -373,7 +382,6 @@ function IssueSection({ type, setType, counts, openOperations }) {
                 {rows.map((r) => (
                   <tr
                     key={r.reference}
-                    data-work-attention={issueAttention(type)}
                     className={`clickable${current?.reference === r.reference ? " sel" : ""}`}
                     onClick={() => setSelected(r.reference)}
                   >
