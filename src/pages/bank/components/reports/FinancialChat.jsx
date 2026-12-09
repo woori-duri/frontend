@@ -1,3 +1,5 @@
+/** 담당자: 최윤하 / 날짜: 2026-12-10 / 기능: 분석 질문 안내를 추천 질문 영역에 한 줄로 표시합니다. */
+/** 담당자: 최윤하 / 날짜: 2026-12-10 / 기능: 추천 분석 카드에 입력할 질문 전문을 표시합니다. */
 /** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 금융 AI 데이터 기준일과 기본 조회 기간을 구분된 날짜 영역으로 표시합니다. */
 /**
  * 담당자: 김다윤
@@ -20,25 +22,21 @@ import FinancialChatResult from "./FinancialChatResult.jsx";
 const suggestedQuestions = [
   {
     title: "성장 플랫폼 3 곳의 결제 전망",
-    description: "직전 기간 대비 성장률로 대상을 고르고 30일 전망을 비교합니다.",
     icon: "trend",
     text: "최근 30일간 직전 기간 대비 결제금액 증가율이 가장 높은 플랫폼 3 곳을 찾아서 각각의 향후 30일간 결제금액을 예측하고 성장 추세를 비교해 줘.",
   },
   {
     title: "결제 취소가 잦은 플랫폼의 이상징후",
-    description: "취소율이 가장 높은 곳의 일별 결제 추이와 평소와 다른 움직임을 확인합니다.",
     icon: "shield",
     text: "최근 7일 취소 비율이 가장 높은 플랫폼의 일별 결제 추이와 이상징후를 보여줘.",
   },
   {
     title: "결제가 가장 많이 줄어든 업종의 전망",
-    description: "직전 기간보다 결제가 줄어든 업종을 찾아 실제 흐름과 7일 전망을 확인합니다.",
     icon: "chart",
     text: "최근 한 달 결제금액이 가장 크게 감소한 업종을 골라 일별 결제 추이와 향후 7일 전망을 보여줘.",
   },
   {
     title: "결제금액 상위 두 업종의 결제 특징",
-    description: "결제 규모로 업종을 고른 뒤 대표 유형과 함께 나타나는 특징을 비교합니다.",
     icon: "network",
     text: "최근 30일간 결제금액 상위 2 개 업종을 찾아서 각 업종의 결제 패턴 군집과 연관규칙을 분석하고 결제 특성의 주요 차이점을 알려줘.",
   },
@@ -189,36 +187,24 @@ export default function FinancialChat({ ReportTable, dataAsOf, defaultStartDate,
         )}
       </header>
       {!current && (
-        <>
-          <div className="report-ai-welcome">
-            <span className="report-ai-symbol">
-              <Icon name="sparkles" size={24} />
-            </span>
-            <h3>조건을 고르고 비교하는 분석을 한 문장으로</h3>
-            <p>
-              평소 쓰는 말로 대상, 기간, 이어서 확인할 내용을 함께 적어 보세요. 조건에 맞는 대상을
-              찾고 비교와 예측 결과를 한곳에 정리합니다.
-            </p>
+        <section className="report-ai-suggestions" aria-labelledby="report-ai-suggestions">
+          <h3 id="report-ai-suggestions">추천 분석 질문</h3>
+          <p>추천 질문을 선택하거나 분석할 대상과 기간을 직접 입력해 보세요.</p>
+          <div>
+            {suggestedQuestions.map(({ title, icon, text }) => (
+              <button key={title} type="button" onClick={() => prepareQuestion(text)}>
+                <span className="report-ai-symbol">
+                  <Icon name={icon} size={17} />
+                </span>
+                <span className="report-ai-suggestion-text">
+                  <strong>{title}</strong>
+                  <span>{text}</span>
+                </span>
+                <Icon name="arrow-up-right" size={15} />
+              </button>
+            ))}
           </div>
-          <section className="report-ai-suggestions" aria-labelledby="report-ai-suggestions">
-            <h3 id="report-ai-suggestions">추천 분석 질문</h3>
-            <p>카드를 선택하면 질문이 입력됩니다. 조건을 수정한 뒤 분석을 요청할 수 있습니다.</p>
-            <div>
-              {suggestedQuestions.map(({ title, description, icon, text }) => (
-                <button key={title} type="button" onClick={() => prepareQuestion(text)}>
-                  <span className="report-ai-symbol">
-                    <Icon name={icon} size={17} />
-                  </span>
-                  <span className="report-ai-suggestion-text">
-                    <strong>{title}</strong>
-                    <span>{description}</span>
-                  </span>
-                  <Icon name="arrow-up-right" size={15} />
-                </button>
-              ))}
-            </div>
-          </section>
-        </>
+        </section>
       )}
       {turns.map((turn) => (
         <article
