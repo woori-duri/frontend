@@ -1,4 +1,9 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
  * 기능: 입점사 명세 목록의 판매대금을 오른쪽에 고정폭 숫자로 표시합니다.
@@ -106,7 +111,7 @@ export default function MerchantStatements() {
               >
                 <div>
                   <b>{day(x.date)} 지급</b>
-                  <small>{x.count.toLocaleString("ko-KR")}건</small>
+                  <small>{x.count.toLocaleString("ko-KR")} 건</small>
                 </div>
                 <div className="right amount-value">
                   <b>{won(x.sellerAmount)}</b>
@@ -140,7 +145,7 @@ export default function MerchantStatements() {
             </div>
             <div>
               <small>건수</small>
-              <b>{s.count.toLocaleString("ko-KR")}건</b>
+              <b>{s.count.toLocaleString("ko-KR")} 건</b>
             </div>
             <span className="status status-green">입금 완료</span>
           </div>
@@ -167,7 +172,7 @@ export default function MerchantStatements() {
   );
 }
 
-/** 주문별 명세: 그 지급일에 들어간 내 주문별 정산 금액. 20건씩 더 불러옵니다. */
+/** 주문별 명세: 그 지급일에 들어간 내 주문별 정산 금액. 20 건씩 더 불러옵니다. */
 function StatementItems({ date, total }) {
   const [rows, setRows] = useState([]);
   const [page, setPage] = useState(0);
@@ -200,7 +205,7 @@ function StatementItems({ date, total }) {
   return (
     <Card
       title={`${fullDate(date)} 주문별 명세`}
-      sub={`전체 ${total.toLocaleString("ko-KR")}건`}
+      sub={`전체 ${total.toLocaleString("ko-KR")} 건`}
       className="stmt-items"
     >
       {error && <div className="dash-hint">{error}</div>}
@@ -222,9 +227,13 @@ function StatementItems({ date, total }) {
                   <b className="blue">{r.orderId}</b>
                 </td>
                 <td>{fullDate(r.usedDate)}</td>
-                <td className="num">{won(r.baseAmount)}</td>
-                <td className="num">− {won(r.platformFeeAmount)}</td>
-                <td className="num">
+                <td className="num" data-quantity="true">
+                  {won(r.baseAmount)}
+                </td>
+                <td className="num" data-quantity="true">
+                  − {won(r.platformFeeAmount)}
+                </td>
+                <td className="num" data-quantity="true">
                   <b>{won(r.sellerAmount)}</b>
                 </td>
               </tr>

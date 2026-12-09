@@ -1,4 +1,9 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-07
  * 기능: 공통 오류 표시에서 기존 데이터 조회를 다시 실행하도록 연결합니다.
@@ -58,7 +63,7 @@ export default function MerchantSettlements() {
           value={won(stat("PAID").amount)}
           tone="green"
           icon="check"
-          note={`${stat("PAID").count.toLocaleString("ko-KR")}건 지급 완료`}
+          note={`${stat("PAID").count.toLocaleString("ko-KR")} 건 지급 완료`}
           onClick={() => choose("PAID")}
         />
         <Stat
@@ -66,12 +71,12 @@ export default function MerchantSettlements() {
           value={won(stat("DUE").amount)}
           tone="blue"
           icon="calendar"
-          note={`${stat("DUE").count.toLocaleString("ko-KR")}건 · 승인 완료`}
+          note={`${stat("DUE").count.toLocaleString("ko-KR")} 건 · 승인 완료`}
           onClick={() => choose("DUE")}
         />
         <Stat
           label="이용 전"
-          value={`${stat("WAITING_USAGE").count.toLocaleString("ko-KR")}건`}
+          value={`${stat("WAITING_USAGE").count.toLocaleString("ko-KR")} 건`}
           tone="orange"
           icon="clock"
           note={`주문 ${won(stat("WAITING_USAGE").amount)}`}
@@ -79,7 +84,7 @@ export default function MerchantSettlements() {
         />
         <Stat
           label="보류"
-          value={`${stat("HELD").count.toLocaleString("ko-KR")}건`}
+          value={`${stat("HELD").count.toLocaleString("ko-KR")} 건`}
           tone="red"
           icon="alert"
           muted={!stat("HELD").count}
@@ -140,9 +145,13 @@ export default function MerchantSettlements() {
                               : ""}
                         </small>
                       </td>
-                      <td className="num">{won(o.baseAmount ?? o.orderAmount)}</td>
-                      <td className="num">{o.sellerAmount == null ? "-" : minus(deduction(o))}</td>
-                      <td className="num">
+                      <td className="num" data-quantity="true">
+                        {won(o.baseAmount ?? o.orderAmount)}
+                      </td>
+                      <td className="num" data-quantity="true">
+                        {o.sellerAmount == null ? "-" : minus(deduction(o))}
+                      </td>
+                      <td className="num" data-quantity="true">
                         {o.sellerAmount == null ? "-" : <b>{won(o.sellerAmount)}</b>}
                         <small>{o.sellerAmount == null ? "계산 전" : ""}</small>
                       </td>
@@ -176,7 +185,7 @@ export default function MerchantSettlements() {
                 이전
               </button>
               <span className="dash-muted">
-                {page + 1} / {lastPage + 1} · 전체 {data.total.toLocaleString("ko-KR")}건
+                {page + 1} / {lastPage + 1} · 전체 {data.total.toLocaleString("ko-KR")} 건
               </span>
               <button
                 type="button"

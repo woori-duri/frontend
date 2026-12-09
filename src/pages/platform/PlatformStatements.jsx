@@ -1,4 +1,9 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
  * 기능: 플랫폼 명세 목록의 판매대금과 수수료 금액에 고정폭 숫자를 적용합니다.
@@ -72,7 +77,7 @@ export default function PlatformStatements() {
           value={won(fee(data.statements))}
           tone="blue"
           icon="layers"
-          note={`지급 명세 ${data.statements.length}건 · 플랫폼 계좌 입금 기준`}
+          note={`지급 명세 ${data.statements.length} 건 · 플랫폼 계좌 입금 기준`}
         />
         <Stat
           label={`${monthLabel} 수수료 수입`}
@@ -106,7 +111,7 @@ export default function PlatformStatements() {
                 <div>
                   <b>{day(x.date)} 지급</b>
                   <small>
-                    {x.count.toLocaleString("ko-KR")}건 · 입점사 {x.merchants.length}곳
+                    {x.count.toLocaleString("ko-KR")} 건 · 입점사 {x.merchants.length} 곳
                   </small>
                 </div>
                 <div className="right amount-value">
@@ -143,7 +148,7 @@ export default function PlatformStatements() {
             </div>
             <div>
               <small>건수</small>
-              <b>{s.count.toLocaleString("ko-KR")}건</b>
+              <b>{s.count.toLocaleString("ko-KR")} 건</b>
             </div>
             <span className="status status-green">지급 완료</span>
           </div>
@@ -153,14 +158,14 @@ export default function PlatformStatements() {
               value={won(s.sellerAmount)}
               tone="green"
               icon="send"
-              note={`입점사 ${s.merchants.length}곳`}
+              note={`입점사 ${s.merchants.length} 곳`}
             />
             <Stat
               label="플랫폼 계좌로 입금 (수수료 수입)"
               value={won(s.platformPayoutAmount)}
               tone="blue"
               icon="layers"
-              note={`${s.count.toLocaleString("ko-KR")}건의 플랫폼 수수료`}
+              note={`${s.count.toLocaleString("ko-KR")} 건의 플랫폼 수수료`}
             />
           </div>
           <dl className="stmt-lines">
@@ -197,10 +202,16 @@ export default function PlatformStatements() {
                   <td>
                     <b>{m.name}</b>
                   </td>
-                  <td className="num">{m.count.toLocaleString("ko-KR")}건</td>
-                  <td className="num">{won(m.baseAmount)}</td>
-                  <td className="num">− {won(m.platformFeeAmount)}</td>
-                  <td className="num">
+                  <td className="num" data-quantity="true">
+                    {m.count.toLocaleString("ko-KR")} 건
+                  </td>
+                  <td className="num" data-quantity="true">
+                    {won(m.baseAmount)}
+                  </td>
+                  <td className="num" data-quantity="true">
+                    − {won(m.platformFeeAmount)}
+                  </td>
+                  <td className="num" data-quantity="true">
                     <b>{won(m.sellerAmount)}</b>
                   </td>
                 </tr>
@@ -214,7 +225,7 @@ export default function PlatformStatements() {
   );
 }
 
-/** 명세서: 그 지급일에 들어간 주문별 정산 금액. 20건씩 더 불러옵니다. */
+/** 명세서: 그 지급일에 들어간 주문별 정산 금액. 20 건씩 더 불러옵니다. */
 function StatementItems({ date, total }) {
   const [rows, setRows] = useState([]);
   const [page, setPage] = useState(0);
@@ -247,7 +258,7 @@ function StatementItems({ date, total }) {
   return (
     <Card
       title={`${fullDate(date)} 명세서`}
-      sub={`주문별 정산 금액 · 전체 ${total.toLocaleString("ko-KR")}건`}
+      sub={`주문별 정산 금액 · 전체 ${total.toLocaleString("ko-KR")} 건`}
       className="stmt-items"
     >
       {error && <div className="dash-hint">{error}</div>}
@@ -271,9 +282,13 @@ function StatementItems({ date, total }) {
                 </td>
                 <td>{r.merchantName}</td>
                 <td>{fullDate(r.usedDate)}</td>
-                <td className="num">{won(r.baseAmount)}</td>
-                <td className="num">− {won(r.platformFeeAmount)}</td>
-                <td className="num">
+                <td className="num" data-quantity="true">
+                  {won(r.baseAmount)}
+                </td>
+                <td className="num" data-quantity="true">
+                  − {won(r.platformFeeAmount)}
+                </td>
+                <td className="num" data-quantity="true">
                   <b>{won(r.sellerAmount)}</b>
                 </td>
               </tr>

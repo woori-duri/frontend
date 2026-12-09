@@ -1,4 +1,19 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기본 본문과 UI 글씨를 16px 기준으로 통일합니다.
+ */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기존 화면 구성을 유지하며 명시된 글씨 크기를 2px 확대합니다.
+ */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 업종 제목에 파란색 배경을 적용해 하위 템플릿 버전 목록과 구분합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
  * 기능: 업종 목록의 요약 지표와 업종별 템플릿을 중립적인 행과 패널로 구분합니다.
@@ -31,12 +46,12 @@
 }
 .template-card h3 {
   margin: 12px 0 5px;
-  font-size: 15px;
+  font-size: 16px;
 }
 .template-card p,
 .template-card small {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 16px;
 }
 .add-card {
   min-height: 194px;
@@ -57,14 +72,14 @@
   place-items: center;
   border-radius: 50%;
   background: #e8f2ff;
-  font-size: 22px;
+  font-size: 24px;
 }
 .add-card b {
-  font-size: 12px;
+  font-size: 16px;
 }
 .add-card small {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 16px;
 }
 .inline-create {
   max-width: 620px;
@@ -73,7 +88,7 @@
 .close {
   border: 0;
   background: none;
-  font-size: 22px;
+  font-size: 24px;
   color: #7b8da0;
 }
 .new-industry {
@@ -108,10 +123,11 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 0 0 var(--space-3);
-  margin: 0 0 var(--space-1);
-  border-bottom: 1px solid var(--border);
-  background: transparent;
+  padding: 16px 20px;
+  margin: -20px -20px var(--space-1);
+  border-bottom: 1px solid #d3e4f3;
+  border-radius: 7px 7px 0 0;
+  background: #edf5fc;
 }
 .industry-group-heading > svg {
   width: 28px;
@@ -120,13 +136,13 @@
 }
 .industry-group-heading h3 {
   margin: 0;
-  color: var(--text);
-  font-size: 17px;
+  color: #17476b;
+  font-size: 16px;
   font-weight: 700;
 }
 .industry-group-heading small {
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: 16px;
 }
 .industry-versions {
   display: grid;
@@ -159,12 +175,12 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
 }
 .industry-versions button small {
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: 16px;
 }
 
 .industry-catalog .filters input {

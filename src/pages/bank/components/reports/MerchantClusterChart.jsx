@@ -1,3 +1,8 @@
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 군집 차트 축 제목을 그래프 안쪽 여백과 하단에 배치해 잘림을 방지합니다.
+ */
 /** 담당자: 최윤하 / 날짜: 2026-12-07 / 기능: 실제 군집 좌표와 입점사 수를 ECharts 산점도로 표시합니다. */
 import EChart from "../../../../components/charts/EChart.jsx";
 import { chartBase, chartColors } from "../../../../components/charts/chartTheme.js";
@@ -10,20 +15,33 @@ export default function MerchantClusterChart({ rows, format }) {
     );
   const option = {
     ...chartBase,
+    grid: { left: 32, right: 36, top: 68, bottom: 76, containLabel: true },
     tooltip: {
       ...chartBase.tooltip,
       trigger: "item",
       formatter: ({ data }) =>
-        `${data.name}\n평균 결제액 ${format.won(data.value[0])}\n일평균 ${format.count(data.value[1])}건\n입점사 ${format.count(data.value[2])}곳`,
+        `${data.name}\n평균 결제액 ${format.won(data.value[0])}\n일평균 ${format.count(data.value[1])} 건\n입점사 ${format.count(data.value[2])} 곳`,
     },
     legend: { show: false },
     xAxis: {
       type: "value",
       name: "평균 결제액 (원)",
+      nameLocation: "middle",
+      nameGap: 44,
+      nameTextStyle: { fontSize: 18 },
       ...chartBase.valueAxis,
-      axisLabel: { ...chartBase.valueAxis.axisLabel, formatter: (value) => format.won(value) },
+      axisLabel: {
+        ...chartBase.valueAxis.axisLabel,
+        formatter: (value) => new Intl.NumberFormat("ko-KR").format(value),
+      },
     },
-    yAxis: { type: "value", name: "일평균 거래 건수", ...chartBase.valueAxis },
+    yAxis: {
+      type: "value",
+      name: "일평균 거래 건수 (건)",
+      ...chartBase.valueAxis,
+      nameGap: 24,
+      nameTextStyle: { align: "left", padding: [0, 0, 0, -12], fontSize: 18 },
+    },
     series: points.map((row, index) => ({
       name: row.name,
       type: "scatter",

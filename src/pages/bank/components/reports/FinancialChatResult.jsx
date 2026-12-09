@@ -1,4 +1,9 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
  * 기능: 금융 AI 답변의 요약, 분석 기간, 지표, 시각화와 상세 데이터를 대화 안에 표시합니다.
@@ -55,7 +60,7 @@ function AnalysisPeriods({ tools, asOf }) {
 
 function KpiValue({ value, unit }) {
   if (unit === "원" && numericValue(value) != null) return formatMetric(value, "won", true);
-  if (unit === "%" && numericValue(value) != null) return `${formatMetric(value)}%`;
+  if (unit === "%" && numericValue(value) != null) return `${formatMetric(value)} %`;
   return `${numericValue(value) == null ? value : formatMetric(value)}${unit ?? ""}`;
 }
 
@@ -385,7 +390,7 @@ export default function FinancialChatResult({
             </button>
           ) : (
             <button type="button" onClick={() => onPrepare(alternative)}>
-              성장 플랫폼 3곳의 결제 전망
+              성장 플랫폼 3 곳의 결제 전망
             </button>
           )}
         </section>

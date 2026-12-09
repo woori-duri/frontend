@@ -1,4 +1,9 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 문의함 전체 필터를 맨 앞에 두고 공통 사이드바 닫기 버튼을 표시합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
  * 기능: 은행 문의함의 필터별 결과를 페이지별로 조회하며 현재 페이지를 갱신합니다.
@@ -24,10 +29,10 @@ import { INQUIRY_STATUS, INQUIRY_TYPES } from "../../../../components/settlement
 const POLL = 10000;
 const API = "/api/settlements/inquiries/bank";
 const STATUS_FILTERS = [
+  ["ALL", "전체"],
   ["OPEN", "답변 대기"],
   ["ANSWERED", "답변 완료"],
   ["CLOSED", "종료"],
-  ["ALL", "전체"],
 ];
 const REQUESTERS = [
   ["", "전체"],
@@ -59,7 +64,7 @@ export default function InquiryInbox() {
           <span>
             <b>
               받은 문의 · 답변 대기{" "}
-              <span className={waiting ? "n" : ""}>{waiting.toLocaleString("ko-KR")}건</span>
+              <span className={waiting ? "n" : ""}>{waiting.toLocaleString("ko-KR")} 건</span>
             </b>
             <small>
               새 문의 {(counts.RECEIVED ?? 0).toLocaleString("ko-KR")} · 확인 중{" "}
@@ -122,7 +127,9 @@ function InboxDrawer({ onClose, onChanged }) {
             <small>입점자·플랫폼이 남긴 정산 문의</small>
             <h2>정산 문의함</h2>
           </div>
-          <button onClick={onClose}>×</button>
+          <button type="button" className="sidebar-close" onClick={onClose}>
+            닫기
+          </button>
         </div>
         <div className="drawer-body">
           <div className="inbox-filters">

@@ -1,4 +1,9 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
+/**
  * 담당자: 김수아
  * 날짜: 2026-12-03
  * 기능: 거래 확정 기준과 상속된 환불 처리 문구를 포함한 정책 입력값을 검증합니다.
@@ -28,7 +33,7 @@ export function summary(p, i, k) {
     case "recipients":
       return p.recipients.selected.join(", ");
     case "fee_policy":
-      return `${p.fee_policy.rate}% (허용 ${p.fee_policy.min}~${p.fee_policy.max}%)`;
+      return `${p.fee_policy.rate} % (허용 ${p.fee_policy.min}~${p.fee_policy.max} %)`;
     case "confirm_rule": {
       const label = `${confirmationEventLabel(p.confirm_rule, i)} 전문 수신`;
       return Number.isInteger(p.confirm_rule.days) ? `${label} + ${p.confirm_rule.days}일` : label;
@@ -66,8 +71,17 @@ export function summary(p, i, k) {
           : `확정 후 ${cycle.payout_days}${cycle.day_basis === "BUSINESS" ? "영업일" : "달력일"} 이내`;
       return [cadence, days].filter(Boolean).join(" · ");
     }
-    case "refund_policy":
-      return `전액 환불 검토 · ${p.refund_policy.deadline_business_days}${p.refund_policy.day_type === "CALENDAR_DAY" ? "달력일" : "영업일"}`;
+    case "refund_policy": {
+      // 최종관 2026-12-08: 승인된 기간별 공제율(예: 0·5·10%)이 있는데도 "전액 환불 검토"로만 보이던 요약을 실제 공제율로 보여 줍니다.
+      const refund = p.refund_policy;
+      const deadline = `환급 ${refund.deadline_business_days}${refund.day_type === "CALENDAR_DAY" ? "달력일" : "영업일"}`;
+      const rows = (refund.review_groups || [])
+        .flatMap((group) => group.rows || [])
+        .filter((row) => String(row.when || "").trim() && row.rate !== "" && row.rate != null);
+      return rows.length
+        ? `${rows.map((row) => `${row.when} ${row.rate}%`).join(", ")} · ${deadline}`
+        : `전액 환불 검토 · ${deadline}`;
+    }
     default:
       return p.custom_fields.map((x) => x.label).join(", ") || "없음";
   }
@@ -81,7 +95,7 @@ export function summary(p, i, k) {
 /**
  * 담당자: 최종관
  * 날짜: 2026-12-07
- * 기능: 필수 항목을 비워도 넘어가던 경우(정산 기준 시점·플랫폼 거래완료 기준 미선택, 지급 주기·일수 기준 미선택, 취소·환불 조건 0건, 플랫폼 템플릿의 공제율 빈칸)를 막도록 검사를 보강했습니다.
+ * 기능: 필수 항목을 비워도 넘어가던 경우(정산 기준 시점·플랫폼 거래완료 기준 미선택, 지급 주기·일수 기준 미선택, 취소·환불 조건 0 건, 플랫폼 템플릿의 공제율 빈칸)를 막도록 검사를 보강했습니다.
  */
 export function validate(p, { platform = false } = {}) {
   const f = p.fee_policy;
@@ -135,7 +149,7 @@ export function validate(p, { platform = false } = {}) {
       ),
     )
   )
-    return "취소 수수료 기준은 0~100% 또는 검토 필요(빈 값)로 입력하세요.";
+    return "취소 수수료 기준은 0~100 % 또는 검토 필요(빈 값)로 입력하세요.";
   if (
     p.custom_fields.some(
       (c) =>
@@ -164,7 +178,10 @@ function requiredMissing(p, platform) {
   const confirm = p.confirm_rule || {};
   if (confirm.trigger_source !== "PLATFORM" && confirm.trigger_source !== "PG")
     return "정산 기준 시점을 선택하세요(PG 결제 승인 또는 플랫폼 거래완료).";
-  if (confirm.trigger_source === "PLATFORM" && !String(confirm.event || confirm.platform_event_name || "").trim())
+  if (
+    confirm.trigger_source === "PLATFORM" &&
+    !String(confirm.event || confirm.platform_event_name || "").trim()
+  )
     return "플랫폼 거래완료 기준을 선택하세요.";
   const cycle = p.settlement_cycle || {};
   if (confirm.trigger_source === "PG" && !cycle.frequency) return "정산 주기를 선택하세요.";

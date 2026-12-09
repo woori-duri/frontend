@@ -1,3 +1,9 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 금융 AI 데이터 기준일과 기본 조회 기간을 구분된 날짜 영역으로 표시합니다. */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
 /**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
@@ -13,10 +19,10 @@ import FinancialChatResult from "./FinancialChatResult.jsx";
 
 const suggestedQuestions = [
   {
-    title: "성장 플랫폼 3곳의 결제 전망",
+    title: "성장 플랫폼 3 곳의 결제 전망",
     description: "직전 기간 대비 성장률로 대상을 고르고 30일 전망을 비교합니다.",
     icon: "trend",
-    text: "최근 30일간 직전 기간 대비 결제금액 증가율이 가장 높은 플랫폼 3곳을 찾아서 각각의 향후 30일간 결제금액을 예측하고 성장 추세를 비교해 줘.",
+    text: "최근 30일간 직전 기간 대비 결제금액 증가율이 가장 높은 플랫폼 3 곳을 찾아서 각각의 향후 30일간 결제금액을 예측하고 성장 추세를 비교해 줘.",
   },
   {
     title: "결제 취소가 잦은 플랫폼의 이상징후",
@@ -34,7 +40,7 @@ const suggestedQuestions = [
     title: "결제금액 상위 두 업종의 결제 특징",
     description: "결제 규모로 업종을 고른 뒤 대표 유형과 함께 나타나는 특징을 비교합니다.",
     icon: "network",
-    text: "최근 30일간 결제금액 상위 2개 업종을 찾아서 각 업종의 결제 패턴 군집과 연관규칙을 분석하고 결제 특성의 주요 차이점을 알려줘.",
+    text: "최근 30일간 결제금액 상위 2 개 업종을 찾아서 각 업종의 결제 패턴 군집과 연관규칙을 분석하고 결제 특성의 주요 차이점을 알려줘.",
   },
 ];
 /**
@@ -170,13 +176,22 @@ export default function FinancialChat({ ReportTable, dataAsOf, defaultStartDate,
       <header className="report-ai-header">
         <div>
           <h2 id="report-ai-title">우리두리 금융 AI</h2>
-          <p>
-            {shownAsOf && `데이터 기준일 ${shownAsOf} (KST)`}
-            {shownAsOf && defaultStartDate && defaultEndDate && " · "}
-            {defaultStartDate &&
-              defaultEndDate &&
-              `기본 조회 기간 ${defaultStartDate} ~ ${defaultEndDate}`}
-          </p>
+          <dl className="report-ai-dates">
+            {shownAsOf && (
+              <div>
+                <dt>데이터 기준일 (KST)</dt>
+                <dd>{shownAsOf}</dd>
+              </div>
+            )}
+            {defaultStartDate && defaultEndDate && (
+              <div>
+                <dt>기본 조회 기간</dt>
+                <dd>
+                  {defaultStartDate} ~ {defaultEndDate}
+                </dd>
+              </div>
+            )}
+          </dl>
         </div>
         {current && (
           <Button variant="secondary" onClick={startConversation}>

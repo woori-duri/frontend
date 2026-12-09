@@ -1,3 +1,8 @@
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
 import Status from "../../components/ui/Status.jsx";
 import Button from "../../components/ui/Button.jsx";
 import Panel from "../../components/ui/Panel.jsx";
@@ -28,7 +33,7 @@ function Merchants({ setDrawer }) {
                 </td>
                 <td>{x[1]}</td>
                 <td>{x[2]}</td>
-                <td>주 1회 · 수수료 10%</td>
+                <td data-quantity="true">주 1회 · 수수료 10 %</td>
                 <td>
                   <Status tone="green">정상</Status>
                 </td>

@@ -1,4 +1,14 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기본 본문과 UI 글씨를 16px 기준으로 통일합니다.
+ */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기존 화면 구성을 유지하며 명시된 글씨 크기를 2px 확대합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
  * 기능: 공개 체험 표의 기존 여백을 유지하며 금액 정렬은 공통 숫자 열 스타일로 적용합니다.
@@ -31,13 +41,13 @@
 .bank-console .login-trial b {
   display: block;
   color: #4c3a9e;
-  font-size: 14px;
+  font-size: 16px;
 }
 .bank-console .login-trial span {
   display: block;
   margin-top: 3px;
   color: #5b4bb0;
-  font-size: 12.5px;
+  font-size: 16px;
 }
 
 /* ── 도입 전 체험 본문 ── */
@@ -49,7 +59,7 @@
   --tx-muted: var(--text-muted);
   position: relative;
   color: #1b2430;
-  font-size: 13px;
+  font-size: 16px;
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
@@ -65,7 +75,7 @@
   border-radius: 999px;
   background: #f5f1ff;
   color: #5b3fd0;
-  font-size: 12.5px;
+  font-size: 16px;
   font-weight: 700;
 }
 .trialx-card {
@@ -77,13 +87,13 @@
 }
 .trialx-card h2 {
   margin: 0;
-  font-size: 15.5px;
+  font-size: 16px;
   font-weight: 800;
 }
 .trialx-card .sub {
   margin: 3px 0 0;
   color: var(--tx-muted);
-  font-size: 12.5px;
+  font-size: 16px;
 }
 .trialx-alert {
   margin: 10px 0;
@@ -91,7 +101,7 @@
   border-radius: 10px;
   background: #fff1f1;
   color: #c62828;
-  font-size: 13px;
+  font-size: 16px;
 }
 .trialx-steps {
   display: grid;
@@ -110,7 +120,7 @@
   border-radius: 12px;
   background: #fff;
   color: #4e5968;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 700;
 }
 .trialx-steps .n {
@@ -121,7 +131,7 @@
   border-radius: 50%;
   background: #eef1f5;
   color: var(--tx-muted);
-  font-size: 13px;
+  font-size: 16px;
 }
 .trialx-steps li.done {
   color: #138a55;
@@ -146,7 +156,7 @@
 }
 .trialx-label {
   margin: 14px 0 8px;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 800;
 }
 .trialx-label.row {
@@ -157,7 +167,7 @@
 .trialx-label small {
   color: var(--tx-muted);
   font-weight: 500;
-  font-size: 12px;
+  font-size: 16px;
 }
 .trialx-industries {
   display: grid;
@@ -182,14 +192,14 @@
   background: var(--tx-blue-soft);
 }
 .trialx-industries .ico {
-  font-size: 20px;
+  font-size: 22px;
 }
 .trialx-industries b {
-  font-size: 14.5px;
+  font-size: 16px;
 }
 .trialx-industries small {
   color: var(--tx-muted);
-  font-size: 12px;
+  font-size: 16px;
 }
 .trialx-industries .tick {
   position: absolute;
@@ -202,7 +212,7 @@
   border-radius: 50%;
   background: var(--tx-blue);
   color: #fff;
-  font-size: 12px;
+  font-size: 16px;
 }
 .trialx-rule-tabs {
   display: flex;
@@ -217,14 +227,14 @@
   background: #fff;
   color: #4e5968;
   font-weight: 700;
-  font-size: 13px;
+  font-size: 16px;
   cursor: pointer;
 }
 .trialx-rule-tabs button small {
   display: block;
   color: var(--tx-muted);
   font-weight: 500;
-  font-size: 11.5px;
+  font-size: 16px;
 }
 .trialx-rule-tabs button.on {
   border-color: var(--tx-blue);
@@ -242,7 +252,7 @@
   justify-content: space-between;
   gap: 10px;
   padding: 4px 0;
-  font-size: 12.5px;
+  font-size: 16px;
 }
 .trialx-rule dt {
   color: var(--tx-muted);
@@ -258,7 +268,7 @@
   border-radius: 999px;
   background: #e3f5ec;
   color: #138a55;
-  font-size: 11.5px;
+  font-size: 16px;
 }
 .trialx-radio {
   display: flex;
@@ -289,11 +299,11 @@
 }
 .trialx-radio b {
   display: block;
-  font-size: 13.5px;
+  font-size: 16px;
 }
 .trialx-radio small {
   color: var(--tx-muted);
-  font-size: 12.5px;
+  font-size: 16px;
 }
 .trialx-drop {
   display: block;
@@ -301,7 +311,7 @@
   border: 2px dashed #d5dce5;
   border-radius: 12px;
   color: var(--tx-muted);
-  font-size: 13px;
+  font-size: 16px;
   text-align: center;
   cursor: pointer;
 }
@@ -316,7 +326,7 @@
   display: inline-block;
   margin-top: 6px;
   color: var(--tx-blue);
-  font-size: 12.5px;
+  font-size: 16px;
 }
 .trialx-mapper {
   margin-top: 10px;
@@ -330,12 +340,12 @@
 }
 .trialx-mapper .head b {
   display: block;
-  font-size: 14px;
+  font-size: 16px;
 }
 .trialx-mapper .head small,
 .trialx-mapper label small {
   color: var(--tx-muted);
-  font-size: 12px;
+  font-size: 16px;
 }
 .trialx-mapper label {
   display: grid;
@@ -345,13 +355,13 @@
   margin-top: 5px;
 }
 .trialx-mapper label > span {
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 700;
 }
 .trialx-mapper label em {
   margin-left: 4px;
   color: #d93a3a;
-  font-size: 11px;
+  font-size: 16px;
   font-style: normal;
 }
 .trialx-mapper select {
@@ -361,7 +371,7 @@
   border-radius: 8px;
   background: #fff;
   font: inherit;
-  font-size: 13px;
+  font-size: 16px;
 }
 .trialx-mapper label small {
   grid-column: 2;
@@ -374,17 +384,17 @@
   border-radius: 10px;
   background: var(--tx-blue-soft);
   color: #1b2430;
-  font-size: 12.5px;
+  font-size: 16px;
 }
 .trialx-mapper .summary b {
   color: var(--tx-blue);
-  font-size: 13px;
+  font-size: 16px;
 }
 .trialx-period .slider {
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 13px;
+  font-size: 16px;
 }
 .trialx-period input[type="range"] {
   flex: 1;
@@ -410,7 +420,7 @@
   border-radius: 12px;
   background: var(--tx-blue);
   color: #fff;
-  font-size: 14.5px;
+  font-size: 16px;
   font-weight: 800;
   cursor: pointer;
 }
@@ -441,12 +451,12 @@
 }
 .trialx-card.kpi span {
   color: var(--tx-muted);
-  font-size: 13px;
+  font-size: 16px;
 }
 .trialx-card.kpi b {
   display: block;
   margin: 6px 0;
-  font-size: 26px;
+  font-size: 28px;
   letter-spacing: -0.5px;
 }
 .trialx-card.kpi.blue b {
@@ -457,7 +467,7 @@
 }
 .trialx-card.kpi small {
   color: var(--tx-muted);
-  font-size: 12px;
+  font-size: 16px;
 }
 .trialx-card-head {
   display: flex;
@@ -468,7 +478,7 @@
   display: flex;
   gap: 14px;
   white-space: nowrap;
-  font-size: 13px;
+  font-size: 16px;
   color: #4e5968;
 }
 .trialx-card-head .legend span::before {
@@ -497,7 +507,7 @@
 }
 .trialx-chart .axis {
   fill: #8b95a1;
-  font-size: 12px;
+  font-size: 16px;
 }
 .trialx-chart .axis.red {
   fill: #d93a3a;
@@ -513,11 +523,11 @@
 }
 .trialx-chart .weekend-label {
   fill: #a3acb7;
-  font-size: 12px;
+  font-size: 16px;
 }
 .trialx-chart .shift-label {
   fill: #c76a00;
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 800;
 }
 .trialx-chart .end {
@@ -526,7 +536,7 @@
 }
 .trialx-chart .end-label {
   fill: #8b95a1;
-  font-size: 11.5px;
+  font-size: 16px;
 }
 .trialx-tip {
   position: absolute;
@@ -538,7 +548,7 @@
   border-radius: 10px;
   background: #1b2430;
   color: #fff;
-  font-size: 12px;
+  font-size: 16px;
   white-space: nowrap;
   transform: translateX(-50%);
   pointer-events: none;
@@ -581,7 +591,7 @@
   border: 2px solid #cfe0f0;
   border-radius: 50%;
   background: var(--tx-blue-soft);
-  font-size: 18px;
+  font-size: 20px;
   font-style: normal;
 }
 .trialx-flow li.bank i {
@@ -589,16 +599,16 @@
   background: var(--tx-blue);
 }
 .trialx-flow b {
-  font-size: 13.5px;
+  font-size: 16px;
 }
 .trialx-flow small {
   color: var(--tx-muted);
-  font-size: 12px;
+  font-size: 16px;
 }
 .trialx-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13.5px;
+  font-size: 16px;
 }
 .trialx-table th {
   padding: 8px 12px;
@@ -621,7 +631,7 @@
 .trialx-table .pill {
   padding: 3px 9px;
   border-radius: 6px;
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -653,13 +663,13 @@
 }
 .trialx-cta b {
   display: block;
-  font-size: 16.5px;
+  font-size: 16px;
 }
 .trialx-cta span {
   display: block;
   margin-top: 4px;
   opacity: 0.9;
-  font-size: 13.5px;
+  font-size: 16px;
 }
 .trialx-cta button {
   flex: none;
@@ -668,7 +678,7 @@
   border-radius: 12px;
   background: #fff;
   color: #0067ac;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 800;
   cursor: pointer;
 }
@@ -683,7 +693,7 @@
   color: #1b2430;
   word-break: keep-all;
   font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.6;
   letter-spacing: -0.025em;
 }
@@ -722,12 +732,12 @@
 }
 .trialx-modal .head h2 {
   margin: 2px 0 0;
-  font-size: 20px;
+  font-size: 22px;
 }
 .trialx-modal .x {
   border: 0;
   background: none;
-  font-size: 24px;
+  font-size: 26px;
   cursor: pointer;
 }
 .trialx-modal .picked {
@@ -737,7 +747,7 @@
   padding: 12px 14px;
   border-radius: 12px;
   background: #f6f8fb;
-  font-size: 13px;
+  font-size: 16px;
 }
 .trialx-modal .picked div {
   display: flex;
@@ -755,7 +765,7 @@
 .trialx-modal label > span {
   display: block;
   margin-bottom: 5px;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 700;
 }
 .trialx-modal label small {
@@ -773,7 +783,7 @@
   border: 1px solid #d5dce5;
   border-radius: 10px;
   font: inherit;
-  font-size: 14px;
+  font-size: 16px;
 }
 .trialx-modal textarea {
   min-height: 90px;
@@ -787,7 +797,7 @@
   cursor: pointer;
   margin: 14px 0 4px;
   color: #4e5968;
-  font-size: 12.5px;
+  font-size: 16px;
 }
 .trialx-modal label.agree input[type="checkbox"] {
   flex: none;
@@ -844,16 +854,16 @@
 }
 .trialx-hero-kpis span {
   color: #cfe4f6;
-  font-size: 12.5px;
+  font-size: 16px;
 }
 .trialx-hero-kpis b {
   display: block;
   margin: 2px 0 0;
-  font-size: 21px;
+  font-size: 23px;
 }
 .trialx-hero-kpis small {
   color: #d9eaf8;
-  font-size: 12px;
+  font-size: 16px;
 }
 .trialx-hero-kpis .main {
   background: #fff;
@@ -865,7 +875,7 @@
 }
 .trialx-hero-kpis .main b {
   color: var(--tx-blue);
-  font-size: 24px;
+  font-size: 26px;
 }
 .trialx-fee-kpis {
   display: flex;
@@ -874,15 +884,15 @@
 }
 .trialx-fee-kpis span {
   color: var(--tx-muted);
-  font-size: 12.5px;
+  font-size: 16px;
 }
 .trialx-fee-kpis b {
   display: block;
-  font-size: 17px;
+  font-size: 16px;
 }
 .trialx-fee-kpis b.purple {
   color: var(--tx-purple);
-  font-size: 20px;
+  font-size: 22px;
 }
 .trialx-card-head .legend .cum::before {
   height: 2px;
@@ -891,7 +901,7 @@
 }
 .trialx-chart .fee-label {
   fill: #5b3fd6;
-  font-size: 11px;
+  font-size: 16px;
   font-weight: 700;
 }
 .trialx-chart .cum-line {
@@ -909,7 +919,7 @@
 .trialx-note {
   margin: 6px 0 0;
   color: #8b95a1;
-  font-size: 12px;
+  font-size: 16px;
 }
 .trialx-row2.wide-left {
   grid-template-columns: 1.25fr 1fr;
@@ -923,7 +933,7 @@
 .trialx-roles > div {
   padding: 10px 14px;
   border-radius: 12px;
-  font-size: 12.5px;
+  font-size: 16px;
 }
 .trialx-roles .platform {
   border: 1px solid var(--tx-line);
@@ -935,7 +945,7 @@
 }
 .trialx-roles h3 {
   margin: 0 0 4px;
-  font-size: 13.5px;
+  font-size: 16px;
 }
 .trialx-roles .bank h3 {
   color: var(--tx-blue);
@@ -958,17 +968,17 @@
 }
 .trialx-screens b {
   display: block;
-  font-size: 12.5px;
+  font-size: 16px;
 }
 .trialx-screens span {
   color: var(--tx-muted);
-  font-size: 11.5px;
+  font-size: 16px;
   line-height: 1.45;
 }
 .trialx-held {
   margin-top: 8px;
   color: var(--tx-blue);
-  font-size: 23px;
+  font-size: 25px;
   font-weight: 800;
 }
 .trialx-spark {
@@ -988,7 +998,7 @@
 .trialx-held-text {
   margin: 8px 0 0;
   color: #334155;
-  font-size: 12.5px;
+  font-size: 16px;
   line-height: 1.6;
 }
 .trialx-fold {
@@ -1011,14 +1021,14 @@
   content: "펼치기 ⌄";
   margin-left: auto;
   color: #4e5968;
-  font-size: 13px;
+  font-size: 16px;
 }
 .trialx-fold[open] > summary::after {
   content: "접기 ⌃";
 }
 .trialx-fold > summary small {
   color: var(--tx-muted);
-  font-size: 12.5px;
+  font-size: 16px;
 }
 .trialx-fold-body {
   display: grid;

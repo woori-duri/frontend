@@ -1,5 +1,10 @@
 /**
  * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
+/**
+ * 담당자: 김다윤
  * 날짜: 2026-12-06
  * 기능: 기존 화면의 API 요청에 공통 서버 주소와 인증 쿠키 전달 설정을 적용합니다.
  */
@@ -140,7 +145,7 @@ export default function InquiryDesk({
 
         <Card
           title="내 문의"
-          sub={list.data ? `${list.data.total.toLocaleString("ko-KR")}건 · 최근 순` : ""}
+          sub={list.data ? `${list.data.total.toLocaleString("ko-KR")} 건 · 최근 순` : ""}
           action={
             <LiveBadge refreshedAt={list.refreshedAt} error={list.error} seconds={POLL / 1000} />
           }

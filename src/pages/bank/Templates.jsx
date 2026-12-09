@@ -1,4 +1,9 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
  * 기능: 업종 템플릿 목록에서 승인 검토와 반려 항목을 구분합니다.
@@ -146,16 +151,16 @@ export default function Page(state) {
           items={[
             [
               "운영 중인 업종",
-              `${new Set(templates.filter((t) => t.status === "APPROVED").map((t) => t.industry_id)).size}개`,
+              `${new Set(templates.filter((t) => t.status === "APPROVED").map((t) => t.industry_id)).size} 개`,
             ],
-            ["승인 검토 대기", `${templates.filter((t) => t.status === "IN_REVIEW").length}건`],
-            ["등록 템플릿", `${templates.length}개`],
+            ["승인 검토 대기", `${templates.filter((t) => t.status === "IN_REVIEW").length} 건`],
+            ["등록 템플릿", `${templates.length} 개`],
           ]}
         />
         <section className="industry-catalog">
           <div className="between">
             <h2>템플릿 목록</h2>
-            <span className="count">총 {rows.length}건</span>
+            <span className="count">총 {rows.length} 건</span>
           </div>
           <Tabs
             items={["all", "IN_REVIEW", "APPROVED", "REJECTED"].map((s) => [
@@ -189,7 +194,7 @@ export default function Page(state) {
                     <IndustryIcon code={code} />
                     <div>
                       <h3>{templateIndustry(versions[0])?.industry_name || "업종 미확인"}</h3>
-                      <small>템플릿 {versions.length}개 버전</small>
+                      <small>템플릿 {versions.length} 개 버전</small>
                     </div>
                   </div>
                   <div className="industry-versions">

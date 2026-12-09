@@ -1,4 +1,9 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 계좌를 클릭했을 때만 거래 원장을 우측 사이드바로 표시합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
  * 기능: 계좌 목록에서 기존 동결 상태를 확인 필요 색으로 표시합니다.
@@ -23,6 +28,7 @@
  * 날짜: 2026-12-06
  * 기능: 기존 화면의 API 요청에 공통 서버 주소와 인증 쿠키 전달 설정을 적용합니다.
  */
+import FundsLedgerDrawer from "./components/funds/FundsLedgerDrawer.jsx";
 import { apiFetch } from "@/utils/api.js";
 /**
  * 담당자: 최종관
@@ -70,40 +76,35 @@ function entryLabel(entry) {
 
 /**
  * 담당자: 최종관
- * 날짜: 2026-12-06
- * 기능: 계좌 종류별 잔액 합계와 환불 완료 합계로 PG 누적 입금·보관 중 재원·지급 완료·환불 완료 카드 4개를 만듭니다.
+ * 날짜: 2026-12-08
+ * 기능: 계좌 종류별 잔액 합계와 환불 완료 합계로 PG 누적 입금·보관 중 재원·지급 완료·환불 완료 카드 4개를 만들고, 입금이 없을 때 PG 누적 입금이 -0원으로 보이지 않게 합니다.
  */
 function fundCards(summary, refunds) {
   const row = (key) => summary.find((r) => r.owner_type === key);
   const sum = (key) => Number(row(key)?.balance ?? 0);
-  const count = (key) => Number(row(key)?.accounts ?? 0);
   const fundHeld = Number(row("FUND")?.held_balance ?? 0);
   return [
     {
       // 외부 결제망은 PG 입금 때만 줄어드는 상대계정이라, 부호를 뒤집으면 PG에서 받은 누적 입금액이다.
-      title: "PG 누적 입금",
-      note: "PG에서 은행으로 들어온 전체 금액",
-      amount: -sum("EXTERNAL_CLEARING"),
-      details: [`외부 결제망 ${count("EXTERNAL_CLEARING")}개 계정 기준`],
+      title: "PG 누적 입금액",
+      // 잔액이 0이면 부호를 뒤집은 값이 -0이 되어 "-0원"으로 보이므로 0으로 바꾼다.
+      amount: -sum("EXTERNAL_CLEARING") || 0,
+      details: [],
     },
     {
-      title: "재원 계좌 (보관 중)",
-      note: `${count("FUND")}개 계좌 합계 · 아직 지급 전인 돈`,
+      title: "재원 계좌 보관 잔액",
       amount: sum("FUND"),
       details: [`보류액 ${won(fundHeld)}`, `가용 ${won(sum("FUND") - fundHeld)}`],
     },
     {
-      title: "지급 완료",
-      note: "플랫폼·입점사 계좌로 송금된 금액",
+      title: "플랫폼·입점사 지급 완료액",
       amount: sum("PLATFORM") + sum("MERCHANT"),
       details: [`플랫폼 ${won(sum("PLATFORM"))}`, `입점사 ${won(sum("MERCHANT"))}`],
     },
     {
       // 지금 환불은 대부분 PG가 은행에 보내기 전에 빼고 고객에게 직접 돌려준 건이라 은행 돈이 움직이지 않는다.
-      title: "환불 완료",
-      note: refunds
-        ? `${refunds.count.toLocaleString("ko-KR")}건 · 고객 환불과 은행 반환 합계`
-        : "환불 합계를 불러오지 못했습니다",
+      title: "고객 환불 완료액",
+      error: refunds ? null : "환불 합계를 불러오지 못했습니다",
       amount: refunds ? Number(refunds.amount) : 0,
       details: [`은행 반환 ${won(sum("PG_RETURN"))}`],
     },
@@ -181,13 +182,6 @@ function Funds() {
 
   return (
     <div className="bank-funds">
-      <div className="notice blue">
-        <b>모의 계정계</b>
-        <span>
-          실제 은행 연결 없이 PG 입금과 지급 송금을 계좌 원장에 기록합니다. 같은 지급 ID는 한 번만
-          송금되어 중복 이동을 막습니다.
-        </span>
-      </div>
       {error && (
         <p className="notice orange">
           <b>확인 필요</b>
@@ -198,7 +192,7 @@ function Funds() {
         {fundCards(accounts.summary, refunds).map((card) => (
           <div className="account-card" key={card.title}>
             <span>{card.title}</span>
-            <small>{card.note}</small>
+            {card.error && <small>{card.error}</small>}
             <b>{won(card.amount)}</b>
             <div>
               {card.details.map((detail) => (
@@ -209,182 +203,199 @@ function Funds() {
         ))}
       </div>
 
-      <Panel
-        className="funds-section"
-        title="계좌 목록"
-        action={
-          <div className="funds-list-tools">
-            <select
-              aria-label="계좌 종류"
-              disabled={loading}
-              value={type}
-              onChange={(e) => {
-                setType(e.target.value);
-                setPage(0);
-                setSelected(null);
-              }}
-            >
-              <option value="all">종류 전체</option>
-              {Object.entries(TYPES).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-            <PageSizeSelect
-              value={pageSize}
-              disabled={loading}
-              onChange={(size) => {
-                setPage(0);
-                setPageSize(size);
-              }}
-            />
-          </div>
-        }
-      >
-        <div className="table-wrap operations-table">
-          <table>
-            <thead>
-              <tr>
-                <th>예금주 / 계좌</th>
-                <th>종류</th>
-                <th className="num">잔액</th>
-                <th className="num">보류액</th>
-                <th className="num">가용액</th>
-                <th>상태</th>
-                <th>최근 변경</th>
-              </tr>
-            </thead>
-            <tbody>
-              {accountRows.map((a) => (
-                <tr
-                  key={a.account_id}
-                  data-work-attention={a.status === "FROZEN" ? "warning" : undefined}
-                  className={`table-row-action${selected?.account_id === a.account_id ? " funds-account-selected" : ""}`}
-                  onClick={() => {
-                    if (selected === a) return;
-                    setSelected(a);
-                  }}
-                >
-                  <td>
-                    <b>{a.holder_name}</b>
-                    <small>
-                      계좌 ID {a.account_id} · {a.account_number}
-                    </small>
-                  </td>
-                  <td>{TYPES[a.owner_type] ?? a.owner_type}</td>
-                  <td className="num">
-                    <b>{won(a.balance)}</b>
-                  </td>
-                  <td className="num">{won(a.held_balance)}</td>
-                  <td className="num">{won(Number(a.balance) - Number(a.held_balance))}</td>
-                  <td>
-                    <Status
-                      tone={
-                        a.status === "FROZEN"
-                          ? "orange"
-                          : a.status === "CLOSED"
-                            ? "neutral"
-                            : undefined
-                      }
-                    >
-                      {ACCOUNT_STATUS[a.status] ?? a.status}
-                    </Status>
-                  </td>
-                  <td>{time(a.updated_at)}</td>
-                </tr>
-              ))}
-              {!accountRows.length && (
-                <tr>
-                  <td colSpan={7} className="muted">
-                    {loading ? "불러오는 중…" : "계좌가 없습니다."}
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-        <Pagination
-          total={accounts.total}
-          page={page}
-          pageSize={pageSize}
-          itemCount={accountRows.length}
-          onChange={setPage}
-          disabled={loading}
-        />
-      </Panel>
-
-      <Panel
-        className="funds-section"
-        title={selected ? `거래 원장 · ${selected.holder_name}` : "거래 원장"}
-        action={
-          selected && (
-            <PageSizeSelect
-              value={ledger.pageSize}
-              onChange={ledger.setPageSize}
-              disabled={ledger.loading}
-            />
-          )
-        }
-      >
-        {!selected ? (
-          <p className="muted">위 계좌 목록에서 계좌를 선택하면 입금·출금 원장이 나옵니다.</p>
-        ) : (
-          <>
-            {ledger.error && (
-              <p className="notice orange" role="alert">
-                {ledger.error}
-              </p>
-            )}
-            <div className="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>시각</th>
-                    <th>거래 내용</th>
-                    <th className="num">입금</th>
-                    <th className="num">출금</th>
-                    <th className="num">거래 후 잔액</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {ledger.items.map((entry) => {
-                    const label = entryLabel(entry);
-                    const credit = entry.entry_side === "CREDIT";
-                    return (
-                      <tr key={entry.entry_id}>
-                        <td>{time(entry.occurred_at)}</td>
-                        <td>
-                          <b>{label.title}</b>
-                          <small>{label.ref}</small>
-                        </td>
-                        <td className="num positive">{credit ? won(entry.amount) : "—"}</td>
-                        <td className="num">{credit ? "—" : won(entry.amount)}</td>
-                        <td className="num">
-                          <b>{won(entry.balance_after)}</b>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                  {!ledger.items.length && (
-                    <tr>
-                      <td colSpan={5} className="muted">
-                        {ledger.loading ? "불러오는 중…" : "거래 기록이 없습니다."}
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
+      <div className="funds-workspace">
+        <Panel
+          className="funds-section funds-accounts"
+          title="계좌 목록"
+          action={
+            <div className="funds-list-tools">
+              <select
+                aria-label="계좌 종류"
+                disabled={loading}
+                value={type}
+                onChange={(e) => {
+                  setType(e.target.value);
+                  setPage(0);
+                  setSelected(null);
+                }}
+              >
+                <option value="all">종류 전체</option>
+                {Object.entries(TYPES).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+              <PageSizeSelect
+                value={pageSize}
+                disabled={loading}
+                onChange={(size) => {
+                  setPage(0);
+                  setPageSize(size);
+                }}
+              />
             </div>
-            <Pagination
-              {...ledger}
-              onChange={ledger.setPage}
-              itemCount={ledger.items.length}
-              disabled={ledger.loading}
-            />
-          </>
+          }
+        >
+          <div className="table-wrap operations-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>예금주 / 계좌</th>
+                  <th>종류</th>
+                  <th className="num">잔액</th>
+                  <th className="num">보류액</th>
+                  <th className="num">가용액</th>
+                  <th>상태</th>
+                  <th>최근 변경</th>
+                </tr>
+              </thead>
+              <tbody>
+                {accountRows.map((a) => (
+                  <tr
+                    key={a.account_id}
+                    data-work-attention={a.status === "FROZEN" ? "warning" : undefined}
+                    className={`table-row-action${selected?.account_id === a.account_id ? " funds-account-selected" : ""}`}
+                    tabIndex={0}
+                    role="button"
+                    aria-label={`${a.holder_name} 거래 원장 보기`}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        setSelected(a);
+                      }
+                    }}
+                    onClick={() => {
+                      if (selected === a) return;
+                      setSelected(a);
+                    }}
+                  >
+                    <td>
+                      <b>{a.holder_name}</b>
+                      <small>
+                        계좌 ID {a.account_id} · {a.account_number}
+                      </small>
+                    </td>
+                    <td>{TYPES[a.owner_type] ?? a.owner_type}</td>
+                    <td className="num" data-quantity="true">
+                      <b>{won(a.balance)}</b>
+                    </td>
+                    <td className="num" data-quantity="true">
+                      {won(a.held_balance)}
+                    </td>
+                    <td className="num" data-quantity="true">
+                      {won(Number(a.balance) - Number(a.held_balance))}
+                    </td>
+                    <td>
+                      <Status
+                        tone={
+                          a.status === "FROZEN"
+                            ? "orange"
+                            : a.status === "CLOSED"
+                              ? "neutral"
+                              : undefined
+                        }
+                      >
+                        {ACCOUNT_STATUS[a.status] ?? a.status}
+                      </Status>
+                    </td>
+                    <td>{time(a.updated_at)}</td>
+                  </tr>
+                ))}
+                {!accountRows.length && (
+                  <tr>
+                    <td colSpan={7} className="muted">
+                      {loading ? "불러오는 중…" : "계좌가 없습니다."}
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+          <Pagination
+            total={accounts.total}
+            page={page}
+            pageSize={pageSize}
+            itemCount={accountRows.length}
+            onChange={setPage}
+            disabled={loading}
+          />
+        </Panel>
+
+        {selected && (
+          <FundsLedgerDrawer
+            title={`거래 원장 · ${selected.holder_name}`}
+            onClose={() => setSelected(null)}
+          >
+            <Panel className="funds-section funds-ledger">
+              <div className="funds-ledger-table-tools">
+                <PageSizeSelect
+                  value={ledger.pageSize}
+                  onChange={ledger.setPageSize}
+                  disabled={ledger.loading}
+                />
+              </div>
+              <>
+                {ledger.error && (
+                  <p className="notice orange" role="alert">
+                    {ledger.error}
+                  </p>
+                )}
+                <div className="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>시각</th>
+                        <th>거래 내용</th>
+                        <th className="num">입금</th>
+                        <th className="num">출금</th>
+                        <th className="num">거래 후 잔액</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {ledger.items.map((entry) => {
+                        const label = entryLabel(entry);
+                        const credit = entry.entry_side === "CREDIT";
+                        return (
+                          <tr key={entry.entry_id}>
+                            <td>{time(entry.occurred_at)}</td>
+                            <td>
+                              <b>{label.title}</b>
+                              <small>{label.ref}</small>
+                            </td>
+                            <td className="num positive" data-quantity="true">
+                              {credit ? won(entry.amount) : "—"}
+                            </td>
+                            <td className="num" data-quantity="true">
+                              {credit ? "—" : won(entry.amount)}
+                            </td>
+                            <td className="num" data-quantity="true">
+                              <b>{won(entry.balance_after)}</b>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                      {!ledger.items.length && (
+                        <tr>
+                          <td colSpan={5} className="muted">
+                            {ledger.loading ? "불러오는 중…" : "거래 기록이 없습니다."}
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+                <Pagination
+                  {...ledger}
+                  onChange={ledger.setPage}
+                  itemCount={ledger.items.length}
+                  disabled={ledger.loading}
+                />
+              </>
+            </Panel>
+          </FundsLedgerDrawer>
         )}
-      </Panel>
+      </div>
     </div>
   );
 }

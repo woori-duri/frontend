@@ -1,3 +1,13 @@
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기본 본문과 UI 글씨를 16px 기준으로 통일합니다.
+ */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기존 화면 구성을 유지하며 명시된 글씨 크기를 2px 확대합니다.
+ */
 .drawer-scrim,
 .modal-scrim,
 .scrim {
@@ -38,28 +48,28 @@
 }
 .drawer-head small {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 16px;
 }
 .drawer-head h2 {
   margin: 4px 0 0;
-  font-size: 17px;
+  font-size: 16px;
 }
 .drawer-head button {
   border: 0;
   background: none;
   color: var(--muted);
-  font-size: 25px;
+  font-size: 27px;
 }
 .drawer-body {
   padding: 20px 22px 40px;
 }
 .drawer-body > h4 {
   margin: 24px 0 10px;
-  font-size: 11px;
+  font-size: 16px;
 }
 .drawer-body > p {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 16px;
   line-height: 1.7;
 }
 .drawer-amount {
@@ -72,10 +82,10 @@
 }
 .drawer-amount span {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 16px;
 }
 .drawer-amount b {
-  font: 700 22px "Inter:Bold";
+  font: 700 24px "Inter:Bold";
 }
 .drawer-amount .status {
   grid-column: 1 / -1;
@@ -92,7 +102,7 @@
   margin: 0;
   padding: 10px 12px;
   border-bottom: 1px solid #edf1f5;
-  font-size: 9px;
+  font-size: 16px;
 }
 .detail-list p:last-child {
   border: 0;
@@ -132,11 +142,11 @@
 }
 .modal h2 {
   margin-bottom: 8px;
-  font-size: 18px;
+  font-size: 20px;
 }
 .modal > p {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 16px;
   line-height: 1.6;
 }
 .modal label {
@@ -158,7 +168,7 @@
   background: #163354;
   color: white;
   box-shadow: 0 12px 35px rgba(10, 36, 64, 0.25);
-  font-size: 10px;
+  font-size: 16px;
   animation: toastin 0.2s;
 }
 @keyframes toastin {

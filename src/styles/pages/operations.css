@@ -1,4 +1,29 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 정산 내역과 로그 카드의 높이를 맞추고 로그 내용은 스크롤 중에도 고정 표시합니다.
+ */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기본 본문과 UI 글씨를 16px 기준으로 통일합니다.
+ */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 정산일과 실행 버튼의 세로 중앙을 맞추고 완료 아이콘·상태 배경을 진한 초록색으로 표시합니다.
+ */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기존 화면 구성을 유지하며 명시된 글씨 크기를 2px 확대합니다.
+ */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 테스트 영역에 블러시 분홍색 박스·버튼을 적용하고 단계별 내용을 중앙 정렬합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
  * 기능: 핵심 시연 헤더, 정산 단계별 상태와 실시간 로그 요약을 표시합니다.
@@ -46,15 +71,15 @@
 }
 .round-total span {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 16px;
 }
 .round-total b {
   margin: 3px 0 6px;
-  font: 700 20px "Inter:Bold";
+  font: 700 22px "Inter:Bold";
 }
 .eyebrow {
   color: var(--blue);
-  font-size: 9px;
+  font-size: 16px;
   font-weight: 700;
 }
 .issue-banner {
@@ -81,12 +106,12 @@
   margin: 0;
 }
 .issue-banner b {
-  font-size: 10px;
+  font-size: 16px;
 }
 .issue-banner p {
   margin-top: 3px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 16px;
 }
 .amount-equation {
   display: flex;
@@ -105,11 +130,11 @@
 }
 .amount-equation span {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 16px;
 }
 .amount-equation b {
   margin-top: 4px;
-  font-size: 13px;
+  font-size: 16px;
 }
 .amount-equation i {
   color: #8da0b2;
@@ -117,7 +142,7 @@
 }
 .amount-equation em {
   color: var(--green);
-  font-size: 8px;
+  font-size: 16px;
   font-style: normal;
   font-weight: 700;
   white-space: nowrap;
@@ -148,14 +173,14 @@
   display: block;
 }
 .payment-cards b {
-  font-size: 10px;
+  font-size: 16px;
 }
 .payment-cards small {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 16px;
 }
 .payment-cards strong {
-  font: 700 13px "Inter:Bold";
+  font: 700 16px "Inter:Bold";
 }
 .payment-cards p {
   grid-column: 1 / -1;
@@ -163,7 +188,7 @@
   padding-top: 8px;
   border-top: 1px solid #edf1f5;
   color: var(--orange);
-  font-size: 8px;
+  font-size: 16px;
 }
 .recipient-icon {
   width: 28px;
@@ -173,7 +198,7 @@
   border-radius: 50%;
   background: #eaf3ff;
   color: var(--blue);
-  font-size: 10px;
+  font-size: 16px;
   font-weight: 700;
 }
 
@@ -183,7 +208,7 @@
   gap: 8px;
   align-items: center;
   margin-bottom: 12px;
-  font-size: 10px;
+  font-size: 16px;
 }
 .daily-start input {
   height: 32px;
@@ -214,22 +239,22 @@
   display: block;
 }
 .daily-step b {
-  font-size: 11px;
+  font-size: 16px;
 }
 .daily-step small {
   margin-top: 3px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 16px;
 }
 .daily-step p {
   margin: 8px 0 0;
-  font-size: 9px;
+  font-size: 16px;
   color: var(--navy);
 }
 .daily-step-done {
   align-self: flex-start;
   color: var(--green);
-  font-size: 10px;
+  font-size: 16px;
   font-weight: 700;
 }
 .daily-steps + .notice,
@@ -239,7 +264,7 @@
 .operations-date {
   flex: 0 0 auto;
   margin-right: 4px;
-  font-size: 11px;
+  font-size: 16px;
   white-space: nowrap;
 }
 .operations-more {
@@ -267,11 +292,11 @@
 }
 .issue-type small {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 16px;
 }
 .issue-type b {
   margin-top: 4px;
-  font-size: 14px;
+  font-size: 16px;
 }
 .issue-type.ok b {
   color: var(--green);
@@ -292,7 +317,7 @@
   align-items: baseline;
   gap: 8px;
   margin: 4px 0 8px;
-  font-size: 12px;
+  font-size: 16px;
 }
 /* 담당자: 최종관 / 날짜: 2026-12-05 / 기능: 날짜별 정산 현황을 눌러서 펼치고 접는 줄 */
 .operations-toggle {
@@ -372,7 +397,7 @@ tr.operations-group-start td {
   align-items: center;
   margin-right: 4px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 16px;
 }
 .activity-live i {
   width: 8px;
@@ -416,24 +441,24 @@ tr.operations-group-start td {
 }
 .activity-totals span {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 16px;
 }
 .activity-totals b {
   margin-top: 3px;
   color: var(--navy);
-  font-size: 15px;
+  font-size: 16px;
 }
 .activity-totals small {
   margin-top: 2px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 16px;
 }
 .activity-group {
   padding: 2px 0;
   border-radius: 10px;
   background: #f1f5f9;
   color: #475569;
-  font-size: 10px;
+  font-size: 16px;
   font-weight: 700;
   text-align: center;
 }
@@ -491,7 +516,7 @@ tr.operations-group-start td {
   border-radius: 999px;
   background: white;
   color: #475569;
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -510,7 +535,7 @@ tr.operations-group-start td {
   border-radius: 999px;
   background: #f1f5f9;
   color: #64748b;
-  font-size: 10px;
+  font-size: 16px;
   text-align: center;
 }
 .activity-tab.active .activity-tab-count {
@@ -534,7 +559,7 @@ tr.operations-group-start td {
   align-items: center;
   padding: 7px 12px;
   border-bottom: 1px solid #f1f5f9;
-  font-size: 11px;
+  font-size: 16px;
 }
 .activity-log li:last-child {
   border-bottom: 0;
@@ -592,15 +617,15 @@ tr.operations-group-start td {
 }
 .demo-bar small {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 16px;
 }
 .demo-bar b {
-  font-size: 15px;
+  font-size: 16px;
   color: var(--navy);
 }
 .demo-day-state {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 16px;
   font-weight: 700;
 }
 .demo-day-state.active {
@@ -613,14 +638,14 @@ tr.operations-group-start td {
   display: block;
   margin-top: 6px;
   color: #475569;
-  font-size: 9px;
+  font-size: 16px;
   font-style: normal;
   line-height: 1.5;
 }
 .daily-step-state {
   align-self: flex-start;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 16px;
   font-weight: 700;
 }
 .daily-step-state.done {
@@ -686,7 +711,7 @@ tr.operations-group-start td {
 /* 담당자: 최종관 / 날짜: 2026-12-07 / 기능: 정산 모의 시연의 거래분 표시와, 실시간 처리 로그·문제 유형별 현황 제목 옆의 조회 날짜 선택 칸 모양 */
 .demo-trade-day {
   color: #5b3bd6;
-  font-size: 10px;
+  font-size: 16px;
   font-style: normal;
   font-weight: 700;
 }
@@ -703,7 +728,7 @@ tr.operations-group-start td {
   display: inline;
   margin: 0;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 16px;
   font-weight: 700;
 }
 .day-picker select {
@@ -715,7 +740,7 @@ tr.operations-group-start td {
   border-radius: 6px;
   background-color: white;
   color: var(--navy);
-  font-size: 11px;
+  font-size: 16px;
   cursor: pointer;
 }
 .day-picker select:disabled {
@@ -729,7 +754,7 @@ tr.operations-group-start td {
   display: grid;
   min-width: 0;
   gap: var(--space-6);
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.55;
 }
 .bank-console .settlement-operations .panel {
@@ -741,14 +766,14 @@ tr.operations-group-start td {
 }
 .bank-console .settlement-operations .panel-title h3,
 .operations-toggle .operations-date {
-  font-size: 19px;
+  font-size: 21px;
   font-weight: 700;
   color: var(--text);
 }
 .bank-console .settlement-operations .panel.demo-panel {
   padding: 0 0 var(--space-5);
-  background: var(--surface);
-  border-color: var(--border);
+  background: #fcf6f7;
+  border-color: #e5cbd1;
 }
 .bank-console .settlement-operations .demo-panel .panel-title {
   padding: var(--space-4) var(--space-5);
@@ -765,33 +790,40 @@ tr.operations-group-start td {
   color: var(--text-muted);
 }
 .settlement-operations .demo-bar {
-  padding: 0 0 var(--space-5);
-  border: 0;
-  border-bottom: 1px solid var(--border);
-  border-radius: 0;
+  min-height: 84px;
+  box-sizing: border-box;
+  align-items: center;
+  padding: 16px 20px;
+  border: 1px solid #e7ccd4;
+  border-radius: 10px;
+  background: #f3e4e9;
 }
 .settlement-operations .demo-bar > div {
   align-items: center;
 }
+.settlement-operations .demo-bar > div > :is(small, b, em, span) {
+  margin-block: 0;
+  line-height: 1.4;
+}
 .settlement-operations .demo-bar b {
-  font-size: 20px;
+  font-size: 22px;
   color: var(--text);
 }
 .settlement-operations .demo-bar small,
 .settlement-operations .demo-trade-day,
 .settlement-operations .demo-day-state,
 .settlement-operations .daily-step-state {
-  font-size: 13px;
+  font-size: 16px;
 }
 .bank-console .settlement-operations .demo-panel .button-primary:not(:disabled) {
   min-height: 42px;
-  background: var(--primary);
-  border-color: var(--primary);
-  color: white;
+  background: #dfb8c1;
+  border-color: #c99eaa;
+  color: #4b3039;
   box-shadow: none;
 }
 .bank-console .settlement-operations .demo-panel .button-primary:hover:not(:disabled) {
-  background: var(--primary-hover, #00558d);
+  background: #d3a6b2;
 }
 .settlement-operations .demo-trade-day {
   color: var(--text-muted);
@@ -841,8 +873,8 @@ tr.operations-group-start td {
     content: "";
     position: absolute;
     top: 16px;
-    inset-inline-start: 64px;
-    inset-inline-end: 0;
+    inset-inline-start: calc(50% + 36px);
+    inset-inline-end: calc(-50% + 12px);
     border-top: 1px solid var(--border-control);
   }
 }
@@ -851,11 +883,11 @@ tr.operations-group-start td {
 }
 .settlement-operations .daily-step small {
   margin-top: var(--space-2);
-  font-size: 14px;
+  font-size: 16px;
 }
 .settlement-operations .daily-step :is(.daily-step-detail, p) {
   margin-top: var(--space-2);
-  font-size: 13px;
+  font-size: 16px;
   overflow-wrap: anywhere;
 }
 .settlement-operations .demo-spinner {
@@ -867,10 +899,10 @@ tr.operations-group-start td {
   gap: var(--space-3);
 }
 .settlement-operations :is(.activity-live, .day-picker > span, .day-picker select) {
-  font-size: 13px;
+  font-size: 16px;
 }
 .settlement-operations .activity-panel .ui-tabs button {
-  font-size: 13px;
+  font-size: 16px;
 }
 .settlement-operations .activity-live.busy i {
   background: var(--primary);
@@ -894,12 +926,12 @@ tr.operations-group-start td {
 }
 .settlement-operations .activity-totals span,
 .settlement-operations .activity-totals small {
-  font-size: 13px;
+  font-size: 16px;
 }
 .settlement-operations .activity-totals b {
   margin-block: var(--space-2);
   color: var(--text);
-  font-size: 22px;
+  font-size: 24px;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
@@ -912,7 +944,7 @@ tr.operations-group-start td {
       auto
     ) minmax(100px, 1fr);
   padding: var(--space-3);
-  font-size: 13px;
+  font-size: 16px;
 }
 .settlement-operations .activity-step,
 .settlement-operations .activity-amount,
@@ -924,7 +956,7 @@ tr.operations-group-start td {
   overflow: visible;
 }
 .settlement-operations .activity-group {
-  font-size: 12px;
+  font-size: 16px;
   padding-inline: 6px;
 }
 .settlement-operations .activity-log li.activity-empty {
@@ -964,7 +996,7 @@ tr.operations-group-start td {
   gap: var(--space-2);
   margin-inline-start: auto;
   color: var(--primary);
-  font-size: 13px;
+  font-size: 16px;
 }
 .settlement-operations .operations-toggle[aria-expanded="true"] svg {
   transform: rotate(180deg);
@@ -1010,7 +1042,7 @@ tr.operations-group-start td {
   gap: var(--space-2);
 }
 .settlement-operations .operations-toggle .operations-date {
-  font-size: 18px;
+  font-size: 20px;
 }
 .bank-console .settlement-operations .operations-stats {
   display: grid;
@@ -1030,7 +1062,7 @@ tr.operations-group-start td {
   border-inline-start: 1px solid var(--border);
 }
 .bank-console .settlement-operations .operations-stats .stat-copy strong {
-  font-size: 26px;
+  font-size: 28px;
 }
 .bank-console .settlement-operations .operations-stats .stat-card.active,
 .bank-console .settlement-operations .operations-stats .stat-card:hover {
@@ -1042,12 +1074,12 @@ tr.operations-group-start td {
 }
 .settlement-operations .operations-results h3 {
   margin: 0 0 var(--space-3);
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 700;
 }
 .settlement-operations .operations-guide {
   margin-bottom: var(--space-4);
-  font-size: 13px;
+  font-size: 16px;
 }
 .settlement-operations .operations-results .operations-table {
   margin: 0;
@@ -1063,7 +1095,7 @@ tr.operations-group-start td {
 }
 .settlement-operations .issue-row-title {
   margin-block: var(--space-4) var(--space-3);
-  font-size: 14px;
+  font-size: 16px;
 }
 .settlement-operations .issue-types {
   gap: var(--space-3);
@@ -1072,10 +1104,10 @@ tr.operations-group-start td {
   padding: var(--space-4);
 }
 .settlement-operations .issue-type small {
-  font-size: 13px;
+  font-size: 16px;
 }
 .settlement-operations .issue-type b {
-  font-size: 20px;
+  font-size: 22px;
 }
 .settlement-operations .issue-types + .section-title-row,
 .settlement-operations .section-title-row + .table-wrap {
@@ -1119,17 +1151,36 @@ tr.operations-group-start td {
   min-height: 80px;
   padding: var(--space-4) var(--space-5);
   border: 0;
-  background: #005a94;
+  background: #eed7db;
 }
 .bank-console .settlement-operations .demo-panel .panel-title h3 {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  color: white;
+  color: #62474f;
 }
 .settlement-operations .demo-heading-copy {
   display: grid;
   gap: var(--space-1);
+}
+.settlement-operations .demo-heading-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.settlement-operations .demo-test-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border: 1px solid #fbcfe8;
+  border-radius: 6px;
+  background: #fce7f3;
+  color: #831843;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
 }
 .settlement-operations .demo-workflow-icon {
   display: grid;
@@ -1137,19 +1188,19 @@ tr.operations-group-start td {
   place-items: center;
   width: 44px;
   height: 44px;
-  border: 1px solid rgb(255 255 255 / 42%);
+  border: 1px solid #cda9b3;
   border-radius: 8px;
 }
 .settlement-operations .demo-panel .panel-title .muted,
 .settlement-operations .demo-heading-copy .demo-description {
   margin: 0;
-  color: #e6f4ff;
-  font-size: 13px;
+  color: #715760;
+  font-size: 16px;
   font-weight: 500;
   line-height: 1.5;
 }
 .settlement-operations .demo-bar b {
-  font-size: 22px;
+  font-size: 24px;
 }
 .settlement-operations .daily-step {
   justify-content: space-between;
@@ -1163,7 +1214,7 @@ tr.operations-group-start td {
   border-radius: 0;
   background: transparent;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: 16px;
   letter-spacing: 0.04em;
 }
 .settlement-operations .demo-step-icon {
@@ -1182,8 +1233,8 @@ tr.operations-group-start td {
 }
 .settlement-operations .daily-step.done .demo-step-icon,
 .settlement-operations .daily-step.done .daily-step-state {
-  background: var(--success-light);
-  color: var(--success-text);
+  background: #16835b;
+  color: #fff;
 }
 .settlement-operations .daily-step.failed .demo-step-icon,
 .settlement-operations .daily-step.failed .daily-step-state {
@@ -1209,7 +1260,7 @@ tr.operations-group-start td {
   background: #f4f7fb;
 }
 .settlement-operations .activity-totals b {
-  font-size: 24px;
+  font-size: 26px;
 }
 .settlement-operations .activity-panel .panel-title {
   align-items: center;
@@ -1248,7 +1299,7 @@ tr.operations-group-start td {
   border-radius: 6px;
   background: var(--primary-light);
   color: var(--primary);
-  font: 600 13px / 1.45 var(--font-ui);
+  font: 600 16px / 1.45 var(--font-ui);
   vertical-align: middle;
   letter-spacing: normal;
 }
@@ -1277,9 +1328,13 @@ tr.operations-group-start td {
   grid-row: span 5;
   grid-template-rows: subgrid;
   justify-content: stretch;
+  justify-items: center;
+  text-align: center;
   gap: var(--space-2);
 }
 .settlement-operations .daily-step .demo-step-marker {
+  justify-content: center;
+  width: 100%;
   margin: 0;
 }
 .settlement-operations .daily-step .demo-step-description {
@@ -1287,13 +1342,13 @@ tr.operations-group-start td {
 }
 .settlement-operations .daily-step .demo-step-result {
   color: var(--text);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 .settlement-operations .daily-step .daily-step-state {
-  justify-self: start;
+  justify-self: center;
   align-self: end;
 }
 .settlement-operations .operations-section-heading {
@@ -1333,4 +1388,570 @@ tr.operations-group-start td {
   .settlement-operations .demo-panel .panel-title .muted {
     text-align: start;
   }
+}
+
+@media (min-width: 1101px) {
+  .settlement-operations .daily-step:not(:last-child)::after {
+    inset-inline-start: calc(50% + 36px);
+    inset-inline-end: calc(-50% + 12px);
+  }
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 처리 로그의 열 제목을 스크롤 상단에 고정하고 본문 열 너비와 숫자 정렬을 맞춥니다. */
+.settlement-operations .activity-log-scroll {
+  max-height: 460px;
+  overflow: auto;
+  position: relative;
+}
+.settlement-operations .activity-log-table {
+  width: 100%;
+  min-width: 900px;
+  margin: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 16px;
+}
+.settlement-operations .activity-log-table th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 14px 12px;
+  background: #edf5fc;
+  color: #17476b;
+  border-bottom: 1px solid #cbd9e8;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: left;
+  white-space: nowrap;
+}
+.settlement-operations .activity-log-table td {
+  padding: 14px 12px;
+  border-bottom: 1px solid #eef2f6;
+  vertical-align: middle;
+  font-size: 16px;
+}
+.settlement-operations .activity-log-table th:first-child,
+.settlement-operations .activity-log-table td:first-child {
+  width: 100px;
+  white-space: nowrap;
+}
+.settlement-operations .activity-log-table .activity-step {
+  min-width: 200px;
+}
+.settlement-operations .activity-log-table .activity-text {
+  width: 40%;
+}
+.settlement-operations .activity-log-table :is(.activity-count, .activity-amount) {
+  text-align: right;
+  white-space: nowrap;
+}
+.settlement-operations .activity-log-table tr:last-child td {
+  border-bottom: 0;
+}
+.settlement-operations .activity-log-table tr.blink {
+  animation: activity-blink 0.3s ease-in-out 3;
+}
+.settlement-operations .activity-log-table .activity-empty {
+  padding: 24px;
+  text-align: center;
+  color: var(--text-muted);
+}
+@media (prefers-reduced-motion: reduce) {
+  .settlement-operations .activity-log-table tr.blink {
+    animation: none;
+  }
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 정산 상세 조회를 공통 날짜와 탭으로 정리하고 선택한 영역만 표시합니다. */
+.settlement-operations .operations-detail-panel[hidden] {
+  display: none;
+}
+.settlement-operations .operations-detail-navigation {
+  min-width: 0;
+  padding: 20px 24px 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.settlement-operations .operations-detail-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.settlement-operations .operations-detail-heading h2 {
+  margin: 0 0 6px;
+  font-size: 22px;
+  color: var(--text);
+}
+.settlement-operations .operations-detail-heading p,
+.settlement-operations .operations-detail-description {
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+.settlement-operations .operations-detail-heading p {
+  margin: 0;
+}
+.settlement-operations .operations-detail-description {
+  margin: 16px 0;
+}
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 숨겨지는 탭 본문을 기준으로 브라우저가 스크롤 위치를 자동 보정하지 않도록 합니다. */
+.settlement-operations .operations-detail-panel {
+  min-width: 0;
+  overflow-anchor: none;
+}
+@media (max-width: 700px) {
+  .settlement-operations .operations-detail-navigation {
+    padding: 16px 16px 0;
+  }
+  .settlement-operations .operations-detail-heading .day-picker {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+  .settlement-operations .operations-detail-heading .day-picker select {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 처리 로그 합계와 정산 현황 카드의 제목·숫자·설명을 우측 정렬합니다. */
+.settlement-operations .activity-totals > div {
+  text-align: right;
+}
+.bank-console .settlement-operations .operations-stats .stat-card {
+  position: relative;
+  text-align: right;
+  padding-inline-end: 40px;
+}
+.bank-console .settlement-operations .operations-stats .stat-copy {
+  width: 100%;
+  text-align: right;
+  justify-items: end;
+}
+.bank-console .settlement-operations .operations-stats .stat-card > svg {
+  position: absolute;
+  inset-inline-end: 14px;
+  top: 20px;
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 정산 내역의 탐색과 본문을 한 카드로 연결하고 중첩 테두리를 제거합니다. */
+.settlement-operations .operations-detail-workspace {
+  min-width: 0;
+  overflow-anchor: none;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.settlement-operations .operations-detail-workspace .operations-detail-navigation {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.bank-console
+  .settlement-operations
+  .operations-detail-workspace
+  .operations-detail-panel
+  > :is(.panel, .operations-overview) {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.settlement-operations
+  .operations-detail-workspace
+  .operations-detail-panel
+  > .operations-overview {
+  padding: 0 24px 24px;
+}
+.settlement-operations .activity-inline-status {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+@media (max-width: 700px) {
+  .settlement-operations
+    .operations-detail-workspace
+    .operations-detail-panel
+    > .operations-overview {
+    padding: 0 16px 16px;
+  }
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 설명·단위는 보통 굵기로 표시하고 주요 정보에만 시각적 우선순위를 둡니다. */
+.settlement-operations .demo-bar small,
+.settlement-operations .demo-trade-day,
+.settlement-operations .daily-step small,
+.settlement-operations .daily-step-detail,
+.settlement-operations .activity-totals > div > span,
+.settlement-operations .activity-totals small,
+.settlement-operations .operations-detail-description,
+.settlement-operations .operations-stats .stat-copy > :is(span, small) {
+  font-weight: 400;
+}
+.settlement-operations .demo-bar b,
+.settlement-operations .daily-step b,
+.settlement-operations .activity-totals b,
+.settlement-operations .operations-stats .stat-copy strong {
+  font-weight: 700;
+}
+.settlement-operations .demo-day-state,
+.settlement-operations .daily-step-state,
+.settlement-operations .demo-panel .button-primary {
+  font-weight: 600;
+}
+.settlement-operations .activity-log-table .activity-step {
+  font-weight: 400;
+}
+.settlement-operations .activity-log-table .activity-amount {
+  font-weight: 600;
+}
+.settlement-operations .activity-log-table th {
+  font-weight: 600;
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 정산 내역의 현재 탭을 파란 배경과 흰 글씨로 명확히 표시합니다. */
+.settlement-operations .operations-detail-navigation > .ui-tabs {
+  gap: 6px;
+  padding: 4px;
+  border: 0;
+  border-radius: 10px;
+  background: #edf2f7;
+}
+.settlement-operations .operations-detail-navigation > .ui-tabs > button {
+  min-height: 42px;
+  border: 0;
+  border-radius: 7px;
+  padding-inline: 18px;
+  font-weight: 400;
+}
+.settlement-operations .operations-detail-navigation > .ui-tabs > button[aria-selected="true"],
+.settlement-operations
+  .operations-detail-navigation
+  > .ui-tabs
+  > button[aria-selected="true"]:hover {
+  background: #006bb3;
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgb(0 87 148 / 14%);
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 테스트 패널과 헤더의 둥근 모서리가 일치하도록 내부 배경을 잘라냅니다. */
+.bank-console .settlement-operations .panel.demo-panel {
+  border-radius: 14px;
+  overflow: hidden;
+}
+.bank-console .settlement-operations .demo-panel > .panel-title {
+  border-radius: 13px 13px 0 0;
+}
+.bank-console .settlement-operations .operations-detail-navigation > .ui-tabs > button,
+.bank-console
+  .settlement-operations
+  .operations-detail-navigation
+  > .ui-tabs
+  > button[aria-selected="true"] {
+  border-radius: 8px;
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 처리 결과 카드를 우측 정렬하고 목록 배경을 통일하며 열 제목을 중앙 정렬합니다. */
+.bank-console .settlement-operations .issue-type {
+  text-align: right;
+}
+.bank-console .settlement-operations .issue-type small {
+  text-align: right;
+}
+.bank-console .settlement-operations table thead th,
+.bank-console .settlement-operations table thead th.num,
+.bank-console .settlement-operations .activity-log-table thead th {
+  text-align: center;
+  vertical-align: middle;
+}
+.bank-console .settlement-operations table tbody tr,
+.bank-console .settlement-operations table tbody tr:hover,
+.bank-console .settlement-operations table tbody tr > td,
+.bank-console .settlement-operations table tbody tr:hover > td {
+  background: var(--surface);
+}
+.bank-console .settlement-operations table td.operations-reason {
+  text-align: right;
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 단계 번호와 이름을 한 줄로 정렬하고 통합 설명의 간격을 정리합니다. */
+.settlement-operations .demo-step-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.settlement-operations .demo-step-heading .demo-step-number {
+  display: inline;
+  margin: 0;
+}
+.settlement-operations .demo-step-description .daily-step-detail {
+  margin-top: 0;
+  font-style: normal;
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 처리 결과·미해결 항목 목록의 모든 본문 값을 우측 정렬합니다. */
+.bank-console .settlement-operations .operations-issues table tbody td,
+.bank-console .settlement-operations .operations-issues table tbody td > :is(b, small) {
+  text-align: right;
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 기준일 안내는 두 줄로 표시하고 정산 현황의 플랫폼·요청 값을 우측 정렬합니다. */
+.bank-console .settlement-operations .demo-panel .panel-title > .muted > span {
+  display: block;
+  line-height: 1.7;
+}
+.bank-console .settlement-operations .operations-overview table tbody td:first-child,
+.bank-console
+  .settlement-operations
+  .operations-overview
+  table
+  tbody
+  td:first-child
+  > :is(b, small) {
+  text-align: right;
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 정산 현황의 보류 사유와 접수 시각을 제목과 같은 열 중앙에 맞춥니다. */
+.bank-console
+  .settlement-operations
+  .operations-table
+  table
+  :is(th, td):is(.operations-overview-reason, .operations-received-time) {
+  text-align: center;
+  vertical-align: middle;
+}
+.bank-console .settlement-operations .operations-table .operations-received-time {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 실시간 로그를 정산 상세 오른쪽에서 계속 확인할 수 있도록 배치합니다. */
+.settlement-operations .operations-workspace-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(380px, 1fr);
+  align-items: stretch;
+  gap: 24px;
+}
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 로그 바깥 카드는 왼쪽과 같은 높이로 늘리고 내부 내용만 고정합니다. */
+.settlement-operations .operations-live-sidebar {
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.bank-console .settlement-operations .operations-live-sidebar .activity-panel {
+  position: sticky;
+  top: 20px;
+  max-height: calc(100dvh - 40px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  border: 0;
+  border-radius: inherit;
+  box-shadow: none;
+}
+.settlement-operations .operations-live-sidebar .panel-title {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.settlement-operations .operations-live-sidebar .activity-totals {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.settlement-operations .operations-live-sidebar .activity-log-table {
+  min-width: 740px;
+}
+@media (max-width: 1100px) {
+  .settlement-operations .operations-workspace-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bank-console .settlement-operations .operations-live-sidebar .activity-panel {
+    position: static;
+    max-height: none;
+  }
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 로그 요약의 반복 설명을 없애고 종류·금액·건수를 한 줄로 정리합니다. */
+.settlement-operations .operations-live-sidebar .activity-totals {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  padding: 8px 16px;
+}
+.settlement-operations .operations-live-sidebar .activity-totals > div {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 64px;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 0;
+  border: 0;
+  text-align: left;
+}
+.settlement-operations .operations-live-sidebar .activity-totals > div + div {
+  border-top: 1px solid var(--border);
+}
+.settlement-operations .operations-live-sidebar .activity-totals b {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.4;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.settlement-operations .operations-live-sidebar .activity-totals small {
+  margin: 0;
+  font-size: 14px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 정산 내역과 실시간 로그 제목의 글꼴·크기·굵기를 동일하게 맞춥니다. */
+.bank-console .settlement-operations .operations-detail-heading h2,
+.bank-console .settlement-operations .operations-live-sidebar .panel-title h3 {
+  margin: 0;
+  color: var(--text);
+  font: 700 22px / 1.4 var(--font-ui);
+  letter-spacing: -0.025em;
+}
+.settlement-operations .operations-detail-navigation > .ui-tabs {
+  margin-bottom: 20px;
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 로그 목록이 좌측과 같은 높이의 카드 내부 전체 공간을 사용하도록 제한 높이를 제거합니다. */
+.bank-console .settlement-operations .operations-live-sidebar {
+  display: flex;
+  min-height: 0;
+}
+.bank-console .settlement-operations .operations-live-sidebar .activity-panel {
+  position: static;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  max-height: none;
+  overflow: hidden;
+}
+.bank-console .settlement-operations .operations-live-sidebar .activity-log-scroll {
+  flex: 1 1 0;
+  min-height: 360px;
+  max-height: none;
+  overflow: auto;
+}
+.bank-console
+  .settlement-operations
+  .operations-live-sidebar
+  .activity-panel
+  > :not(.activity-log-scroll) {
+  flex-shrink: 0;
+}
+@media (max-width: 1100px) {
+  .bank-console .settlement-operations .operations-live-sidebar .activity-log-scroll {
+    flex: auto;
+    max-height: 600px;
+  }
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 테스트 배지를 분홍 박스 우측 상단에 분리하고 실행 버튼을 1초 간격으로 강조합니다. */
+.bank-console .settlement-operations .demo-panel {
+  position: relative;
+}
+.bank-console .settlement-operations .demo-panel .settlement-test-hint {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+}
+
+.bank-console .settlement-operations .demo-panel .demo-test-badge {
+  font-size: 24px;
+  font-weight: 800;
+  min-height: 52px;
+}
+.bank-console .settlement-operations .settlement-test-info-icon {
+  width: 30px;
+  height: 30px;
+}
+.bank-console .settlement-operations .demo-bar > button:not(:disabled) {
+  animation: settlement-run-pulse 1s ease-in-out infinite;
+}
+@keyframes settlement-run-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(166 27 89 / 0%);
+    filter: brightness(1);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgb(166 27 89 / 25%);
+    filter: brightness(1.12);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bank-console .settlement-operations .demo-bar > button:not(:disabled) {
+    animation: none;
+  }
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 테스트 배지는 실행 박스 밖에 표시하고 정산 실행 버튼만 명확하게 점멸합니다. */
+.bank-console .settlement-operations .operations-test-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: -12px;
+}
+.bank-console .settlement-operations .operations-test-toolbar .demo-test-badge {
+  font-size: 24px;
+  font-weight: 800;
+  min-height: 52px;
+}
+.bank-console .settlement-operations .operations-test-toolbar .demo-test-badge::after {
+  display: none;
+  animation: none;
+}
+.bank-console .settlement-operations .demo-bar > button:not(:disabled) {
+  animation: settlement-run-blink 1s steps(1, end) infinite;
+}
+@keyframes settlement-run-blink {
+  0%,
+  100% {
+    background: #a61b59;
+    border-color: #a61b59;
+    color: #fff;
+    box-shadow: 0 0 0 4px rgb(166 27 89 / 18%);
+  }
+  50% {
+    background: #fce7f3;
+    border-color: #a61b59;
+    color: #831843;
+    box-shadow: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bank-console .settlement-operations .demo-bar > button:not(:disabled) {
+    animation: none;
+  }
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 공통 SVG 크기를 덮어 인포 아이콘을 40px로 표시하고 버튼 배경을 1초 상태에 따라 전환합니다. */
+.bank-console .settlement-operations .operations-test-toolbar .settlement-test-info-icon,
+.bank-console .settlement-operations .operations-test-toolbar .settlement-test-info-icon svg {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+}
+.bank-console .settlement-operations .demo-bar[data-run-highlight] > button:not(:disabled) {
+  animation: none;
+  transition: none;
+  background: #fce7f3;
+  border-color: #a61b59;
+  color: #831843;
+  box-shadow: none;
+}
+.bank-console .settlement-operations .demo-bar[data-run-highlight="on"] > button:not(:disabled) {
+  background: #a61b59;
+  border-color: #a61b59;
+  color: #fff;
 }

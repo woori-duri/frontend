@@ -1,4 +1,9 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
  * 기능: 상세 정책의 기존 반려 또는 검토 상태를 안내 영역에서 강조합니다.
@@ -903,7 +908,7 @@ export default function AiDraftReview({
               <section className="panel ai-draft-law-panel">
                 <div className="evidence-heading">
                   <h2>법령 및 근거 자료</h2>
-                  <span className="chip inherited">준법감시 {laws.length}건</span>
+                  <span className="chip inherited">준법감시 {laws.length} 건</span>
                 </div>
                 <div className="law-ai-note">
                   <b>AI가 연결한 참고 근거 · 담당자 확인 필요</b>

@@ -1,3 +1,13 @@
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기본 본문과 UI 글씨를 16px 기준으로 통일합니다.
+ */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기존 화면 구성을 유지하며 명시된 글씨 크기를 2px 확대합니다.
+ */
 .inquiry-form {
   display: flex;
   flex-direction: column;
@@ -8,25 +18,25 @@
 }
 .inquiry-result h3 {
   margin: 13px 0 6px;
-  font-size: 14px;
+  font-size: 16px;
 }
 .inquiry-result > p {
   padding: 12px;
   border-radius: 7px;
   background: #f7f9fc;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 16px;
 }
 .trial-result > span {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 16px;
 }
 .trial-result > b {
   display: block;
   margin: 6px 0;
-  font: 700 24px "Inter:Bold";
+  font: 700 26px "Inter:Bold";
 }
 .trial-result > p {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 16px;
 }

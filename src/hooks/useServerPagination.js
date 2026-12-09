@@ -1,4 +1,9 @@
-﻿/**
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 페이지 전환 중 같은 조회 조건의 기존 행을 유지하는 옵션으로 목록 높이 급감을 방지합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
  * 기능: 서버가 제공하는 목록 페이지를 교체하고 조회 범위를 벗어난 페이지를 보정합니다.
@@ -7,7 +12,13 @@ import { useCallback, useEffect, useState } from "react";
 import { apiFetch } from "../utils/api.js";
 import { DEFAULT_PAGE_SIZE, lastPageIndex } from "../utils/pagination.js";
 
-export default function useServerPagination(scope, load, revision, pollMs = 0) {
+export default function useServerPagination(
+  scope,
+  load,
+  revision,
+  pollMs = 0,
+  { keepPreviousData = false } = {},
+) {
   const [position, setPosition] = useState({ scope, page: 0, pageSize: DEFAULT_PAGE_SIZE });
   const [result, setResult] = useState(null);
   const [attempt, setAttempt] = useState(0);
@@ -76,11 +87,15 @@ export default function useServerPagination(scope, load, revision, pollMs = 0) {
 
   const matchingScope = scope != null && result?.scope === scope;
   const matchingPage = matchingScope && result.page === page && result.pageSize === pageSize;
+  const visibleData =
+    matchingPage || (keepPreviousData && matchingScope && result.pageSize === pageSize)
+      ? result.data
+      : undefined;
   return {
     page,
     pageSize,
-    items: matchingPage ? (result.data?.items ?? []) : [],
-    data: matchingPage ? result.data : undefined,
+    items: visibleData?.items ?? [],
+    data: visibleData,
     refreshedAt: matchingScope ? result.refreshedAt : undefined,
     total: matchingScope ? result.total : 0,
     error: matchingPage ? result.error : undefined,

@@ -1,4 +1,9 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
  * 기능: 플랫폼 목록과 선택 상세에서 기존 승인 검토 또는 반려 상태를 강조합니다.
@@ -151,7 +156,7 @@ export default function Page(state) {
               <div className="platform-toolbar">
                 <div>
                   <h2>플랫폼 목록</h2>
-                  <span>총 {rows.length}건</span>
+                  <span>총 {rows.length} 건</span>
                 </div>
                 <label className="merchant-search">
                   <Icon name="search" />
@@ -242,7 +247,7 @@ export default function Page(state) {
                                 <small>{t.version}</small>
                               </td>
                               <td>{t.industry_name}</td>
-                              <td>{t.merchant_count}개사</td>
+                              <td data-quantity="true">{t.merchant_count} 개사</td>
                               <td>
                                 <Chip s={t.status} />
                               </td>
@@ -300,7 +305,7 @@ export default function Page(state) {
                       </div>
                       <div>
                         <dt>등록 입점사</dt>
-                        <dd>{selected.merchant_count}개사</dd>
+                        <dd>{selected.merchant_count} 개사</dd>
                       </div>
                     </dl>
                     <B onClick={() => openDetails(selected)}>플랫폼 상세 관리</B>

@@ -1,3 +1,13 @@
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기본 본문과 UI 글씨를 16px 기준으로 통일합니다.
+ */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기존 화면 구성을 유지하며 명시된 글씨 크기를 2px 확대합니다.
+ */
 .timeline {
   display: flex;
   justify-content: stretch;
@@ -35,7 +45,7 @@
   border: 2px solid #dce5ee;
   border-radius: 50%;
   background: white;
-  font-size: 9px;
+  font-size: 16px;
   font-weight: 700;
 }
 .timeline-item.done > span {
@@ -55,7 +65,7 @@
 .timeline-item b {
   margin-top: 3px;
   color: #687f96;
-  font-size: 9px;
+  font-size: 16px;
   white-space: nowrap;
 }
 .timeline-item.done b,
@@ -64,7 +74,7 @@
 }
 .timeline-item small {
   margin-top: 3px;
-  font-size: 8px;
+  font-size: 16px;
   white-space: nowrap;
 }
 .flow-summary {
@@ -87,11 +97,11 @@
 }
 .flow-summary span {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 16px;
 }
 .flow-summary b {
   margin-top: 4px;
-  font-size: 11px;
+  font-size: 16px;
 }
 .task-list button {
   width: 100%;
@@ -115,12 +125,12 @@
   display: block;
 }
 .task-list b {
-  font-size: 10px;
+  font-size: 16px;
 }
 .task-list small {
   margin-top: 4px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 16px;
 }
 .task-dot {
   width: 7px;
@@ -145,7 +155,7 @@
   border-radius: 20px;
   background: #f4f6f9;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 16px;
 }
 .chip.active {
   background: #eaf3ff;
@@ -159,7 +169,7 @@
 table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 10px;
+  font-size: 16px;
 }
 th {
   padding: 10px 14px;
@@ -191,12 +201,12 @@ td small {
   display: block;
 }
 td b {
-  font-size: 10px;
+  font-size: 16px;
 }
 td small {
   margin-top: 3px;
   color: #8295a8;
-  font-size: 8px;
+  font-size: 16px;
 }
 .positive {
   color: var(--green);
@@ -218,5 +228,5 @@ td small {
 .section-copy {
   margin: 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 16px;
 }

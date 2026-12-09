@@ -1,3 +1,13 @@
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기본 본문과 UI 글씨를 16px 기준으로 통일합니다.
+ */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기존 화면 구성을 유지하며 명시된 글씨 크기를 2px 확대합니다.
+ */
 @import "tailwindcss";
 
 /**
@@ -66,11 +76,11 @@
   --control-radius: 8px;
   --card-radius: 8px;
   --panel-padding: var(--space-5);
-  --title-size: 30px;
-  --section-size: 20px;
-  --body-size: 15px;
-  --small-size: 13px;
-  --table-size: 14px;
+  --title-size: 32px;
+  --section-size: 22px;
+  --body-size: 16px;
+  --small-size: 16px;
+  --table-size: 16px;
   --font-ui:
     Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR:Regular",
     "Malgun Gothic", sans-serif;

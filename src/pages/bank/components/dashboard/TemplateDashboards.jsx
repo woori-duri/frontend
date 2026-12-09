@@ -1,4 +1,9 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 심사 알림과 카드에서 업종·플랫폼을 개행하고 심사 막대의 중복 설명을 제거합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
  * 기능: 등록 및 심사 대시보드의 반려와 검토 대기 행을 강조합니다.
@@ -70,8 +75,15 @@ export function RegisterDashboard({ navigate }) {
         <Notice tone="orange" icon="alert">
           <b>반려된 템플릿 {count(sum("rejected"))}</b>
           <span className="sep">|</span>
-          업종 {ind.rejected} · 플랫폼 {plt.rejected} — 반려 사유를 확인하고 수정해서 다시 심사
-          요청하세요
+          <span className="dashboard-notice-counts">
+            <span>
+              업종 <strong>{ind.rejected}건</strong>
+            </span>
+            <span>
+              플랫폼 <strong>{plt.rejected}건</strong>
+            </span>
+          </span>
+          <small>반려 사유를 확인하고 수정해서 다시 심사 요청하세요.</small>
         </Notice>
       ) : (
         <Notice tone="green" icon="check">
@@ -83,7 +95,13 @@ export function RegisterDashboard({ navigate }) {
         <Stat
           label="작성 중 초안"
           value={count(sum("draft"))}
-          note={`업종 ${ind.draft} · 플랫폼 ${plt.draft} · 심사 요청 전`}
+          note={
+            <>
+              <span>업종 {ind.draft}</span>
+              <span>플랫폼 {plt.draft}</span>
+              <span>심사 요청 전</span>
+            </>
+          }
           tone="blue"
           icon="pen"
           onClick={() => navigate("업종 템플릿")}
@@ -91,7 +109,13 @@ export function RegisterDashboard({ navigate }) {
         <Stat
           label="심사 요청함"
           value={count(sum("inReview"))}
-          note={`업종 ${ind.inReview} · 플랫폼 ${plt.inReview} · 승인 담당 검토 중`}
+          note={
+            <>
+              <span>업종 {ind.inReview}</span>
+              <span>플랫폼 {plt.inReview}</span>
+              <span>승인 담당 검토 중</span>
+            </>
+          }
           tone="purple"
           icon="send"
           onClick={() => navigate("업종 템플릿")}
@@ -107,7 +131,7 @@ export function RegisterDashboard({ navigate }) {
         />
         <Stat
           label="등록 중인 플랫폼"
-          value={`${data.registering.length}곳`}
+          value={`${data.registering.length} 곳`}
           tone="orange"
           icon="layers"
           muted={!data.registering.length}
@@ -133,7 +157,12 @@ export function RegisterDashboard({ navigate }) {
               icon="pen"
               label="작성 중"
               value={sum("draft")}
-              note={`업종 ${ind.draft} · 플랫폼 ${plt.draft}`}
+              note={
+                <>
+                  <span>업종 {ind.draft}</span>
+                  <span>플랫폼 {plt.draft}</span>
+                </>
+              }
               onClick={() => navigate("업종 템플릿")}
             />
             <Step
@@ -157,7 +186,12 @@ export function RegisterDashboard({ navigate }) {
               icon="check"
               label="승인 · 사용 중"
               value={sum("approved")}
-              note={`업종 ${ind.approved} · 플랫폼 ${plt.approved}`}
+              note={
+                <>
+                  <span>업종 {ind.approved}</span>
+                  <span>플랫폼 {plt.approved}</span>
+                </>
+              }
               onClick={() => navigate("플랫폼 관리")}
             />
           </div>
@@ -285,8 +319,15 @@ export function ApproverDashboard({ navigate }) {
         <Notice tone="blue" icon="bell">
           <b>심사 대기 {count(waiting)}</b>
           <span className="sep">|</span>
-          업종 템플릿 {ind.inReview} · 플랫폼 템플릿 {plt.inReview} — 승인하면 다음 정산부터 새
-          규칙이 적용됩니다
+          <span className="dashboard-notice-counts">
+            <span>
+              업종 템플릿 <strong>{ind.inReview}건</strong>
+            </span>
+            <span>
+              플랫폼 템플릿 <strong>{plt.inReview}건</strong>
+            </span>
+          </span>
+          <small>승인하면 다음 정산부터 새 규칙이 적용됩니다.</small>
         </Notice>
       ) : (
         <Notice tone="green" icon="check">
@@ -298,7 +339,12 @@ export function ApproverDashboard({ navigate }) {
         <Stat
           label="심사 대기"
           value={count(waiting)}
-          note={`업종 ${ind.inReview} · 플랫폼 ${plt.inReview}`}
+          note={
+            <>
+              <span>업종 {ind.inReview}</span>
+              <span>플랫폼 {plt.inReview}</span>
+            </>
+          }
           tone="orange"
           icon="clock"
           muted={!waiting}
@@ -307,7 +353,12 @@ export function ApproverDashboard({ navigate }) {
         <Stat
           label="승인 · 사용 중"
           value={count(ind.approved + plt.approved)}
-          note={`업종 ${ind.approved} · 플랫폼 ${plt.approved}`}
+          note={
+            <>
+              <span>업종 {ind.approved}</span>
+              <span>플랫폼 {plt.approved}</span>
+            </>
+          }
           tone="green"
           icon="check"
           onClick={() => navigate("플랫폼 관리")}
@@ -315,13 +366,19 @@ export function ApproverDashboard({ navigate }) {
         <Stat
           label="반려"
           value={count(ind.rejected + plt.rejected)}
-          note={`업종 ${ind.rejected} · 플랫폼 ${plt.rejected} · 보완 대기`}
+          note={
+            <>
+              <span>업종 {ind.rejected}</span>
+              <span>플랫폼 {plt.rejected}</span>
+              <span>보완 대기</span>
+            </>
+          }
           tone="red"
           icon="alert"
           muted={!(ind.rejected + plt.rejected)}
         />
         <Stat
-          label="최근 승인"
+          label="최근 승인일"
           value={latest ? kstTime(latest.at).slice(0, 5) : "-"}
           tone="blue"
           icon="calendar"
@@ -349,7 +406,6 @@ export function ApproverDashboard({ navigate }) {
             </span>
           }
         >
-          <p className="dash-sub">업종 템플릿 + 그 업종 플랫폼 템플릿 합계 (초안 제외)</p>
           {data.industries
             .filter((i) => i.approved + i.inReview + i.rejected > 0)
             .map((i) => (
@@ -365,13 +421,7 @@ export function ApproverDashboard({ navigate }) {
                 </b>
               </div>
             ))}
-          {empty.length > 0 && (
-            <div className="dash-zero" style={{ marginTop: 14 }}>
-              <DIcon name="file" size={16} />
-              {empty.map((i) => i.name).join(" · ")}은 아직 업종 템플릿이 없어 심사할 건이 없습니다.
-            </div>
-          )}
-          <dl className="dash-kv" style={{ margin: "14px 0 0" }}>
+          <dl className="dash-kv template-kind-summary" style={{ margin: "24px 0 0" }}>
             <dt>업종 템플릿</dt>
             <dd>
               대기 {ind.inReview} · 승인 {ind.approved} · 반려 {ind.rejected}
@@ -497,11 +547,11 @@ function IndustryTable({ industries, navigate }) {
           {industries.map((i) =>
             i.approved + i.inReview + i.rejected + i.draft === 0 ? (
               <tr key={i.industryId}>
-                <td>
+                <td data-quantity="true">
                   <b>{i.name}</b>
                   <small>
                     {i.registeringPlatforms
-                      ? `등록 중 플랫폼 ${i.registeringPlatforms}곳`
+                      ? `등록 중 플랫폼 ${i.registeringPlatforms} 곳`
                       : "플랫폼 없음"}
                   </small>
                 </td>
@@ -512,9 +562,9 @@ function IndustryTable({ industries, navigate }) {
               </tr>
             ) : (
               <tr key={i.industryId}>
-                <td>
+                <td data-quantity="true">
                   <b>{i.name}</b>
-                  <small>운영 중 플랫폼 {i.activePlatforms}곳</small>
+                  <small>운영 중 플랫폼 {i.activePlatforms} 곳</small>
                 </td>
                 <td className="num green">
                   <b>{i.approved}</b>

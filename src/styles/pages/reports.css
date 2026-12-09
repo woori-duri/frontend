@@ -1,3 +1,14 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 리포트 메뉴의 선택 배경과 여백을 강화하고 기간 정보를 개별 카드로 구분합니다. */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기본 본문과 UI 글씨를 16px 기준으로 통일합니다.
+ */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기존 화면 구성을 유지하며 명시된 글씨 크기를 2px 확대합니다.
+ */
 /* 담당자: 최윤하 | 날짜: 2026-12-08 | 기능: 금융 리포트의 공통 디자인과 금융 AI의 환영 화면·대화·시각화 레이아웃을 정의합니다. */
 .report-grid {
   display: grid;
@@ -39,13 +50,13 @@
   flex-direction: column;
   justify-content: space-between;
   color: #8799aa;
-  font-size: 8px;
+  font-size: 16px;
 }
 .chart-legend {
   display: flex;
   justify-content: center;
   gap: 20px;
-  font-size: 8px;
+  font-size: 16px;
 }
 .chart-legend span {
   display: flex;
@@ -99,18 +110,18 @@
   display: block;
 }
 .donut b {
-  font-size: 13px;
+  font-size: 16px;
 }
 .donut small {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 16px;
 }
 .legend-list p {
   display: flex;
   align-items: center;
   gap: 7px;
   min-width: 100px;
-  font-size: 9px;
+  font-size: 16px;
 }
 .legend-list b {
   margin-left: auto;
@@ -134,15 +145,15 @@
 }
 .metrics span {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 16px;
 }
 .metrics b {
   margin: 6px 0 3px;
-  font-size: 14px;
+  font-size: 16px;
 }
 .metrics small {
   color: #8597a9;
-  font-size: 8px;
+  font-size: 16px;
 }
 
 .report-insights {
@@ -158,7 +169,7 @@
   gap: 5px;
   min-width: 0;
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: 16px;
   font-weight: 600;
 }
 .report-insights .report-filters input,
@@ -182,7 +193,7 @@
   flex-wrap: wrap;
   gap: 6px 18px;
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: 16px;
 }
 .report-insights .report-context p,
 .report-insights .report-meta {
@@ -195,7 +206,7 @@
 }
 .report-insights .report-meta {
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: 16px;
 }
 .report-insights .report-message {
   padding: 12px 14px;
@@ -204,7 +215,7 @@
   border-radius: 8px;
   background: color-mix(in srgb, var(--blue) 4%, white);
   color: var(--ink, #1e293b);
-  font-size: 0.875rem;
+  font-size: 16px;
 }
 .report-insights .report-message[role="alert"] {
   border-color: #f0c7c7;
@@ -239,11 +250,11 @@
 .bank-report-body :is(.report-analysis-content, .report-chat-content) .metrics span,
 .bank-report-body :is(.report-analysis-content, .report-chat-content) .metrics small {
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: 16px;
 }
 .bank-report-body :is(.report-analysis-content, .report-chat-content) .metrics b {
   color: var(--ink, #1e293b);
-  font-size: clamp(1.125rem, 2vw, 1.75rem);
+  font-size: calc(clamp(1.125rem, 2vw, 1.75rem) + 2px);
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
@@ -283,11 +294,11 @@
 }
 .report-insights .report-trend-values dt {
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: 16px;
 }
 .report-insights .report-trend-values dd {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: 16px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -337,7 +348,7 @@
 }
 .bank-report-body
   :is(.report-section-title, .report-overview-section-heading h2, .report-ai-header h2) {
-  font-size: clamp(20px, 1.55vw, 22px);
+  font-size: calc(clamp(20px, 1.55vw, 22px) + 2px);
   font-weight: 600;
   margin: 0 0 8px;
 }
@@ -393,7 +404,7 @@
   border-radius: 8px;
   background: var(--surface);
   cursor: pointer;
-  font-size: 14px;
+  font-size: 16px;
 }
 .bank-report-body .report-period summary::after {
   content: "";
@@ -464,7 +475,7 @@
 .bank-report-body .report-kpi-grid dt,
 .bank-report-body .report-kpi-grid small {
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-size: 16px;
 }
 .bank-report-body .report-kpi-grid dd {
   display: grid;
@@ -472,7 +483,7 @@
   margin: 4px 0 0;
 }
 .bank-report-body .report-kpi-grid dd b {
-  font-size: clamp(24px, 2vw, 32px);
+  font-size: calc(clamp(24px, 2vw, 32px) + 2px);
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
@@ -500,7 +511,7 @@
   gap: 4px;
   padding: 4px 0;
   color: var(--blue);
-  font-size: 0.8125rem;
+  font-size: 16px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -519,7 +530,7 @@
   grid-template-columns: minmax(4rem, min(22%, 9rem)) minmax(0, 1fr) 4.25rem;
   gap: 10px;
   align-items: center;
-  font-size: 0.875rem;
+  font-size: 16px;
 }
 .bank-report-body .report-overview-shares meter {
   width: 100%;
@@ -646,17 +657,17 @@
 }
 .bank-report-body .report-forecast-summary dt {
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: 16px;
 }
 .bank-report-body .report-forecast-summary dd {
   display: grid;
   margin: 4px 0 0;
-  font-size: 1.125rem;
+  font-size: 16px;
   font-weight: 700;
   overflow-wrap: anywhere;
 }
 .bank-report-body .report-forecast-summary dd small {
-  font-size: 0.8125rem;
+  font-size: 16px;
   font-weight: 400;
 }
 .bank-report-body .report-forecast-band {
@@ -687,7 +698,7 @@
   border: 1px solid var(--line);
 }
 .bank-report-body .report-forecast-inputs h4 {
-  font-size: 0.875rem;
+  font-size: 16px;
   font-weight: 700;
 }
 .bank-report-body .report-forecast-inputs ul {
@@ -702,7 +713,7 @@
   padding: 4px 8px;
   border: 1px solid var(--line);
   border-radius: 6px;
-  font-size: 0.8125rem;
+  font-size: 16px;
 }
 .bank-report-body .report-forecast-chart .report-time-legend i.blue {
   width: 16px;
@@ -772,7 +783,7 @@
   background: rgb(9 25 43 / 35%);
 }
 .bank-report-body .report-anomaly-panel .drawer-head button {
-  font-size: 0.875rem;
+  font-size: 16px;
 }
 .bank-report-body .report-anomaly-panel-body {
   display: grid;
@@ -790,7 +801,7 @@
 .bank-report-body .report-anomaly-facts dt,
 .bank-report-body .report-anomaly-panel-body section p {
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: 16px;
 }
 .bank-report-body .report-anomaly-facts dd {
   margin: 2px 0 0;
@@ -822,7 +833,7 @@
 }
 .bank-report-body .report-cluster-plot text {
   fill: var(--muted);
-  font-size: 12px;
+  font-size: 16px;
 }
 .bank-report-body .report-cluster-plot circle {
   stroke: white;
@@ -845,7 +856,7 @@
   grid-template-columns: 10px minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px;
-  font-size: 0.875rem;
+  font-size: 16px;
 }
 .bank-report-body .report-cluster-legend i {
   width: 10px;
@@ -854,7 +865,7 @@
 }
 .bank-report-body .report-cluster-heading {
   margin: 8px 0 0;
-  font-size: 0.9375rem;
+  font-size: 16px;
   font-weight: 700;
 }
 
@@ -866,7 +877,7 @@
   max-width: 1200px;
   margin-inline: auto;
   padding: clamp(16px, 2.7vw, 32px);
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.6;
 }
 .bank-report-body .report-ai :is(h3, h4, p) {
@@ -888,7 +899,7 @@
 .bank-report-body .report-ai-note,
 .bank-report-body .report-ai-composer small {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 16px;
 }
 .bank-report-body .report-ai-welcome {
   display: grid;
@@ -898,7 +909,7 @@
   text-align: center;
 }
 .bank-report-body .report-ai-welcome h3 {
-  font-size: clamp(22px, 2.5vw, 26px);
+  font-size: calc(clamp(22px, 2.5vw, 26px) + 2px);
   font-weight: 700;
   line-height: 1.35;
 }
@@ -964,7 +975,7 @@
 }
 .bank-report-body .report-ai-suggestion-text > span {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 16px;
 }
 .bank-report-body .report-ai-turn,
 .bank-report-body .report-ai-answer,
@@ -1033,7 +1044,7 @@
   margin: 0;
   padding: 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 16px;
   list-style: none;
 }
 .bank-report-body .report-ai-kpis {
@@ -1053,13 +1064,13 @@
 .bank-report-body .report-ai-kpis small {
   display: block;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 16px;
 }
 .bank-report-body .report-ai-kpis dd {
   margin: 0;
 }
 .bank-report-body .report-ai-kpis b {
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
@@ -1155,7 +1166,7 @@
   border-radius: 12px;
   background: var(--report-surface);
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: 16px;
 }
 .bank-report-body :is(.report-skeleton-line, .report-skeleton-chart) {
   border-radius: 6px;
@@ -1190,7 +1201,7 @@
   border-radius: 10px;
   background: var(--error-light);
   color: var(--error-text);
-  font-size: 0.875rem;
+  font-size: 16px;
 }
 .bank-report-body .report-failure button {
   padding: 5px 10px;
@@ -1213,7 +1224,7 @@
   border-radius: 8px;
   background: var(--report-surface);
   color: var(--ink);
-  font-size: 0.75rem;
+  font-size: 16px;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
@@ -1274,7 +1285,7 @@
   justify-content: center;
 }
 .bank-report-body :is(.report-time-axis-y, .report-time-axis-x, .report-time-legend) {
-  font-size: 12px;
+  font-size: 16px;
   color: var(--muted);
 }
 .bank-report-body .report-time-gridline {
@@ -1366,7 +1377,7 @@
 .bank-report-body .report-heatmap-scroll td {
   padding: 3px;
   text-align: center;
-  font-size: 12px;
+  font-size: 16px;
 }
 .bank-report-body .report-heatmap-scroll th:first-child {
   width: 64px;
@@ -1391,7 +1402,7 @@
   gap: 4px;
   margin-top: 8px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 16px;
 }
 .bank-report-body .report-heatmap-key i {
   width: 10px;
@@ -1413,7 +1424,7 @@
   border-radius: var(--control-radius);
 }
 .bank-report-body :is(.report-time-axis-y, .report-time-axis-x, .report-time-legend) {
-  font-size: 12px;
+  font-size: 16px;
 }
 .bank-report-body .report-chart-tooltip {
   border-radius: 6px;
@@ -1465,7 +1476,7 @@
   display: block;
   margin-bottom: 4px;
   color: var(--blue);
-  font-size: 12px;
+  font-size: 16px;
 }
 .bank-report-body .report-ai-answer {
   padding: clamp(14px, 2.4vw, 26px);
@@ -1487,7 +1498,7 @@
 }
 .bank-report-body .report-ai-summary h4 {
   color: #16436a;
-  font-size: 19px;
+  font-size: 21px;
   font-weight: 700;
 }
 .bank-report-body .report-ai-periods li {
@@ -1503,7 +1514,7 @@
 }
 .bank-report-body .report-ai-chart h5 {
   margin: 0 0 5px;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 650;
   overflow-wrap: anywhere;
 }
@@ -1539,4 +1550,707 @@
 .bank-report-body .report-ai-followups button:is(:hover, :focus-visible) {
   border-color: var(--blue);
   background: var(--ai-tint);
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 리포트의 선택 메뉴와 날짜 정보를 넓은 영역과 명확한 색상으로 표시합니다. */
+.bank-console .bank-report-body .ui-tabs.report-internal-tabs--main {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #f3f6fa;
+}
+.bank-console .bank-report-body .ui-tabs.report-internal-tabs--main > button {
+  flex: 1 0 auto;
+  white-space: nowrap;
+  justify-content: center;
+  min-height: 56px;
+  padding: 14px 20px;
+  border: 0;
+  border-radius: 8px;
+}
+.bank-console .bank-report-body .ui-tabs.report-internal-tabs--main > button[aria-selected="true"],
+.bank-console
+  .bank-report-body
+  .ui-tabs.report-internal-tabs--main
+  > button[aria-selected="true"]:hover {
+  background: #0067ac;
+  background-image: none;
+  border-bottom: 0;
+  color: #fff;
+  box-shadow: 0 2px 6px rgb(0 103 172 / 16%);
+}
+.bank-console
+  .bank-report-body
+  .ui-tabs.report-internal-tabs--main
+  > button[aria-selected="true"]
+  svg {
+  color: inherit;
+}
+.bank-console .report-insights .report-context {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+.bank-console .report-insights .report-context p {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #f7f9fc;
+}
+.bank-console .report-insights .report-context strong {
+  color: #426580;
+  font-size: 18px;
+}
+.bank-console .report-insights .report-context p > span {
+  color: var(--text);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 800px) {
+  .bank-console .report-insights .report-context {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 리포트 본문 글꼴을 18px로 통일하고 예측 활용 데이터의 배경을 강조합니다. */
+.bank-console .bank-report-body {
+  font-size: 18px;
+}
+.bank-console
+  .bank-report-body
+  :is(p, small, span, label, input, select, textarea, button, th, td, li, dt, dd, summary, h4) {
+  font-size: 18px;
+}
+.bank-console .bank-report-body .report-forecast-inputs {
+  padding: 22px 24px;
+  border: 1px solid #b9d9ed;
+  border-left: 4px solid #0067ac;
+  border-radius: 10px;
+  background: #edf6fc;
+}
+.bank-console .bank-report-body .report-forecast-inputs h4 {
+  margin: 0 0 16px;
+  color: #075985;
+}
+.bank-console .bank-report-body .report-forecast-inputs li {
+  padding: 10px 14px;
+  border: 1px solid #c8dff0;
+  background: #fff;
+  color: #164e70;
+  border-radius: 8px;
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 리포트 메뉴를 콘텐츠 전체 너비에 맞추고 달력 입력을 기존 선택기 크기로 표시합니다. */
+.bank-console .bank-report-body .ui-tabs.report-internal-tabs--main {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.bank-console .bank-report-body .report-trend-values input[type="date"] {
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 기간 카드의 제목과 날짜를 모두 실제 18px로 표시합니다. */
+.bank-console .bank-report-body .report-insights .report-context :is(strong, p > span) {
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 차트 하단의 날짜와 계열별 금액이 전체 가로 공간을 나눠 쓰도록 배치합니다. */
+.bank-console .bank-report-body .report-trend-values {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(0, 2fr);
+  align-items: stretch;
+  gap: 24px;
+  padding: 20px 24px;
+}
+.bank-console .bank-report-body .report-trend-values > label {
+  align-content: center;
+  gap: 12px;
+  padding-right: 24px;
+  border-right: 1px solid var(--border);
+}
+.bank-console .bank-report-body .report-trend-values input[type="date"] {
+  width: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+}
+.bank-console .bank-report-body .report-trend-values dl {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+}
+.bank-console .bank-report-body .report-trend-values dl > div {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding-inline: 16px;
+}
+.bank-console .bank-report-body .report-trend-values dl > div + div {
+  border-left: 1px solid var(--border);
+}
+.bank-console .bank-report-body .report-trend-values dd {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px) {
+  .bank-console .bank-report-body .report-trend-values {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bank-console .bank-report-body .report-trend-values > label {
+    padding: 0 0 16px;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .bank-console .bank-report-body .report-trend-values dl {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  }
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 활용 데이터는 베이지색으로 구분하고 예측 요약의 핵심 수치와 날짜를 확대합니다. */
+.bank-console .bank-report-body .report-forecast-inputs {
+  border-color: #e6d5b4;
+  border-left-color: #a8772b;
+  background: #fbf6ec;
+}
+.bank-console .bank-report-body .report-forecast-inputs h4 {
+  color: #74501d;
+}
+.bank-console .bank-report-body .report-forecast-inputs li {
+  border-color: #e7d8be;
+  color: #604a29;
+  background: #fffdf8;
+}
+.bank-console .bank-report-body .report-forecast-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.bank-console .bank-report-body .report-forecast-summary > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  padding: 26px 28px;
+  min-height: 150px;
+  background: #fafbfc;
+}
+.bank-console .bank-report-body .report-forecast-summary dt {
+  font-size: 20px;
+  font-weight: 600;
+  color: #475569;
+}
+.bank-console .bank-report-body .report-forecast-summary dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin: 0;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #172033;
+  font-variant-numeric: tabular-nums;
+}
+.bank-console .bank-report-body .report-forecast-summary dd strong {
+  font-size: 26px;
+}
+.bank-console .bank-report-body .report-forecast-summary dd .report-peak-amount {
+  font-size: 26px;
+  font-weight: 700;
+  color: #9a5809;
+}
+@media (max-width: 800px) {
+  .bank-console .bank-report-body .report-forecast-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 모니터링 수치를 우측 정렬해 확대하고 검토 목록은 흰 배경, 상세 헤더는 연한 파랑으로 표시합니다. */
+.bank-console .bank-report-body .metrics > div {
+  text-align: right;
+  padding: 20px 24px;
+}
+.bank-console .bank-report-body .metrics > div > span {
+  font-size: 20px;
+}
+.bank-console .bank-report-body .metrics > div > b {
+  font-size: 36px;
+  line-height: 1.4;
+}
+.bank-console .bank-report-body .report-trend-values dl > div {
+  text-align: right;
+}
+.bank-console .bank-report-body .report-trend-values dt {
+  font-size: 20px;
+}
+.bank-console .bank-report-body .report-trend-values dd {
+  font-size: 28px;
+  line-height: 1.4;
+}
+.bank-console .bank-report-body .report-anomaly-list button[data-work-attention="warning"],
+.bank-console .bank-report-body .report-anomaly-list button[data-work-attention="warning"]:hover {
+  background: #fff;
+}
+.bank-console .bank-report-body .report-anomaly-panel > .drawer-head {
+  padding: 24px 28px;
+  background: #edf6fc;
+  border-bottom: 1px solid #c8dff0;
+}
+.bank-console .bank-report-body .report-anomaly-panel .drawer-head h2 {
+  color: #075985;
+  font-size: 22px;
+  font-weight: 700;
+}
+.bank-console .bank-report-body .report-anomaly-panel .drawer-head small {
+  color: #426b89;
+  font-size: 18px;
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 리포트 핵심 금액은 우측 정렬하고 활용 데이터는 초록색, 분석 날짜는 개별 영역으로 표시합니다. */
+.bank-console .bank-report-body .report-kpi-grid > div {
+  text-align: right;
+}
+.bank-console .bank-report-body .report-forecast-summary > div {
+  text-align: right;
+}
+.bank-console .bank-report-body .report-forecast-summary dd {
+  justify-content: flex-end;
+  text-align: right;
+}
+.bank-console .bank-report-body .report-forecast-inputs {
+  background: #eff8f2;
+  border-color: #bbd9c5;
+  border-left-color: #268451;
+}
+.bank-console .bank-report-body .report-forecast-inputs h4 {
+  color: #206440;
+}
+.bank-console .bank-report-body .report-forecast-inputs li {
+  background: #fff;
+  border-color: #c6dfce;
+  color: #285c3d;
+}
+.bank-console .bank-report-body .report-analysis-dates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+  margin: 20px 0;
+  padding: 20px 24px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #f6f8fb;
+}
+.bank-console .bank-report-body .report-analysis-dates dt {
+  margin-bottom: 10px;
+  color: #475569;
+  font-size: 18px;
+  font-weight: 600;
+}
+.bank-console .bank-report-body .report-analysis-dates dd {
+  margin: 0;
+  color: var(--text);
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 모든 리포트 탭의 본문을 20px로 맞추고 금융 AI 너비·날짜·군집 표시를 개선합니다. */
+.bank-console .bank-report-body,
+.bank-console
+  .bank-report-body
+  :is(p, small, span, strong, label, input, select, textarea, button, th, td, li, dt, summary) {
+  font-size: 20px;
+}
+.bank-console .bank-report-body .report-analysis-content :is(h3, h4) {
+  font-size: 24px;
+}
+.bank-console .bank-report-body .report-chat-content,
+.bank-console .bank-report-body .report-chat-content > .report-ai {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  box-sizing: border-box;
+}
+.bank-console .bank-report-body .report-ai-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+  margin: 20px 0 0;
+}
+.bank-console .bank-report-body .report-ai-dates > div {
+  padding: 16px 20px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #f5f8fc;
+}
+.bank-console .bank-report-body .report-ai-dates dt {
+  color: #475569;
+  font-size: 18px;
+}
+.bank-console .bank-report-body .report-ai-dates dd {
+  margin: 8px 0 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.bank-console .bank-report-body .report-cluster-profile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 260px;
+  padding-block: 6px;
+}
+.bank-console .bank-report-body .report-cluster-badge {
+  flex: none;
+  padding: 7px 10px;
+  border-radius: 6px;
+  background: #f0eaf8;
+  color: #62418d;
+  font-size: 18px;
+  font-weight: 700;
+}
+.bank-console .bank-report-body .report-cluster-profile strong {
+  display: block;
+  color: var(--text);
+  font-size: 20px;
+}
+.bank-console .bank-report-body .report-cluster-profile small {
+  display: block;
+  margin-top: 6px;
+  color: #475569;
+  font-size: 18px;
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 상세 통계 요약 지표를 종합 현황과 같은 구분선·여백·우측 정렬로 표시합니다. */
+.bank-console .bank-report-body .report-statistics-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0;
+  margin: 0;
+  border-block: 1px solid var(--border);
+}
+.bank-console .bank-report-body .report-statistics-kpis > div {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px 28px;
+  border: 0;
+  border-right: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  text-align: right;
+}
+.bank-console .bank-report-body .report-statistics-kpis > div:last-child {
+  border-right: 0;
+}
+.bank-console .bank-report-body .report-statistics-kpis > div > span {
+  color: var(--text-muted);
+  font-size: 20px;
+}
+.bank-console .bank-report-body .report-statistics-kpis b {
+  color: var(--text);
+  font-size: 34px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 600px) {
+  .bank-console .bank-report-body .report-statistics-kpis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bank-console .bank-report-body .report-statistics-kpis > div {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 모든 리포트 탭의 요약 지표에 동일한 여백·높이·글꼴·구분선을 적용합니다. */
+.bank-console
+  .bank-report-body
+  :is(.report-kpi-grid, .report-statistics-kpis, .metrics, .report-forecast-summary) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-block: 1px solid var(--border);
+  border-radius: 0;
+  background: #fff;
+}
+.bank-console
+  .bank-report-body
+  :is(.report-kpi-grid, .report-statistics-kpis, .metrics, .report-forecast-summary)
+  > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  min-height: 150px;
+  padding: 24px 28px;
+  margin: 0;
+  border: 0;
+  border-right: 1px solid var(--border);
+  border-radius: 0;
+  background: #fff;
+  text-align: right;
+}
+.bank-console
+  .bank-report-body
+  :is(.report-kpi-grid, .report-statistics-kpis, .metrics, .report-forecast-summary)
+  > div:last-child {
+  border-right: 0;
+}
+.bank-console
+  .bank-report-body
+  :is(
+    .report-kpi-grid dt,
+    .report-statistics-kpis > div > span,
+    .metrics > div > span,
+    .report-forecast-summary dt
+  ) {
+  color: #475569;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.bank-console
+  .bank-report-body
+  :is(
+    .report-kpi-grid dd b,
+    .report-statistics-kpis b,
+    .metrics > div > b,
+    .report-forecast-summary dd,
+    .report-forecast-summary dd strong
+  ) {
+  margin: 0;
+  color: #172033;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 650px) {
+  .bank-console
+    .bank-report-body
+    :is(.report-kpi-grid, .report-statistics-kpis, .metrics, .report-forecast-summary) {
+    grid-template-columns: 1fr;
+  }
+  .bank-console
+    .bank-report-body
+    :is(.report-kpi-grid, .report-statistics-kpis, .metrics, .report-forecast-summary)
+    > div {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 모든 탭이 공유하는 요약 컴포넌트의 디자인을 종합 현황 기준으로 정의합니다. */
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 제목과 지표를 연한 청회색 배경의 한 박스로 묶어 본문과 구분합니다. */
+.bank-console .bank-report-body .report-summary-section,
+.bank-console .bank-report-body .report-analysis-content > .report-summary-section {
+  padding: 28px;
+  border: 1px solid #d5e0eb;
+  border-radius: 12px;
+  background: #edf3f9;
+}
+.bank-console .bank-report-body .report-summary-section > h2 {
+  margin: 0 0 28px;
+  font-size: 24px;
+  font-weight: 700;
+  color: #172033;
+}
+.bank-console .bank-report-body .report-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--summary-columns), minmax(0, 1fr));
+  gap: 0;
+  margin: 0;
+  border-top: 2px solid #a5b9cd;
+  background: transparent;
+}
+.bank-console .bank-report-body .report-summary-grid > div {
+  min-width: 0;
+  padding: 28px;
+  border-right: 2px solid #a5b9cd;
+  text-align: right;
+}
+.bank-console .bank-report-body .report-summary-grid > div:last-child {
+  border-right: 0;
+}
+.bank-console .bank-report-body .report-summary-grid dt {
+  margin: 0 0 22px;
+  color: #475569;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.bank-console .bank-report-body .report-summary-grid dd {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+.bank-console .bank-report-body .report-summary-grid dd b {
+  color: #172033;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.bank-console .bank-report-body .report-summary-grid dd small {
+  color: #577089;
+  font-size: 20px;
+  line-height: 1.5;
+}
+@media (max-width: 800px) {
+  .bank-console .bank-report-body .report-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 500px) {
+  .bank-console .bank-report-body .report-summary-grid {
+    grid-template-columns: 1fr;
+  }
+  .bank-console .bank-report-body .report-summary-grid > div {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 종합 지표를 상단 전체 너비에 고정하고 하위 탭을 전체 너비로 펼칩니다. */
+.bank-console .bank-report-body .report-overview > .report-overview-kpis {
+  grid-column: 1 / -1;
+}
+.bank-console .bank-report-body .ui-tabs.report-internal-tabs--sub {
+  display: flex;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+.bank-console .bank-report-body .ui-tabs.report-internal-tabs--sub > button {
+  flex: 1 0 auto;
+  justify-content: center;
+  min-height: 50px;
+  padding: 12px 20px;
+  white-space: nowrap;
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 종합 현황의 두 그래프를 사방 테두리와 내부 여백이 있는 독립 카드로 구분합니다. */
+.bank-console .bank-report-body .report-overview > section:not(.report-summary-section) {
+  padding: 24px;
+  border: 1px solid #bdccdc;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 6px rgb(25 47 73 / 5%);
+}
+.bank-console .bank-report-body .report-overview {
+  column-gap: 28px;
+  row-gap: 28px;
+}
+@media (max-width: 600px) {
+  .bank-console .bank-report-body .report-overview > section:not(.report-summary-section) {
+    padding: 16px;
+  }
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 예측 계열 제목과 선택기를 한 줄의 도구 영역으로 정렬합니다. */
+.bank-console .bank-report-body .report-model-controls {
+  display: block;
+  padding: 20px 24px;
+  border: 1px solid #d5e0eb;
+  border-radius: 10px;
+  background: #f1f5fa;
+}
+.bank-console .bank-report-body .report-model-controls > label {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+  margin: 0;
+}
+.bank-console .bank-report-body .report-model-controls > label > span {
+  margin: 0;
+  padding-left: 14px;
+  border-left: 4px solid #0067ac;
+  color: #263e56;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+.bank-console .bank-report-body .report-model-controls select {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 16px;
+  border: 1px solid #b7c8da;
+  border-radius: 8px;
+  background-color: #fff;
+  color: #172033;
+  font-size: 20px;
+  font-weight: 600;
+}
+@media (max-width: 600px) {
+  .bank-console .bank-report-body .report-model-controls {
+    padding: 16px;
+  }
+  .bank-console .bank-report-body .report-model-controls > label {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 작은 화면에서도 요약 지표 사이의 가로 경계를 선명하게 표시합니다. */
+@media (max-width: 500px) {
+  .bank-console .bank-report-body .report-summary-grid > div {
+    border-right: 0;
+    border-bottom: 2px solid #a5b9cd;
+  }
+  .bank-console .bank-report-body .report-summary-grid > div:last-child {
+    border-bottom: 0;
+  }
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 달력형 버블 차트의 원 크기별 금액 범례를 표시합니다. */
+.bank-console .bank-report-body .report-bubble-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 20px 32px;
+  padding: 16px;
+  border-top: 1px solid var(--border);
+}
+.bank-console .bank-report-body .report-bubble-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: #475569;
+  font-size: 18px;
+}
+.bank-console .bank-report-body .report-bubble-legend i {
+  display: inline-block;
+  flex: none;
+  border-radius: 50%;
+  background: #7956bc;
 }

@@ -1,5 +1,30 @@
 /**
  * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 메뉴 hover 시 배경을 유지하고 글씨를 800 굵기로 강조합니다.
+ */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 현재 메뉴를 선명한 파란색과 흰 글씨로 강조하고 일반 메뉴의 글자 굵기를 낮춥니다.
+ */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 탐색 메뉴 배경을 옅은 청회색으로 표시해 본문과 구분합니다.
+ */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기본 본문과 UI 글씨를 16px 기준으로 통일합니다.
+ */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기존 화면 구성을 유지하며 명시된 글씨 크기를 2px 확대합니다.
+ */
+/**
+ * 담당자: 김다윤
  * 날짜: 2026-12-03
  * 기능: 역할별 업무 메뉴를 데스크톱 화면의 왼쪽에 배치합니다.
  */
@@ -17,7 +42,7 @@
   flex-direction: column;
   width: var(--sidebar-width);
   border-right: 1px solid var(--border);
-  background: var(--surface);
+  background: #edf2f7;
 }
 .won-sidebar-brand {
   display: flex;
@@ -27,7 +52,7 @@
   border-bottom: 1px solid var(--border);
 }
 .won-sidebar-brand .won-brand-copy strong {
-  font-size: 14px;
+  font-size: 16px;
 }
 .won-sidebar-brand .won-brand-logo {
   width: 92px;
@@ -55,8 +80,8 @@
   display: block;
   padding: 0 var(--space-3) var(--space-2);
   color: var(--text-muted);
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 500;
 }
 .won-nav-group {
   flex-direction: column;
@@ -72,8 +97,8 @@
   border-radius: var(--control-radius);
   background: transparent;
   color: var(--text-muted);
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 16px;
+  font-weight: 400;
   text-align: left;
   white-space: nowrap;
 }
@@ -83,13 +108,15 @@
 .won-bank-menu button:hover,
 .bank-console .won-bank-menu button:hover {
   color: var(--text);
-  background: var(--surface-muted);
+  background: transparent;
+  font-weight: 800;
 }
 .won-bank-menu button[aria-current="page"],
 .bank-console .won-bank-menu button[aria-current="page"] {
-  color: var(--primary);
-  background: var(--primary-light);
-  font-weight: 600;
+  color: #fff;
+  background: #006bb3;
+  font-weight: 700;
+  box-shadow: 0 3px 8px rgb(0 87 148 / 14%);
 }
 .won-bank-menu svg {
   flex: none;
@@ -145,7 +172,7 @@
   padding-inline: var(--bank-workspace-gutter) 32px;
 }
 .bank-console .bank-workspace-shell .won-header-path {
-  font-size: 14px;
+  font-size: 16px;
 }
 .bank-console .bank-workspace-shell .won-header-path strong {
   font-weight: 650;
@@ -172,14 +199,14 @@
   padding-block: 24px;
 }
 .bank-console .bank-workspace-shell .won-nav-label {
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 500;
 }
 .bank-console .bank-workspace-shell .won-bank-menu button {
   min-height: 44px;
   gap: 12px;
   border-radius: 8px;
-  font-size: 15px;
+  font-size: 16px;
 }
 .bank-console .bank-workspace-shell > .workspace > main {
   max-width: 1560px;
@@ -207,4 +234,102 @@
   .bank-console .bank-workspace-shell > .workspace > main {
     padding-top: 24px;
   }
+}
+
+.bank-console .won-bank-header,
+.app .won-bank-header {
+  background: #edf2f7;
+}
+
+.won-bank-menu button:hover > span,
+.bank-console .won-bank-menu button:hover > span {
+  font-weight: 800;
+}
+.won-bank-menu button[aria-current="page"]:hover,
+.bank-console .won-bank-menu button[aria-current="page"]:hover {
+  background: #006bb3;
+  color: #fff;
+  font-weight: 800;
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 내비게이션 메뉴를 20px, 그룹 제목을 18px로 확대해 읽기 쉽게 표시합니다. */
+.bank-console .won-bank-menu button,
+.won-bank-menu button {
+  font-size: 20px;
+  min-height: 48px;
+  line-height: 1.4;
+}
+.bank-console .won-nav-label,
+.won-nav-label {
+  font-size: 18px;
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 실제 은행 레이아웃 선택자에 메뉴 글꼴을 적용하고 카테고리를 제목 띠와 간격으로 묶습니다. */
+.bank-console .bank-workspace-shell .won-bank-menu .won-nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 18px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid #cbd5e1;
+}
+.bank-console .bank-workspace-shell .won-bank-menu .won-nav-group:last-child {
+  border-bottom: 0;
+  margin-bottom: 0;
+}
+.bank-console .bank-workspace-shell .won-bank-menu .won-nav-label {
+  display: block;
+  padding: 9px 12px;
+  margin-bottom: 6px;
+  border-radius: 6px;
+  background: #dce5ee;
+  color: #344a60;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+.bank-console .bank-workspace-shell .won-bank-menu button,
+.bank-console .bank-workspace-shell .won-bank-menu button > span {
+  font-size: 20px;
+  line-height: 1.5;
+}
+.bank-console .bank-workspace-shell .won-bank-menu button {
+  min-height: 50px;
+  padding: 10px 14px;
+}
+@media (max-width: 900px) {
+  .bank-console .bank-workspace-shell .won-bank-menu .won-nav-group {
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 0 12px 0 0;
+    border-bottom: 0;
+    border-right: 1px solid #cbd5e1;
+  }
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 사용자 프로필과 화면 전환·로그아웃 메뉴의 글씨 및 클릭 영역을 확대합니다. */
+.bank-console
+  .bank-workspace-shell
+  :is(
+    .won-profile-trigger,
+    .won-user,
+    .won-user strong,
+    .won-user small,
+    .won-profile-actions button,
+    .won-profile-actions summary
+  ) {
+  font-size: 20px;
+  line-height: 1.5;
+}
+.bank-console .bank-workspace-shell .won-profile-actions {
+  min-width: 260px;
+  padding: 16px;
+}
+.bank-console .bank-workspace-shell .won-profile-actions button {
+  min-height: 50px;
+  padding: 12px 16px;
+}
+.bank-console .bank-workspace-shell .won-profile-switch > :is(span, small, p) {
+  font-size: 18px;
+  font-weight: 700;
 }

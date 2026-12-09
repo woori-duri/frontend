@@ -1,4 +1,14 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기본 본문과 UI 글씨를 16px 기준으로 통일합니다.
+ */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기존 화면 구성을 유지하며 명시된 글씨 크기를 2px 확대합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
  * 기능: 업무 콘텐츠 전환 탭을 하단 강조선으로 표시하고 보조 필터 탭의 밀도를 유지합니다.
@@ -30,7 +40,7 @@
   border-radius: 7px;
   background: transparent;
   color: var(--text-muted);
-  font: 500 14px / 1.3 var(--font-ui);
+  font: 500 16px / 1.3 var(--font-ui);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -66,7 +76,7 @@
 .ui-tabs--secondary > button {
   min-height: 34px;
   padding-inline: 12px;
-  font-size: 13px;
+  font-size: 16px;
 }
 @media (max-width: 790px) {
   .ui-tabs {

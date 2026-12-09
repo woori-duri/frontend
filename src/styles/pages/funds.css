@@ -1,4 +1,14 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 원장 표 헤더를 사이드바 전체 너비로 표시하고 파란 제목 영역과의 간격을 확보합니다.
+ */
+/**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 기존 화면 구성을 유지하며 명시된 글씨 크기를 2px 확대합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
  * 기능: 자금관리 계좌 및 원장 도구와 금액 정렬을 표시합니다.
@@ -23,7 +33,7 @@
   border-radius: 0;
   background: var(--primary-light);
   color: var(--text);
-  font-size: 13px;
+  font-size: 16px;
 }
 .bank-funds .notice.orange {
   border-left-color: var(--warning);
@@ -51,19 +61,20 @@
   border-right: 0;
 }
 .bank-funds .account-card > span {
-  color: var(--text-muted);
-  font-size: 14px;
-  font-weight: 500;
+  color: var(--text);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.4;
 }
 .bank-funds .account-card > small {
   margin-top: var(--space-1);
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: 16px;
 }
 .bank-funds .account-card > b {
   margin: var(--space-4) 0 var(--space-2);
   color: var(--text);
-  font: 700 clamp(22px, 2vw, 30px) / 1.2 var(--font-ui);
+  font: 700 calc(clamp(22px, 2vw, 30px) + 2px) / 1.2 var(--font-ui);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.035em;
   overflow-wrap: anywhere;
@@ -74,7 +85,7 @@
   gap: var(--space-1) var(--space-3);
   margin-top: auto;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: 16px;
 }
 .bank-funds .funds-section {
   --panel-border: 0;
@@ -143,4 +154,215 @@
 }
 .bank-funds .funds-account-selected td {
   background: var(--primary-light);
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 계좌 종류와 표시 개수 선택기를 같은 높이의 한 줄로 우측 정렬합니다. */
+.bank-console .bank-funds .funds-list-tools {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  width: auto;
+  max-width: 100%;
+}
+.bank-console .bank-funds .funds-list-tools > select {
+  width: 176px;
+  flex: 0 0 176px;
+}
+.bank-console .bank-funds .funds-list-tools .pagination-size {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  width: auto;
+  margin: 0;
+}
+.bank-console .bank-funds .funds-list-tools .pagination-size > span {
+  display: inline;
+  margin: 0;
+}
+.bank-console .bank-funds .funds-list-tools select {
+  height: var(--control-height);
+  min-height: var(--control-height);
+  margin-block: 0;
+  box-sizing: border-box;
+}
+@media (max-width: 600px) {
+  .bank-console .bank-funds .funds-list-tools {
+    flex-wrap: wrap;
+    width: 100%;
+    gap: 12px;
+  }
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 계좌 목록은 전체 너비로 표시하고 선택한 거래 원장은 우측 사이드바로 엽니다. */
+.bank-funds .funds-workspace {
+  min-width: 0;
+}
+.funds-ledger-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(960px, 94vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--surface, white);
+  color: var(--text, #111827);
+  box-shadow: -12px 0 40px rgb(19 43 70 / 18%);
+}
+.funds-ledger-drawer::backdrop {
+  background: rgb(9 25 43 / 35%);
+}
+
+.bank-funds.funds-ledger-drawer-content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  gap: 0;
+  padding: 0;
+}
+.funds-ledger-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  flex: none;
+  gap: 20px;
+  padding: 24px 28px;
+  background: #edf6fc;
+  border-bottom: 1px solid #c8dff0;
+}
+.funds-ledger-eyebrow {
+  color: #426b89;
+  font-size: 14px;
+}
+.funds-ledger-header h2 {
+  margin: 4px 0 0;
+  color: #075985;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.funds-ledger-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.bank-console .funds-ledger-actions .pagination-size {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+.bank-console .funds-ledger-actions .pagination-size > span {
+  margin: 0;
+  white-space: nowrap;
+}
+.funds-ledger-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-muted);
+  color: var(--text-muted);
+  font-size: 28px;
+  cursor: pointer;
+}
+.funds-ledger-close:hover {
+  background: var(--primary-light);
+  color: var(--primary);
+}
+.funds-ledger-body {
+  flex: 1;
+  min-height: 0;
+  padding: 24px 0 0;
+  overflow: hidden;
+}
+.bank-console .funds-ledger-body .funds-ledger {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+}
+.bank-console .funds-ledger-body .table-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.bank-console .funds-ledger-body table {
+  min-width: 680px;
+}
+.bank-console .funds-ledger-body th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  white-space: nowrap;
+}
+.bank-console .funds-ledger-body :is(th, td) {
+  padding: 14px 12px;
+}
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 표 배경은 전체 너비를 쓰고 양 끝의 글자는 제목 영역과 정렬합니다. */
+.bank-console .funds-ledger-body :is(th, td):first-child {
+  padding-left: 28px;
+}
+.bank-console .funds-ledger-body :is(th, td):last-child {
+  padding-right: 28px;
+}
+.bank-console .funds-ledger-body .list-pagination {
+  flex: none;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+  padding: 18px 28px;
+  border-top: 1px solid var(--border);
+}
+@media (max-width: 600px) {
+  .funds-ledger-drawer {
+    width: 100vw;
+  }
+  .funds-ledger-header {
+    padding: 16px;
+    gap: 12px;
+  }
+  .funds-ledger-body {
+    padding: 20px 0 0;
+  }
+  .bank-console .funds-ledger-body :is(th, td):first-child {
+    padding-left: 16px;
+  }
+  .bank-console .funds-ledger-body :is(th, td):last-child {
+    padding-right: 16px;
+  }
+  .bank-console .funds-ledger-body .list-pagination {
+    padding-inline: 16px;
+  }
+}
+
+/* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 원장 표시 개수 선택기를 제목 헤더 밖의 표 상단에 배치합니다. */
+.funds-ledger-table-tools {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  padding: 0 28px 20px;
+}
+.bank-console .funds-ledger-table-tools .pagination-size {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+}
+.bank-console .funds-ledger-table-tools .pagination-size > span {
+  margin: 0;
 }

@@ -1,4 +1,9 @@
 /**
+ * 담당자: 김다윤
+ * 날짜: 2026-12-09
+ * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ */
+/**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
  * 기능: 플랫폼 상세에서 기존 검토 또는 반려 템플릿 상태를 구분합니다.
@@ -31,7 +36,7 @@ import { apiFetch } from "@/utils/api.js";
  * 기능: 지급보류를 선택 사항으로 바꿔, 사용을 선택했을 때만 보류율과 사유를 반드시 입력하게 합니다.
  */
 /** 담당자: 최윤하 / 날짜: 2026-12-07 / 기능: 플랫폼 정책 상세 전환에 공통 내부 탭을 사용합니다. */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Tabs from "../../../../components/ui/Tabs.jsx";
 import * as d from "../../../../utils/safeReactData.js";
 import { policyKeys as keys, policyLabels as labels } from "../../../../constants/industries.js";
@@ -48,7 +53,7 @@ import {
 } from "../../../../components/ui/BankControls.jsx";
 import Rules from "../../../../components/settlement/PolicyRules.jsx";
 import Steps from "./RegistrationSteps.jsx";
-import BankContractReview from "./BankContractReview.jsx";
+import BankContractReview, { resetFreshReviews } from "./BankContractReview.jsx";
 import {
   canDecideTemplate,
   canEditTemplate,
@@ -347,6 +352,22 @@ export default function PlatformDetails(state) {
     setEdit({ ...edit, hold_policy: { ...h, ...v } });
   };
   /**
+   * 담당자: 최종관
+   * 날짜: 2026-12-08
+   * 기능: 지급보류를 "사용"·"미사용" 두 선택지로 고르게 해, 이미 켜진 버튼을 다시 눌러 모르는 사이에 꺼지는 일을 막고 다시 켜면 직전 보류율을 되살립니다.
+   */
+  const lastHoldRate = useRef(null);
+  const chooseHold = (enabled) => {
+    if (enabled === Boolean(h.enabled)) return;
+    if (enabled) {
+      const rate = Number(h.hold_rate) > 0 ? h.hold_rate : (lastHoldRate.current ?? h.hold_rate);
+      changeHold({ enabled: true, hold_rate: rate });
+    } else {
+      if (Number(h.hold_rate) > 0) lastHoldRate.current = h.hold_rate;
+      changeHold({ enabled: false, hold_rate: h.hold_rate == null ? h.hold_rate : 0 });
+    }
+  };
+  /**
    * 담당자: 김수아
    * 날짜: 2026-12-03
    * 기능: 지급보류가 켜졌을 때 보류율과 사유를 확인하고 수정할 입력란으로 안내합니다.
@@ -523,12 +544,7 @@ export default function PlatformDetails(state) {
                         type="button"
                         className={"platform-hold-choice" + (h.enabled ? " selected" : "")}
                         aria-pressed={h.enabled}
-                        onClick={() =>
-                          changeHold({
-                            enabled: !h.enabled,
-                            hold_rate: h.enabled ? 0 : h.hold_rate,
-                          })
-                        }
+                        onClick={() => chooseHold(true)}
                       >
                         <span className="radio-dot" aria-hidden="true" />
                         <span className="platform-hold-choice-copy">
@@ -549,12 +565,25 @@ export default function PlatformDetails(state) {
                           </span>
                         )}
                       </button>
+                      <button
+                        id="platform-hold-disabled"
+                        type="button"
+                        className={"platform-hold-choice" + (!h.enabled ? " selected" : "")}
+                        aria-pressed={!h.enabled}
+                        onClick={() => chooseHold(false)}
+                      >
+                        <span className="radio-dot" aria-hidden="true" />
+                        <span className="platform-hold-choice-copy">
+                          <b>지급보류 미사용</b>
+                          <small>정산금을 보류 없이 지급일에 모두 지급합니다.</small>
+                        </span>
+                        {!h.enabled && (
+                          <span className="platform-hold-choice-state" aria-hidden="true">
+                            선택됨
+                          </span>
+                        )}
+                      </button>
                     </div>
-                    {h.enabled && (
-                      <p className="platform-hold-choice-help">
-                        버튼을 다시 누르면 지급보류 설정이 해제됩니다.
-                      </p>
-                    )}
                     {holdError && h.enabled && h.hold_rate == null && (
                       <p className="platform-hold-field-error" role="alert">
                         지급보류율을 설정해 주세요.
@@ -580,7 +609,7 @@ export default function PlatformDetails(state) {
                           aria-describedby={
                             holdError && holdRateInvalid ? "platform-hold-rate-error" : undefined
                           }
-                          // 최종관 2026-12-06: 입점사 계약서 제6조(회차마다 10% 보류)에 맞춘 예시를 보여준다.
+                          // 최종관 2026-12-06: 입점사 계약서 제6조(회차마다 10 % 보류)에 맞춘 예시를 보여준다.
                           placeholder="예: 10"
                           value={h.hold_rate}
                           onChange={(v) => changeHold({ hold_rate: v })}
@@ -591,7 +620,7 @@ export default function PlatformDetails(state) {
                             id="platform-hold-rate-error"
                             role="alert"
                           >
-                            0% 초과 100% 이하로 입력해 주세요.
+                            0 % 초과 100 % 이하로 입력해 주세요.
                           </span>
                         )}
                       </F>
@@ -638,6 +667,8 @@ export default function PlatformDetails(state) {
                   // 최종관 2026-12-06: 승인 요청 때만 하던 정책 검사를 4단계로 넘어가기 전에도 해서, 빈 칸이 있는 채로 AI 대조를 하지 않게 한다.
                   const policyError = validate(edit.final_fields, { platform: true });
                   if (policyError) return setErr(policyError);
+                  // 최종관 2026-12-08: 4단계에 새로 들어올 때마다 AI 대조를 다시 실행해야 "통과"가 보이게 한다.
+                  resetFreshReviews();
                   setStep(4);
                   setErr("");
                 }}
@@ -708,11 +739,11 @@ export default function PlatformDetails(state) {
           />
           <Row
             k="계약 검토"
-            v={`${contracts.filter((c) => c.reviewed_at).length}/${contracts.length}건`}
+            v={`${contracts.filter((c) => c.reviewed_at).length}/${contracts.length} 건`}
           />
           <Row
             k="계좌 확인"
-            v={`${accounts.filter((a) => a.is_verified).length}/${accounts.length}건`}
+            v={`${accounts.filter((a) => a.is_verified).length}/${accounts.length} 건`}
           />
           {!locked && !canManageApproved && (
             <div className="actions">
