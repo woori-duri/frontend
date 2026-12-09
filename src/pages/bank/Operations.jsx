@@ -31,7 +31,7 @@ import Icon from "@/components/ui/Icon.jsx";
 import { apiFetch } from "@/utils/api.js";
 /**
  * 담당자: 최종관
- * 날짜: 2026-12-07
+ * 날짜: 2026-12-08
  * 기능: 정산 운영 화면에서 정산 모의 시연(4단계 연속 실행)을 실행하고, 그 바로 아래에 5초마다 갱신되는 실시간 처리 로그와 고른 정산일의 정산 현황(눌러서 펼침)을,
  *       맨 아래에 문제 유형별 현황(고른 날짜 처리 + 미해결 누적, 단계 실행 중 실시간 갱신)을 실제 데이터로 보여 줍니다. 건수 카드를 누르면 그 상태의 요청만 표에 남기고(다시 누르면 전체),
  *       요청마다 보류 사유별 건수를 보여 줍니다. 판매자 상세 위·아래의 돌아가기 버튼으로 플랫폼 목록에 돌아옵니다.
@@ -142,6 +142,8 @@ function Operations() {
   const [days, setDays] = useState([]);
   // 최종관 2026-12-07: 서버에서 시작 준비를 했는지. 모르면 null.
   const [started, setStarted] = useState(null);
+  // 최종관 2026-12-08: 서버에서 끝난 단계 수. 모르면 null.
+  const [doneCount, setDoneCount] = useState(null);
   /** 실행 중인 날짜·단계({ step, date }). 실행 중이면 문제 유형별 현황이 실시간으로 갱신되고, 실시간 처리 로그가 그 단계 기록으로 묶습니다. */
   const [activeStep, setActiveStep] = useState(null);
   const live = Boolean(activeStep);
@@ -257,6 +259,7 @@ function Operations() {
         onDateChange={setDate}
         onDaysChange={setDays}
         onStartedChange={setStarted}
+        onDoneCountChange={setDoneCount}
         onStepDone={refreshAfterStep}
         onRunningChange={setActiveStep}
         requests={requests}
@@ -266,6 +269,7 @@ function Operations() {
         date={date}
         days={days}
         started={started}
+        doneCount={doneCount}
         onDateChange={setDate}
       />
       <IssueBoard
