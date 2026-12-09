@@ -1,3 +1,4 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-10 / 기능: 서비스 전체 글씨를 기존 크기에서 2px 축소합니다. */
 /** 담당자: 김다윤 / 날짜: 2026-12-10 / 기능: 서비스 공통 크기에 맞춰 글씨를 축소하고 정보의 위계를 유지합니다. */
 /** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 승인 목록은 선택 전후 동일한 두 열 너비를 유지하고 공통 본문 글씨 크기를 적용합니다. */
 /**
@@ -184,7 +185,7 @@
   font-weight: 600;
 }
 .review-summary strong {
-  font-size: 29px;
+  font-size: 27px;
   line-height: 1.2;
   color: var(--text);
   font-variant-numeric: tabular-nums;
@@ -213,7 +214,7 @@
 }
 .review-list h2,
 .review-history h2 {
-  font-size: 18px;
+  font-size: 16px;
   margin: 0 0 16px;
 }
 .review-group {
@@ -294,7 +295,7 @@
   background: var(--warning-light);
 }
 .review-detail h2 {
-  font-size: 22px;
+  font-size: 20px;
   margin: 16px 0 4px;
 }
 .review-checklist {
@@ -397,7 +398,7 @@
 /* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 승인 그룹 헤더를 선택 항목보다 진하게 표시하고 페이지 글꼴을 확대합니다. */
 .bank-console .review-workspace,
 .bank-console .review-workspace :is(p, span, small, label, button, th, td, dt, dd) {
-  font-size: 18px;
+  font-size: 16px;
 }
 .bank-console .review-workspace .review-group h3 {
   background: #075985;
@@ -407,7 +408,7 @@
   background: #63449a;
 }
 .bank-console .review-workspace .review-group h3 strong {
-  font-size: 20px;
+  font-size: 18px;
   color: #fff;
 }
 .bank-console .review-workspace .review-group h3 .review-group-count {
@@ -416,7 +417,7 @@
   font-size: var(--body-size);
 }
 .bank-console .review-workspace .review-request-name > strong {
-  font-size: 20px;
+  font-size: 18px;
 }
 .bank-console .review-workspace .review-request-kind {
   font-size: var(--body-size);

@@ -1,3 +1,4 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-10 / 기능: 서비스 전체 글씨를 기존 크기에서 2px 축소합니다. */
 /** 담당자: 김다윤 / 날짜: 2026-12-10 / 기능: 서비스 공통 크기에 맞춰 글씨를 축소하고 정보의 위계를 유지합니다. */
 /** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 작은 고정 글꼴 대신 공통 본문 크기를 사용해 전체 페이지의 글씨 크기를 일관되게 관리합니다. */
 /**
@@ -115,7 +116,7 @@
   overflow-wrap: anywhere;
 }
 :is(.bank-console, .app) :is(.stat-copy strong, .dash-stats.five .stat-copy strong, .metric b) {
-  font: 700 calc(clamp(24px, 1.8vw, 30px) + 2px) / 1.18 var(--font-ui);
+  font: 700 calc(clamp(24px, 1.8vw, 30px) + 0px) / 1.18 var(--font-ui);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.045em;
   white-space: normal;
@@ -587,7 +588,7 @@
 
 .bank-console .compact-metrics .metric b {
   color: var(--text);
-  font-size: 27px;
+  font-size: 25px;
   font-variant-numeric: tabular-nums;
 }
 

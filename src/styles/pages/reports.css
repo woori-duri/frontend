@@ -1,3 +1,4 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-10 / 기능: 서비스 전체 글씨를 기존 크기에서 2px 축소합니다. */
 /** 담당자: 김다윤 / 날짜: 2026-12-10 / 기능: 서비스 공통 크기에 맞춰 글씨를 축소하고 정보의 위계를 유지합니다. */
 /** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 작은 고정 글꼴 대신 공통 본문 크기를 사용해 전체 페이지의 글씨 크기를 일관되게 관리합니다. */
 /** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 리포트 메뉴의 선택 배경과 여백을 강화하고 기간 정보를 개별 카드로 구분합니다. */
@@ -256,7 +257,7 @@
 }
 .bank-report-body :is(.report-analysis-content, .report-chat-content) .metrics b {
   color: var(--ink, #1e293b);
-  font-size: calc(clamp(1.125rem, 2vw, 1.75rem) + 2px);
+  font-size: calc(calc(clamp(1.125rem, 2vw, 1.75rem) + 2px) - 2px);
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
@@ -350,7 +351,7 @@
 }
 .bank-report-body
   :is(.report-section-title, .report-overview-section-heading h2, .report-ai-header h2) {
-  font-size: calc(clamp(20px, 1.55vw, 22px) + 2px);
+  font-size: calc(calc(clamp(20px, 1.55vw, 22px) + 2px) - 2px);
   font-weight: 600;
   margin: 0 0 8px;
 }
@@ -485,7 +486,7 @@
   margin: 4px 0 0;
 }
 .bank-report-body .report-kpi-grid dd b {
-  font-size: calc(clamp(24px, 2vw, 32px) + 2px);
+  font-size: calc(calc(clamp(24px, 2vw, 32px) + 2px) - 2px);
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
@@ -911,7 +912,7 @@
   text-align: center;
 }
 .bank-report-body .report-ai-welcome h3 {
-  font-size: calc(clamp(22px, 2.5vw, 26px) + 2px);
+  font-size: calc(calc(clamp(22px, 2.5vw, 26px) + 2px) - 2px);
   font-weight: 700;
   line-height: 1.35;
 }
@@ -1072,7 +1073,7 @@
   margin: 0;
 }
 .bank-report-body .report-ai-kpis b {
-  font-size: 23px;
+  font-size: 21px;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
@@ -1500,7 +1501,7 @@
 }
 .bank-report-body .report-ai-summary h4 {
   color: #16436a;
-  font-size: 19px;
+  font-size: 17px;
   font-weight: 700;
 }
 .bank-report-body .report-ai-periods li {
@@ -1755,7 +1756,7 @@
   background: #fafbfc;
 }
 .bank-console .bank-report-body .report-forecast-summary dt {
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 600;
   color: #475569;
 }
@@ -1766,17 +1767,17 @@
   justify-content: space-between;
   gap: 12px 24px;
   margin: 0;
-  font-size: 27px;
+  font-size: 25px;
   font-weight: 700;
   line-height: 1.4;
   color: #172033;
   font-variant-numeric: tabular-nums;
 }
 .bank-console .bank-report-body .report-forecast-summary dd strong {
-  font-size: 23px;
+  font-size: 21px;
 }
 .bank-console .bank-report-body .report-forecast-summary dd .report-peak-amount {
-  font-size: 23px;
+  font-size: 21px;
   font-weight: 700;
   color: #9a5809;
 }
@@ -1792,20 +1793,20 @@
   padding: 20px 24px;
 }
 .bank-console .bank-report-body .metrics > div > span {
-  font-size: 18px;
+  font-size: 16px;
 }
 .bank-console .bank-report-body .metrics > div > b {
-  font-size: 32px;
+  font-size: 30px;
   line-height: 1.4;
 }
 .bank-console .bank-report-body .report-trend-values dl > div {
   text-align: right;
 }
 .bank-console .bank-report-body .report-trend-values dt {
-  font-size: 18px;
+  font-size: 16px;
 }
 .bank-console .bank-report-body .report-trend-values dd {
-  font-size: 25px;
+  font-size: 23px;
   line-height: 1.4;
 }
 .bank-console .bank-report-body .report-anomaly-list button[data-work-attention="warning"],
@@ -1819,7 +1820,7 @@
 }
 .bank-console .bank-report-body .report-anomaly-panel .drawer-head h2 {
   color: #075985;
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 700;
 }
 .bank-console .bank-report-body .report-anomaly-panel .drawer-head small {
@@ -1870,7 +1871,7 @@
 .bank-console .bank-report-body .report-analysis-dates dd {
   margin: 0;
   color: var(--text);
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -1880,10 +1881,10 @@
 .bank-console
   .bank-report-body
   :is(p, small, span, strong, label, input, select, textarea, button, th, td, li, dt, summary) {
-  font-size: 18px;
+  font-size: 16px;
 }
 .bank-console .bank-report-body .report-analysis-content :is(h3, h4) {
-  font-size: 22px;
+  font-size: 20px;
 }
 .bank-console .bank-report-body .report-chat-content,
 .bank-console .bank-report-body .report-chat-content > .report-ai {
@@ -1910,7 +1911,7 @@
 }
 .bank-console .bank-report-body .report-ai-dates dd {
   margin: 8px 0 0;
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 700;
   color: var(--text);
   font-variant-numeric: tabular-nums;
@@ -1934,7 +1935,7 @@
 .bank-console .bank-report-body .report-cluster-profile strong {
   display: block;
   color: var(--text);
-  font-size: 18px;
+  font-size: 16px;
 }
 .bank-console .bank-report-body .report-cluster-profile small {
   display: block;
@@ -1967,11 +1968,11 @@
 }
 .bank-console .bank-report-body .report-statistics-kpis > div > span {
   color: var(--text-muted);
-  font-size: 18px;
+  font-size: 16px;
 }
 .bank-console .bank-report-body .report-statistics-kpis b {
   color: var(--text);
-  font-size: 31px;
+  font-size: 29px;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
@@ -2031,7 +2032,7 @@
     .report-forecast-summary dt
   ) {
   color: #475569;
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 600;
   line-height: 1.5;
 }
@@ -2046,7 +2047,7 @@
   ) {
   margin: 0;
   color: #172033;
-  font-size: 31px;
+  font-size: 29px;
   font-weight: 700;
   line-height: 1.3;
   font-variant-numeric: tabular-nums;
@@ -2077,7 +2078,7 @@
 }
 .bank-console .bank-report-body .report-summary-section > h2 {
   margin: 0 0 28px;
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 700;
   color: #172033;
 }
@@ -2101,7 +2102,7 @@
 .bank-console .bank-report-body .report-summary-grid dt {
   margin: 0 0 22px;
   color: #475569;
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 600;
   line-height: 1.5;
 }
@@ -2112,7 +2113,7 @@
 }
 .bank-console .bank-report-body .report-summary-grid dd b {
   color: #172033;
-  font-size: 31px;
+  font-size: 29px;
   font-weight: 700;
   line-height: 1.3;
   font-variant-numeric: tabular-nums;
@@ -2120,7 +2121,7 @@
 }
 .bank-console .bank-report-body .report-summary-grid dd small {
   color: #577089;
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1.5;
 }
 @media (max-width: 800px) {
@@ -2197,7 +2198,7 @@
   padding-left: 14px;
   border-left: 4px solid #0067ac;
   color: #263e56;
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 700;
   line-height: 1.6;
 }
@@ -2209,7 +2210,7 @@
   border-radius: 8px;
   background-color: #fff;
   color: #172033;
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 600;
 }
 @media (max-width: 600px) {

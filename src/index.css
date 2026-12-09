@@ -10,6 +10,8 @@
  * 기능: 기존 화면 구성을 유지하며 명시된 글씨 크기를 2px 확대합니다.
  */
 @import "tailwindcss";
+/** 담당자: 김다윤 / 날짜: 2026-12-10 / 기능: 서비스 전체 글씨를 기존 크기에서 2px 축소합니다. */
+
 /** 담당자: 김다윤 / 날짜: 2026-12-10 / 기능: 서비스 공통 크기에 맞춰 글씨를 축소하고 정보의 위계를 유지합니다. */
 
 /**
@@ -78,11 +80,11 @@
   --control-radius: 8px;
   --card-radius: 8px;
   --panel-padding: var(--space-5);
-  --title-size: 30px;
-  --section-size: 22px;
-  --body-size: 18px;
-  --small-size: 16px;
-  --table-size: 16px;
+  --title-size: 28px;
+  --section-size: 20px;
+  --body-size: 16px;
+  --small-size: 14px;
+  --table-size: 14px;
   --font-ui:
     Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR:Regular",
     "Malgun Gothic", sans-serif;

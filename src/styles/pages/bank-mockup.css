@@ -1,3 +1,4 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-10 / 기능: 서비스 전체 글씨를 기존 크기에서 2px 축소합니다. */
 /** 담당자: 김다윤 / 날짜: 2026-12-10 / 기능: 서비스 공통 크기에 맞춰 글씨를 축소하고 정보의 위계를 유지합니다. */
 /** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 작은 고정 글꼴 대신 공통 본문 크기를 사용해 전체 페이지의 글씨 크기를 일관되게 관리합니다. */
 /** 담당자: 최윤하 | 날짜: 2026-12-09 | 기능: 플랫폼 정보 확인과 정책 설정 단계의 이전·다음 버튼 크기를 통일합니다. */
@@ -205,7 +206,7 @@
 }
 .bank-console .bank-mockup .preview-values strong {
   color: var(--primary);
-  font-size: 19px;
+  font-size: 17px;
 }
 .bank-console .bank-mockup .template-preview p {
   font-size: var(--body-size);
@@ -372,7 +373,7 @@
   border-left: 1px solid #e2e8f0;
   background: #fff;
   color: #64748b;
-  font-size: 18px;
+  font-size: 16px;
 }
 .bank-console .bank-mockup .recipient-delete:hover {
   background: #fff1ef;
@@ -859,7 +860,7 @@
 }
 .bank-console .bank-mockup .ai-create-head h2 {
   margin: 8px 0 0;
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 800;
 }
 .bank-console .bank-mockup .ai-create-modal .field {
@@ -1229,7 +1230,7 @@
 }
 .bank-console .bank-mockup .registration-preview-metrics .registration-preview-rate {
   color: #0067b1;
-  font-size: 23px;
+  font-size: 21px;
 }
 .bank-console .bank-mockup .registration-preview-metrics .registration-preview-range {
   font-weight: 400;
@@ -1393,7 +1394,7 @@
     padding: 14px 10px;
   }
   .bank-console .bank-mockup .metric b {
-    font-size: 22px;
+    font-size: 20px;
   }
   .bank-console .bank-mockup .pcard {
     padding: 17px;
@@ -1437,7 +1438,7 @@
     border-radius: 14px;
   }
   .bank-console .bank-mockup .ai-create-head h2 {
-    font-size: 20px;
+    font-size: 18px;
   }
 }
 
@@ -1575,7 +1576,7 @@
 .bank-console .platform-template-editor .platform-policy-intro h2 {
   margin: 0 0 6px;
   color: var(--text);
-  font-size: 20px;
+  font-size: 18px;
   letter-spacing: -0.04em;
 }
 .bank-console .platform-template-editor .platform-policy-intro p {
@@ -1759,7 +1760,7 @@
 }
 .bank-console .platform-template-editor .industry-policy-heading h2 {
   color: #18324f;
-  font-size: 18px;
+  font-size: 16px;
 }
 .bank-console .platform-template-editor .industry-policy-heading p {
   color: #7186a0;
@@ -1974,7 +1975,7 @@
 .bank-console .bank-mockup .industry-template-summary-title h1 {
   margin: 0;
   color: #0f172a;
-  font-size: calc(clamp(20px, 1.65vw, 24px) + 2px);
+  font-size: calc(calc(clamp(20px, 1.65vw, 24px) + 2px) - 2px);
   font-weight: 800;
   letter-spacing: -0.035em;
   line-height: 1.3;
@@ -2192,7 +2193,7 @@
 
 .bank-console .bank-mockup .contract-result-row h3 {
   margin: 0;
-  font-size: 18px;
+  font-size: 16px;
 }
 
 .bank-console .bank-mockup .contract-result-values {
@@ -2300,7 +2301,7 @@
 
 .bank-console .bank-mockup .contract-review-header h2 {
   margin: 0;
-  font-size: 22px;
+  font-size: 20px;
 }
 
 .bank-console .bank-mockup .contract-review-header .tabs {
@@ -2419,7 +2420,7 @@
 }
 
 .bank-console .bank-mockup .contract-info-heading h2 {
-  font-size: 19px;
+  font-size: 17px;
   line-height: 1.4;
 }
 

@@ -1,3 +1,4 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-10 / 기능: 서비스 전체 글씨를 기존 크기에서 2px 축소합니다. */
 /** 담당자: 김다윤 / 날짜: 2026-12-10 / 기능: 서비스 공통 크기에 맞춰 글씨를 축소하고 정보의 위계를 유지합니다. */
 /** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 작은 고정 글꼴 대신 공통 본문 크기를 사용해 전체 페이지의 글씨 크기를 일관되게 관리합니다. */
 /**
@@ -91,7 +92,7 @@
   align-items: center;
   gap: 10px;
   font-weight: 850;
-  font-size: 23px;
+  font-size: 21px;
   letter-spacing: -1.4px;
   padding: 0 9px;
 }
@@ -190,12 +191,12 @@
   margin: 0;
 }
 .bank-console h1 {
-  font-size: calc(clamp(25px, 2.3vw, 36px) + 2px);
+  font-size: calc(calc(clamp(25px, 2.3vw, 36px) + 2px) - 2px);
   letter-spacing: -0.06em;
   line-height: 1.3;
 }
 .bank-console h2 {
-  font-size: 19px;
+  font-size: 17px;
   letter-spacing: -0.045em;
 }
 .bank-console h3 {
@@ -273,7 +274,7 @@
   align-items: center;
 }
 .bank-console .metric b {
-  font-size: 26px;
+  font-size: 24px;
   line-height: 1.3;
   letter-spacing: -0.06em;
 }
@@ -638,7 +639,7 @@
 }
 .bank-console .brand {
   padding: 0 4px;
-  font-size: 22px;
+  font-size: 20px;
   color: white;
   letter-spacing: -1.2px;
 }
@@ -647,7 +648,7 @@
   height: 38px;
   background: #2680ee;
   color: white;
-  font: bold italic 27px Arial;
+  font: bold italic 25px Arial;
   border-radius: 11px;
 }
 .bank-console .subbrand {
@@ -714,7 +715,7 @@
   font-weight: 650;
 }
 .bank-console .metric b {
-  font-size: 28px;
+  font-size: 26px;
 }
 .bank-console .accent {
   border-color: var(--line);
@@ -977,7 +978,7 @@
   padding: 0;
 }
 .bank-console .login-card h1 {
-  font-size: 24px;
+  font-size: 22px;
   margin: 28px 0 22px;
 }
 .bank-console .login-card .field {
@@ -991,7 +992,7 @@
 .bank-console .nav-icon {
   width: 20px;
   text-align: center;
-  font-size: 18px;
+  font-size: 16px;
 }
 .bank-console .steps {
   display: flex;
@@ -1087,7 +1088,7 @@
 .bank-console .icon-close {
   border: 0;
   background: transparent;
-  font-size: 23px;
+  font-size: 21px;
   line-height: 1;
   color: #66758a;
   padding: 2px 6px;
@@ -1212,7 +1213,7 @@
 }
 .bank-console .template-summary h2 {
   margin-top: 6px;
-  font-size: 20px;
+  font-size: 18px;
 }
 .bank-console .industry-code {
   display: inline-block;
@@ -1298,7 +1299,7 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  font-size: 12px;
+  font-size: 10px;
   line-height: 1;
 }
 .bank-console .recipient-pill.selected .recipient-check {

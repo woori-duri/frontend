@@ -1,3 +1,4 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-10 / 기능: 서비스 전체 글씨를 기존 크기에서 2px 축소합니다. */
 /** 담당자: 김다윤 / 날짜: 2026-12-10 / 기능: 서비스 공통 크기에 맞춰 글씨를 축소하고 정보의 위계를 유지합니다. */
 /** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 작은 고정 글꼴 대신 공통 본문 크기를 사용해 전체 페이지의 글씨 크기를 일관되게 관리합니다. */
 /**
@@ -64,7 +65,7 @@
 }
 .bank-funds .account-card > span {
   color: var(--text);
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 700;
   line-height: 1.4;
 }
@@ -76,7 +77,7 @@
 .bank-funds .account-card > b {
   margin: var(--space-4) 0 var(--space-2);
   color: var(--text);
-  font: 700 calc(clamp(22px, 2vw, 30px) + 2px) / 1.2 var(--font-ui);
+  font: 700 calc(clamp(22px, 2vw, 30px) + 0px) / 1.2 var(--font-ui);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.035em;
   overflow-wrap: anywhere;
@@ -245,7 +246,7 @@
 .funds-ledger-header h2 {
   margin: 4px 0 0;
   color: #075985;
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 700;
   line-height: 1.4;
 }
@@ -274,7 +275,7 @@
   border-radius: 8px;
   background: var(--surface-muted);
   color: var(--text-muted);
-  font-size: 25px;
+  font-size: 23px;
   cursor: pointer;
 }
 .funds-ledger-close:hover {
