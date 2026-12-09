@@ -5,8 +5,8 @@
  */
 /**
  * 담당자: 최윤하
- * 날짜: 2026-12-08
- * 기능: 플랫폼 상세에서 기존 검토 또는 반려 템플릿 상태를 구분합니다.
+ * 날짜: 2026-12-09
+ * 기능: 플랫폼 템플릿 상태를 구분하고 정책 설정 단계의 이전·다음 버튼을 같은 크기로 표시합니다.
  */
 import { templateAttention } from "../../../../utils/bankAttention.js";
 /**
@@ -659,7 +659,10 @@ export default function PlatformDetails(state) {
             </div>
           </div>
           {!locked && !canManageApproved && (
-            <div className="actions">
+            <div className="actions platform-step-actions">
+              {!edit.db_managed && edit.status === "DRAFT" && (
+                <B onClick={state.returnToPlatformConfirmation}>이전</B>
+              )}
               <B
                 primary
                 onClick={() => {
