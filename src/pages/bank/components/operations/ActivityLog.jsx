@@ -1,7 +1,7 @@
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-09
- * 기능: 통합 탭 UI를 유지하며 완료 단계 수 감소로 초기화를 판별해 환불 상태 변경 시 로그를 보존합니다.
+ * 기능: 실시간 로그 제목을 정산 내역 제목과 같은 텍스트 스타일로 표시하고 요약을 간소화합니다.
  */
 /**
  * 담당자: 김다윤
@@ -38,7 +38,6 @@
  * 날짜: 2026-12-08
  * 기능: 실시간 처리 로그 제목과 갱신 제어를 업무 도구 영역으로 표시합니다.
  */
-import Icon from "../../../../components/ui/Icon.jsx";
 /**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
@@ -67,7 +66,6 @@ const STORAGE_KEY = "wooriduri:operations-activity:v1";
 const TABS = [
   { key: "ALL", label: "전체" },
   { key: "PG_CLOSE", label: "PG 마감" },
-  { key: "COLLECT", label: "대외계 수집" },
   { key: "SETTLE", label: "정산" },
   { key: "PAYOUT", label: "지급" },
 ];
@@ -89,13 +87,12 @@ const GROUP_TONE = {
 };
 /** 화면을 연 뒤(지우기 뒤) 누적으로 보여 줄 칸. key가 이 접두어로 시작하는 항목의 늘어난 값을 더합니다. */
 const TOTALS = [
-  { label: "PG → 은행 송금", prefixes: ["pg-fund:BANK_REMITTANCE"] },
-  { label: "은행 재원 계좌 입금", prefixes: ["deposit:"] },
+  { label: "입금", prefixes: ["deposit:"] },
   {
-    label: "입점사·플랫폼 계좌별 묶음 송금",
+    label: "지급",
     prefixes: ["batch:MERCHANT", "batch:PLATFORM"],
   },
-  { label: "고객 환불 완료", prefixes: ["refund:COMPLETED"] },
+  { label: "환불", prefixes: ["refund:COMPLETED"] },
 ];
 
 const won = (amount) => money(Math.round(Number(amount ?? 0)));
@@ -332,13 +329,7 @@ export default function ActivityLog({
   return (
     <Panel
       className="activity-panel"
-      title={
-        hideHeading ? null : (
-          <span className="operations-section-heading">
-            <Icon name="activity" size={20} /> 실시간 처리 로그
-          </span>
-        )
-      }
+      title={hideHeading ? null : "실시간 처리 로그"}
       action={hideHeading ? null : actions}
     >
       {hideHeading && <div className="activity-inline-status">{actions}</div>}
@@ -365,7 +356,7 @@ export default function ActivityLog({
               <b>{won(value.amount)}</b>
               <small>
                 {value.count.toLocaleString("ko-KR")}
-                {"\u00a0"} 건 · {viewLabel(date)} 기록 합계
+                {"\u00a0"}건
               </small>
             </div>
           );

@@ -1,3 +1,4 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 테스트 안내를 박스 우측 상단에 분리하고 실행 가능한 정산 버튼을 점멸로 강조합니다. */
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-09
@@ -54,7 +55,6 @@ import { useEffect, useRef, useState } from "react";
 import Button from "../../../../components/ui/Button.jsx";
 import Icon from "../../../../components/ui/Icon.jsx";
 import Panel from "../../../../components/ui/Panel.jsx";
-import SettlementTestHint from "./SettlementTestHint.jsx";
 import { money } from "../../../../utils/format.js";
 import { addDays, dayLabel, prepLabel, runDay, settleLabel, shortDay } from "./settleDay.js";
 
@@ -171,6 +171,7 @@ export default function DailySettlementSteps({
   // 단계가 끝나고 다음 단계로 넘어가기 전 3초 동안 깜빡이는 단계.
   const [blink, setBlink] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [runHighlight, setRunHighlight] = useState(false);
   const [results, setResults] = useState({});
   const [error, setError] = useState("");
   const [failedStep, setFailedStep] = useState(null);
@@ -240,6 +241,15 @@ export default function DailySettlementSteps({
 
   // 내 화면에서 진행하는 중이 아닌데 서버가 실행 중이라고 알려 준 작업. 다른 담당자(또는 다른 탭)가 누른 것입니다.
   const other = busy ? null : (progress?.running ?? null);
+  /** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 실행 가능한 정산 버튼의 배경 상태를 정확히 1초마다 전환합니다. */
+  useEffect(() => {
+    if (busy || other) {
+      setRunHighlight(false);
+      return;
+    }
+    const timer = window.setInterval(() => setRunHighlight((value) => !value), 1000);
+    return () => window.clearInterval(timer);
+  }, [busy, other]);
   // 아래쪽에서 고를 수 있게 실제로 정산을 실행한(또는 실행 중인) 거래일 목록을 알립니다. 시작 준비는 넣지 않습니다.
   const dayList = [
     ...new Set([
@@ -397,10 +407,7 @@ export default function DailySettlementSteps({
         <Icon name="workflow" size={24} />
       </span>
       <span className="demo-heading-copy">
-        <span className="demo-heading-title">
-          정산 프로세스 실행
-          <SettlementTestHint />
-        </span>
+        <span className="demo-heading-title">정산 프로세스 실행</span>
         <span className="demo-description">
           날짜별 정산 흐름을 4단계로 실행하고 처리 결과를 확인합니다.
         </span>
@@ -472,7 +479,7 @@ export default function DailySettlementSteps({
         </span>
       }
     >
-      <div className="demo-bar">
+      <div className="demo-bar" data-run-highlight={runHighlight ? "on" : "off"}>
         <div>
           <small>
             {dayDone && shown !== progress.nextDate ? "최근 실행 정산일" : "현재 정산일"}

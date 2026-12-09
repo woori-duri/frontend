@@ -1,3 +1,4 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 상세 사이드바에서 공통 텍스트 닫기 버튼을 사용합니다. */
 /**
  * 담당자: 최윤하
  * 날짜: 2026-12-08
@@ -19,7 +20,9 @@ function DetailDrawer({ title, data, onClose }) {
             <small>상세 정보</small>
             <h2>{title}</h2>
           </div>
-          <button onClick={onClose}>×</button>
+          <button type="button" className="sidebar-close" onClick={onClose}>
+            닫기
+          </button>
         </div>
         <div className="drawer-body">
           {title === "도움말" ? (

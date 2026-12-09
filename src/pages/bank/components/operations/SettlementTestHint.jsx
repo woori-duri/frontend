@@ -150,7 +150,7 @@ export default function SettlementTestHint() {
       >
         테스트용{" "}
         <span className="settlement-test-info-icon" aria-hidden="true">
-          <Icon name="info" size={24} />
+          <Icon name="info" size={40} />
         </span>
       </button>
       {open && <TestOverlay onClose={close} />}

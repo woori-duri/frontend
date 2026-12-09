@@ -1,3 +1,4 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 금융 AI 데이터 기준일과 기본 조회 기간을 구분된 날짜 영역으로 표시합니다. */
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-09
@@ -175,13 +176,22 @@ export default function FinancialChat({ ReportTable, dataAsOf, defaultStartDate,
       <header className="report-ai-header">
         <div>
           <h2 id="report-ai-title">우리두리 금융 AI</h2>
-          <p>
-            {shownAsOf && `데이터 기준일 ${shownAsOf} (KST)`}
-            {shownAsOf && defaultStartDate && defaultEndDate && " · "}
-            {defaultStartDate &&
-              defaultEndDate &&
-              `기본 조회 기간 ${defaultStartDate} ~ ${defaultEndDate}`}
-          </p>
+          <dl className="report-ai-dates">
+            {shownAsOf && (
+              <div>
+                <dt>데이터 기준일 (KST)</dt>
+                <dd>{shownAsOf}</dd>
+              </div>
+            )}
+            {defaultStartDate && defaultEndDate && (
+              <div>
+                <dt>기본 조회 기간</dt>
+                <dd>
+                  {defaultStartDate} ~ {defaultEndDate}
+                </dd>
+              </div>
+            )}
+          </dl>
         </div>
         {current && (
           <Button variant="secondary" onClick={startConversation}>

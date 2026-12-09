@@ -1,7 +1,7 @@
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-09
- * 기능: 수치와 단위의 간격을 통일하고 수치 셀을 우측 정렬 대상으로 구분합니다.
+ * 기능: 승인 요청을 클릭하기 전에는 선택하지 않고 업종·플랫폼 헤더와 큰 본문으로 구분합니다.
  */
 /**
  * 담당자: 최윤하
@@ -56,7 +56,7 @@ export default function Page(state) {
   const historyPage = useListPagination(history.length, tab);
   if (page !== "review" || !isApprover(user)) return null;
   const visibleRequests = requests.slice(pending.start, pending.end);
-  const selected = visibleRequests.find((item) => item.id === selectedId) ?? visibleRequests[0];
+  const selected = visibleRequests.find((item) => item.id === selectedId) ?? null;
   return (
     <div className="review-workspace">
       <Head title="심사·승인" desc="처리할 요청을 확인하고 근거와 변경 내용을 검토합니다." />
@@ -93,20 +93,33 @@ export default function Page(state) {
               const visibleGroup = visibleRequests.filter((request) => request.type === label);
               if (group.length && !visibleGroup.length) return null;
               return (
-                <section className="review-group" key={label} aria-label={`${label} 승인 대기`}>
+                <section
+                  className="review-group"
+                  key={label}
+                  data-request-kind={label === "업종 템플릿" ? "industry" : "platform"}
+                  aria-label={`${label} 승인 대기`}
+                >
                   <h3>
-                    {label} 승인 대기 <span>{group.length} 건</span>
+                    <strong>
+                      {label === "업종 템플릿" ? "업종 승인 대기" : "플랫폼 승인 대기"}
+                    </strong>
+                    <span className="review-group-count">{group.length} 건</span>
                   </h3>
                   {group.length ? (
                     visibleGroup.map((request) => (
                       <button
                         key={request.id}
                         type="button"
-                        className={selected.id === request.id ? "selected" : ""}
+                        className={selected?.id === request.id ? "selected" : ""}
                         onClick={() => setSelectedId(request.id)}
                       >
                         <span>
-                          <strong>{request.name}</strong>
+                          <span className="review-request-name">
+                            <span className="review-request-kind">
+                              {label === "업종 템플릿" ? "업종" : "플랫폼"}
+                            </span>
+                            <strong>{request.name}</strong>
+                          </span>
                           <span className="review-version">{request.item.version}</span>
                         </span>
                         <span aria-hidden="true">›</span>
