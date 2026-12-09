@@ -1,3 +1,4 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-10 / 기능: 서비스 전체 글씨를 기존 크기에서 2px 축소합니다. */
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-09
@@ -300,7 +301,7 @@ export function BarChart({ bars, unit = "건", dividerAfter }) {
             x={left - 8}
             y={base - ((base - top) / 4) * k + 4}
             textAnchor="end"
-            fontSize="16"
+            fontSize="14"
             fill="#94a3b8"
           >
             {compact(step * k)}
@@ -344,20 +345,20 @@ export function BarChart({ bars, unit = "건", dividerAfter }) {
                 x={x(i)}
                 y={base - height - 6}
                 textAnchor="middle"
-                fontSize="16"
+                fontSize="14"
                 fontWeight="800"
                 fill={b.kind === "plan" ? "#64748b" : "#0067ac"}
               >
                 {b.text ?? compact(v)}
               </text>
             )}
-            <text x={x(i)} y={base + 18} textAnchor="middle" fontSize="16" fill="#64748b">
+            <text x={x(i)} y={base + 18} textAnchor="middle" fontSize="14" fill="#64748b">
               {b.label}
             </text>
           </g>
         );
       })}
-      <text x={W - 10} y={H - 2} textAnchor="end" fontSize="16" fill="#94a3b8">
+      <text x={W - 10} y={H - 2} textAnchor="end" fontSize="14" fill="#94a3b8">
         단위: {unit}
       </text>
     </svg>

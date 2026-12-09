@@ -1,3 +1,4 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-10 / 기능: 명세 목록의 날짜·건수와 금액을 별도 행에 배치해 좁은 카드에서 글자가 잘리지 않게 합니다. */
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-09
@@ -100,7 +101,7 @@ export default function PlatformStatements() {
           sub="지급일 순"
           action={<LiveBadge refreshedAt={refreshedAt} error={error} seconds={POLL / 1000} />}
         >
-          <div className="dash-list">
+          <div className="dash-list platform-statement-list">
             {data.statements.map((x) => (
               <button
                 key={x.date}

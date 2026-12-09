@@ -412,3 +412,75 @@
     text-align: left;
   }
 }
+
+/* 담당자: 김다윤 / 날짜: 2026-12-10 / 기능: 은행 문의 카드를 제목·상태·접수 정보·본문으로 구분해 긴 식별자도 읽기 쉽게 표시합니다. */
+.bank-console .bank-inquiry-card {
+  padding: 20px;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  background: #fff;
+}
+.bank-console .bank-inquiry-card .inq-card-head {
+  gap: 16px;
+  align-items: flex-start;
+}
+.bank-inquiry-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.bank-inquiry-title button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #172033;
+  font-size: var(--section-size);
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.bank-inquiry-title button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 4px;
+}
+.bank-inquiry-number {
+  color: #64748b;
+  font-size: var(--small-size);
+}
+.bank-console .bank-inquiry-card .status {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.bank-inquiry-meta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px 20px;
+  margin: 16px 0;
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: #f4f7fb;
+}
+.bank-inquiry-meta dt {
+  margin-bottom: 4px;
+  color: #64748b;
+  font-size: var(--small-size);
+}
+.bank-inquiry-meta dd {
+  margin: 0;
+  color: #334155;
+  font-size: var(--body-size);
+  overflow-wrap: anywhere;
+}
+.bank-inquiry-order {
+  grid-column: 1 / -1;
+}
+.bank-console .bank-inquiry-card .body {
+  margin: 0;
+  padding: 4px 0;
+  color: #172033;
+  font-size: var(--body-size);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}

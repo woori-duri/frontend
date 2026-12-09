@@ -1,3 +1,4 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-10 / 기능: 서비스 전체 글씨를 기존 크기에서 2px 축소합니다. */
 /** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 작은 고정 글꼴 대신 공통 본문 크기를 사용해 전체 페이지의 글씨 크기를 일관되게 관리합니다. */
 /**
  * 담당자: 김다윤
@@ -45,7 +46,7 @@
   border-radius: 11px;
   background: var(--blue);
   color: white;
-  font: 700 21px "Inter:Bold";
+  font: 700 19px "Inter:Bold";
   box-shadow: inset 0 -5px 10px rgba(4, 40, 97, 0.2);
 }
 .brand b {
@@ -286,7 +287,7 @@ p {
 .page-head h1 {
   margin: 0 0 6px;
   color: var(--navy);
-  font: 700 29px "Noto Sans KR:Bold";
+  font: 700 27px "Noto Sans KR:Bold";
   letter-spacing: -0.7px;
 }
 .page-head p {

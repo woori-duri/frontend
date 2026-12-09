@@ -1,3 +1,5 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-10 / 기능: 계정과 정산 진행 상태에 관계없이 테스트 안내를 화면 중앙에 동일하게 표시합니다. */
+/** 담당자: 김다윤 / 날짜: 2026-12-10 / 기능: 서비스 전체 글씨를 기존 크기에서 2px 축소합니다. */
 /** 담당자: 김다윤 / 날짜: 2026-12-10 / 기능: 서비스 공통 크기에 맞춰 글씨를 축소하고 정보의 위계를 유지합니다. */
 /** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 작은 고정 글꼴 대신 공통 본문 크기를 사용해 전체 페이지의 글씨 크기를 일관되게 관리합니다. */
 /**
@@ -41,19 +43,20 @@
   inset: 0;
   z-index: 10000;
   isolation: isolate;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  box-sizing: border-box;
 }
 .settlement-test-dimmer {
+  background: rgb(22 15 25 / 78%);
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
 .settlement-test-overlay-copy {
-  position: absolute;
-  right: 24px;
-  top: 50%;
-  left: 24px;
-  transform: translateY(-50%);
-  max-width: 620px;
+  position: relative;
+  width: min(620px, 100%);
   max-height: calc(100dvh - 48px);
   overflow-y: auto;
   box-sizing: border-box;
@@ -80,7 +83,7 @@
 .settlement-test-overlay-copy h2 {
   margin: 12px 0 10px;
   color: #fff;
-  font-size: 22px;
+  font-size: 20px;
   line-height: 1.4;
 }
 .settlement-test-overlay-copy p {
@@ -112,13 +115,15 @@
   background: #fbcfe8;
 }
 @media (max-width: 600px) {
+  .settlement-test-overlay {
+    padding: 16px;
+  }
   .settlement-test-overlay-copy {
-    right: 16px;
-    left: 16px;
+    max-height: calc(100dvh - 32px);
     padding: 20px;
   }
   .settlement-test-overlay-copy h2 {
-    font-size: 20px;
+    font-size: 18px;
   }
 }
 
@@ -135,13 +140,13 @@
 /* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 자동 닫힘 안내를 크게 표시하고 남은 초를 강조합니다. */
 .settlement-test-overlay-copy .settlement-test-countdown {
   margin-top: 16px;
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1.6;
   color: #fce7f3;
 }
 .settlement-test-countdown strong {
   color: #fff;
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }

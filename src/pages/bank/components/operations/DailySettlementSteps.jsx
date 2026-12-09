@@ -1,4 +1,4 @@
-/** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 테스트 안내를 박스 우측 상단에 분리하고 실행 가능한 정산 버튼을 점멸로 강조합니다. */
+/** 담당자: 김다윤 / 날짜: 2026-12-10 / 기능: 정산 단계의 설명과 결과 문구를 제거하고 단계명과 진행 상태만 표시합니다. */
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-09
@@ -507,9 +507,6 @@ export default function DailySettlementSteps({
       <ol className="daily-steps">
         {STEPS.map((step) => {
           const state = stepState(step);
-          const summary =
-            results[`${shown}|${step.key}`] ??
-            (isDone(shown, step.key) ? pastSummary(step.key, deposits, requests, day) : null);
           return (
             <li key={step.key} className={`daily-step ${state}`}>
               <div className="demo-step-marker">
@@ -523,10 +520,6 @@ export default function DailySettlementSteps({
                 <span aria-hidden="true">-</span>
                 <b>{step.label}</b>
               </div>
-              <div className="demo-step-description">
-                <em className="daily-step-detail">{step.detail}</em>
-              </div>
-              <div className="demo-step-result">{summary}</div>
               <span className={`daily-step-state ${state}`}>
                 {state === "done" && <Icon name="check" size={14} />}
                 {state === "failed" && <Icon name="alert" size={14} />}

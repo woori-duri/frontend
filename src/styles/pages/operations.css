@@ -1,3 +1,5 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-10 / 기능: 테스트용 버튼을 44px 높이로, 인포 아이콘을 28px로 줄입니다. */
+/** 담당자: 김다윤 / 날짜: 2026-12-10 / 기능: 서비스 전체 글씨를 기존 크기에서 2px 축소합니다. */
 /** 담당자: 김다윤 / 날짜: 2026-12-10 / 기능: 서비스 공통 크기에 맞춰 글씨를 축소하고 정보의 위계를 유지합니다. */
 /** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 작은 고정 글꼴 대신 공통 본문 크기를 사용해 전체 페이지의 글씨 크기를 일관되게 관리합니다. */
 /**
@@ -77,7 +79,7 @@
 }
 .round-total b {
   margin: 3px 0 6px;
-  font: 700 22px "Inter:Bold";
+  font: 700 20px "Inter:Bold";
 }
 .eyebrow {
   color: var(--blue);
@@ -768,7 +770,7 @@ tr.operations-group-start td {
 }
 .bank-console .settlement-operations .panel-title h3,
 .operations-toggle .operations-date {
-  font-size: 19px;
+  font-size: 17px;
   font-weight: 700;
   color: var(--text);
 }
@@ -808,7 +810,7 @@ tr.operations-group-start td {
   line-height: 1.4;
 }
 .settlement-operations .demo-bar b {
-  font-size: 20px;
+  font-size: 18px;
   color: var(--text);
 }
 .settlement-operations .demo-bar small,
@@ -933,7 +935,7 @@ tr.operations-group-start td {
 .settlement-operations .activity-totals b {
   margin-block: var(--space-2);
   color: var(--text);
-  font-size: 22px;
+  font-size: 20px;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
@@ -1044,7 +1046,7 @@ tr.operations-group-start td {
   gap: var(--space-2);
 }
 .settlement-operations .operations-toggle .operations-date {
-  font-size: 18px;
+  font-size: 16px;
 }
 .bank-console .settlement-operations .operations-stats {
   display: grid;
@@ -1064,7 +1066,7 @@ tr.operations-group-start td {
   border-inline-start: 1px solid var(--border);
 }
 .bank-console .settlement-operations .operations-stats .stat-copy strong {
-  font-size: 25px;
+  font-size: 23px;
 }
 .bank-console .settlement-operations .operations-stats .stat-card.active,
 .bank-console .settlement-operations .operations-stats .stat-card:hover {
@@ -1109,7 +1111,7 @@ tr.operations-group-start td {
   font-size: var(--body-size);
 }
 .settlement-operations .issue-type b {
-  font-size: 20px;
+  font-size: 18px;
 }
 .settlement-operations .issue-types + .section-title-row,
 .settlement-operations .section-title-row + .table-wrap {
@@ -1202,7 +1204,7 @@ tr.operations-group-start td {
   line-height: 1.5;
 }
 .settlement-operations .demo-bar b {
-  font-size: 22px;
+  font-size: 20px;
 }
 .settlement-operations .daily-step {
   justify-content: space-between;
@@ -1262,7 +1264,7 @@ tr.operations-group-start td {
   background: #f4f7fb;
 }
 .settlement-operations .activity-totals b {
-  font-size: 23px;
+  font-size: 21px;
 }
 .settlement-operations .activity-panel .panel-title {
   align-items: center;
@@ -1485,7 +1487,7 @@ tr.operations-group-start td {
 }
 .settlement-operations .operations-detail-heading h2 {
   margin: 0 0 6px;
-  font-size: 20px;
+  font-size: 18px;
   color: var(--text);
 }
 .settlement-operations .operations-detail-heading p,
@@ -1801,7 +1803,7 @@ tr.operations-group-start td {
 }
 .settlement-operations .operations-live-sidebar .activity-totals b {
   margin: 0;
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1.4;
   text-align: right;
   overflow-wrap: anywhere;
@@ -1818,7 +1820,7 @@ tr.operations-group-start td {
 .bank-console .settlement-operations .operations-live-sidebar .panel-title h3 {
   margin: 0;
   color: var(--text);
-  font: 700 22px / 1.4 var(--font-ui);
+  font: 700 20px / 1.4 var(--font-ui);
   letter-spacing: -0.025em;
 }
 .settlement-operations .operations-detail-navigation > .ui-tabs {
@@ -1870,7 +1872,7 @@ tr.operations-group-start td {
 }
 
 .bank-console .settlement-operations .demo-panel .demo-test-badge {
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 800;
   min-height: 52px;
 }
@@ -1905,9 +1907,9 @@ tr.operations-group-start td {
   margin-bottom: -12px;
 }
 .bank-console .settlement-operations .operations-test-toolbar .demo-test-badge {
-  font-size: 22px;
+  font-size: 18px;
   font-weight: 800;
-  min-height: 52px;
+  min-height: 44px;
 }
 .bank-console .settlement-operations .operations-test-toolbar .demo-test-badge::after {
   display: none;
@@ -1940,9 +1942,9 @@ tr.operations-group-start td {
 /* 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 공통 SVG 크기를 덮어 인포 아이콘을 40px로 표시하고 버튼 배경을 1초 상태에 따라 전환합니다. */
 .bank-console .settlement-operations .operations-test-toolbar .settlement-test-info-icon,
 .bank-console .settlement-operations .operations-test-toolbar .settlement-test-info-icon svg {
-  width: 40px;
-  height: 40px;
-  flex: 0 0 40px;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
 }
 .bank-console .settlement-operations .demo-bar[data-run-highlight] > button:not(:disabled) {
   animation: none;

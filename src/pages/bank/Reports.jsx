@@ -2,6 +2,7 @@
 /** 담당자: 최윤하 / 날짜: 2026-12-10 / 기능: 정산 실적 탭에서 처리 품질 영역을 숨깁니다. */
 /** 담당자: 최윤하 / 날짜: 2026-12-10 / 기능: 결제 특성 탭에 카드 이용 통계와 업종별 카드사 순위를 표시합니다. */
 /** 담당자: 최윤하 / 날짜: 2026-12-10 / 기능: 간편결제와 시간 패턴, 취소·완료 및 플랫폼 집중도를 상세 통계 탭에 표시합니다. */
+/** 담당자: 김다윤 / 날짜: 2026-12-10 / 기능: 서비스 전체 글씨를 기존 크기에서 2px 축소합니다. */
 /** 담당자: 김다윤 / 날짜: 2026-12-10 / 기능: 서비스 공통 크기에 맞춰 글씨를 축소하고 정보의 위계를 유지합니다. */
 /** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 직접 지정된 본문·차트 글씨를 전체 페이지 공통 기준인 20px로 확대합니다. */
 import ReportMetrics from "./components/reports/ReportMetrics.jsx";
@@ -356,7 +357,7 @@ function Distribution({ rows, value, format, fractional = false }) {
             return format(value(row), row);
           },
           color: "#111827",
-          fontSize: 18,
+          fontSize: 16,
         },
       },
     ],
@@ -466,7 +467,7 @@ function Overview({ summary, trends, settlements, onOpenDetails }) {
                     show: true,
                     position: "right",
                     formatter: ({ value }) => ratio(value),
-                    fontSize: 18,
+                    fontSize: 16,
                     color: "#111827",
                   },
                 },
@@ -590,7 +591,7 @@ function PaymentMethodStatistics({ methods, total }) {
                 edgeDistance: 18,
                 bleedMargin: 8,
                 fontWeight: 700,
-                fontSize: 18,
+                fontSize: 16,
               },
               labelLine: { show: true, length: 16, length2: 16, lineStyle: { width: 1.5 } },
               labelLayout: { hideOverlap: true },

@@ -1,3 +1,4 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-10 / 기능: 서비스 전체 글씨를 기존 크기에서 2px 축소합니다. */
 /** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 작은 고정 글꼴 대신 공통 본문 크기를 사용해 전체 페이지의 글씨 크기를 일관되게 관리합니다. */
 /**
  * 담당자: 김다윤
@@ -81,13 +82,13 @@
 }
 
 .bank-login .bank-login-tagline {
-  font-size: calc(clamp(16px, 1.65vw, 24px) + 2px);
+  font-size: calc(calc(clamp(16px, 1.65vw, 24px) + 2px) - 2px);
   letter-spacing: -0.025em;
 }
 
 .bank-login .bank-login-intro h2 {
   margin: 8px 0 16px;
-  font-size: calc(clamp(48px, 4.3vw, 64px) + 2px);
+  font-size: calc(calc(clamp(48px, 4.3vw, 64px) + 2px) - 2px);
   font-weight: 800;
   letter-spacing: -0.065em;
   line-height: 1.1;
@@ -107,7 +108,7 @@
 
 .bank-login .bank-login-intro .bank-login-description {
   color: #334155;
-  font-size: calc(clamp(15px, 1.2vw, 17px) + 2px);
+  font-size: calc(calc(clamp(15px, 1.2vw, 17px) + 2px) - 2px);
   line-height: 1.65;
 }
 
@@ -169,7 +170,7 @@
 
 .bank-login .bank-login-heading h1 {
   margin: 11px 0 9px;
-  font-size: calc(clamp(30px, 2.85vw, 38px) + 2px);
+  font-size: calc(calc(clamp(30px, 2.85vw, 38px) + 2px) - 2px);
   font-weight: 700;
   letter-spacing: -0.055em;
   line-height: 1.2;
@@ -363,7 +364,7 @@
 
   .bank-login .bank-login-intro h2 {
     margin-bottom: 0;
-    font-size: calc(clamp(30px, 7vw, 42px) + 2px);
+    font-size: calc(calc(clamp(30px, 7vw, 42px) + 2px) - 2px);
   }
 
   .bank-login
