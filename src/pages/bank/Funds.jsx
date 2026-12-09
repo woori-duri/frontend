@@ -70,8 +70,8 @@ function entryLabel(entry) {
 
 /**
  * 담당자: 최종관
- * 날짜: 2026-12-06
- * 기능: 계좌 종류별 잔액 합계와 환불 완료 합계로 PG 누적 입금·보관 중 재원·지급 완료·환불 완료 카드 4개를 만듭니다.
+ * 날짜: 2026-12-08
+ * 기능: 계좌 종류별 잔액 합계와 환불 완료 합계로 PG 누적 입금·보관 중 재원·지급 완료·환불 완료 카드 4개를 만들고, 입금이 없을 때 PG 누적 입금이 -0원으로 보이지 않게 합니다.
  */
 function fundCards(summary, refunds) {
   const row = (key) => summary.find((r) => r.owner_type === key);
@@ -83,7 +83,8 @@ function fundCards(summary, refunds) {
       // 외부 결제망은 PG 입금 때만 줄어드는 상대계정이라, 부호를 뒤집으면 PG에서 받은 누적 입금액이다.
       title: "PG 누적 입금",
       note: "PG에서 은행으로 들어온 전체 금액",
-      amount: -sum("EXTERNAL_CLEARING"),
+      // 잔액이 0이면 부호를 뒤집은 값이 -0이 되어 "-0원"으로 보이므로 0으로 바꾼다.
+      amount: -sum("EXTERNAL_CLEARING") || 0,
       details: [`외부 결제망 ${count("EXTERNAL_CLEARING")}개 계정 기준`],
     },
     {
