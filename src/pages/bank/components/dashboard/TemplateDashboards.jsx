@@ -1,7 +1,7 @@
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-09
- * 기능: 심사 알림과 카드에서 업종·플랫폼을 개행하고 심사 막대의 중복 설명을 제거합니다.
+ * 기능: 등록 진행 목록의 플랫폼명·업종·정책 상태를 구분하고 관리 버튼과 새로 작성 정렬을 개선합니다.
  */
 /**
  * 담당자: 최윤하
@@ -61,7 +61,7 @@ export function RegisterDashboard({ navigate }) {
   const sum = (key) => ind[key] + plt[key];
 
   return (
-    <div className="dash">
+    <div className="dash registration-dashboard">
       <DashHead
         title="대시보드"
         badge="등록 담당"
@@ -74,7 +74,6 @@ export function RegisterDashboard({ navigate }) {
       {sum("rejected") > 0 ? (
         <Notice tone="orange" icon="alert">
           <b>반려된 템플릿 {count(sum("rejected"))}</b>
-          <span className="sep">|</span>
           <span className="dashboard-notice-counts">
             <span>
               업종 <strong>{ind.rejected}건</strong>
@@ -99,7 +98,6 @@ export function RegisterDashboard({ navigate }) {
             <>
               <span>업종 {ind.draft}</span>
               <span>플랫폼 {plt.draft}</span>
-              <span>심사 요청 전</span>
             </>
           }
           tone="blue"
@@ -113,7 +111,6 @@ export function RegisterDashboard({ navigate }) {
             <>
               <span>업종 {ind.inReview}</span>
               <span>플랫폼 {plt.inReview}</span>
-              <span>승인 담당 검토 중</span>
             </>
           }
           tone="purple"
@@ -123,7 +120,6 @@ export function RegisterDashboard({ navigate }) {
         <Stat
           label="반려 · 보완 필요"
           value={count(sum("rejected"))}
-          note="사유 확인 후 다시 제출"
           tone="red"
           icon="alert"
           muted={!sum("rejected")}
@@ -178,7 +174,6 @@ export function RegisterDashboard({ navigate }) {
               icon="alert"
               label="반려 · 보완"
               value={sum("rejected")}
-              note="사유 확인 후 다시 제출"
               onClick={() => navigate("업종 템플릿")}
             />
             <Step
@@ -201,9 +196,15 @@ export function RegisterDashboard({ navigate }) {
           </div>
           <div className="panel-title" style={{ margin: "18px 0 0" }}>
             <h3>
-              등록 중인 플랫폼 <span className="dash-muted">플랫폼 상태가 등록 초안인 곳</span>
+              등록 진행 중 <span className="dash-muted">등록을 완료하지 않은 플랫폼</span>
             </h3>
-            <LinkText onClick={() => navigate("플랫폼 관리")}>플랫폼 관리</LinkText>
+            <button
+              type="button"
+              className="dashboard-platform-manage"
+              onClick={() => navigate("플랫폼 관리")}
+            >
+              플랫폼 관리
+            </button>
           </div>
           {data.registering.length === 0 ? (
             <Empty title="등록 중인 플랫폼이 없습니다" />
@@ -214,14 +215,14 @@ export function RegisterDashboard({ navigate }) {
               </div>
               <div className="dash-grid-2" style={{ marginTop: 12 }}>
                 {data.registering.slice(registering.start, registering.end).map((p) => (
-                  <div key={p.platformId} className="dash-li">
+                  <div key={p.platformId} className="dash-li registration-platform-item">
                     <div>
-                      <b>{p.name}</b>{" "}
-                      <small style={{ display: "inline" }}>· {p.industryName}</small>
+                      <div className="registration-platform-identity">
+                        <b>{p.name}</b>
+                        <span>{p.industryName}</span>
+                      </div>
                       <small>
-                        {p.industryTemplateReady
-                          ? "승인된 업종 템플릿 있음"
-                          : "이 업종은 승인된 업종 템플릿이 아직 없음"}
+                        {p.industryTemplateReady ? "업종 정책 준비 완료" : "업종 정책 승인 필요"}
                       </small>
                     </div>
                     <div className="right">
@@ -318,7 +319,6 @@ export function ApproverDashboard({ navigate }) {
       {waiting > 0 ? (
         <Notice tone="blue" icon="bell">
           <b>심사 대기 {count(waiting)}</b>
-          <span className="sep">|</span>
           <span className="dashboard-notice-counts">
             <span>
               업종 템플릿 <strong>{ind.inReview}건</strong>
@@ -529,10 +529,7 @@ function Step({ tone, icon, label, value, note, onClick }) {
 
 function IndustryTable({ industries, navigate }) {
   return (
-    <Card
-      title="업종별 템플릿"
-      action={<span className="dash-muted">사용 · 심사 · 반려 · 초안</span>}
-    >
+    <Card title="업종별 템플릿">
       <table className="dash-table">
         <thead>
           <tr>
@@ -555,8 +552,7 @@ function IndustryTable({ industries, navigate }) {
                       : "플랫폼 없음"}
                   </small>
                 </td>
-                <td colSpan={4} className="dash-muted">
-                  업종 템플릿 없음 ·{" "}
+                <td colSpan={4} className="dash-muted industry-create-cell">
                   <LinkText onClick={() => navigate("업종 템플릿")}>새로 작성</LinkText>
                 </td>
               </tr>

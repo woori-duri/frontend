@@ -1,3 +1,4 @@
+/** 담당자: 김다윤 / 날짜: 2026-12-09 / 기능: 작은 고정 글꼴 대신 공통 본문 크기를 사용해 전체 페이지의 글씨 크기를 일관되게 관리합니다. */
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-09
@@ -45,7 +46,7 @@
   border: 2px solid #dce5ee;
   border-radius: 50%;
   background: white;
-  font-size: 16px;
+  font-size: var(--body-size);
   font-weight: 700;
 }
 .timeline-item.done > span {
@@ -65,7 +66,7 @@
 .timeline-item b {
   margin-top: 3px;
   color: #687f96;
-  font-size: 16px;
+  font-size: var(--body-size);
   white-space: nowrap;
 }
 .timeline-item.done b,
@@ -74,7 +75,7 @@
 }
 .timeline-item small {
   margin-top: 3px;
-  font-size: 16px;
+  font-size: var(--body-size);
   white-space: nowrap;
 }
 .flow-summary {
@@ -97,11 +98,11 @@
 }
 .flow-summary span {
   color: var(--muted);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .flow-summary b {
   margin-top: 4px;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .task-list button {
   width: 100%;
@@ -125,12 +126,12 @@
   display: block;
 }
 .task-list b {
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .task-list small {
   margin-top: 4px;
   color: var(--muted);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .task-dot {
   width: 7px;
@@ -155,7 +156,7 @@
   border-radius: 20px;
   background: #f4f6f9;
   color: var(--muted);
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .chip.active {
   background: #eaf3ff;
@@ -169,7 +170,7 @@
 table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 th {
   padding: 10px 14px;
@@ -201,12 +202,12 @@ td small {
   display: block;
 }
 td b {
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 td small {
   margin-top: 3px;
   color: #8295a8;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .positive {
   color: var(--green);
@@ -223,10 +224,10 @@ td small {
 }
 .section-heading {
   margin: 0 0 5px;
-  font-size: 16px;
+  font-size: var(--body-size);
 }
 .section-copy {
   margin: 0;
   color: var(--muted);
-  font-size: 16px;
+  font-size: var(--body-size);
 }

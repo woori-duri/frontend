@@ -1,7 +1,7 @@
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-09
- * 기능: 차트의 중복 지급 대기 안내를 제거하고 날짜와 단위 표기의 간격을 확보합니다.
+ * 기능: 대시보드 공통 요소와 배경 박스로 통일한 알림 아이콘을 표시합니다.
  */
 /**
  * 담당자: 김다윤
@@ -180,7 +180,9 @@ export function LiveBadge({ refreshedAt, error, seconds }) {
 export function Notice({ tone = "blue", icon = "bell", children }) {
   return (
     <div className={`dash-notice ${tone}`}>
-      <DIcon name={icon} />
+      <i className="dash-notice-icon" aria-hidden="true">
+        <DIcon name={icon} />
+      </i>
       <span>{children}</span>
     </div>
   );
