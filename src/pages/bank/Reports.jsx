@@ -124,7 +124,7 @@ function PlatformName({ id }) {
 }
 
 const REPORT_DEFAULT_START_DATE = "2026-10-01";
-const REPORT_DEFAULT_END_DATE = "2026-11-30";
+const REPORT_DEFAULT_END_DATE = "2026-11-20";
 function initialPeriod(startDate = REPORT_DEFAULT_START_DATE, endDate = REPORT_DEFAULT_END_DATE) {
   return {
     start_date: startDate,
