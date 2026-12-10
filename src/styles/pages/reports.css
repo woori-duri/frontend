@@ -1146,7 +1146,7 @@
   margin-left: auto;
 }
 @media (min-width: 800px) and (min-height: 700px) {
-  .bank-report-body .report-ai-turn ~ .report-ai-composer {
+  .bank-report-body .report-ai-turn ~ .report-ai-composer:not(:has(.report-ai-suggestions)) {
     position: sticky;
     z-index: 2;
     bottom: 12px;

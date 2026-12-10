@@ -1,3 +1,4 @@
+/** 담당자: 최윤하 / 날짜: 2026-12-10 / 기능: 분석 결과에 후속 질문 제안을 표시하지 않습니다. */
 /**
  * 담당자: 김다윤
  * 날짜: 2026-12-09
@@ -285,7 +286,6 @@ export default function FinancialChatResult({
     ]),
   ].filter((item) => !summary.slice(0, 2).includes(item));
   const hasResults = ["success", "partial"].includes(result.status);
-  const ranked = result.metadata?.follow_up_ranks?.includes(1);
   return (
     <div className="report-ai-result">
       <section className="report-ai-summary">
@@ -378,21 +378,12 @@ export default function FinancialChatResult({
           ))}
         </section>
       )}
-      {onPrepare && (result.status === "no_data" || (hasResults && ranked)) && (
+      {onPrepare && result.status === "no_data" && (
         <section className="report-ai-section report-ai-followups">
-          <h4>{hasResults ? "이어서 살펴보기" : "다른 분석 시작하기"}</h4>
-          {hasResults ? (
-            <button
-              type="button"
-              onClick={() => onPrepare("그중 1위의 같은 기간 취소율을 보여줘.")}
-            >
-              1위 대상의 같은 기간 취소율
-            </button>
-          ) : (
-            <button type="button" onClick={() => onPrepare(alternative)}>
-              성장 플랫폼 3 곳의 결제 전망
-            </button>
-          )}
+          <h4>다른 분석 시작하기</h4>
+          <button type="button" onClick={() => onPrepare(alternative)}>
+            성장 플랫폼 3 곳의 결제 전망
+          </button>
         </section>
       )}
     </div>
